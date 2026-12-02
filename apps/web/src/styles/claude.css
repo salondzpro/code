@@ -1739,3 +1739,18 @@ html:root .rdv-todo {
   font: 500 calc(14px * var(--fz, 1)) var(--font-sans);
   color: var(--color-warning);
 }
+
+/* BARRE DU BAS : RIEN DESSOUS (2 déc. 2026, demande du propriétaire). Partout où la barre flottante
+   est affichée (`.nav-on` : espace client à onglets et espace pro, téléphone et tablette), chaque
+   écran réserve AU MOINS sa hauteur (66 px + 10 px du bord + marge + barre système), quelle que soit
+   la marge qu'il demande — un écran oublié (fiche d'un rendez-vous sans actions…) passait dessous.
+   Une feuille d'actions plus haute l'emporte toujours. */
+@media (max-width: 1023.98px) {
+  html:root .nav-on :is(.scr, .rd) {
+    padding-bottom: max(
+      calc(var(--scr-b, 1rem) + var(--safe-bottom, 0px)),
+      calc(6.5rem + var(--safe-bottom, 0px)),
+      calc(var(--sheet-h, 0px) + 1rem)
+    );
+  }
+}

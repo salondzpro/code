@@ -31,7 +31,7 @@ export function ClientLayout() {
   // reste que sur ordinateur, où il porte la navigation.
   // En-tête façon Planity sur TOUS les écrans (19 nov. 2026, demande du propriétaire).
   return (
-    <AppFrame className="cl-frame">
+    <AppFrame className="cl-frame nav-on">
       <PublicHeader />
       <AccountSuspendedNotice />
       <Outlet />
@@ -82,7 +82,7 @@ export function ProLayout() {
   return (
     // Refonte du 1er nov. 2026 : sur téléphone, plus d'en-tête ni de tiroir (titre dans la page, cloche
     // sur l'accueil, « + » dans l'agenda, gestion dans « Plus »). L'en-tête ne reste qu'avec le rail.
-    <AppFrame className="pro-frame">
+    <AppFrame className="pro-frame nav-on">
       <ActingAsBanner />
       <ReminderConfirm />
       {desktop && <ProHeader />}
