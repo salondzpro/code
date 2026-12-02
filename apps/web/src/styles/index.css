@@ -2699,7 +2699,6 @@ html:has(.auth-onglets) body {
     color: var(--color-ink);
     font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
     line-height: 1.4;
   }
   .aph-body {
@@ -3997,19 +3996,7 @@ html:has(.auth-onglets) body {
   initial-value: 0deg;
   inherits: false;
 }
-@layer components {
-  /* Aurore : deux halos qui dérivent lentement derrière le titre. */
-  .pwl-aurore {
-    position: absolute;
-    inset: -20% -30% 30%;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(35% 40% at 25% 35%, rgb(182 165 255 / 0.22), transparent 70%),
-      radial-gradient(30% 35% at 75% 25%, rgb(255 184 119 / 0.18), transparent 70%);
-    filter: blur(10px);
-    animation: pwl-aurore 14s ease-in-out infinite alternate;
-  }
+@layer components {
   /* Le mot qui tourne : il monte, s'efface, le suivant arrive d'en bas. */
   .pwl-mot {
     display: inline-block;
@@ -4202,11 +4189,6 @@ html:has(.auth-onglets) body {
 @keyframes pwl-tour {
   to {
     --pwl-angle: 360deg;
-  }
-}
-@keyframes pwl-aurore {
-  to {
-    transform: translate3d(8%, 6%, 0) scale(1.08);
   }
 }
 @keyframes pwl-mot {
@@ -5751,10 +5733,6 @@ html:has(.auth-onglets) body {
   .h11-row {
     --gutter: 14px;
   }
-  .h11-serif {
-    font: italic 400 calc(26px * var(--fz, 1))/1 var(--font-sans);
-    letter-spacing: -0.2px;
-  }
 
   /* 1. Bonjour */
   .h11-hd {
@@ -6816,8 +6794,6 @@ html:has(.auth-onglets) body {
     align-items: center;
     gap: 8px;
     font: 600 calc(12px * var(--fz, 1)) var(--font-sans);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--color-accent);
   }
   .ag9-today {

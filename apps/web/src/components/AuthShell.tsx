@@ -209,7 +209,7 @@ function ProHero({ back }: { back?: string }) {
           )}
           <Link to={PRO_HOME_LINK} aria-label="Salon DZ Pro" className={`flex items-center gap-2 ${back ? '' : 'ps-1'}`}>
             <Wordmark size={1.286} light />
-            <span className="aph-pro">PRO</span>
+            <span className="aph-pro">Pro</span>
           </Link>
         </div>
         <LangSwitch />

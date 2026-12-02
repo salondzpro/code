@@ -63,7 +63,7 @@ export function ProHeader() {
           <span className="text-[1.143rem] leading-none tracking-[-0.4px]">
             <span className="font-semibold">Salon</span>
             <span className="ms-[0.16em] font-light text-muted">DZ</span>
-            <span className="ms-2 text-[0.857rem] font-semibold uppercase tracking-[0.08em] text-muted">
+            <span className="ms-2 text-[0.857rem] font-medium text-muted">
               {t("Pro")}
             </span>
           </span>
@@ -92,7 +92,7 @@ export function ProHeader() {
         <span className="hidden w-[var(--rail-w)] flex-none items-center ps-3 text-[1.143rem] leading-none tracking-[-0.4px] lg:flex">
           <span className="font-semibold">Salon</span>
           <span className="ms-[0.16em] font-light text-muted">DZ</span>
-          <span className="ms-2 text-[0.857rem] font-semibold uppercase tracking-[0.08em] text-muted">
+          <span className="ms-2 text-[0.857rem] font-medium text-muted">
             {t("Pro")}
           </span>
         </span>

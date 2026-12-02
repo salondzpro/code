@@ -40,7 +40,7 @@ export function LangChoice({ photos, pro = false, onDone }: { photos: string[]; 
       <header className="pwo-bar">
         <span className="flex items-center gap-2">
           <Wordmark size={1.143} light />
-          {pro && <span className="aph-pro">PRO</span>}
+          {pro && <span className="aph-pro">Pro</span>}
         </span>
       </header>
 

@@ -84,8 +84,8 @@ export function startLaunchAnimation(): void {
         background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);
         mix-blend-mode:overlay;transform:translateX(-120%);animation:sdz-reflet 1.1s cubic-bezier(.5,0,.2,1) .35s forwards}
       #sdz-launch .pro{position:absolute;top:50%;left:100%;margin:-.62rem 0 0 .55rem;padding:.28rem .55rem;border-radius:999px;
-        background:#fff;color:${INK};font-size:.72rem;font-weight:700;letter-spacing:.04em;opacity:0;transform:scale(.6);
-        animation:sdz-pop .5s cubic-bezier(.3,1.4,.5,1) .55s forwards}
+        background:#fff;color:${INK};font-size:.72rem;font-weight:600;opacity:0;transform:scale(.6);
+        animation:sdz-pop .5s cubic-bezier(.2,.8,.2,1) .55s forwards}
       #sdz-launch .sub{position:absolute;top:calc(100% + 1.1rem);left:50%;width:max-content;max-width:80vw;
         transform:translate(-50%,10px);font-size:.95rem;font-weight:500;letter-spacing:-.01em;color:rgba(255,255,255,.62);
         opacity:0;filter:blur(6px);animation:sdz-sub .7s cubic-bezier(.2,.8,.2,1) .7s forwards}
