@@ -1754,3 +1754,17 @@ html:root .rdv-todo {
     );
   }
 }
+
+/* PLACE DE MARCHÉ : heures libres des cartes de salon en pavés gris clair (2 déc. 2026, demande du
+   propriétaire) — sur fond blanc, elles ne se distinguaient pas. */
+html:root .pl-hour {
+  background: var(--color-line-soft);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  color: var(--color-text);
+}
+html:root .pl-hour:active {
+  background: var(--surface-ink);
+  border-color: transparent;
+  color: #ffffff;
+}
