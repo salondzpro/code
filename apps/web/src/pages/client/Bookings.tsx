@@ -15,11 +15,11 @@ import {
   untilLabelFR, formatLocale, MAX_CLIENT_RESCHEDULES, rescheduleMinHours } from '@salondz/constants';
 import {
   CalendarClock,
+  ChevronRight,
   CalendarX,
   History,
   Info,
-  Navigation,
-  Phone,
+  Landmark,
   RotateCcw,
   Search,
   Star,
@@ -121,35 +121,19 @@ function UpcomingCard({ b, now }: { b: BookingWithSalon; now: number }) {
           </span>
         </span>
       </div>
-      {active && (
-        <div className="flex gap-2" onClick={stop} onKeyDown={stop} role="presentation">
-          <a
-            href={directionsUrl(b)}
-            target={cibleCarte(directionsUrl(b))}
-            rel="noreferrer"
-            className="pl-btn pl-btn-out pl-btn-sm flex-1"
-          >
-            <I icon={Navigation} size={16} /> {t("Itinéraire")}
-          </a>
-          {/* Mêmes règles que la fiche : report autorisé, délai du salon respecté, un seul report en
-              ligne. Sinon le bouton menait à un choix de créneau que le serveur refusait ensuite. */}
-          {b.salon.allowClientReschedule !== false &&
-            (new Date(b.startsAt).getTime() - Date.now()) / 3_600_000 >= rescheduleMinHours(b.salon.cancelMinHours) &&
-            b.clientReschedules < MAX_CLIENT_RESCHEDULES && (
-            <Link to={`/rendez-vous/${b.id}/reporter`} className="pl-btn pl-btn-out pl-btn-sm flex-1">
-              <I icon={CalendarClock} size={16} /> {t("Déplacer le RDV")}
-            </Link>
-          )}
-          {b.salon.phone && (
-            <a
-              href={`tel:${b.salon.phone}`}
-              className="ib lg flex-none"
-              aria-label={`Appeler ${b.salon.name}`}
-            >
-              <I icon={Phone} size={18} />
-            </a>
-          )}
-        </div>
+      {/* COMPACT (2 déc. 2026) : plus de rangée de boutons sur chaque carte — Itinéraire, Reporter et
+          Appeler sont dans la fiche, un toucher plus loin. Seule exception : un VERSEMENT à faire,
+          la seule chose qui ne peut pas attendre. */}
+      {b.status === 'pending' && !!b.depositAmount && (b.depositStatus === 'awaiting' || b.depositStatus === 'rejected') && (
+        <span className="rdv-todo">
+          <I icon={Landmark} size={16} />
+          <span className="min-w-0 flex-1">
+            {b.depositStatus === 'rejected'
+              ? t('Reçu refusé · renvoyez-le')
+              : t('Versement de {montant} à faire', { montant: formatDA(b.depositAmount) })}
+          </span>
+          <I icon={ChevronRight} size={16} className="rtl:rotate-180" />
+        </span>
       )}
     </div>
   );

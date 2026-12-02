@@ -2684,4 +2684,8 @@ export const en: Record<string, string> = {
   "À verser en ligne pour réserver : {montant}": "To pay online to book: {montant}",
   "Cadeau fidélité": "Loyalty gift",
   "Promotion": "Promotion",
+  "Presque fini": "Almost done",
+  "Changer de prestation": "Change service",
+  "Auj.": "Today",
+  "Reçu refusé · renvoyez-le": "Receipt declined · send it again",
 };

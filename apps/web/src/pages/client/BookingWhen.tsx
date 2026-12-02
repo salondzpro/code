@@ -15,7 +15,7 @@ import { OAuthButtons } from '@/components/GoogleButton';
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
-import { ChevronDown, Users } from 'lucide-react';
+import { ChevronDown, Plus, Users, X } from 'lucide-react';
 import { useAvailability, useSalon, useSalonBookingLimits } from '@salondz/api-client';
 import {
   TIMEZONE,
@@ -55,6 +55,17 @@ function jourLong(key: string): string {
   return txt.charAt(0).toUpperCase() + txt.slice(1);
 }
 
+/** « jeu. » pour une clé « AAAA-MM-JJ ». */
+function jourCourt(key: string): string {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Intl.DateTimeFormat(formatLocale(), { weekday: 'short', timeZone: TIMEZONE }).format(new Date(Date.UTC(y!, m! - 1, d!, 12)));
+}
+/** « déc. » pour une clé « AAAA-MM-JJ ». */
+function moisCourt(key: string): string {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Intl.DateTimeFormat(formatLocale(), { month: 'short', timeZone: TIMEZONE }).format(new Date(Date.UTC(y!, m! - 1, d!, 12)));
+}
+
 export function BookingWhen() {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
@@ -65,7 +76,6 @@ export function BookingWhen() {
   // Jamais dans le passé : un vieux brouillon garde parfois un jour déjà écoulé.
   const [debut, setDebut] = useState(draft.date && draft.date > today ? draft.date : today);
   const [nbJours, setNbJours] = useState(PAQUET);
-  const [ouverts, setOuverts] = useState<Set<string> | null>(null);
   const [staffId, setStaffId] = useState<string | null>(draft.staffId ?? null);
   /**
    * AVEC QUI ? (26 nov. 2026, demande du propriétaire) : une vraie question quand plusieurs personnes
@@ -76,9 +86,11 @@ export function BookingWhen() {
   const [choixFait, setChoixFait] = useState<boolean>(!!draft.staffId || !!draft.startsAt);
   const [ajout, setAjout] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
-  // Jours dépliés d'office quand le précédent est complet (voir `jourVide`). Déclaré AVANT tout retour
-  // anticipé : un hook placé après faisait planter l'écran (erreur React #310) au rechargement.
-  const [autoOuverts, setAutoOuverts] = useState<string[]>([]);
+  // Jour affiché dans la frise ; tant que la personne n'a rien touché, un jour complet passe au suivant
+  // (7 sauts au plus). Déclaré AVANT tout retour anticipé (erreur React #310 sinon).
+  const [sel, setSel] = useState<string | null>(null);
+  const [manuel, setManuel] = useState(false);
+  const [sauts, setSauts] = useState(0);
   const { session } = useAuth();
   const serviceIds = draft.serviceIds;
   const s = salon.data;
@@ -103,23 +115,14 @@ export function BookingWhen() {
   const jours: string[] = [];
   for (let k = debut; jours.length < nbJours && k <= maxDate; k = addDaysToKey(k, 1)) if (ouvert(k)) jours.push(k);
   const encore = jours.length === nbJours && addDaysToKey(jours[jours.length - 1]!, 1) <= maxDate;
-  // JOUR COMPLET DÉPLIÉ D'OFFICE (21 nov. 2026, audit) : la page déplie le jour suivant, et ainsi de
-  // suite (7 jours au plus), jusqu'au premier qui a des créneaux — tant que la personne n'a rien plié.
-  const estOuvert = (k: string) => (ouverts ? ouverts.has(k) : k === jours[0] || autoOuverts.includes(k));
+  const jourVu = sel && jours.includes(sel) ? sel : (jours[0] ?? null);
   const jourVide = (k: string) => {
-    if (ouverts) return;
-    const i = jours.indexOf(k);
-    const suivant = jours[i + 1];
-    if (i < 0 || !suivant || autoOuverts.length >= 7) return;
-    setAutoOuverts((cur) => (cur.includes(suivant) ? cur : [...cur, suivant]));
+    if (manuel || k !== jourVu || sauts >= 7) return;
+    const suivant = jours[jours.indexOf(k) + 1];
+    if (!suivant) return;
+    setSauts((n) => n + 1);
+    setSel(suivant);
   };
-  const basculer = (k: string) =>
-    setOuverts((cur) => {
-      const n = new Set(cur ?? [...(jours[0] ? [jours[0]] : []), ...autoOuverts]);
-      if (n.has(k)) n.delete(k);
-      else n.add(k);
-      return n;
-    });
 
   const majServices = (ids: string[]) => {
     setDraft(writeDraft(slug, { serviceIds: ids, startsAt: undefined }));
@@ -141,66 +144,94 @@ export function BookingWhen() {
   // Limite du salon (bouclier, 26 nov. 2026) : 1 prestation par rendez-vous par défaut, réglable par le pro.
   const peutAjouter = serviceIds.length < (limites.data?.maxServices ?? 1);
 
-  if (picked && !session) {
-    const suite = encodeURIComponent(`/s/${s.slug}/reserver/recap`);
-    const jour = new Intl.DateTimeFormat(formatLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: TIMEZONE }).format(new Date(picked));
-    return (
-      <div className="rd pl-bk h-app">
-        <h1 className="pl-bk-t">{s.name}</h1>
-        <h2 className="pl-h2 pl-bk-h">
-          <span className="pl-num">1.</span> {t('Prestation sélectionnée')}
-        </h2>
-        <div className="pl-card pl-bk-sel">
-          {chosen.map((sv) => (
-            <div key={sv.id} className="pl-bk-sv">
-              <div className="min-w-0">
-                <span className="pl-bk-svn">{sv.name}</span>
-                <span className="pl-bk-svm" dir="ltr">
-                  {formatDuration(sv.durationMinutes)}
-                  <span className="pl-dot" aria-hidden>•</span>
-                  <b>{formatDA(sv.priceDa)}</b>
-                </span>
-              </div>
+  // COMPACT (2 déc. 2026, demande du propriétaire, même direction que « Confirmer ») : une carte
+  // récapitulative (salon, prestations), « Avec qui ? », puis une FRISE DE JOURS à faire glisser et
+  // les heures du jour choisi juste en dessous — plus de pile de jours dépliables à faire défiler.
+  const recap = (
+    <section className="rcp-card">
+      <div className="rcp-salon">{s.name}</div>
+      <ul className="rcp-lines">
+        {chosen.map((sv) => (
+          <li key={sv.id}>
+            <span className="min-w-0">
+              {sv.name}
+              <small>{formatDuration(sv.durationMinutes)}</small>
+            </span>
+            <b dir="ltr">{formatDA(sv.priceDa)}</b>
+            {chosen.length > 1 && (
               <button
                 type="button"
-                className="pl-link"
+                className="rcp-x"
+                aria-label={t('Supprimer')}
                 onClick={() => {
                   setPicked(null);
                   majServices(serviceIds.filter((x) => x !== sv.id));
                 }}
               >
-                {t('Supprimer')}
+                <I icon={X} size={16} />
               </button>
-            </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {picked && (
+        <button type="button" className="rcp-when rcp-when-b" onClick={() => setPicked(null)}>
+          <span className="min-w-0">
+            <b>{jourLong(toLocalDateKey(new Date(picked)))}</b>
+            <span dir="ltr">{formatTimeDZ(picked)}</span>
+          </span>
+          <span className="pl-link">{t('Modifier')}</span>
+        </button>
+      )}
+      {!picked && (autres.length > 0 && peutAjouter ? (
+        <button type="button" className="rcp-add" onClick={() => setAjout((v) => !v)} aria-expanded={ajout}>
+          <I icon={Plus} size={16} /> {t('Ajouter une prestation')}
+        </button>
+      ) : chosen.length === 1 ? (
+        <Link to={`/s/${s.slug}`} className="rcp-add">
+          {t('Changer de prestation')}
+        </Link>
+      ) : null)}
+      {ajout && !picked && (
+        <ul className="rcp-lines rcp-pick">
+          {autres.map((sv) => (
+            <li key={sv.id}>
+              <span className="min-w-0">
+                {sv.name}
+                <small dir="ltr">
+                  {formatDuration(sv.durationMinutes)} · {formatDA(sv.priceDa)}
+                </small>
+              </span>
+              <button
+                type="button"
+                className="pl-link"
+                onClick={() => {
+                  majServices([...serviceIds, sv.id]);
+                  setAjout(false);
+                }}
+              >
+                {t('Ajouter')}
+              </button>
+            </li>
           ))}
-        </div>
-        <h2 className="pl-h2 pl-bk-h">
-          <span className="pl-num">2.</span> {t('Date et heure sélectionnées')}
-        </h2>
-        <div className="pl-card pl-bk-sel">
-          <div className="pl-bk-sv">
-            <div className="min-w-0">
-              <span className="pl-bk-svn">{jour}</span>
-              <span className="pl-bk-svm">{t('à {heure}', { heure: formatTimeDZ(picked) })}</span>
-            </div>
-            <button type="button" className="pl-link" onClick={() => setPicked(null)}>
-              {t('Modifier')}
-            </button>
-          </div>
-        </div>
-        <h2 className="pl-h2 pl-bk-h">
-          <span className="pl-num">3.</span> {t('Identification')}
-        </h2>
-        <div className="pl-card pl-id-box">
+        </ul>
+      )}
+    </section>
+  );
+
+  if (picked && !session) {
+    const suite = encodeURIComponent(`/s/${s.slug}/reserver/recap`);
+    return (
+      <div className="rd pl-bk rcp h-app">
+        <h1 className="pl-bk-t">{t('Presque fini')}</h1>
+        {recap}
+        <div className="pl-card pl-id-box rcp-id">
           {/* Google d'abord : un toucher, sans mot de passe, puis retour sur la confirmation. */}
           <OAuthButtons role="client" next={`/s/${s.slug}/reserver/recap`} />
-          <p>{t('Nouveau sur Salon DZ ?')}</p>
           {/* Directement sur le formulaire d'inscription : plus d'écran de connexion intermédiaire. */}
           <Link to={`/acces/creer?next=${suite}`} className="pl-btn pl-btn-out">
             {t('Créer mon compte')}
           </Link>
-          <span className="pl-ou">{t('OU')}</span>
-          <p>{t('Vous avez déjà utilisé Salon DZ ?')}</p>
           <Link to={`/acces?next=${suite}`} className="pl-btn pl-btn-ink">
             {t('Se connecter')}
           </Link>
@@ -210,29 +241,9 @@ export function BookingWhen() {
   }
 
   return (
-    <div className="rd pl-bk h-app">
-      <h1 className="pl-bk-t">{s.name}</h1>
-
-      <h2 className="pl-h2 pl-bk-h">
-        <span className="pl-num">1.</span> {t('Prestation sélectionnée')}
-      </h2>
-      <div className="pl-card pl-bk-sel">
-        {chosen.map((sv) => (
-          <div key={sv.id} className="pl-bk-sv">
-            <div className="min-w-0">
-              <span className="pl-bk-svn">{sv.name}</span>
-              <span className="pl-bk-svm" dir="ltr">
-                {formatDuration(sv.durationMinutes)}
-                <span className="pl-dot" aria-hidden>•</span>
-                <b>{formatDA(sv.priceDa)}</b>
-              </span>
-            </div>
-            <button type="button" className="pl-link" onClick={() => majServices(serviceIds.filter((x) => x !== sv.id))}>
-              {t('Supprimer')}
-            </button>
-          </div>
-        ))}
-      </div>
+    <div className="rd pl-bk rcp h-app">
+      <h1 className="pl-bk-t">{t('Quand ?')}</h1>
+      {recap}
 
       {demanderQui && (
         <section className="pl-qui" aria-labelledby="pl-qui-t">
@@ -268,68 +279,53 @@ export function BookingWhen() {
         </section>
       )}
 
-      {autres.length > 0 && peutAjouter && (
-        <div className="pl-bk-add">
-          <button type="button" className="pl-btn pl-btn-ink pl-btn-sm" onClick={() => setAjout((v) => !v)} aria-expanded={ajout}>
-            {t('Ajouter une prestation à la suite')}
-          </button>
-          {ajout && (
-            <div className="pl-card">
-              {autres.map((sv) => (
-                <div key={sv.id} className="pl-sv">
-                  <span className="pl-sv-n">{sv.name}</span>
-                  <div className="pl-sv-r">
-                    <span dir="ltr">
-                      <b>{formatDA(sv.priceDa)}</b>
-                      <span className="pl-dot" aria-hidden>•</span>
-                      {formatDuration(sv.durationMinutes)}
-                    </span>
-                    <button
-                      type="button"
-                      className="pl-choisir"
-                      onClick={() => {
-                        majServices([...serviceIds, sv.id]);
-                        setAjout(false);
-                      }}
-                    >
-                      {t('Choisir')}
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
       {quiRegle && (
-        <>
-      <h2 className="pl-h2 pl-bk-h">
-        <span className="pl-num">2.</span> {t('Choix de la date & heure')}
-      </h2>
-      <div className="pl-days">
-        {jours.map((k) => (
-          <Jour
-            key={k}
-            salon={s}
-            dateKey={k}
-            serviceIds={serviceIds}
-            staffId={staffId}
-            open={estOuvert(k)}
-            onToggle={() => basculer(k)}
-            onVide={() => jourVide(k)}
-            choisi={draft.startsAt ?? null}
-            onPick={(iso) => go(k, iso)}
-          />
-        ))}
-        {jours.length === 0 && <p className="p px-4">{t('Aucune disponibilité.')}</p>}
-        {encore && (
-          <button type="button" className="pl-card pl-more" onClick={() => setNbJours((n) => n + PAQUET)}>
-            {t('Afficher plus de disponibilités')}
-          </button>
-        )}
-      </div>
-        </>
+        <section className="wd" aria-label={t('Choix de la date & heure')}>
+          <div className="wd-strip" role="tablist">
+            {jours.map((k) => {
+              const on = k === jourVu;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  className={`wd-d${on ? ' on' : ''}`}
+                  onClick={() => {
+                    setManuel(true);
+                    setSel(k);
+                  }}
+                >
+                  <small>{k === today ? t('Auj.') : jourCourt(k)}</small>
+                  <b>{Number(k.slice(8))}</b>
+                  <small>{moisCourt(k)}</small>
+                </button>
+              );
+            })}
+            {encore && (
+              <button type="button" className="wd-d wd-more" onClick={() => setNbJours((n) => n + PAQUET)} aria-label={t('Afficher plus de disponibilités')}>
+                <I icon={Plus} size={18} />
+              </button>
+            )}
+          </div>
+          {jourVu ? (
+            <Jour
+              key={`${jourVu}-${staffId ?? 'tous'}`}
+              salon={s}
+              dateKey={jourVu}
+              serviceIds={serviceIds}
+              staffId={staffId}
+              open
+              bare
+              onToggle={() => undefined}
+              onVide={() => jourVide(jourVu)}
+              choisi={draft.startsAt ?? null}
+              onPick={(iso) => go(jourVu, iso)}
+            />
+          ) : (
+            <p className="p px-4">{t('Aucune disponibilité.')}</p>
+          )}
+        </section>
       )}
     </div>
   );
@@ -346,6 +342,7 @@ function Jour({
   onVide,
   choisi,
   onPick,
+  bare = false,
 }: {
   salon: SalonPublic;
   dateKey: string;
@@ -357,6 +354,8 @@ function Jour({
   onVide?: () => void;
   choisi: string | null;
   onPick: (iso: string) => void;
+  /** Sans en-tête : le jour est choisi dans la frise. */
+  bare?: boolean;
 }) {
   const [tout, setTout] = useState(false);
   const q = { serviceIds: serviceIds.join(','), date: dateKey, ...(staffId ? { staffId } : {}) };
@@ -377,11 +376,13 @@ function Jour({
   }, [vide]);
 
   return (
-    <div className="pl-card pl-day">
-      <button type="button" className="pl-day-h" aria-expanded={open} onClick={onToggle}>
-        <span>{jourLong(dateKey)}</span>
-        <I icon={ChevronDown} size={18} strokeWidth={2} className={`flex-none transition-transform duration-150${open ? ' rotate-180' : ''}`} />
-      </button>
+    <div className={bare ? 'wd-panel' : 'pl-card pl-day'}>
+      {!bare && (
+        <button type="button" className="pl-day-h" aria-expanded={open} onClick={onToggle}>
+          <span>{jourLong(dateKey)}</span>
+          <I icon={ChevronDown} size={18} strokeWidth={2} className={`flex-none transition-transform duration-150${open ? ' rotate-180' : ''}`} />
+        </button>
+      )}
       {open &&
         (dispo.isPending ? (
           <div className="pl-slots">

@@ -51,7 +51,6 @@ export function BookingSummary({
     weekday: 'long',
     day: 'numeric',
     month: 'long',
-    year: 'numeric',
     timeZone: TIMEZONE,
   }).format(new Date(startsAt));
   const jour = jourTxt.charAt(0).toUpperCase() + jourTxt.slice(1);
@@ -67,9 +66,10 @@ export function BookingSummary({
           </span>
         )}
       </div>
-      <div className="pl-sum-row">
-        <span className={`pl-bk-svn${muted ? ' text-muted' : ''}`}>{jour}</span>
-        <span className="pl-bk-svm">{t('à {heure}', { heure: formatTimeDZ(startsAt) })}</span>
+      {/* Jour et heure sur UNE ligne (2 déc. 2026) : l'heure en gras, c'est elle qu'on retient. */}
+      <div className={`pl-sum-when${muted ? ' text-muted' : ''}`}>
+        <span>{jour}</span>
+        <b dir="ltr">{formatTimeDZ(startsAt)}</b>
       </div>
       {lines.map((l) => (
         <div key={l.id} className="pl-sum-row pl-sum-sv">

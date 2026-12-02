@@ -2670,4 +2670,8 @@ export const ar: Record<string, string> = {
   "À verser en ligne pour réserver : {montant}": "يُدفع مسبقاً للحجز: {montant}",
   "Cadeau fidélité": "هدية الوفاء",
   "Promotion": "تخفيض",
+  "Presque fini": "أوشكت على الانتهاء",
+  "Changer de prestation": "تغيير الخدمة",
+  "Auj.": "اليوم",
+  "Reçu refusé · renvoyez-le": "تم رفض الإيصال · يرجى إعادة إرساله",
 };

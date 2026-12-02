@@ -1604,3 +1604,138 @@ html:root .rcp-go .pl-btn:disabled {
     border-top: 0;
   }
 }
+
+/* PARCOURS DE RÉSERVATION COMPACT (2 déc. 2026, suite) : « Quand ? » en frise de jours, carte
+   récapitulative partagée, liste des rendez-vous allégée. */
+html:root .rcp-when-b {
+  border-top: 1px solid var(--color-line-soft);
+  border-bottom: 0;
+}
+html:root .rcp-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 calc(14px * var(--fz, 1)) var(--font-sans);
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+html:root .rcp-pick {
+  padding-top: 0;
+  border-top: 1px solid var(--color-line-soft);
+  padding-top: 12px;
+}
+html:root .rcp-pick .pl-link {
+  flex: none;
+  font-size: calc(14px * var(--fz, 1));
+}
+html:root .rcp-id {
+  margin-inline: 16px;
+}
+/* Frise des jours : on glisse, on touche, les heures suivent. */
+html:root .wd {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+html:root .wd-strip {
+  display: flex;
+  gap: 8px;
+  padding: 2px 16px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+}
+html:root .wd-strip::-webkit-scrollbar {
+  display: none;
+}
+html:root .wd-d {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 58px;
+  height: 74px;
+  scroll-snap-align: start;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+html:root .wd-d small {
+  font-size: calc(12px * var(--fz, 1));
+  color: var(--color-muted);
+}
+html:root .wd-d small:first-child {
+  text-transform: capitalize;
+}
+html:root .wd-d b {
+  font: 600 calc(19px * var(--fz, 1)) / 1.2 var(--font-sans);
+}
+html:root .wd-d.on {
+  background: var(--surface-ink);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: var(--gloss-shadow);
+}
+html:root .wd-d.on small {
+  color: rgb(255 255 255 / 0.75);
+}
+html:root .wd-more {
+  color: var(--color-muted);
+}
+html:root .wd-panel {
+  margin: 0 16px;
+  padding: 4px 0 8px;
+}
+html:root .wd-panel .pl-slots {
+  padding: 0;
+}
+html:root .wd-panel > .flex {
+  padding-inline: 0;
+}
+@media (min-width: 768px) {
+  html:root .wd-strip {
+    padding-inline: 0;
+  }
+  html:root .wd-panel,
+  html:root .rcp-id {
+    margin-inline: 0;
+  }
+}
+/* Carte récapitulative partagée (fiche, confirmation) : jour et heure sur une ligne. */
+html:root .pl-sum-when {
+  padding: 12px 0;
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: calc(15px * var(--fz, 1));
+  color: var(--color-text);
+}
+html:root .pl-sum-when b {
+  flex: none;
+  font: 600 calc(17px * var(--fz, 1)) var(--font-sans);
+}
+/* Liste des rendez-vous : le versement à faire, seule action restée sur la carte. */
+html:root .rdv-todo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-line-strong);
+  font: 500 calc(14px * var(--fz, 1)) var(--font-sans);
+  color: var(--color-warning);
+}
