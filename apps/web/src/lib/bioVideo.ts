@@ -32,7 +32,7 @@ const H = 1280;
 export const BIO_VIDEO_SIZE = { width: W, height: H };
 export const BIO_VIDEO_MS = 23000;
 /** Change avec le dessin : les vidéos déjà préparées sont refaites. */
-const DESIGN = 7;
+const DESIGN = 8;
 
 /* Charte « Claude noir brillant » (styles/claude.css, tokens.css). */
 const CREAM = '#faf9f5';
@@ -248,26 +248,20 @@ function card(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
   box(g, x, y, w, h, r, '#ffffff', LINE, 1);
 }
 
-/** Bouton noir brillant de la charte (`--gloss`) : dégradé, reflet en haut, ombre douce. */
+/** Bouton de la charte (--gloss, verre foncé depuis le 2 déc. 2026) : encre unie, liseré clair, ombre douce — sans dégradé ni reflet. */
 function gloss(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   g.save();
-  g.shadowColor = 'rgba(18,18,20,.28)';
+  g.shadowColor = 'rgba(18,18,20,.3)';
   g.shadowBlur = 16;
   g.shadowOffsetY = 6;
-  const gr = g.createLinearGradient(0, y, 0, y + h);
-  gr.addColorStop(0, '#45454b');
-  gr.addColorStop(1, '#121214');
-  box(g, x, y, w, h, r, gr);
+  box(g, x, y, w, h, r, '#1b1b1e');
   g.restore();
   g.save();
   g.beginPath();
-  g.roundRect(x, y, w, h, r);
-  g.clip();
-  const hl = g.createLinearGradient(0, y, 0, y + h * 0.5);
-  hl.addColorStop(0, 'rgba(255,255,255,.22)');
-  hl.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = hl;
-  g.fillRect(x, y, w, h * 0.5);
+  g.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, r);
+  g.strokeStyle = 'rgba(255,255,255,.14)';
+  g.lineWidth = 1;
+  g.stroke();
   g.restore();
 }
 

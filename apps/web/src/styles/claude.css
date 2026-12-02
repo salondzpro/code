@@ -47,6 +47,8 @@ html:root :is(.btn:not(.g):not(.d):not(.ok):not(.off):not(.soft):not(.ghost), .h
   color: #fff;
   box-shadow: var(--gloss-shadow);
   border-color: transparent;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 html:root .btn.g {
   background: var(--color-fill);
@@ -107,7 +109,9 @@ html:root .nvb .nvi.on .nvl {
 html:root .nvb .nvc {
   background: var(--surface-ink);
   color: #fff;
-  box-shadow: 0 0 0 5px var(--color-bg), inset 0 1px 0 rgb(255 255 255 / 0.22), 0 6px 14px rgb(20 20 22 / 0.22);
+  box-shadow: 0 0 0 5px var(--color-bg), inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 8px 20px -8px rgb(20 20 22 / 0.4);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 html:root .nvb .nvd {
   background: var(--surface-ink);
@@ -731,6 +735,8 @@ html:root .pl-btn.pl-btn-ink {
   color: #fff;
   border: none;
   box-shadow: var(--gloss-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 html:root .pl-btn.pl-btn-out {
   background: var(--color-surface);

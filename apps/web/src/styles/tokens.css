@@ -4,7 +4,7 @@
  *
  * Charte en vigueur : « style Claude, noir brillant » (maquette maquettes/pro-2026/claude-ui-couleur.html#noir).
  *   Fond crème #faf9f5 · cartes blanches à trait #e8e6dc, sans ombre · texte #2f2c28 · gris #6a675f /
- *   #8f8d86 · actions en noir brillant (--gloss) · titres, noms, heures en Lora (--font-serif) ·
+ *   #8f8d86 · actions en verre foncé (--gloss) · titres, noms, heures en Lora (--font-serif) ·
  *   interface en Poppins · sens adoucis : oui olive, non argile, à valider ocre, confirmé bleu doux.
  *
  * CHANGER LE DESIGN = CHANGER CE FICHIER. Les feuilles d'écrans (index.css, planity.css, claude.css)
@@ -106,14 +106,16 @@
 }
 
 :root {
-  /* ---------------------------------------------------------------- Noir brillant (25 nov. 2026)
-     Actions principales : dégradé laqué + reflet en haut + ombre douce. Seule exception voulue à
-     « aplats sans reflet ». Toujours par ces deux jetons, jamais recopié. */
-  --gloss: linear-gradient(180deg, #45454b 0%, #232327 48%, #121214 100%);
+  /* ---------------------------------------------------------------- VERRE FONCÉ (2 déc. 2026)
+     Remplace le « noir brillant » (dégradé laqué + reflet, effet 3D retiré à la demande du
+     propriétaire) : encre TRANSLUCIDE, floutée derrière (backdrop-filter posé dans claude.css),
+     liseré clair d'un pixel, ombre portée douce. Aucun dégradé, aucun reflet. Nom des jetons gardé. */
+  --gloss: rgb(18 18 21 / 0.9);
   /* AGRÉGAT UNIQUE des aplats foncés (boutons, sélections, pastilles, rond Agenda…) : mettre
      var(--color-ink) ici pour revenir au noir mat partout d'un coup. */
   --surface-ink: var(--gloss);
-  --gloss-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.4), 0 4px 12px rgb(20 20 22 / 0.18);
+  --gloss-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 8px 22px -10px rgb(20 20 22 / 0.45);
+  --glass-blur: blur(14px) saturate(1.6);
   /* Fond général de l'ESPACE PRO (25 nov. 2026, demande du propriétaire) : blanc ; les clients
      gardent le crème de --color-bg. Appliqué par `html.espace-pro` dans claude.css. */
   --color-bg-pro: #ffffff;
