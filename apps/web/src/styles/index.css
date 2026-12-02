@@ -11962,6 +11962,62 @@ html.client-theme .nvl {
 }
 .lgc .pwo-cta {
   margin-top: 6px;
+/* ---- Passe « unslop » sur /professionnels (2 déc. 2026) : calme le décor, grille de 4, contrastes. Portée : .hx-pp seulement, la page clients (/home) garde le sien ---- */
+.hx-pp .hx-btn {
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.hx-pp .hx-btn:hover {
+  transform: none;
+  background: #2c2c2e;
+}
+.hx-pp .hx-btn.o:hover {
+  background: var(--hx-doux);
+}
+.hx-pp .hx-btn:active {
+  transform: scale(0.98);
+}
+.hx-pp .hx-pro {
+  padding: 2px 8px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.hx-pp .hx-h1-b,
+.hx-pp .hx-dit {
+  color: var(--hx-gris);
+}
+.hx-pp .hx-h1 {
+  margin-top: 16px;
+}
+.hx-pp .hx-h2 {
+  margin-top: 8px;
+}
+.hx-pp .hx-sub {
+  margin-top: 16px;
+}
+.hx-pp .hx-cta {
+  margin-top: 32px;
+}
+.hx-pp .hx-nav-r {
+  gap: 8px;
+}
+.hx-pp .hx-demos {
+  margin-top: 16px;
+  gap: 8px;
+}
+.hx-pp .hx-carte h3 {
+  margin-top: 16px;
+}
+.hx-pp .hx-carte .hx-ph {
+  margin-top: 32px;
+}
+.hx-pp .hx-carte:hover .hx-ph {
+  transform: translateY(-4px);
+}
+.hx-pp .hx-tuile {
+  min-height: 128px;
+  gap: 16px;
+}
+
 }
 
 /* ============================================================================================

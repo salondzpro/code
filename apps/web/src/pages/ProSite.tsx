@@ -30,10 +30,10 @@ import { t } from '@/i18n';
 
 /** Quatre écrans de l'espace pro, quatre gestes du quotidien. */
 const ECRANS: { icone: LucideIcon; titre: string; texte: string; ecran: string }[] = [
-  { icone: CalendarDays, titre: 'Agenda d’équipe', texte: 'Chaque membre dans sa colonne, chaque statut dans sa couleur.', ecran: 'pro-agenda' },
-  { icone: Inbox, titre: 'Demandes', texte: 'Accepter ou refuser d’un geste.', ecran: 'pro-demandes' },
-  { icone: Send, titre: 'Rappels', texte: 'WhatsApp, SMS ou appel, le message déjà écrit.', ecran: 'pro-rappels' },
-  { icone: LineChart, titre: 'Ma page', texte: 'D’où viennent vos clientes, et ce que Salon DZ vous rapporte.', ecran: 'pro-mapage' },
+  { icone: CalendarDays, titre: 'Agenda d’équipe', texte: 'Chaque membre dans sa colonne, chaque statut dans sa couleur', ecran: 'pro-agenda' },
+  { icone: Inbox, titre: 'Demandes', texte: 'Accepter ou refuser d’un geste', ecran: 'pro-demandes' },
+  { icone: Send, titre: 'Rappels', texte: 'WhatsApp, SMS ou appel, le message déjà écrit', ecran: 'pro-rappels' },
+  { icone: LineChart, titre: 'Ma page', texte: 'D’où viennent vos clientes, et ce que Salon DZ vous rapporte', ecran: 'pro-mapage' },
 ];
 
 /** Le reste de l'outil, en tuiles : un écran existe derrière chacune. */
@@ -69,12 +69,12 @@ export function ProSite() {
   const creer = session ? '/pro' : '/pro/acces/creer';
 
   return (
-    <div className="hx">
+    <div className="hx hx-pp">
       <nav className="hx-nav" aria-label={t('Navigation')}>
         <div className="hx-nav-i">
           <Link to="/professionnels" aria-label="Salon DZ Pro" className="flex items-center gap-2">
             <Wordmark size={1.357} />
-            <span className="hx-pro">PRO</span>
+            <span className="hx-pro">Pro</span>
           </Link>
           <div className="hx-nav-l">
             <a href="#outil">{t('L’outil')}</a>
@@ -92,12 +92,12 @@ export function ProSite() {
 
       {/* ------------------------------------------------------------------ Ouverture */}
       <header className="hx-hero">
-        <p className="hx-in hx-k">{t('Salon DZ pour les professionnels de la beauté.')}</p>
+        <p className="hx-in hx-k">{t('Salon DZ pour les professionnels de la beauté')}</p>
         <h1 className="hx-in hx-h1 pro" style={{ ['--d' as string]: '120ms' }}>
-          {t('Votre salon se remplit')} <span className="hx-h1-b">{t('pendant que vous coiffez.')}</span>
+          {t('Votre salon se remplit')} <span className="hx-h1-b">{t('pendant que vous coiffez')}</span>
         </h1>
         <p className="hx-in hx-sub" style={{ ['--d' as string]: '240ms' }}>
-          {t('Votre agenda, votre page de réservation et vos clientes, au même endroit.')}
+          {t('Votre agenda, votre page de réservation et vos clientes, au même endroit')}
         </p>
         <div className="hx-in hx-cta" style={{ ['--d' as string]: '360ms' }}>
           <Link to={creer} className="hx-btn">
@@ -125,11 +125,6 @@ export function ProSite() {
         )}
 
         <div ref={scene} className="hx-stage" aria-hidden>
-          <span className="hx-aura">
-            <i />
-            <i />
-            <i />
-          </span>
           <div className="hx-slot g">
             <Phone src="pro-agenda" lazy={false} />
           </div>
@@ -157,14 +152,14 @@ export function ProSite() {
               {t('L’outil')}
             </p>
             <h2 data-reveal style={{ ['--d' as string]: '80ms' }} className="hx-h2">
-              {t('Tout votre salon, dans votre poche.')}
+              {t('Tout votre salon, dans votre poche')}
             </h2>
           </div>
           <div className="hx-bento quatre">
             {ECRANS.map((c, i) => (
               <article key={c.titre} data-reveal style={{ ['--d' as string]: `${(i % 2) * 90}ms` }} className="hx-carte">
                 <span className="hx-ico">
-                  <I icon={c.icone} size={20} strokeWidth={1.8} />
+                  <I icon={c.icone} size={20} strokeWidth={1.5} />
                 </span>
                 <h3>{t(c.titre)}</h3>
                 <p>{t(c.texte)}</p>
@@ -183,7 +178,7 @@ export function ProSite() {
               {t('Et aussi')}
             </p>
             <h2 data-reveal style={{ ['--d' as string]: '80ms' }} className="hx-h2">
-              {t('Votre lien sur Instagram, vos clientes sur Salon DZ.')}
+              {t('Votre lien sur Instagram, vos clientes sur Salon DZ')}
             </h2>
           </div>
           <div className="hx-tuiles">
@@ -197,7 +192,7 @@ export function ProSite() {
                   </span>
                 ) : (
                   <span className="hx-ico n">
-                    <I icon={c.icone} size={20} strokeWidth={1.8} />
+                    <I icon={c.icone} size={20} strokeWidth={1.5} />
                   </span>
                 )}
                 <span className="hx-tuile-t">{t(c.titre)}</span>
@@ -231,7 +226,7 @@ export function ProSite() {
       <section className="hx-sec fin">
         <div className="hx-col">
           <h2 data-reveal className="hx-h1 petit">
-            {t('Ouvrez votre espace en quelques minutes.')}
+            {t('Ouvrez votre espace en quelques minutes')}
           </h2>
           <div data-reveal className="hx-cta centre" style={{ ['--d' as string]: '100ms' }}>
             <Link to={creer} className="hx-btn">
@@ -248,7 +243,7 @@ export function ProSite() {
       <footer className="hx-pied">
         <span className="flex items-center gap-2">
           <Wordmark size={1.286} />
-          <span className="hx-pro">PRO</span>
+          <span className="hx-pro">Pro</span>
         </span>
         <nav>
           <Link to="/">{t('Pour les clients')}</Link>
