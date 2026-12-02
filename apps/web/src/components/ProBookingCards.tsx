@@ -10,7 +10,7 @@
  *
  * Styles : préfixes `phr` et `phd` dans `styles/index.css`.
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { CalendarClock, Check, Eye, MoreHorizontal, X } from 'lucide-react';
 import { useProBookingMutations } from '@salondz/api-client';
@@ -22,16 +22,26 @@ import { ErrorMessage } from './ErrorMessage';
 import type { RefusedRequest } from './RefuseRequestSheet';
 import { t } from '@/i18n';
 
+/** Distance au-delà de laquelle un glissement déclenche l'action (part de la largeur, bornée). */
+const swipeSeuil = (w: number) => Math.min(120, Math.max(80, w * 0.3));
+const ASTUCE_KEY = 'salondz:demandes:glisser-vu';
+
 export function RequestCard({
   b,
   today,
   showStaff = true,
+  showDeposit = true,
+  hint = false,
   onOpen,
   onRefuse,
 }: {
   b: BookingWithStaff;
   today: string;
   showStaff?: boolean;
+  /** Pastille de versement sur la ligne (inutile quand la section la dit déjà). */
+  showDeposit?: boolean;
+  /** Première ligne de la liste : montre une fois le geste (petit aller-retour). */
+  hint?: boolean;
   onOpen: (id: string) => void;
   onRefuse: (r: RefusedRequest) => void;
 }) {
@@ -39,52 +49,216 @@ export function RequestCard({
   const { setStatus } = useProBookingMutations();
   const [more, setMore] = useState(false);
   const day = toLocalDateKey(new Date(b.startsAt));
+  // Un versement à voir : le geste « oui » ouvre la fenêtre au lieu de confirmer à l'aveugle.
+  const ouvreFenetre = !!b.depositStatus && b.depositStatus !== 'accepted';
+  const okLabel = b.depositStatus === 'submitted' ? t('Vérifier') : ouvreFenetre ? t('Voir') : t('Confirmer');
+
+  // ---- Glisser la ligne : à droite = confirmer (vert), à gauche = refuser (argile).
+  const [dx, setDx] = useState(0);
+  const [glide, setGlide] = useState(false);
+  const [done, setDone] = useState(false);
+  const drag = useRef<{ id: number; x: number; y: number; on: boolean } | null>(null);
+  const width = useRef(320);
+  const armedRef = useRef(false);
+  const blockClick = useRef(false);
+  const busy = setStatus.isPending || done;
+
+  const retour = () => {
+    setGlide(true);
+    setDx(0);
+  };
+  const confirmer = () => {
+    if (ouvreFenetre) {
+      retour();
+      onOpen(b.id);
+      return;
+    }
+    setGlide(true);
+    setDx(width.current);
+    setDone(true);
+    setStatus.mutate(
+      { id: b.id, status: 'confirmed' },
+      {
+        onError: () => {
+          setDone(false);
+          retour();
+        },
+      },
+    );
+  };
+  const refuser = () => {
+    setGlide(true);
+    setDx(-width.current);
+    window.setTimeout(() => {
+      onRefuse({ id: b.id, clientName: b.clientName });
+      retour();
+    }, 220);
+  };
+
+  const onDown = (e: ReactPointerEvent<HTMLElement>) => {
+    if (busy || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false };
+    width.current = e.currentTarget.offsetWidth || 320;
+    armedRef.current = false;
+  };
+  const onMove = (e: ReactPointerEvent<HTMLElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const mx = e.clientX - d.x;
+    if (!d.on) {
+      const my = e.clientY - d.y;
+      // Le doigt part vers le haut ou le bas : c'est un défilement, la page le garde.
+      if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) {
+        drag.current = null;
+        return;
+      }
+      if (Math.abs(mx) < 10) return;
+      d.on = true;
+      d.x = e.clientX - Math.sign(mx) * 10; // pas de saut au démarrage
+      setGlide(false);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        /* rien */
+      }
+    }
+    const delta = e.clientX - d.x;
+    const seuil = swipeSeuil(width.current);
+    // Au-delà du seuil, la ligne résiste un peu (élastique).
+    const v = Math.abs(delta) > seuil ? Math.sign(delta) * (seuil + (Math.abs(delta) - seuil) * 0.45) : delta;
+    const armed = Math.abs(delta) >= seuil;
+    if (armed !== armedRef.current) {
+      armedRef.current = armed;
+      if (armed) navigator.vibrate?.(8);
+    }
+    setDx(v);
+  };
+  const onUp = (e: ReactPointerEvent<HTMLElement>) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || !d.on) return;
+    blockClick.current = true;
+    window.setTimeout(() => (blockClick.current = false), 80);
+    const delta = e.clientX - d.x;
+    if (delta >= swipeSeuil(width.current)) confirmer();
+    else if (delta <= -swipeSeuil(width.current)) refuser();
+    else retour();
+  };
+  const onCancel = () => {
+    if (drag.current?.on) retour();
+    drag.current = null;
+  };
+
+  // Le geste se montre UNE fois sur l'appareil : la première ligne s'entrouvre puis revient.
+  useEffect(() => {
+    if (!hint) return;
+    try {
+      if (localStorage.getItem(ASTUCE_KEY)) return;
+      localStorage.setItem(ASTUCE_KEY, '1');
+    } catch {
+      return;
+    }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const a = window.setTimeout(() => {
+      setGlide(true);
+      setDx(-72);
+    }, 700);
+    const z = window.setTimeout(() => {
+      setGlide(true);
+      setDx(0);
+    }, 1500);
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(z);
+    };
+  }, [hint]);
+
+  const seuil = swipeSeuil(width.current);
+  const armed = Math.abs(dx) >= seuil - 1;
+  const cote = dx > 0 ? ' ok' : dx < 0 ? ' no' : '';
+
   return (
     <>
-      {/* Même ligne que Rappels (11 nov. 2026) : QUAND, QUI, puis les deux gestes du quotidien en
-          ronds — confirmer, refuser — et le reste derrière « … ». */}
-      <article className="rp-r rq-r">
-        <button type="button" className="rq-main" onClick={() => onOpen(b.id)}>
-          <b className="rp-t" dir="ltr">
-            {formatTimeDZ(b.startsAt)}
-            <small>{relativeDayLabelDZ(day, today)}</small>
-          </b>
-          <span className="min-w-0 flex-1">
-            <span className="rp-n">{b.clientName}</span>
-            <span className="rp-s">
-              {b.serviceName}
-              {showStaff && b.staff?.displayName ? ` · ${b.staff.displayName}` : ''} ·{' '}
-              <span dir="ltr">{formatDA(b.priceDa)}</span>
-            </span>
-            <DepositChip booking={b} />
+      {/* Même ligne que Rappels (11 nov. 2026) : QUAND, QUI, puis ✓ ✕ « … ». La ligne se GLISSE
+          aussi (2 déc. 2026, demande du propriétaire) : vers la droite pour confirmer, vers la
+          gauche pour refuser — le fond vert ou argile se dévoile sous le doigt. Sens physique,
+          le même en arabe. */}
+      <div className={`rq-sw${cote}${armed ? ' armed' : ''}${done ? ' done' : ''}`}>
+        <span className="rq-sw-bg" aria-hidden dir="ltr">
+          <span className="rq-sw-l">
+            <I icon={ouvreFenetre && !done ? Eye : Check} size={22} strokeWidth={2.4} />
+            <span>{done ? t('Confirmé') : okLabel}</span>
           </span>
-        </button>
-        <span className="rp-a">
-          <button
-            type="button"
-            className="rp-i yes"
-            aria-label={t('Confirmer')}
-            title={t('Confirmer')}
-            disabled={setStatus.isPending}
-            aria-busy={setStatus.isPending || undefined}
-            onClick={() => (b.depositStatus ? onOpen(b.id) : setStatus.mutate({ id: b.id, status: 'confirmed' }))}
-          >
-            {setStatus.isPending ? <span className="btn-spin" aria-hidden /> : <I icon={Check} size={19} strokeWidth={2.4} />}
-          </button>
-          <button
-            type="button"
-            className="rp-i no"
-            aria-label={t('Refuser')}
-            title={t('Refuser')}
-            onClick={() => onRefuse({ id: b.id, clientName: b.clientName })}
-          >
-            <I icon={X} size={19} strokeWidth={2.4} />
-          </button>
-          <button type="button" className="rp-i" aria-label={t('Autres actions')} title={t('Autres actions')} onClick={() => setMore(true)}>
-            <I icon={MoreHorizontal} size={19} />
-          </button>
+          <span className="rq-sw-r">
+            <span>{t('Refuser')}</span>
+            <I icon={X} size={22} strokeWidth={2.4} />
+          </span>
         </span>
-      </article>
+        <article
+          className="rp-r rq-r"
+          style={{
+            transform: dx ? `translate3d(${dx}px,0,0)` : undefined,
+            transition: glide ? 'transform 240ms cubic-bezier(.2,.8,.2,1)' : 'none',
+          }}
+          onTransitionEnd={() => setGlide(false)}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onCancel}
+          onClickCapture={(e) => {
+            if (blockClick.current) {
+              e.stopPropagation();
+              e.preventDefault();
+            }
+          }}
+        >
+          <button type="button" className="rq-main" onClick={() => onOpen(b.id)}>
+            <b className="rp-t" dir="ltr">
+              {formatTimeDZ(b.startsAt)}
+              <small>{relativeDayLabelDZ(day, today)}</small>
+            </b>
+            <span className="min-w-0 flex-1">
+              <span className="rp-n">{b.clientName}</span>
+              <span className="rp-s">
+                {b.serviceName}
+                {showStaff && b.staff?.displayName ? ` · ${b.staff.displayName}` : ''} ·{' '}
+                <span dir="ltr">{formatDA(b.priceDa)}</span>
+              </span>
+              {showDeposit && <DepositChip booking={b} />}
+            </span>
+          </button>
+          <span className="rp-a">
+            <button
+              type="button"
+              className="rp-i yes"
+              aria-label={okLabel}
+              title={okLabel}
+              disabled={busy}
+              aria-busy={setStatus.isPending || undefined}
+              onClick={() => (ouvreFenetre ? onOpen(b.id) : setStatus.mutate({ id: b.id, status: 'confirmed' }))}
+            >
+              {setStatus.isPending ? (
+                <span className="btn-spin" aria-hidden />
+              ) : (
+                <I icon={ouvreFenetre ? Eye : Check} size={19} strokeWidth={2.4} />
+              )}
+            </button>
+            <button
+              type="button"
+              className="rp-i no"
+              aria-label={t('Refuser')}
+              title={t('Refuser')}
+              disabled={busy}
+              onClick={() => onRefuse({ id: b.id, clientName: b.clientName })}
+            >
+              <I icon={X} size={19} strokeWidth={2.4} />
+            </button>
+            <button type="button" className="rp-i" aria-label={t('Autres actions')} title={t('Autres actions')} onClick={() => setMore(true)}>
+              <I icon={MoreHorizontal} size={19} />
+            </button>
+          </span>
+        </article>
+      </div>
       <ErrorMessage error={setStatus.error} />
       {more && (
         <>

@@ -44,6 +44,19 @@ export function Requests() {
   const [chosen, setChosen] = useState<Tab | null>(null);
   const tab: Tab = chosen ?? (items.length ? 'pending' : 'upcoming');
 
+  // Demandes rangées par ce qu'elles attendent.
+  const verifier = items.filter((b) => b.depositStatus === 'submitted');
+  const attente = items.filter((b) => b.depositStatus === 'awaiting' || b.depositStatus === 'rejected');
+  const aConfirmer = items.filter((b) => !verifier.includes(b) && !attente.includes(b));
+  const groupes = (
+    [
+      { key: 'verify', titre: t('Reçu à vérifier'), list: verifier },
+      { key: 'confirm', titre: t('À confirmer'), list: aConfirmer },
+      { key: 'awaiting', titre: t('Versement attendu'), list: attente },
+    ] as const
+  ).filter((g) => g.list.length > 0);
+  const titres = groupes.length > 1 || groupes.some((g) => g.key !== 'confirm');
+
   // À venir = ce qui n'est pas terminé, hors annulés et hors demandes (elles ont leur onglet).
   const now = Date.now();
   const upcoming = (next.data?.items ?? [])
@@ -110,8 +123,30 @@ export function Requests() {
       <div className={`rsv-panel flex flex-col ${tab === 'pending' ? '' : 'hidden'}`}>
         {pending.isPending && <Skeleton className="h-[8rem] w-full !rounded-[var(--radius-card)]" />}
         {pending.isError && <ErrorMessage error={pending.error} retry={() => pending.refetch()} />}
-        {items.map((b) => (
-          <RequestCard key={b.id} b={b} today={today} onOpen={setPeek} onRefuse={setRefusing} />
+        {/* Trois familles, dans l'ordre de ce que le pro doit faire (2 déc. 2026, demande du
+            propriétaire) : un reçu à vérifier, une demande à confirmer, puis ce qui attend encore
+            le versement de la cliente. Les titres n'apparaissent que s'il y a plus d'une famille
+            ou du versement en jeu. */}
+        {groupes.map((g, gi) => (
+          <section key={g.key} className="rq-grp" aria-label={g.titre}>
+            {titres && (
+              <div className="rsv-day">
+                <span className="rsv-day-t">{g.titre}</span>
+                <span className="rsv-day-s">{g.list.length}</span>
+              </div>
+            )}
+            {g.list.map((b, i) => (
+              <RequestCard
+                key={b.id}
+                b={b}
+                today={today}
+                showDeposit={g.key === 'confirm' || b.depositStatus === 'rejected'}
+                hint={gi === 0 && i === 0}
+                onOpen={setPeek}
+                onRefuse={setRefusing}
+              />
+            ))}
+          </section>
         ))}
         {pending.data && !items.length && (
           <EmptyState

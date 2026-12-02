@@ -1215,3 +1215,94 @@ html.amb-f-on .h-app.bg-bg { background-color: transparent; }
   background: #ffffff;
   color: var(--color-text);
 }
+
+/* DEMANDES À GLISSER (2 déc. 2026, demande du propriétaire) : la ligne suit le doigt ; à droite le
+   fond vert « Confirmer » se dévoile, à gauche le fond argile « Refuser ». Passé le seuil, l'icône
+   grossit ; au relâchement la ligne part hors de l'écran. Sens physique, aussi en arabe. */
+html:root .rq-grp {
+  display: flex;
+  flex-direction: column;
+}
+html:root .rq-sw {
+  position: relative;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 14px;
+  isolation: isolate;
+}
+html:root .rq-sw > .rp-r.rq-r {
+  position: relative;
+  z-index: 1;
+  margin: 0 !important;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  will-change: transform;
+}
+html:root .rq-sw-bg {
+  position: absolute;
+  inset: 1px;
+  z-index: 0;
+  display: flex;
+  border-radius: 13px;
+  font: 600 calc(14px * var(--fz, 1)) var(--font-sans);
+  color: #ffffff;
+  pointer-events: none;
+}
+html:root .rq-sw-l,
+html:root .rq-sw-r {
+  flex: 1;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 22px;
+}
+html:root .rq-sw-l {
+  justify-content: flex-start;
+  background: var(--color-ok);
+}
+html:root .rq-sw-r {
+  justify-content: flex-end;
+  background: var(--color-danger);
+}
+html:root .rq-sw.ok .rq-sw-l,
+html:root .rq-sw.no .rq-sw-r {
+  display: flex;
+}
+html:root .rq-sw-l > svg,
+html:root .rq-sw-r > svg {
+  flex: none;
+  transition: transform 160ms ease-out;
+}
+html:root .rq-sw:not(.armed):not(.done) .rq-sw-l,
+html:root .rq-sw:not(.armed) .rq-sw-r {
+  opacity: 0.78;
+}
+html:root .rq-sw.armed .rq-sw-l > svg,
+html:root .rq-sw.armed .rq-sw-r > svg {
+  transform: scale(1.3);
+}
+/* Confirmée par le geste : la bande verte reste le temps que la liste se mette à jour. */
+html:root .rq-sw.done {
+  animation: rq-done 0.5s ease-out 0.25s both;
+}
+@keyframes rq-done {
+  to {
+    opacity: 0.55;
+  }
+}
+/* La pastille de versement ne passe plus sous les ronds. */
+html:root .rq-main .dp-chip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root .rq-sw > .rp-r.rq-r {
+    transition: none !important;
+  }
+  html:root .rq-sw.done {
+    animation: none;
+  }
+}

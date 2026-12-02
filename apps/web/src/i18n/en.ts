@@ -2663,4 +2663,5 @@ export const en: Record<string, string> = {
   "Afficher mon numéro": "Show my number",
   "Publiez votre pub vidéo": "Post your video ad",
   "Le rond « Ma pub » : une vidéo prête qui montre comment réserver chez vous. À poster en story ou en Reel.": "The “My ad” circle: a ready video showing how to book with you. Post it as a story or Reel.",
+  "Reçu à vérifier": "Receipt to check",
 };

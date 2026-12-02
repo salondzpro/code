@@ -2649,4 +2649,5 @@ export const ar: Record<string, string> = {
   "Afficher mon numéro": "عرض رقمي",
   "Publiez votre pub vidéo": "انشر إعلانك بالفيديو",
   "Le rond « Ma pub » : une vidéo prête qui montre comment réserver chez vous. À poster en story ou en Reel.": "دائرة «إعلاني»: فيديو جاهز يشرح كيف يُحجز عندك. انشره في القصة أو Reel.",
+  "Reçu à vérifier": "إيصال للتحقق",
 };
