@@ -3996,7 +3996,7 @@ html:has(.auth-onglets) body {
   initial-value: 0deg;
   inherits: false;
 }
-@layer components {
+@layer components {
   /* Le mot qui tourne : il monte, s'efface, le suivant arrive d'en bas. */
   .pwl-mot {
     display: inline-block;
