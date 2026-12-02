@@ -19,15 +19,15 @@
   --color-surface: #ffffff; /* cartes, listes, fenêtres, champs */
   --color-fill: #ffffff; /* blanc depuis le 25 nov. 2026 (demande du propriétaire, ex-beige #f0eee6) — fond doux : icône dans un rond, bouton secondaire, champ inactif */
   --color-fill-strong: #ffffff; /* bouton secondaire, sélecteur segmenté */
-  --color-line: #e8e6dc; /* bordures */
-  --color-line-strong: #ddd9cc; /* contour des champs, des ronds blancs, lignes des heures */
-  --color-line-soft: #efede6; /* séparateurs de liste */
+  --color-line: #ececef; /* bordures — gris neutre clair (2 déc. 2026 : blanc plus net, ex-beige #e8e6dc) */
+  --color-line-strong: #e0e0e4; /* contour des champs, des ronds blancs, lignes des heures */
+  --color-line-soft: #f3f3f5; /* séparateurs de liste */
 
   /* ---------------------------------------------------------------- Texte */
   --color-text: #2f2c28;
   --color-muted: #6a675f; /* secondaire */
   --color-subtle: #8f8d86; /* tertiaire : même gris que le secondaire (mesuré en production) */
-  --color-disabled: #c9c6bb;
+  --color-disabled: #c8c8cd;
   /* LOGO (26 nov. 2026) : celui de l'icône de l'application — « Salon » blanc ou encre, « DZ » gris, sur noir. */
   --color-logo-bg: #111214;
   --color-logo-dz: #9aa0a6;
@@ -41,7 +41,7 @@
   --color-accent-deep: #1d1d20;
   --color-accent-soft: #ffffff;
   --color-accent-tint: #ffffff;
-  --color-accent-line: #ddd9cc;
+  --color-accent-line: #e0e0e4;
   --color-on-accent: #ffffff;
   --color-primary: #1d1d20;
   --color-primary-contrast: #ffffff;
@@ -59,7 +59,7 @@
   --color-pending-fg: #9a6420;
   --color-info: #6a9bcc; /* confirmé */
   --color-info-bg: #e3ecf5;
-  --color-past: #c9c6bb; /* passé, terminé */
+  --color-past: #c8c8cd; /* passé, terminé */
   /* « Le plus tôt » (réservation la plus rapide, 15 nov. 2026, demande du propriétaire) : orange iOS + éclair. */
   --color-fast: #ff9500;
   --color-success: #4b6e3d;
