@@ -1306,3 +1306,137 @@ html:root .rq-main .dp-chip {
     animation: none;
   }
 }
+
+/* VERSEMENT CÔTÉ CLIENTE, SIMPLIFIÉ (2 déc. 2026, demande du propriétaire) : une carte ENCADRÉE,
+   le montant en grand, deux étapes numérotées, un bouton. */
+html:root .dpx {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 16px 16px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 14px;
+}
+html:root .dpx-hd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+html:root .dpx-hd > span {
+  font-size: calc(14px * var(--fz, 1));
+  color: var(--color-muted);
+}
+html:root .dpx-hd strong {
+  font: 600 calc(34px * var(--fz, 1)) / 1.15 var(--font-sans);
+  letter-spacing: -0.5px;
+  color: var(--color-text);
+}
+html:root .dpx-hd small {
+  font-size: calc(13px * var(--fz, 1));
+  color: var(--color-subtle);
+}
+html:root .dpx-steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+}
+html:root .dpx-steps > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+html:root .dpx-steps > li > div > b {
+  display: block;
+  padding-top: 3px;
+  font: 600 calc(15px * var(--fz, 1)) / 1.35 var(--font-sans);
+  color: var(--color-text);
+}
+html:root .dpx-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface-ink);
+  color: #ffffff;
+  font: 600 calc(13px * var(--fz, 1)) var(--font-sans);
+}
+html:root .dpx-acc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px 12px 12px 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 10px;
+}
+html:root .dpx-acc.sk {
+  height: 58px;
+}
+html:root .dpx-acc b {
+  display: block;
+  font: 600 calc(16px * var(--fz, 1)) var(--font-sans);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+  color: var(--color-text);
+}
+html:root .dpx-acc small,
+html:root .dpx-sub {
+  display: block;
+  font-size: calc(13px * var(--fz, 1));
+  color: var(--color-muted);
+}
+html:root .dpx-sub {
+  margin-top: 6px;
+}
+html:root .dpx-acc .dp-copy {
+  flex: none;
+}
+html:root .dpx-wait {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+html:root .dpx-wait-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-warning);
+}
+html:root .dpx-wait b {
+  display: block;
+  font: 600 calc(16px * var(--fz, 1)) var(--font-sans);
+  color: var(--color-text);
+}
+html:root .dpx-wait small {
+  display: block;
+  font-size: calc(13px * var(--fz, 1));
+  color: var(--color-muted);
+}
+html:root .dpx-link {
+  align-self: center;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  font: 500 calc(14px * var(--fz, 1)) var(--font-sans);
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

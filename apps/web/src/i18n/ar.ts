@@ -2650,4 +2650,11 @@ export const ar: Record<string, string> = {
   "Publiez votre pub vidéo": "انشر إعلانك بالفيديو",
   "Le rond « Ma pub » : une vidéo prête qui montre comment réserver chez vous. À poster en story ou en Reel.": "دائرة «إعلاني»: فيديو جاهز يشرح كيف يُحجز عندك. انشره في القصة أو Reel.",
   "Reçu à vérifier": "إيصال للتحقق",
+  "Reçu envoyé": "تم إرسال الإيصال",
+  "Le salon vérifie et confirme votre rendez-vous.": "الصالون يتحقق ويؤكد موعدك.",
+  "Changer le reçu": "تغيير الإيصال",
+  "Pour confirmer, versez": "للتأكيد، يرجى دفع",
+  "Versez sur ce CCP": "يرجى الدفع على حساب CCP هذا",
+  "Envoyez la capture du reçu": "يرجى إرسال صورة الإيصال",
+  "Envoyer le reçu": "إرسال الإيصال",
 };

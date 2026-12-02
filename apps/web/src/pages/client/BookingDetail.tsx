@@ -25,7 +25,7 @@ import {
   formatDZPhone,
   formatTimeDZ,
   CLIENT_CANCEL_REASONS_FR,
-  reasonOptions,
+  reasonOptions,
 } from '@salondz/constants';
 import { formatDuration } from '@/lib/format';
 import {
@@ -148,6 +148,9 @@ export function BookingDetail() {
     );
   }
 
+  // Un versement attend la cliente : c'est LA chose à faire, seul bouton noir de l'écran.
+  const depositAFaire = b.status === 'pending' && !!b.depositAmount && !!b.depositStatus && b.depositStatus !== 'accepted';
+
   return (
     <Screen className="h-app" gap={12}>
       <TopBar backTo="/rendez-vous" title={t('Rendez-vous')} />
@@ -164,7 +167,8 @@ export function BookingDetail() {
             : [{ id: b.id, name: b.serviceName, minutes: b.durationMinutes, priceDa: b.priceDa }]
         }
         priceDa={b.priceDa}
-        payNote={depositPayNote(b)}
+        // Le pied ne parle du versement qu'une fois VALIDÉ : à faire, la carte du versement le dit ; demande close, rien.
+        payNote={b.depositStatus === 'accepted' ? depositPayNote(b) : null}
         muted={!active}
         extra={
           <>
@@ -195,7 +199,7 @@ export function BookingDetail() {
       {(() => {
         const visibles = [
           active && (
-            <a key="it" href={directionsUrl(b)} target={cibleCarte(directionsUrl(b))} rel="noreferrer" className="btn sm flex-1">
+            <a key="it" href={directionsUrl(b)} target={cibleCarte(directionsUrl(b))} rel="noreferrer" className={`btn sm flex-1${depositAFaire ? " g" : ""}`}>
               <I icon={ICONE.itineraire} size={18} /> {t('Itinéraire')}
             </a>
           ),

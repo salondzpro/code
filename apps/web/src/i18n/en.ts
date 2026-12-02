@@ -2664,4 +2664,11 @@ export const en: Record<string, string> = {
   "Publiez votre pub vidéo": "Post your video ad",
   "Le rond « Ma pub » : une vidéo prête qui montre comment réserver chez vous. À poster en story ou en Reel.": "The “My ad” circle: a ready video showing how to book with you. Post it as a story or Reel.",
   "Reçu à vérifier": "Receipt to check",
+  "Reçu envoyé": "Receipt sent",
+  "Le salon vérifie et confirme votre rendez-vous.": "The salon checks it and confirms your appointment.",
+  "Changer le reçu": "Change the receipt",
+  "Pour confirmer, versez": "To confirm, pay",
+  "Versez sur ce CCP": "Pay to this CCP account",
+  "Envoyez la capture du reçu": "Send a screenshot of the receipt",
+  "Envoyer le reçu": "Send the receipt",
 };

@@ -10,14 +10,14 @@
  * Le compte n'est jamais affiché une fois le justificatif envoyé : l'API ne le rend plus.
  */
 import { useRef, useState } from 'react';
-import { AlertCircle, BadgeCheck, Check, Clock3, Copy, Landmark } from 'lucide-react';
+import { AlertCircle, BadgeCheck, Check, Clock3, Copy } from 'lucide-react';
 import { useApi, useBookingDeposit } from '@salondz/api-client';
 import { formatDA } from '@salondz/constants';
 import type { BookingWithSalon } from '@salondz/types';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, I } from '@/components/ui';
 import { ICONE } from '@/lib/actionIcons';
-import { METHOD_LABEL, ProofError, formatDeadline, formatWhen, sendDepositProof } from '@/lib/deposit';
+import { ProofError, formatDeadline, formatWhen, sendDepositProof } from '@/lib/deposit';
 import { t } from '@/i18n';
 
 function CopyChip({ value, label }: { value: string; label: string }) {
@@ -70,8 +70,6 @@ export function DepositCard({ booking: b }: { booking: BookingWithSalon }) {
   const input = useRef<HTMLInputElement>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Étape affichée : 0 verser, 1 joindre le reçu (un refus du salon ramène directement au reçu).
-  const [step, setStep] = useState<0 | 1>(status === 'rejected' ? 1 : 0);
   if (!b.depositAmount || !status) return null;
   const amount = formatDA(b.depositAmount);
 
@@ -118,46 +116,33 @@ export function DepositCard({ booking: b }: { booking: BookingWithSalon }) {
 
   const d = info.data;
   const deadline = d?.deadline ? formatDeadline(d.deadline) : null;
-
-  // PARCOURS ÉTAPE PAR ÉTAPE (15 nov. 2026, demande du propriétaire) : Verser → Reçu → Confirmé, une
-  // étape à la fois, barre de progression en tête, très peu de texte — comme l'inscription pro.
-  const current = status === 'submitted' ? 2 : step;
   const acc = d?.account ?? null;
-  const bar = (
-    <ol className="dps-bar" aria-label={t('Étapes du versement')}>
-      {[t('Verser'), t('Reçu'), t('Confirmé')].map((label, i) => (
-        <li key={label} className={i < current ? 'done' : i === current ? 'now' : ''} aria-current={i === current ? 'step' : undefined}>
-          <span className="dps-dot">{i < current ? <I icon={Check} size={12} strokeWidth={3} /> : i + 1}</span>
-          {label}
-        </li>
-      ))}
-    </ol>
-  );
 
+  // SIMPLIFIÉ (2 déc. 2026, demande du propriétaire : « trop d'information, pas bien encadré ») :
+  // UNE carte encadrée qui dit quoi faire, en deux étapes numérotées, et UN bouton.
+  // Plus de barre de progression ni d'étape intermédiaire « J'ai versé ».
   if (status === 'submitted')
     return (
-      <section className="dp dps">
-        {bar}
-        <div className="dps-wait">
-          <span className="dps-wait-ic" aria-hidden>
+      <section className="dpx">
+        <div className="dpx-wait">
+          <span className="dpx-wait-ic" aria-hidden>
             <I icon={Clock3} size={22} />
           </span>
           <span className="min-w-0 flex-1">
-            <b>{t('Reçu en vérification')}</b>
-            <small>{t('Le salon confirme dès réception.')}</small>
+            <b>{t('Reçu envoyé')}</b>
+            <small>{t('Le salon vérifie et confirme votre rendez-vous.')}</small>
           </span>
         </div>
         {fileInput}
-        <Button variant="g" sm icon={ICONE.joindreJustificatif} loading={sending} onClick={() => input.current?.click()}>
-          {t('Remplacer le reçu')}
-        </Button>
+        <button type="button" className="dpx-link" disabled={sending} onClick={() => input.current?.click()}>
+          {sending ? t('Envoi…') : t('Changer le reçu')}
+        </button>
         {error && <p className="dp-err" role="alert">{error}</p>}
       </section>
     );
 
   return (
-    <section className="dp dps">
-      {bar}
+    <section className="dpx">
       {status === 'rejected' && (
         <div className="dp-bad" role="alert">
           <I icon={AlertCircle} size={18} />
@@ -167,50 +152,42 @@ export function DepositCard({ booking: b }: { booking: BookingWithSalon }) {
           </span>
         </div>
       )}
-
-      {current === 0 ? (
-        <>
-          <div className="dps-amt">
-            <strong dir="ltr">{amount}</strong>
-            {deadline && <small>{t('avant {quand}', { quand: deadline })}</small>}
-          </div>
-          {info.isPending ? (
-            <div className="dp-acc sk" aria-hidden />
-          ) : acc?.account ? (
-            <div className="dp-acc">
-              <div className="dp-acc-li">
-                <span className="dp-acc-who">
-                  <small>{t(METHOD_LABEL[acc.method])}</small>
+      <div className="dpx-hd">
+        <span>{t('Pour confirmer, versez')}</span>
+        <strong dir="ltr">{amount}</strong>
+        {deadline && <small>{t('avant {quand}', { quand: deadline })}</small>}
+      </div>
+      <ol className="dpx-steps">
+        <li>
+          <span className="dpx-n" aria-hidden>1</span>
+          <div className="min-w-0 flex-1">
+            <b>{t('Versez sur ce CCP')}</b>
+            {info.isPending ? (
+              <div className="dpx-acc sk" aria-hidden />
+            ) : acc?.account ? (
+              <div className="dpx-acc">
+                <span className="min-w-0">
                   <b className="mono" dir="ltr">{acc.account}</b>
-                  <span dir="auto">{acc.holder || b.salon.name}</span>
+                  <small dir="auto">{acc.holder || b.salon.name}</small>
                 </span>
                 <CopyChip value={acc.account.replace(/\s/g, '')} label={t('Copier le numéro CCP')} />
               </div>
-            </div>
-          ) : (
-            <p className="dp-sub">{t('Le salon n’a pas encore indiqué son compte.')}</p>
-          )}
-          <Button icon={ICONE.continuer} onClick={() => setStep(1)}>
-            {t('J’ai versé {montant}', { montant: amount })}
-          </Button>
-        </>
-      ) : (
-        <>
-          {fileInput}
-          <button type="button" className="dps-drop" onClick={() => input.current?.click()} disabled={sending}>
-            <span className="dps-drop-ic" aria-hidden>
-              <I icon={ICONE.joindreJustificatif} size={24} />
-            </span>
-            <b>{sending ? t('Envoi…') : t('Joindre la capture du reçu')}</b>
-            <small>{t('Image ou PDF')}</small>
-          </button>
-          {status !== 'rejected' && (
-            <button type="button" className="dps-back" onClick={() => setStep(0)}>
-              {t('Revoir le compte')}
-            </button>
-          )}
-        </>
-      )}
+            ) : (
+              <small className="dpx-sub">{t('Le salon n’a pas encore indiqué son compte.')}</small>
+            )}
+          </div>
+        </li>
+        <li>
+          <span className="dpx-n" aria-hidden>2</span>
+          <div className="min-w-0 flex-1">
+            <b>{t('Envoyez la capture du reçu')}</b>
+          </div>
+        </li>
+      </ol>
+      {fileInput}
+      <Button icon={ICONE.joindreJustificatif} loading={sending} onClick={() => input.current?.click()}>
+        {t('Envoyer le reçu')}
+      </Button>
       {error && <p className="dp-err" role="alert">{error}</p>}
     </section>
   );
