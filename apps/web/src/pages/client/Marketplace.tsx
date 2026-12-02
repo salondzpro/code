@@ -15,7 +15,8 @@ import { LocationGate } from '@/components/LocationGate';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { RECHERCHE_VUE } from './SearchLanding';
-import { Search } from 'lucide-react';
+import { Pencil, Search } from 'lucide-react';
+import { SearchFlow } from '@/components/SearchFlow';
 import { pagesItems, useMe, useSalonSearchInfinite, useUnreadNotifications } from '@salondz/api-client';
 import { formatLocale } from '@salondz/constants';
 import { useAuth } from '@/lib/auth';
@@ -96,6 +97,9 @@ export function Marketplace() {
     setParams(next, { replace: true });
   };
 
+  const [flow, setFlow] = useState(false);
+  const quoi = q || (category ? categoryLabel(category) : t('Tous les salons'));
+  const lieu = prefs.label === 'Ma position' ? t('Autour de moi') : prefs.label;
   const swapMarket = () => setMarket(market === 'men' ? 'women' : 'men');
 
   const all = pagesItems(query.data);
@@ -133,43 +137,52 @@ export function Marketplace() {
     <Screen bottom={NAV_PAD} gap={12} width="page" className="h12 cl-home">
       <LocationGate />
       <AmbianceFemmes actif={ready && market === 'women'} />
-      <header className={`h12-top${fond ? ' photo' : ''}`} style={fond ? { ['--fond-salon' as string]: `url("${fond}")` } : undefined}>
-        <div className="h12-hd">
-          <div className="min-w-0 flex-1">
-            <span className="h12-date">{dateLine}</span>
-            <span className="h12-hi">
-              {t('Bonjour')} {firstName}
-            </span>
-          </div>
-        </div>
-      </header>
-      <SearchField
-        market={market}
-        q={q}
-        place={prefs.label}
-        radiusKm={prefs.radiusKm}
-        wilaya={prefs.wilaya}
-        category={category}
-        onQuery={setQuery}
-      />
-      <SearchTools
-        market={market}
-        category={category}
-        onCategory={setCategory}
-        view="list"
-        onView={() => navigate(`/carte${category ? `?category=${category}` : ''}`)}
-      />
-
-      {/* Titre du marché affiché, au-dessus des résultats qu'il commande — comme « Ma page » sur
-          l'accueil pro : le titre de section, et le changement en lien souligné. */}
-      {/* « Pour Femmes » en ROSE (`--color-women`), « Pour Hommes » en encre ; le lien prend la couleur
-          du marché vers lequel il mène (15 nov. 2026) : on comprend qu'on bascule de l'un à l'autre. */}
-      <h2 className={`h12-h mt-1 mk-${market}`}>
-        <b className="mk-t">{t(MARKET_LABELS_FR[market])}</b>
+      {/* FAÇON PLANITY (2 déc. 2026, « 100 % ces interfaces ») : bandeau gris, la recherche résumée en
+          une carte (quoi · où, quand) avec le crayon qui rouvre « Rechercher », puis les trois boutons. */}
+      <div className="mk-top">
+        <button type="button" className="mk-sum" onClick={() => setFlow(true)} aria-label={t('Modifier la recherche')}>
+          <I icon={Search} size={22} className="mk-sum-ic" />
+          <span className="min-w-0 flex-1">
+            <b className="block truncate">
+              {quoi}
+              <span className="mk-dot" aria-hidden> · </span>
+              {lieu}
+            </b>
+            <small className="block truncate">{prefs.availableToday ? t('Aujourd’hui') : t('À tout moment')}</small>
+          </span>
+          <I icon={Pencil} size={20} className="mk-sum-ic" />
+        </button>
+        <SearchTools
+          market={market}
+          category={category}
+          onCategory={setCategory}
+          view="list"
+          onView={() => navigate(`/carte${category ? `?category=${category}` : ''}`)}
+        />
+      </div>
+      <div className="mk-head">
+        <h2>{market === 'men' ? t('Sélectionnez un barbier') : t('Sélectionnez un salon')}</h2>
+        <p>{t('Les meilleurs {noms} autour de {lieu} : réservation en ligne', { noms: t(NOUN[market][1]), lieu })}</p>
         <button type="button" onClick={swapMarket} className={market === 'men' ? 'mk-to-women' : 'mk-to-men'}>
           {market === 'men' ? t('Voir Pour Femmes') : t('Voir Pour Hommes')}
         </button>
-      </h2>
+      </div>
+      {flow && (
+        <SearchFlow
+          market={market}
+          initial={{ q: q || undefined, category: category || undefined }}
+          onClose={() => setFlow(false)}
+          onDone={(c) => {
+            setFlow(false);
+            const next = new URLSearchParams(params);
+            if (c.q) next.set('q', c.q);
+            else next.delete('q');
+            if (c.category) next.set('category', c.category);
+            else next.delete('category');
+            setParams(next, { replace: true });
+          }}
+        />
+      )}
 
       {/* Résultats */}
       {query.isPending ? (
@@ -220,7 +233,6 @@ export function Marketplace() {
         </div>
       ) : (
         <>
-          <p className="cl-count">{countLabel}</p>
           {/* `gr` : la liste se range en colonnes dès qu'il y a la place (rien en dessous de 768 px). */}
           <div className="gr flex flex-col gap-3.5">
             {items.map((s) => (
