@@ -268,15 +268,6 @@ export function SearchField({
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
-      <button
-        type="button"
-        className="ib -ms-2.5 !border-0 !bg-transparent"
-        aria-label={t("Fermer")}
-        onClick={close}
-      >
-        <I icon={X} size={24} />
-      </button>
-
       <form
         className={`srch${shadow ? ' sh' : ''}`}
         role="search"
