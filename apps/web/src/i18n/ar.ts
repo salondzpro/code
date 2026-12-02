@@ -2657,4 +2657,7 @@ export const ar: Record<string, string> = {
   "Versez sur ce CCP": "يرجى الدفع على حساب CCP هذا",
   "Envoyez la capture du reçu": "يرجى إرسال صورة الإيصال",
   "Envoyer le reçu": "إرسال الإيصال",
+  "À verser en ligne pour réserver : {montant}": "يُدفع مسبقاً للحجز: {montant}",
+  "Cadeau fidélité": "هدية الوفاء",
+  "Promotion": "تخفيض",
 };

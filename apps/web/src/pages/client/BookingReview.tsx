@@ -9,11 +9,11 @@
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { Ban } from 'lucide-react';
+import { Ban, X } from 'lucide-react';
 import type { BookingWithSalon } from '@salondz/types';
 import { ApiError, useBookingStanding, useCreateBooking, useLoyaltyPrograms, useMe, useMyLoyaltyAt, usePromos, useSalon } from '@salondz/api-client';
-import { loyaltyDiscount, loyaltyReward, promoDiscount } from '@salondz/constants';
-import { PromoCodeField, RewardBox } from '@/components/Loyalty';
+import { loyaltyDiscount, promoDiscount } from '@salondz/constants';
+import { PromoCodeField } from '@/components/Loyalty';
 import { depositFor, formatDA, formatLocale } from '@salondz/constants';
 import { formatDuration } from '@/lib/format';
 import { phoneDZ } from '@salondz/validation';
@@ -62,6 +62,7 @@ export function BookingReview() {
   const [otherDigits, setOtherDigits] = useState(() => (draft.otherPhone ?? '').replace(/^\+213/, ''));
   const [notes, setNotes] = useState(draft.notes ?? '');
   const [noteOpen, setNoteOpen] = useState(!!draft.notes);
+  const [promoOpen, setPromoOpen] = useState(false);
   const [err, setErr] = useState<{ field: FieldName; msg: string } | null>(null);
   /**
    * DÉJÀ UN RENDEZ-VOUS (26 nov. 2026, demande du propriétaire) : le refus du serveur s'affiche en
@@ -147,7 +148,6 @@ export function BookingReview() {
     navigate(`/compte/informations?retour=${encodeURIComponent(`/s/${slug}/reserver/recap`)}`);
   };
 
-  const jour = new Intl.DateTimeFormat(formatLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Algiers' }).format(new Date(draft.startsAt));
   /** « Supprimer » une prestation : la durée change, donc on rechoisit l'heure (ou la prestation). */
   const retirer = (id: string) => {
     const rest = draft.serviceIds.filter((x) => x !== id);
@@ -155,12 +155,19 @@ export function BookingReview() {
     navigate(rest.length ? `/s/${slug}/reserver/quand` : `/s/${slug}`);
   };
 
-  // FAÇON PLANITY (19 nov. 2026, demande du propriétaire) : nom du salon, puis « 1. Prestation
-  // sélectionnée », « 2. Date et heure sélectionnées » (Modifier), « 3. Vos informations », et le
-  // bouton noir « Confirmer le rendez-vous » dans la page.
+  // COMPACT (2 déc. 2026, demande du propriétaire : « trop d'informations, il faut défiler, des
+  // répétitions ») : UNE carte qui dit tout (salon, jour et heure, prestations, réductions, total,
+  // versement), « Pour qui » sur une ligne, code promo et note repliés en liens, et le bouton
+  // « Confirmer » COLLÉ en bas de l'écran — on ne défile plus pour réserver.
+  const promoOff = promoDiscount(chosen.map((x) => ({ serviceId: x!.id, priceDa: x!.priceDa })), promosSalon);
+  const cadeau = !forOther && carte.data?.giftAvailable ? carte.data.program : null;
+  const cadeauOff = cadeau && price >= cadeau.minSpend ? loyaltyDiscount(cadeau, price) : 0;
+  const total = Math.max(0, price - promoOff - cadeauOff);
+  const jourCourt = new Intl.DateTimeFormat(formatLocale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Algiers' }).format(new Date(draft.startsAt));
+
   return (
-    <div className="rd pl-bk h-app">
-      <h1 className="pl-bk-t">{s.name}</h1>
+    <div className="rd pl-bk rcp h-app">
+      <h1 className="pl-bk-t">{t('Confirmer')}</h1>
 
       {cannotBook && (
         <div className="mx-4 flex items-center gap-2.5 rounded-[var(--radius-card)] bg-cancel-bg p-4 text-cancel-fg" role="alert">
@@ -169,72 +176,62 @@ export function BookingReview() {
         </div>
       )}
 
-      <h2 className="pl-h2 pl-bk-h">
-        <span className="pl-num">1.</span> {t('Prestation sélectionnée')}
-      </h2>
-      <div className="pl-card pl-bk-sel">
-        {chosen.map((sv) => (
-          <div key={sv!.id} className="pl-bk-sv">
-            <div className="min-w-0">
-              <span className="pl-bk-svn">{sv!.name}</span>
-              <span className="pl-bk-svm" dir="ltr">
-                {formatDuration(sv!.durationMinutes)}
-                <span className="pl-dot" aria-hidden>•</span>
-                <b>{formatDA(sv!.priceDa)}</b>
+      {/* ---- Le récapitulatif : une carte ---- */}
+      <section className="rcp-card">
+        <div className="rcp-salon">{s.name}</div>
+        <button type="button" className="rcp-when" onClick={() => navigate(`/s/${slug}/reserver/quand`)}>
+          <span className="min-w-0">
+            <b>{jourCourt.replace(/^\w/, (c) => c.toUpperCase())}</b>
+            <span dir="ltr">{time}</span>
+          </span>
+          <span className="pl-link">{t('Modifier')}</span>
+        </button>
+        <ul className="rcp-lines">
+          {chosen.map((sv) => (
+            <li key={sv!.id}>
+              <span className="min-w-0">
+                {sv!.name}
+                <small>{formatDuration(sv!.durationMinutes)}</small>
               </span>
-            </div>
-            <button type="button" className="pl-link" onClick={() => retirer(sv!.id)}>
-              {t('Supprimer')}
-            </button>
-          </div>
-        ))}
-      </div>
-
-      <h2 className="pl-h2 pl-bk-h">
-        <span className="pl-num">2.</span> {t('Date et heure sélectionnées')}
-      </h2>
-      <div className="pl-card pl-bk-sel">
-        <div className="pl-bk-sv">
-          <div className="min-w-0">
-            <span className="pl-bk-svn">{jour}</span>
-            <span className="pl-bk-svm">{t('à {heure}', { heure: time })}</span>
-          </div>
-          <button type="button" className="pl-link" onClick={() => navigate(`/s/${slug}/reserver/quand`)}>
-            {t('Modifier')}
-          </button>
-        </div>
-      </div>
-
-      {/* Promotion en cours sur une prestation choisie : la réduction, déduite par le salon. */}
-      {(() => {
-        const off = promoDiscount(chosen.map((x) => ({ serviceId: x!.id, priceDa: x!.priceDa })), promosSalon);
-        return off > 0 ? (
-          <div className="mx-4">
-            <RewardBox tone="promo" icon={ICONE.promo} title={t('Promotion : −{montant}', { montant: formatDA(off) })} sub={t('À payer au salon : {montant}', { montant: formatDA(price - off) })} />
-          </div>
-        ) : null;
-      })()}
-      {/* Fidélité (18 nov. 2026) : cadeau de la carte. Pour soi seulement. */}
-      {!forOther && carte.data?.giftAvailable && (
-        <div className="mx-4">
-          {price >= carte.data.program.minSpend ? (
-            <RewardBox
-              title={t('Cadeau fidélité : {recompense}', { recompense: loyaltyReward(carte.data.program) })}
-              sub={t('{montant} déduits par le salon', { montant: formatDA(loyaltyDiscount(carte.data.program, price)) })}
-            />
-          ) : (
-            <RewardBox
-              title={t('Cadeau fidélité : {recompense}', { recompense: loyaltyReward(carte.data.program) })}
-              sub={t('Valable dès {montant} : ajoutez une prestation.', { montant: formatDA(carte.data.program.minSpend) })}
-            />
+              <b dir="ltr">{formatDA(sv!.priceDa)}</b>
+              {chosen.length > 1 && (
+                <button type="button" className="rcp-x" aria-label={t('Supprimer')} onClick={() => retirer(sv!.id)}>
+                  <I icon={X} size={16} />
+                </button>
+              )}
+            </li>
+          ))}
+          {promoOff > 0 && (
+            <li className="rcp-off">
+              <span>{t('Promotion')}</span>
+              <b dir="ltr">−{formatDA(promoOff)}</b>
+            </li>
           )}
+          {cadeau && (
+            <li className="rcp-off">
+              <span>
+                {t('Cadeau fidélité')}
+                {cadeauOff === 0 && <small>{t('Valable dès {montant} : ajoutez une prestation.', { montant: formatDA(cadeau.minSpend) })}</small>}
+              </span>
+              {cadeauOff > 0 && <b dir="ltr">−{formatDA(cadeauOff)}</b>}
+            </li>
+          )}
+        </ul>
+        <div className="rcp-total">
+          <span>{t('Total')}</span>
+          <b dir="ltr">{formatDA(total)}</b>
         </div>
-      )}
+        {deposit != null && (
+          <p className="rcp-dep">
+            {price - deposit > 0
+              ? t('Versement de {montant} · reste {reste} sur place', { montant: formatDA(deposit), reste: formatDA(price - deposit) })
+              : t('À verser en ligne pour réserver : {montant}', { montant: formatDA(deposit) })}
+          </p>
+        )}
+      </section>
 
-      <h2 className="pl-h2 pl-bk-h">
-        <span className="pl-num">3.</span> {t('Vos informations')}
-      </h2>
-      <div className="pl-card pl-bk-sel">
+      {/* ---- Pour qui ---- */}
+      <section className="rcp-who">
         <Segmented
           label={t('Pour qui')}
           value={forOther ? 'other' : 'me'}
@@ -247,7 +244,6 @@ export function BookingReview() {
             { value: 'other', label: t('Quelqu’un d’autre') },
           ]}
         />
-
         {forOther ? (
           <div className="flex flex-col gap-3">
             <Field label={t('Nom et prénom')} htmlFor="bk-other" error={msg('otherName')}>
@@ -256,17 +252,13 @@ export function BookingReview() {
             <PhoneField label={t('Téléphone')} digits={otherDigits} onDigits={setOtherDigits} error={msg('otherPhone')} />
           </div>
         ) : compteComplet ? (
-          <div className="pl-bk-sv">
-            <div className="min-w-0">
-              <span className="pl-bk-svn truncate">{profil!.fullName}</span>
-              <span className="pl-bk-svm" dir="ltr" style={{ textAlign: 'start' }}>
-                +213 {groupLocalDigits((profil!.phone ?? '').replace(/^\+213/, ''))}
-              </span>
-            </div>
-            <button type="button" className="pl-link" onClick={modifierCompte}>
-              {t('Modifier')}
-            </button>
-          </div>
+          <button type="button" className="rcp-me" onClick={modifierCompte}>
+            <span className="min-w-0 truncate">
+              {profil!.fullName}
+              <span dir="ltr"> · +213 {groupLocalDigits((profil!.phone ?? '').replace(/^\+213/, ''))}</span>
+            </span>
+            <span className="pl-link">{t('Modifier')}</span>
+          </button>
         ) : (
           <div className="flex flex-col gap-3">
             <Field label={t('Nom et prénom')} htmlFor="bk-name" error={msg('name')}>
@@ -275,22 +267,28 @@ export function BookingReview() {
             <PhoneField label={t('Téléphone')} digits={digits} onDigits={setDigits} error={msg('phone')} />
           </div>
         )}
+      </section>
 
-        {!forOther && promo && <PromoCodeField salonId={s.id} priceDa={price} onCode={setPromoCode} />}
-
-        {noteOpen ? (
+      {/* ---- Le reste, replié ---- */}
+      {!forOther && promo && promoOpen && <div className="mx-4"><PromoCodeField salonId={s.id} priceDa={price} onCode={setPromoCode} /></div>}
+      {noteOpen && (
+        <div className="mx-4">
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} placeholder={t('Note pour le salon')} aria-label={t('Note pour le salon')} />
-        ) : (
-          <button type="button" className="pl-link self-start" onClick={() => setNoteOpen(true)}>
-            {t('Ajouter une note')}
-          </button>
-        )}
-      </div>
-
-      {deposit != null && (
-        <p className="mx-4 text-[1rem] text-muted">
-          {t('Versement de {montant} · reste {reste} sur place', { montant: formatDA(deposit), reste: formatDA(price - deposit) })}
-        </p>
+        </div>
+      )}
+      {((!forOther && promo && !promoOpen) || !noteOpen) && (
+        <div className="rcp-more">
+          {!forOther && promo && !promoOpen && (
+            <button type="button" className="pl-link" onClick={() => setPromoOpen(true)}>
+              {t('Code promo')}
+            </button>
+          )}
+          {!noteOpen && (
+            <button type="button" className="pl-link" onClick={() => setNoteOpen(true)}>
+              {t('Ajouter une note')}
+            </button>
+          )}
+        </div>
       )}
 
       {slotError && (
@@ -320,9 +318,14 @@ export function BookingReview() {
         </div>
       )}
 
-      <div className="pl-bk-go">
+      {/* Collé en bas : toujours à portée de pouce. */}
+      <div className="rcp-go">
         <button type="button" className="pl-btn pl-btn-ink" onClick={() => void confirm()} disabled={create.isPending || cannotBook || standing.isPending}>
-          {create.isPending ? t('Réservation…') : cannotBook ? t('Réservation en ligne impossible') : t('Confirmer le rendez-vous')}
+          {create.isPending
+            ? t('Réservation…')
+            : cannotBook
+              ? t('Réservation en ligne impossible')
+              : t('Confirmer · {heure}', { heure: time })}
         </button>
       </div>
     </div>

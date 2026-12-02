@@ -2671,4 +2671,7 @@ export const en: Record<string, string> = {
   "Versez sur ce CCP": "Pay to this CCP account",
   "Envoyez la capture du reçu": "Send a screenshot of the receipt",
   "Envoyer le reçu": "Send the receipt",
+  "À verser en ligne pour réserver : {montant}": "To pay online to book: {montant}",
+  "Cadeau fidélité": "Loyalty gift",
+  "Promotion": "Promotion",
 };
