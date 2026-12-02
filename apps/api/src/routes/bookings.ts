@@ -443,9 +443,16 @@ async function assertClientCanBook(
    * client ne garde chez un salon que le nombre de rendez-vous à venir que ce salon accepte (1 par
    * défaut, réglable par le pro) — sinon une seule personne remplit la journée d'un professionnel.
    */
+  // Limite par salon : le COMPTE compte toujours ; le NUMÉRO seul ne compte que pour une réservation
+  // EN LIGNE (c'est la fraude visée : plusieurs comptes, un même numéro). Un rendez-vous saisi au
+  // comptoir par le salon avec le numéro de quelqu'un n'est ni le sien ni ouvrable par son compte :
+  // il le bloquait devant un « Voir mon rendez-vous » qui répondait « Introuvable » (1er déc. 2026).
+  const limite = [who.id ? `client_id.eq.${who.id}` : null, who.phone ? `and(client_phone.eq.${who.phone},source.eq.online)` : null]
+    .filter(Boolean)
+    .join(',');
   const [ailleurs, chezLui] = await Promise.all([
     db.from('bookings').select('id', { count: 'exact', head: true }).or(mine).neq('salon_id', salonId).in('status', ACTIVE_STATUSES).lt('starts_at', endIso).gt('ends_at', startIso),
-    db.from('bookings').select('id', { count: 'exact' }).or(mine).eq('salon_id', salonId).in('status', ACTIVE_STATUSES).gte('ends_at', nowIso).order('starts_at').limit(1),
+    db.from('bookings').select('id, client_id, booked_by', { count: 'exact' }).or(limite || mine).eq('salon_id', salonId).in('status', ACTIVE_STATUSES).gte('ends_at', nowIso).order('starts_at').limit(1),
   ]);
   if (ailleurs.error) throw ailleurs.error;
   if (chezLui.error) throw chezLui.error;
@@ -463,12 +470,20 @@ async function assertClientCanBook(
           ? 'Cette personne a déjà un rendez-vous à venir dans ce salon.'
           : 'Vous avez déjà un rendez-vous à venir dans ce salon. Modifiez-le ou annulez-le pour en prendre un autre.'
         : `${forOther ? 'Cette personne a' : 'Vous avez'} déjà ${guard.maxUpcoming} rendez-vous à venir dans ce salon.`,
-      // Pour soi : le prochain rendez-vous chez ce salon, que l'écran propose d'ouvrir (26 nov. 2026).
-      !forOther && chezLui.data?.[0] ? { bookingId: (chezLui.data[0] as { id: string }).id } : undefined,
+      // Pour soi : le prochain rendez-vous chez ce salon, que l'écran propose d'ouvrir (26 nov. 2026)
+      // — seulement s'il est ouvrable par CE compte (concerné ou celui qui l'a pris, comme `GET
+      // /bookings/:id`), sinon la fiche répondrait « Introuvable ».
+      !forOther && who.id && ouvrable(chezLui.data?.[0], who.id) ? { bookingId: (chezLui.data![0] as { id: string }).id } : undefined,
     );
 }
 
 const ACTIVE_STATUSES = ['pending', 'confirmed'];
+
+/** Même règle que `mine`, sur une ligne brute (snake_case) : la fiche s'ouvre-t-elle pour ce compte ? */
+function ouvrable(row: unknown, uid: string): boolean {
+  const r = row as { client_id?: string | null; booked_by?: string | null } | undefined;
+  return !!r && (r.client_id === uid || r.booked_by === uid);
+}
 
 /**
  * Un rendez-vous m'appartient si j'en suis la personne concernée, OU si c'est moi qui l'ai
