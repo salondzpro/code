@@ -15,7 +15,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router';
-import { Bell, CalendarClock, Heart, Home, Menu, User, X } from 'lucide-react';
+import { Bell, CalendarClock, ChevronDown, Heart, Home, Menu, User, X } from 'lucide-react';
 import { CATEGORIES, MARKETS } from '@salondz/constants';
 import { useMe, useUnreadNotifications } from '@salondz/api-client';
 import { useAuth } from '@/lib/auth';
@@ -53,6 +53,7 @@ export function PublicHeader() {
 
   // Deux blocs SÉPARÉS (19 nov. 2026, demande du propriétaire) : « Pour Hommes » et « Pour Femmes »,
   // celui de la personne d'abord ; les prestations femmes en ROSE (`--color-women`).
+  const [deplies, setDeplies] = useState<string[]>([]);
   const blocs = [...MARKETS]
     .sort((a) => (a === market ? -1 : 1))
     .map((m) => ({ m, items: CATEGORIES.filter((c) => c.market === m && !c.legacy) }));
@@ -94,11 +95,39 @@ export function PublicHeader() {
         {blocs.map(({ m, items }) => (
           <div key={m} className={`pl-drw-list${m === 'women' ? ' women' : ''}`}>
             <span className="pl-drw-h">{m === 'women' ? t('Pour Femmes') : t('Pour Hommes')}</span>
-            {items.map((c) => (
+            {/* Deux prestations, puis « Voir plus » qui déplie le reste vers le bas (2 déc. 2026). */}
+            {items.slice(0, 2).map((c) => (
               <Link key={c.id} to={`${MARCHE}?category=${c.id}&market=${m}`} className="pl-drw-li">
                 {t(c.labelFr)}
               </Link>
             ))}
+            {items.length > 2 && (
+              <>
+                <div className={`pl-drw-more${deplies.includes(m) ? ' on' : ''}`} aria-hidden={!deplies.includes(m)}>
+                  <div>
+                    {items.slice(2).map((c) => (
+                      <Link
+                        key={c.id}
+                        to={`${MARCHE}?category=${c.id}&market=${m}`}
+                        className="pl-drw-li"
+                        tabIndex={deplies.includes(m) ? undefined : -1}
+                      >
+                        {t(c.labelFr)}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="pl-drw-voir"
+                  aria-expanded={deplies.includes(m)}
+                  onClick={() => setDeplies((d) => (d.includes(m) ? d.filter((x) => x !== m) : [...d, m]))}
+                >
+                  {deplies.includes(m) ? t('Voir moins') : t('Voir plus')}
+                  <I icon={ChevronDown} size={16} className={deplies.includes(m) ? 'rotate-180' : ''} />
+                </button>
+              </>
+            )}
           </div>
         ))}
 

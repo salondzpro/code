@@ -2682,4 +2682,5 @@ export const ar: Record<string, string> = {
   "Voir tous les salons autour de moi": "عرض كل الصالونات القريبة مني",
   "Où ?": "أين؟",
   "Autorisez votre position pour voir les salons autour de vous.": "اسمح بتحديد موقعك لرؤية الصالونات القريبة منك.",
+  "Voir moins": "عرض أقل",
 };

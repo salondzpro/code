@@ -2696,4 +2696,5 @@ export const en: Record<string, string> = {
   "Voir tous les salons autour de moi": "See all salons near me",
   "Où ?": "Where?",
   "Autorisez votre position pour voir les salons autour de vous.": "Allow your location to see salons around you.",
+  "Voir moins": "See less",
 };

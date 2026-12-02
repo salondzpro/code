@@ -1914,3 +1914,43 @@ html:root .srch2-r {
 html:root .srch2-r + .srch2-r {
   border-top: 1px solid var(--color-line-soft);
 }
+
+/* TIROIR : deux prestations par côté, « Voir plus » déplie le reste vers le bas (2 déc. 2026). */
+html:root .pl-drw-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms ease;
+}
+html:root .pl-drw-more.on {
+  grid-template-rows: 1fr;
+}
+html:root .pl-drw-more > div {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+html:root .pl-drw-voir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 calc(14px * var(--fz, 1)) var(--font-sans);
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+html:root .pl-drw-voir svg {
+  transition: transform 200ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root .pl-drw-more,
+  html:root .pl-drw-voir svg {
+    transition: none;
+  }
+}
