@@ -377,7 +377,7 @@ export function Step4Address({ settings }: { settings?: boolean }) {
           error={errors.pos}
           hint={undefined}
         >
-          <PlacePicker value={pos} onChange={onMap} zone={box} confirmed={confirmed} />
+          <PlacePicker value={pos} onChange={onMap} zone={box} confirmed={confirmed} autoLocate />
           {/* Récapitulatif : ce qui sera enregistré, et la confirmation. */}
           <div className={`adr-sum ${confirmed ? 'ok' : ''}`}>
             <span className="adr-sum-i">

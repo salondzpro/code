@@ -42,6 +42,7 @@ import {
   Search,
   SlidersHorizontal,
   Tag,
+  LocateFixed,
   X,
 } from 'lucide-react';
 import { useSalonSuggest } from '@salondz/api-client';
@@ -206,6 +207,42 @@ export function SearchField({
     );
   };
 
+  // ACCUEIL DE LA PLACE DE MARCHÉ, DEUX CHAMPS (2 déc. 2026, demande du propriétaire, façon Planity) :
+  // « quoi » et « où » l'un sous l'autre dans un même cadre ; toucher l'un ouvre la saisie sur lui.
+  // La carte garde la ligne unique (`shadow`), posée sur les rues.
+  if (!open && !shadow)
+    return (
+      <div className={`srch2 ${className}`}>
+        <button
+          type="button"
+          className="srch2-r"
+          aria-label={t('Que cherchez-vous ?')}
+          onClick={() => {
+            setFocus('q');
+            setOpen(true);
+          }}
+        >
+          <I icon={Search} size={19} className="flex-none text-muted" />
+          <span className={`min-w-0 flex-1 truncate ${q ? 'font-semibold' : 'text-subtle'}`}>{q || t(PLACEHOLDER[market])}</span>
+        </button>
+        <button
+          type="button"
+          className="srch2-r"
+          aria-label={t('Où ?')}
+          onClick={() => {
+            setFocus('place');
+            setOpen(true);
+            prechargerLieux();
+          }}
+        >
+          <I icon={prefs.lat != null && prefs.label === 'Ma position' ? LocateFixed : MapPin} size={19} className="flex-none text-muted" />
+          <span className="min-w-0 flex-1 truncate">
+            {place === 'Ma position' ? t('Ma position') : place}
+            {radiusKm != null && <span className="text-muted">{` · ${radiusKm} ${t('km')}`}</span>}
+          </span>
+        </button>
+      </div>
+    );
   if (!open)
     return (
       <button

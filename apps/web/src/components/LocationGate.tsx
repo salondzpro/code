@@ -1,15 +1,13 @@
 /**
- * PREMIÈRE VISITE DE LA PLACE DE MARCHÉ (20 nov. 2026, demande du propriétaire) : on dit tout de suite
- * que les salons affichés sont ceux d'ALGER par défaut, et on propose la position — un toucher sur
- * « Utiliser ma position » déclenche la question du téléphone. Une seule fois par appareil
- * (`lib/useAutoLocate.ts`) ; « Rester sur Alger » ne redemande plus, le lieu reste modifiable en haut
- * de la recherche.
+ * POSITION REDEMANDÉE À CHAQUE OUVERTURE (2 déc. 2026, demande du propriétaire) : tant que la position
+ * n'est pas autorisée, cette fenêtre la propose à chaque session ; « Plus tard » ne vaut que pour la
+ * session (). Autorisée, elle est mesurée sans fenêtre et remplace le lieu.
  */
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MapPin } from 'lucide-react';
 import { BottomSheet, Button, Dim, I } from './ui';
-import { localiser, positionADemander, resterSurAlger } from '@/lib/useAutoLocate';
+import { localiser, plusTard, positionADemander } from '@/lib/useAutoLocate';
 import { ICONE } from '@/lib/actionIcons';
 import { t } from '@/i18n';
 
@@ -28,7 +26,7 @@ export function LocationGate() {
     window.setTimeout(() => setOuvert(false), 400);
   };
   const refuser = () => {
-    resterSurAlger();
+    plusTard();
     setOuvert(false);
   };
 
@@ -41,12 +39,12 @@ export function LocationGate() {
             <I icon={MapPin} size={30} strokeWidth={1.6} />
           </span>
           <div className="h1 !text-[1.429rem]">{t('Les salons près de vous')}</div>
-          <p className="p">{t('Par défaut, nous affichons les salons d’Alger. Autorisez votre position pour voir ceux autour de vous.')}</p>
+          <p className="p">{t('Autorisez votre position pour voir les salons autour de vous.')}</p>
           <Button icon={ICONE.lieu} className="w-full" loading={enCours} onClick={accepter}>
             {t('Utiliser ma position')}
           </Button>
           <Button variant="g" className="w-full" onClick={refuser}>
-            {t('Rester sur Alger')}
+            {t('Plus tard')}
           </Button>
         </div>
       </BottomSheet>

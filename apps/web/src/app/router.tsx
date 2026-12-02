@@ -30,6 +30,7 @@ import { AccesCreer, AccesVous, AccesEmail, AccesEnvoye, AccesMotDePasse, AccesO
 import { ClientWelcome } from '@/pages/auth/Welcome';
 // Client (design C-H / C-F)
 import { Marketplace } from '@/pages/client/Marketplace';
+import { SearchLanding } from '@/pages/client/SearchLanding';
 import { Localisation } from '@/pages/client/Localisation';
 import { CategoryRedirect } from '@/pages/client/CategoryRedirect';
 import { Salon } from '@/pages/client/Salon';
@@ -154,6 +155,8 @@ const routesClient = PRO_ONLY
               // La place de marché : `/salons` partout, et aussi la racine DANS L'APPLICATION. Sur le
               // site, la racine est la page de présentation (14 nov. 2026) — voir `MARCHE` (`lib/flavor.ts`).
               { path: '/salons', element: <Marketplace /> },
+              // Première page de recherche façon Planity (2 déc. 2026) : un champ, la position actuelle.
+              { path: '/recherche', element: <SearchLanding /> },
               ...(NATIF ? [{ path: '/', element: <Marketplace /> }] : []),
               { path: '/categorie/:category', element: <CategoryRedirect /> },
               { path: '/rendez-vous', element: <Bookings /> },

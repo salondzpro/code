@@ -1768,3 +1768,149 @@ html:root .pl-hour:active {
   border-color: transparent;
   color: #ffffff;
 }
+
+/* PREMIÈRE PAGE DE RECHERCHE FAÇON PLANITY (2 déc. 2026, demande du propriétaire) : grande photo,
+   titre, UN champ, la position actuelle en pastille de verre ; catégories dessous. */
+html:root .sl {
+  display: flex;
+  flex-direction: column;
+}
+html:root .sl-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: min(52vh, 420px);
+  padding: 32px 16px 22px;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.12) 0%, rgb(0 0 0 / 0.6) 100%),
+    var(--sl-fond) center / cover no-repeat;
+  color: #ffffff;
+}
+html:root .sl-hero h1 {
+  margin: 0 0 18px;
+  font: 600 calc(30px * var(--fz, 1)) / 1.15 var(--font-serif);
+  letter-spacing: -0.3px;
+  color: #ffffff;
+}
+html:root .sl-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 58px;
+  padding: 0 7px 0 16px;
+  background: var(--color-surface);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.45);
+}
+html:root .sl-form input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: 400 16px var(--font-sans);
+  color: var(--color-text);
+}
+html:root .sl-form input::placeholder {
+  color: var(--color-subtle);
+}
+html:root .sl-go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-ink);
+  box-shadow: var(--gloss-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: #ffffff;
+  cursor: pointer;
+}
+html:root .sl-where {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font: 500 calc(14px * var(--fz, 1)) var(--font-sans);
+  color: #ffffff;
+  cursor: pointer;
+}
+html:root .sl-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 20px 16px 0;
+}
+html:root .sl-cat {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font: 500 calc(14px * var(--fz, 1)) var(--font-sans);
+  color: var(--color-text);
+  cursor: pointer;
+}
+html:root .sl-all {
+  align-self: flex-start;
+  margin: 20px 16px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 calc(14px * var(--fz, 1)) var(--font-sans);
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media (min-width: 768px) {
+  html:root .sl-hero {
+    border-radius: 0 0 22px 22px;
+    padding-inline: 32px;
+  }
+  html:root .sl-hero h1 {
+    font-size: calc(40px * var(--fz, 1));
+  }
+  html:root .sl-cats,
+  html:root .sl-all {
+    padding-inline: 0;
+    margin-inline: 0;
+  }
+}
+/* Accueil de la place de marché : « quoi » et « où » dans un même cadre. */
+html:root .srch2 {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+html:root .srch2-r {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  text-align: start;
+  font-size: calc(16px * var(--fz, 1));
+  color: var(--color-text);
+  cursor: pointer;
+}
+html:root .srch2-r + .srch2-r {
+  border-top: 1px solid var(--color-line-soft);
+}

@@ -2674,4 +2674,12 @@ export const ar: Record<string, string> = {
   "Changer de prestation": "تغيير الخدمة",
   "Auj.": "اليوم",
   "Reçu refusé · renvoyez-le": "تم رفض الإيصال · يرجى إعادة إرساله",
+  "Votre barbier, réservé en un instant": "حلاقك، محجوز في لحظة",
+  "Votre salon, réservé en un instant": "صالونك، محجوز في لحظة",
+  "Que cherchez-vous ?": "عمّا تبحث؟",
+  "Localisation…": "تحديد الموقع…",
+  "Autour de {lieu}": "حول {lieu}",
+  "Voir tous les salons autour de moi": "عرض كل الصالونات القريبة مني",
+  "Où ?": "أين؟",
+  "Autorisez votre position pour voir les salons autour de vous.": "اسمح بتحديد موقعك لرؤية الصالونات القريبة منك.",
 };

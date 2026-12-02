@@ -2688,4 +2688,12 @@ export const en: Record<string, string> = {
   "Changer de prestation": "Change service",
   "Auj.": "Today",
   "Reçu refusé · renvoyez-le": "Receipt declined · send it again",
+  "Votre barbier, réservé en un instant": "Your barber, booked in an instant",
+  "Votre salon, réservé en un instant": "Your salon, booked in an instant",
+  "Que cherchez-vous ?": "What are you looking for?",
+  "Localisation…": "Locating…",
+  "Autour de {lieu}": "Around {lieu}",
+  "Voir tous les salons autour de moi": "See all salons near me",
+  "Où ?": "Where?",
+  "Autorisez votre position pour voir les salons autour de vous.": "Allow your location to see salons around you.",
 };

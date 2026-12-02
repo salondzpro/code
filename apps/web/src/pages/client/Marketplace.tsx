@@ -13,7 +13,8 @@
 import { AmbianceFemmes } from '@/components/AmbianceFemmes';
 import { LocationGate } from '@/components/LocationGate';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { RECHERCHE_VUE } from './SearchLanding';
 import { Search } from 'lucide-react';
 import { pagesItems, useMe, useSalonSearchInfinite, useUnreadNotifications } from '@salondz/api-client';
 import { formatLocale } from '@salondz/constants';
@@ -117,6 +118,16 @@ export function Marketplace() {
   // Façon Planity (19 nov. 2026) : fond uni, plus de photo floutée ; cloche et compte sont dans l'en-tête.
   const fond: string | null = null;
   const dateLine = new Intl.DateTimeFormat(formatLocale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Algiers' }).format(new Date());
+
+  // PREMIÈRE PAGE DE RECHERCHE (2 déc. 2026) : à l'entrée de la place de marché, une fois par
+  // session, la page façon Planity à un seul champ ; elle revient ici avec la recherche.
+  let vue = true;
+  try {
+    vue = sessionStorage.getItem(RECHERCHE_VUE) === '1';
+  } catch {
+    /* rien */
+  }
+  if (!vue && !params.toString()) return <Navigate to="/recherche" replace />;
 
   return (
     <Screen bottom={NAV_PAD} gap={12} width="page" className="h12 cl-home">
