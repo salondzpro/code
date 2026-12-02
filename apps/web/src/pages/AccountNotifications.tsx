@@ -6,6 +6,7 @@
  * L'adresse `/notifications` reste servie pour les liens déjà envoyés.
  */
 import { estCheminPro } from '@/lib/portail';
+import { cheminNotif } from '@/lib/notifRoute';
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -119,14 +120,11 @@ function NotificationsBody({ onLeave }: { onLeave?: () => void }) {
   }
   const open = (n: Notification) => {
     // Créneau libéré : vers la réservation du salon, le jour concerné.
-    const url = typeof n.data?.url === 'string' ? n.data.url : null;
-    if (url && url.startsWith('/')) {
-      onLeave?.();
-      return navigate(url);
-    }
-    if (!n.bookingId) return;
+    const url = typeof n.data?.url === 'string' && n.data.url.startsWith('/') ? n.data.url : null;
+    if (!url && !n.bookingId) return;
     onLeave?.();
-    navigate(`${isPro ? '/pro' : ''}/rendez-vous/${n.bookingId}`);
+    // Toujours dans l'espace affiché (pro ou client) : voir `lib/notifRoute.ts`.
+    navigate(cheminNotif(url, n.bookingId, isPro));
   };
 
   return (

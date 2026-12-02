@@ -180,24 +180,25 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
     // compte client (16 nov. 2026) : aucune notification ne peut atterrir dans l'autre application.
     if (!appMatchesRole(req.body.appId ?? null, req.profile!.role))
       throw noAccount(req.body.appId === PRO_APP_ID ? 'pro' : 'client');
-    const res = await db
-      .from('push_tokens')
-      .upsert(
-        {
-          user_id: req.user!.id,
-          token: req.body.token,
-          platform: req.body.platform,
-          device_name: req.body.deviceName ?? null,
-          // Application qui enregistre (grand public ou pro) : sur iPhone, c'est le `apns-topic`.
-          app_id: req.body.appId ?? null,
-          last_seen_at: new Date().toISOString(),
-        },
-        // Même jeton, autre compte (changement de compte sur le même téléphone) : la ligne passe au
-        // nouveau compte, l'ancien ne reçoit plus rien ici.
-        { onConflict: 'token' },
-      )
-      .select('id')
-      .single();
+    const ligne = {
+      user_id: req.user!.id,
+      token: req.body.token,
+      platform: req.body.platform,
+      device_name: req.body.deviceName ?? null,
+      // Application qui enregistre (grand public ou pro) : sur iPhone, c'est le `apns-topic`.
+      app_id: req.body.appId ?? null,
+      // Lié à la SESSION qui l'inscrit (2 déc. 2026) : session fermée = plus rien vers cet appareil.
+      session_id: req.user!.sessionId,
+      last_seen_at: new Date().toISOString(),
+    };
+    // Même jeton, autre compte (changement de compte sur le même téléphone) : la ligne passe au
+    // nouveau compte, l'ancien ne reçoit plus rien ici.
+    let res = await db.from('push_tokens').upsert(ligne, { onConflict: 'token' }).select('id').single();
+    // Base sans la colonne `session_id` (migration 0069 pas encore appliquée) : on inscrit sans elle.
+    if (res.error && /session_id/.test(res.error.message ?? '')) {
+      const { session_id: _s, ...sans } = ligne;
+      res = await db.from('push_tokens').upsert(sans, { onConflict: 'token' }).select('id').single();
+    }
     unwrap(res);
     reply.status(204);
     return null;

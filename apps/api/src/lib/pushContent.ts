@@ -61,15 +61,33 @@ export function pushTitle(type: string, audience: Public, titre: string, data?: 
 export function pushUrl(
   n: { data: Record<string, unknown>; booking_id: string | null },
   audience: Public,
-): string | null {
-  const explicite = n.data?.url;
-  if (typeof explicite === 'string' && explicite.startsWith('/')) return explicite;
+): string {
   const id = n.booking_id ?? (typeof n.data?.bookingId === 'string' ? n.data.bookingId : null);
-  if (!id) return null;
-  return audience === 'pro' ? `/pro/rendez-vous/${id}` : `/rendez-vous/${id}`;
+  // Sans rendez-vous : l'accueil de l'espace (pro) ou la liste des notifications (client).
+  const parDefaut = id ? (audience === 'pro' ? `/pro/rendez-vous/${id}` : `/rendez-vous/${id}`) : audience === 'pro' ? '/pro' : '/notifications';
+  const explicite = n.data?.url;
+  // TOUJOURS DANS L'ESPACE DU DESTINATAIRE (2 déc. 2026) : une adresse posée à la création n'est
+  // suivie que si elle est du bon côté. Une adresse cliente ouverte dans l'application PRO (qui ne
+  // monte pas ces pages) affichait « Page introuvable », et l'inverse renvoyait un client au portail.
+  if (typeof explicite === 'string' && explicite.startsWith('/') && !explicite.startsWith('//')) {
+    if (estCheminPro(explicite) === (audience === 'pro')) return explicite;
+  }
+  return parDefaut;
 }
 
-/** Le public visé : `data.audience` quand il est posé (rappel du pro), le client par défaut. */
-export function audienceOf(data: Record<string, unknown>): Public {
+/** `/pro`, `/pro/…`, `/pro?…` — jamais `/profil` ni `/professionnels`. */
+export function estCheminPro(chemin: string): boolean {
+  return /^\/pro(?:[/?#]|$)/.test(chemin);
+}
+
+/**
+ * Le public visé. Le RÔLE du destinataire fait foi (un compte est client OU pro, jamais les deux) :
+ * avant le 2 déc. 2026, seul `data.audience` était lu, et les notifications créées par la base pour
+ * le professionnel (nouvelle réservation, annulation, demande expirée) partaient comme « client » —
+ * avec l'adresse `/rendez-vous/…`, introuvable dans l'application Pro.
+ */
+export function audienceOf(data: Record<string, unknown>, role?: string | null): Public {
+  if (role === 'pro') return 'pro';
+  if (role === 'client') return 'client';
   return data?.audience === 'pro' ? 'pro' : 'client';
 }

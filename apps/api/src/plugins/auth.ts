@@ -23,6 +23,8 @@ export interface AuthUser {
   /** Heure (secondes) de la dernière AUTHENTIFICATION réelle — mot de passe, lien — lue dans `amr`.
    *  Un rafraîchissement de jeton ne la change pas : c'est l'âge de la connexion, pas du jeton. */
   authAt: number | null;
+  /** Session Supabase du jeton (`session_id`) : un appareil inscrit aux notifications lui est lié. */
+  sessionId: string | null;
 }
 
 /**
@@ -147,6 +149,7 @@ export default fp(async (app) => {
         phone: (payload.phone as string | undefined) ?? null,
         token,
         authAt,
+        sessionId: typeof payload.session_id === 'string' ? payload.session_id : null,
       };
     } catch (err) {
       req.log.debug({ err }, 'JWT invalide');

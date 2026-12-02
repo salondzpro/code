@@ -82,6 +82,26 @@ interface DeviceToken {
   app_id: string | null;
   /** Navigateur qui s'est abonné (début du user-agent) : distingue un ordinateur d'un téléphone. */
   device_name: string | null;
+  /** Session de connexion qui a inscrit l'appareil (migration 0069) ; null = inscription antérieure. */
+  session_id?: string | null;
+}
+
+/**
+ * APPAREIL DÉCONNECTÉ = PLUS AUCUNE NOTIFICATION (2 déc. 2026, demande du propriétaire). Chaque
+ * appareil est lié à la session qui l'a inscrit ; se déconnecter supprime cette session chez
+ * Supabase. Même si le retrait du jeton n'a pas pu partir au moment de la déconnexion (réseau coupé,
+ * application fermée), l'appareil est écarté ici puis retiré. Rend les jetons à garder.
+ * Une erreur de lecture ne bloque jamais l'envoi : on garde alors tout.
+ */
+async function sansSessionsFermees<T extends { token: string; session_id?: string | null }>(tokens: T[]): Promise<T[]> {
+  const ids = [...new Set(tokens.map((t) => t.session_id).filter((x): x is string => !!x))];
+  if (!ids.length) return tokens;
+  const res = await db.rpc('push_sessions_alive', { p_ids: ids });
+  if (res.error) return tokens;
+  const vivantes = new Set(((res.data ?? []) as (string | { push_sessions_alive: string })[]).map((x) => (typeof x === 'string' ? x : x.push_sessions_alive)));
+  const morts = tokens.filter((t) => t.session_id && !vivantes.has(t.session_id));
+  if (morts.length) await db.from('push_tokens').delete().in('token', morts.map((t) => t.token));
+  return tokens.filter((t) => !t.session_id || vivantes.has(t.session_id));
 }
 
 /**
@@ -152,13 +172,16 @@ export async function dispatchPendingPush(log: FastifyBaseLogger, bookingId?: st
   // Les confirmations sont TOUJOURS poussées (17 nov. 2026, demande du propriétaire : ne rien
   // rater) : le réglage « Confirmations » du client n'existe plus, `notify_confirmations` est ignoré.
 
-  const { data: tokensBruts, error: tErr } = await db.from('push_tokens').select('user_id, token, app_id, device_name').in('user_id', userIds);
+  const lireAppareils = (cols: string) => db.from('push_tokens').select(cols).in('user_id', userIds);
+  let { data: tokensBruts, error: tErr } = await lireAppareils('user_id, token, app_id, device_name, session_id');
+  // Base sans `session_id` (migration 0069 pas encore appliquée) : on lit sans.
+  if (tErr && /session_id/.test(tErr.message ?? '')) ({ data: tokensBruts, error: tErr } = await lireAppareils('user_id, token, app_id, device_name'));
   if (tErr) throw tErr;
   // Jamais vers l'application de l'autre côté (voir `appMatchesRole`).
   const roles = await rolesOf(userIds);
   // Une langue illisible ne bloque jamais l'envoi : le texte part alors en français.
   const langues = await languesOf(userIds).catch(() => new Map<string, Langue>());
-  const tokens = ((tokensBruts ?? []) as DeviceToken[]).filter((t) => appMatchesRole(t.app_id, roles.get(t.user_id)));
+  const tokens = await sansSessionsFermees(((tokensBruts ?? []) as unknown as DeviceToken[]).filter((t) => appMatchesRole(t.app_id, roles.get(t.user_id))));
 
   // Quatre canaux, quatre protocoles, reconnus à la FORME du jeton : Expo (ancienne application),
   // APNs (iPhone), Firebase (Android), Web Push (navigateur). L'ORDRE des tests compte — un jeton
@@ -194,7 +217,7 @@ export async function dispatchPendingPush(log: FastifyBaseLogger, bookingId?: st
 
   /** Le contenu POUSSÉ d'une notification : titre avec emoji, destination, badge. */
   const pousse = (n: PendingNotification) => {
-    const audience = audienceOf(n.data);
+    const audience = audienceOf(n.data, roles.get(n.user_id));
     const url = pushUrl(n, audience);
     const l = localiserNotif(n, langues.get(n.user_id) ?? 'fr');
     return {
@@ -350,14 +373,16 @@ export interface TestPushResult {
 }
 
 export async function sendTestPush(log: FastifyBaseLogger, userId: string): Promise<TestPushResult> {
-  const { data: bruts, error } = await db.from('push_tokens').select('token, platform, app_id, device_name').eq('user_id', userId);
+  const lire = (cols: string) => db.from('push_tokens').select(cols).eq('user_id', userId);
+  let { data: bruts, error } = await lire('token, platform, app_id, device_name, session_id');
+  if (error && /session_id/.test(error.message ?? '')) ({ data: bruts, error } = await lire('token, platform, app_id, device_name'));
   if (error) throw error;
   const role = (await rolesOf([userId])).get(userId);
-  const data = ((bruts ?? []) as { app_id: string | null }[]).filter((t) => appMatchesRole(t.app_id, role));
+  const data = await sansSessionsFermees(((bruts ?? []) as unknown as { token: string; app_id: string | null; session_id?: string | null }[]).filter((t) => appMatchesRole(t.app_id, role)));
   const payload = {
     title: '🔔 Salon DZ',
     body: 'Notification de test : tout fonctionne sur cet appareil.',
-    data: { type: 'test', url: '/notifications' },
+    data: { type: 'test', url: role === 'pro' ? '/pro' : '/notifications' },
   };
   const devices: TestPushResult['devices'] = [];
   const gone: string[] = [];

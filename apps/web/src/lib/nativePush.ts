@@ -14,6 +14,7 @@
  */
 import type { ApiClient } from '@salondz/api-client';
 import { PRO_ONLY } from './flavor';
+import { cheminNotif } from './notifRoute';
 
 type PushModule = typeof import('@capacitor/push-notifications');
 type PushPlugin = PushModule['PushNotifications'];
@@ -249,12 +250,13 @@ export async function wireNativePushTaps(navigate: (path: string) => void): Prom
   try {
     const { PushNotifications: Push } = await load();
     await Push.addListener('pushNotificationActionPerformed', ({ notification }) => {
-      const url = (notification.data as Record<string, unknown> | undefined)?.url;
-      if (typeof url === 'string' && url.startsWith('/')) navigate(url);
+      // Toujours dans l'espace de CETTE application (pro ou client), jamais « Page introuvable ».
+      const d = (notification.data ?? {}) as Record<string, unknown>;
+      navigate(cheminNotif(d.url, typeof d.bookingId === 'string' ? d.bookingId : null, PRO_ONLY));
     });
     await Push.addListener('pushNotificationReceived', (notification) => {
       const data = (notification.data ?? {}) as Record<string, unknown>;
-      const url = typeof data.url === 'string' && data.url.startsWith('/') ? data.url : null;
+      const url = cheminNotif(data.url, typeof data.bookingId === 'string' ? data.bookingId : null, PRO_ONLY);
       const detail: ForegroundPush = {
         title: notification.title ?? (typeof data.title === 'string' ? data.title : 'Salon DZ'),
         body: notification.body ?? (typeof data.body === 'string' ? data.body : ''),
