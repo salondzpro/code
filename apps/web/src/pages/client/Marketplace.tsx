@@ -161,7 +161,7 @@ export function Marketplace() {
         />
       </div>
       <div className="mk-head">
-        <h2>{market === 'men' ? t('Sélectionnez un barbier') : t('Sélectionnez un salon')}</h2>
+        <h2>{t('Sélectionnez un professionnel')}</h2>
         <button type="button" onClick={swapMarket} className={market === 'men' ? 'mk-to-women' : 'mk-to-men'}>
           {market === 'men' ? t('Voir Pour Femmes') : t('Voir Pour Hommes')}
         </button>

@@ -2710,4 +2710,5 @@ export const en: Record<string, string> = {
   "Sélectionnez un barbier": "Select a barber",
   "Sélectionnez un salon": "Select a salon",
   "Les meilleurs {noms} autour de {lieu} : réservation en ligne": "The best {noms} around {lieu}: book online",
+  "Sélectionnez un professionnel": "Select a professional",
 };

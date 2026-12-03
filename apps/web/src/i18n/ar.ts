@@ -2696,4 +2696,5 @@ export const ar: Record<string, string> = {
   "Sélectionnez un barbier": "اختر حلاقاً",
   "Sélectionnez un salon": "اختر صالوناً",
   "Les meilleurs {noms} autour de {lieu} : réservation en ligne": "أفضل {noms} حول {lieu}: حجز عبر الإنترنت",
+  "Sélectionnez un professionnel": "اختر محترفاً",
 };
