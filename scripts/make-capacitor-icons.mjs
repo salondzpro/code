@@ -42,6 +42,16 @@ const font = (weight) =>
 const FONT_CSS = [400, 600].map(font).join('');
 
 /** Le wordmark, à largeur imposée pour tenir exactement dans la zone voulue quelle que soit la police. */
+/**
+ * ÉCRAN DE DÉMARRAGE FAÇON PLANITY (3 déc. 2026) : fond gris très clair, « SALON DZ » en capitales
+ * espacées, à l'encre — exactement la première image de l'animation d'ouverture (`launchAnimation.ts`).
+ */
+const CLAIR = '#f6f6f7';
+const splashMot = (size, fontSize) => {
+  const ls = fontSize * 0.42;
+  // L'espacement s'ajoute aussi APRÈS la dernière lettre : on décale d'une demi-espace pour centrer.
+  return `<rect width="${size}" height="${size}" fill="${CLAIR}"/><text x="${size / 2 + ls / 2}" y="${size / 2 + (CAP * fontSize) / 2}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="${fontSize}" letter-spacing="${ls}" fill="#1d1d20">SALON DZ</text>`;
+};
 const wordmark = (size, fontSize, textWidth) =>
   `<text x="${size / 2}" y="${size / 2 + (CAP * fontSize) / 2}" text-anchor="middle" font-family="Inter" font-size="${fontSize}" textLength="${textWidth}" lengthAdjust="spacingAndGlyphs"><tspan font-weight="600" fill="#fff">Salon </tspan><tspan font-weight="400" fill="#9aa0a6">DZ</tspan></text>`;
 
@@ -111,14 +121,14 @@ try {
   // pour qu'on ne voie aucune rupture entre l'écran système et l'application.
   const SPLASH = { mdpi: 320, hdpi: 480, xhdpi: 720, xxhdpi: 960, xxxhdpi: 1280 };
   for (const [density, size] of Object.entries(SPLASH)) {
-    const body = svg(size, `<rect width="${size}" height="${size}" fill="${INK}"/>${wordmark(size, size * 0.1, size * 0.44)}`);
+    const body = svg(size, splashMot(size, size * 0.046));
     for (const orientation of ['port', 'land']) {
       const dir = path.join(RES, `drawable-${orientation}-${density}`);
       mkdirSync(dir, { recursive: true });
       await shoot(path.join(dir, 'splash.png'), size, body);
     }
   }
-  await shoot(path.join(RES, 'drawable', 'splash.png'), 480, svg(480, `<rect width="480" height="480" fill="${INK}"/>${wordmark(480, 48, 211)}`));
+  await shoot(path.join(RES, 'drawable', 'splash.png'), 480, svg(480, splashMot(480, 22)));
   console.log('✔ écrans de démarrage');
 
   // iOS : une seule icône de 1024 (Xcode décline les tailles), et l'écran de démarrage en trois
@@ -158,7 +168,7 @@ try {
   const splashSet = IOS ? path.join(IOS, 'Splash.imageset') : null;
   if (splashSet && fs.existsSync(splashSet)) {
     for (const [nom, taille] of [['splash-2732x2732.png', 2732], ['splash-2732x2732-1.png', 2732], ['splash-2732x2732-2.png', 2732]]) {
-      await shoot(path.join(splashSet, nom), taille, svg(taille, `<rect width="${taille}" height="${taille}" fill="${INK}"/>${wordmark(taille, taille * 0.062, taille * 0.28)}`));
+      await shoot(path.join(splashSet, nom), taille, svg(taille, splashMot(taille, taille * 0.024)));
     }
     console.log('✔ écran de démarrage iOS');
   }

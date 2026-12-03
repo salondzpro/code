@@ -27,7 +27,7 @@ const config: CapacitorConfig = {
     // Origine `https://localhost` (et non `http://`) : sans cela, Chrome traite l'app comme non sécurisée
     // et refuse notamment la géolocalisation et le stockage persistant.
     allowMixedContent: false,
-    backgroundColor: '#111214',
+    backgroundColor: '#f6f6f7',
   },
   /**
    * BORD À BORD SUR IPHONE (14 nov. 2026) : `contentInset: 'never'` — la page occupe TOUT l'écran,
@@ -37,7 +37,7 @@ const config: CapacitorConfig = {
    */
   ios: {
     contentInset: 'never',
-    backgroundColor: '#111214',
+    backgroundColor: '#f6f6f7',
   },
   server: {
     androidScheme: 'https',
@@ -79,7 +79,7 @@ const config: CapacitorConfig = {
       // L'écran natif reste affiché jusqu'à ce que l'application prenne le relais, sur le MÊME fond
       // d'encre que l'animation d'ouverture : aucun éclair blanc entre les deux.
       launchAutoHide: false,
-      backgroundColor: '#111214',
+      backgroundColor: '#f6f6f7',
       androidSplashResourceName: 'splash',
       splashFullScreen: false,
       splashImmersive: false,
