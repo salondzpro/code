@@ -1072,7 +1072,14 @@ html:root .pl-btn.pl-btn-sk {
 .sdz-logo svg { display: block; height: 100%; width: auto; }
 .sdz-logo.light { color: #fff; }
 /* L'en-tête écrivait « S A L O N  D Z » espacé : le logo y prend sa graphie. */
-.pl-mark { letter-spacing: normal; text-transform: none; }
+.pl-mark { letter-spacing: normal; text-transform: none; margin-inline-end: 0; }
+/* LOGO DE L'EN-TÊTE CLIENT SUR TÉLÉPHONE (4 déc. 2026) : le nom est large (16,8 × sa hauteur) ; il reste
+   centré à l'écran mais ne prend jamais plus que l'espace entre le menu et les boutons de droite (cloche +
+   compte, ~100 px de chaque côté) — il ne passe plus sous la cloche, même sur un petit écran. */
+@media (max-width: 1023px) {
+  .pl-mark .sdz-logo { height: auto !important; width: min(104px, calc(100vw - 2 * (100px + 24px))); }
+  .pl-mark .sdz-logo svg { width: 100%; height: auto; }
+}
 
 /* Titre des écrans d'ouverture = le logo (Inter, pas Lora) ; pastille PRO à la taille du titre. */
 
