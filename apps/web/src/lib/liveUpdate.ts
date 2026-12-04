@@ -84,6 +84,20 @@ async function latest(): Promise<Latest | null> {
   return l.version && l.url ? l : null;
 }
 
+/**
+ * RECHARGEMENT PAR LA MISE À JOUR = PAS DE SECONDE ANIMATION (4 déc. 2026, demande du propriétaire :
+ * « toujours deux fois l'animation à l'ouverture »). Juste avant de recharger ou de changer de paquet,
+ * on le note ; la page rechargée lit ce repère (`launchAnimation.ts`) et ne rejoue pas l'ouverture.
+ */
+export const RECHARGE_MAJ = 'salondz:maj:rechargement';
+function noterRechargement(): void {
+  try {
+    localStorage.setItem(RECHARGE_MAJ, String(Date.now()));
+  } catch {
+    /* stockage indisponible */
+  }
+}
+
 async function check(): Promise<void> {
   if (busy || pending || reloadPending) return;
   busy = true;
@@ -106,7 +120,10 @@ async function check(): Promise<void> {
     // Appliquée au prochain passage en arrière-plan, au prochain lancement, ou après une minute de calme.
     await CapacitorUpdater.next({ id: bundle.id });
     pending = bundle.id;
-    if (!touched && !connexionExterneEnCours()) await CapacitorUpdater.set({ id: bundle.id });
+    if (!touched && !connexionExterneEnCours()) {
+      noterRechargement();
+      await CapacitorUpdater.set({ id: bundle.id });
+    }
   } catch (err) {
     console.warn('[mise à jour] vérification impossible', err);
   } finally {
@@ -120,11 +137,13 @@ async function apply(): Promise<void> {
   if (connexionExterneEnCours()) return;
   if (reloadPending) {
     reloadPending = false;
+    noterRechargement();
     location.reload();
     return;
   }
   if (!pending) return;
   const { CapacitorUpdater } = await import('@capgo/capacitor-updater');
+  noterRechargement();
   await CapacitorUpdater.set({ id: pending }).catch((e) => console.warn('[mise à jour] application impossible', e));
 }
 

@@ -43,6 +43,10 @@ function barreEtat(clair: boolean): void {
 const JOUEE = 'salondz:ouverture:jouee';
 function dejaJouee(): boolean {
   try {
+    // Page rechargée par la mise à jour automatique (repère posé juste avant, `liveUpdate.ts`).
+    const maj = Number(localStorage.getItem('salondz:maj:rechargement') ?? 0);
+    if (maj) localStorage.removeItem('salondz:maj:rechargement');
+    if (Date.now() - maj < 120_000) return true;
     if (sessionStorage.getItem(JOUEE) === '1') return true;
     const t = Number(localStorage.getItem(JOUEE) ?? 0);
     return Date.now() - t < 30_000;
