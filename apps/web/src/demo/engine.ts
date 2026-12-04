@@ -247,7 +247,7 @@ export function summary(w: World, salon: SalonOwnerView, origin?: { lat: number;
     const key = addDaysToKey(today, i);
     const slots = availableSlots(w, salon, key, duration, { now }).map((s) => hm(s.startsAt));
     if (slots.length) {
-      nextAvailable = { date: key, slots: slots.slice(0, 5), morning: slots.filter((s) => s < '12:00').slice(0, 3), afternoon: slots.filter((s) => s >= '12:00').slice(0, 3) };
+      nextAvailable = { date: key, slots: slots.slice(0, 5), morning: slots.filter((s) => s < '13:00').slice(0, 3), afternoon: slots.filter((s) => s >= '13:00').slice(0, 3) };
       break;
     }
   }

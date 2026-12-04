@@ -121,12 +121,12 @@ export function NextSlots({
         {
           key: 'matin',
           label: t("Matin"),
-          slots: next.morning ?? next.slots.filter((t) => t < '12:00').slice(0, 3),
+          slots: next.morning ?? next.slots.filter((t) => t < '13:00').slice(0, 3),
         },
         {
           key: 'aprem',
           label: t("Après-midi"),
-          slots: next.afternoon ?? next.slots.filter((t) => t >= '12:00').slice(0, 3),
+          slots: next.afternoon ?? next.slots.filter((t) => t >= '13:00').slice(0, 3),
         },
       ].filter((r) => r.slots.length > 0)
     : [];
@@ -179,24 +179,28 @@ export function NextSlots({
         </span>
         {more}
       </div>
-      {/* UNE SEULE RANGÉE d'heures, sans « Matin » / « Après-midi » (4 déc. 2026, demande du
-          propriétaire) : les prochaines heures libres du jour, dans l'ordre, autant qu'il en tient. */}
-      <div className="flex flex-wrap gap-1.5">
-        {[...new Set(rows.flatMap((r) => r.slots))]
-          .sort()
-          .slice(0, 4)
-          .map((t) => (
-            <button
-              key={t}
-              type="button"
-              className="pl-hour"
-              aria-label={`Réserver ${day} à ${t}`}
-              onClick={(e) => go(e, `/s/${salon.slug}/prestations?date=${next.date}&time=${t}`)}
-            >
-              {t}
-            </button>
-          ))}
-      </div>
+      {/* MATIN (avant 13 h) et APRÈS-MIDI (à partir de 13 h), pas de « Soir » (4 déc. 2026, demande du
+          propriétaire). Une période sans heure libre n'est pas affichée. */}
+      {rows.map((r) => (
+        <div key={r.key} className="flex items-center gap-2">
+          <span className="w-[5.75rem] flex-none text-[0.857rem] font-semibold">
+            {r.label}
+          </span>
+          <div className="flex flex-1 flex-wrap gap-1.5">
+            {r.slots.map((t) => (
+              <button
+                key={t}
+                type="button"
+                className="pl-hour"
+                aria-label={`Réserver ${day} ${r.label.toLowerCase()} à ${t}`}
+                onClick={(e) => go(e, `/s/${salon.slug}/prestations?date=${next.date}&time=${t}`)}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

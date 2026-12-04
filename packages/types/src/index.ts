@@ -288,7 +288,7 @@ export interface SalonSummary {
   nextAvailable: {
     date: string;
     slots: string[];
-    /** 3 premiers créneaux libres du matin (< 12 h) et de l'après-midi (≥ 12 h). */ morning?: string[];
+    /** 3 premiers créneaux libres du matin (< 13 h) et de l'après-midi (≥ 13 h). */ morning?: string[];
     afternoon?: string[];
   } | null;
   isOpenNow: boolean;
