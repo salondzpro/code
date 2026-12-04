@@ -49,7 +49,6 @@ import {
   I,
   Input,
   SearchBox,
-  Segmented,
   Skeleton,
   TopBar, Dim, Textarea } from '@/components/ui';
 import { DayScroller } from '@/components/DayCarousel';
@@ -300,12 +299,6 @@ export function ProBookingNew() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [salon, dayBookings.isPending]);
 
-  // Période affichée (matin, après-midi, soir) : celle de l'heure choisie, sauf si l'on en
-  // touche une autre pour regarder.
-  const periods = PERIODS.filter((pd) => slots.some((x) => periodOf(x.t) === pd.value));
-  const [period, setPeriod] = useState<Period>(periodOf(time));
-  useEffect(() => setPeriod(periodOf(time)), [time, date]);
-  const shownPeriod = periods.some((pd) => pd.value === period) ? period : periods[0]?.value;
   const [serviceQ, setServiceQ] = useState('');
   const [allServices, setAllServices] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -551,18 +544,10 @@ export function ProBookingNew() {
           </label>
         ) : (
           <>
-            {periods.length > 1 && shownPeriod && (
-              <Segmented
-                sm
-                label={t('Moment de la journée')}
-                value={shownPeriod}
-                onChange={setPeriod}
-                options={periods.map((pd) => ({ value: pd.value, label: t(pd.label) }))}
-              />
-            )}
+            {/* Toutes les heures du jour d'un coup, sans « Matin / Après-midi / Soir » (4 déc. 2026,
+                demande du propriétaire). */}
             <div className="grid grid-cols-4 gap-1.5" role="listbox" aria-label={t('Heure')}>
               {slots
-                .filter((sl) => periodOf(sl.t) === shownPeriod)
                 .map((sl) => (
                   <button
                     key={sl.t}
@@ -710,16 +695,6 @@ export function ProBookingNew() {
 
 const SERVICES_PREVIEW = 8;
 
-type Period = 'morning' | 'afternoon' | 'evening';
-const PERIODS: { value: Period; label: string }[] = [
-  { value: 'morning', label: 'Matin' },
-  { value: 'afternoon', label: 'Après-midi' },
-  { value: 'evening', label: 'Soir' },
-];
-const periodOf = (hhmm: string): Period => {
-  const m = timeToMinutes(hhmm);
-  return m < 12 * 60 ? 'morning' : m < 17 * 60 ? 'afternoon' : 'evening';
-};
 
 /** En-tête d'étape : numéro (coche une fois faite), titre, et une précision à droite. */
 function StepHead({
