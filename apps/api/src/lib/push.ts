@@ -244,7 +244,9 @@ export async function dispatchPendingPush(log: FastifyBaseLogger, bookingId?: st
       title: pushTitle(n.type, audience, l.title, n.data),
       body: l.body,
       badge: badges.get(n.user_id) ?? 0,
-      data: { ...n.data, type: n.type, notificationId: n.id, ...(url ? { url } : {}) },
+      // `app` : l'application DESTINATAIRE (4 déc. 2026). Ouverte par erreur dans l'autre application
+      // du même téléphone, celle-ci passe la main à la bonne (`nativePush.ts`).
+      data: { ...n.data, type: n.type, notificationId: n.id, app: roles.get(n.user_id) === 'pro' ? 'pro' : 'client', ...(url ? { url } : {}) },
     };
   };
 

@@ -226,6 +226,19 @@ function etatMemorise(): NotificationPermission | null {
   }
 }
 
+/**
+ * Ouvre l'AUTRE application du téléphone (Client ↔ Pro) sur `chemin`. iPhone : son schéma propre
+ * (`salondz://` client, `salondzpro://` pro), lu par `native.ts` (`reprise?d=`). Android : les deux
+ * applications partagent le schéma et une notification n'y arrive que dans sa propre application
+ * (jeton Firebase par application) — rien à faire, on reste ici.
+ */
+function ouvrirAutreAppli(cible: 'pro' | 'client', chemin: string): boolean {
+  const ios = (window as { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.() === 'ios';
+  if (!ios) return false;
+  window.location.href = `${cible === 'pro' ? 'salondzpro' : 'salondz'}://reprise?d=${encodeURIComponent(chemin)}`;
+  return true;
+}
+
 /** Une notification arrivée pendant que l'application est OUVERTE (événement `salondz:push`). */
 export interface ForegroundPush {
   title: string;
@@ -253,9 +266,15 @@ export async function wireNativePushTaps(navigate: (path: string) => void): Prom
   try {
     const { PushNotifications: Push } = await load();
     await Push.addListener('pushNotificationActionPerformed', ({ notification }) => {
-      // Toujours dans l'espace de CETTE application (pro ou client), jamais « Page introuvable ».
       const d = (notification.data ?? {}) as Record<string, unknown>;
-      navigate(cheminNotif(d.url, typeof d.bookingId === 'string' ? d.bookingId : null, PRO_ONLY));
+      const rdv = typeof d.bookingId === 'string' ? d.bookingId : null;
+      // NOTIFICATION DE L'AUTRE APPLICATION (4 déc. 2026, le propriétaire a les deux sur son iPhone) :
+      // le serveur dit à quelle application elle appartient (`data.app`). Si ce n'est pas celle-ci, on
+      // ouvre la BONNE application, directement sur le bon écran, au lieu d'afficher nos écrans.
+      const cible = d.app === 'pro' || d.app === 'client' ? d.app : null;
+      if (cible && (cible === 'pro') !== PRO_ONLY && ouvrirAutreAppli(cible, cheminNotif(d.url, rdv, cible === 'pro'))) return;
+      // Toujours dans l'espace de CETTE application (pro ou client), jamais « Page introuvable ».
+      navigate(cheminNotif(d.url, rdv, PRO_ONLY));
     });
     await Push.addListener('pushNotificationReceived', (notification) => {
       const data = (notification.data ?? {}) as Record<string, unknown>;

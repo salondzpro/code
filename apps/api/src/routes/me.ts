@@ -11,7 +11,7 @@ import type { BookingStanding, MeStats, Notification, Profile, SalonSummary } fr
 import { checkPromo, clientCards, clientProgress } from '../lib/loyalty';
 import { clientCredits } from '../lib/promos';
 import { db } from '../lib/supabase';
-import { PRO_APP_ID, appMatchesRole, sendTestPush } from '../lib/push';
+import { CLIENT_APP_ID, PRO_APP_ID, appMatchesRole, sendTestPush } from '../lib/push';
 import { readLabelSettings } from '../lib/labelSettings';
 import { camelize, snakeize } from '../lib/mappers';
 import { badRequest, unwrap, conflict } from '../lib/errors';
@@ -204,6 +204,10 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
       res = await db.from('push_tokens').upsert(sans, { onConflict: 'token' }).select('id').single();
     }
     unwrap(res);
+    // Ce compte ne peut recevoir QUE dans l'application de son type (4 déc. 2026) : tout jeton de
+    // l'autre application encore rattaché à lui (inscription d'avant la règle du 16 nov.) est retiré.
+    const autre = req.profile!.role === 'pro' ? CLIENT_APP_ID : PRO_APP_ID;
+    await db.from('push_tokens').delete().eq('user_id', req.user!.id).eq('app_id', autre);
     reply.status(204);
     return null;
   });
