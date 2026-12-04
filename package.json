@@ -31,6 +31,7 @@
     "check:for-other": "node --env-file=.env scripts/check-booking-for-other.mjs",
     "check:push-health": "node --env-file=.env scripts/check-push-health.mjs",
     "check:push-pipeline": "node --env-file=.env scripts/check-push-pipeline.mjs",
+    "check:session-logout": "node --env-file=.env scripts/check-session-logout.mjs",
     "check:webpush-roles": "node --env-file=.env scripts/check-webpush-roles.mjs",
     "check:same-email": "node --env-file=.env scripts/check-same-email.mjs",
     "check:slot-alert": "node --env-file=.env scripts/check-slot-alert.mjs",
