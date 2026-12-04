@@ -15,6 +15,7 @@
  * salon (ongles, cils, barbier, coiffure, soins…).
  */
 import QRCode from 'qrcode';
+import { dessinerNom, dessinerSymbole, S_RATIO } from './logo';
 import {
   categoryLabel,
   categoryTone,
@@ -167,7 +168,7 @@ async function drawQr(ctx: CanvasRenderingContext2D, url: string, x: number, y: 
   eye(n - 7, 0);
 
   if (logo) {
-    // Marque au centre : pastille noire et « S » blanc, comme l'icône de l'application.
+    // Marque au centre : pastille noire et « S » blanc du logo, comme l'icône de l'application.
     const lx = x + (l0 - 0.5) * cell;
     const ly = y + (l0 - 0.5) * cell;
     const ls = k * cell;
@@ -175,12 +176,8 @@ async function drawQr(ctx: CanvasRenderingContext2D, url: string, x: number, y: 
     ctx.fillStyle = INK;
     roundRect(ctx, lx + m, ly + m, ls - 2 * m, ls - 2 * m, (ls - 2 * m) * 0.24);
     ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `700 ${(ls - 2 * m) * 0.62}px ${SANS}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('S', lx + ls / 2, ly + ls / 2 + (ls - 2 * m) * 0.03);
-    ctx.textBaseline = 'alphabetic';
+    const sh = (ls - 2 * m) * 0.42;
+    dessinerSymbole(ctx, sh, lx + ls / 2 - (sh * S_RATIO) / 2, ly + ls / 2 - sh / 2, '#FFFFFF');
   }
   ctx.restore();
 }
@@ -315,7 +312,6 @@ async function renderVitrine(format: LabelFormat, input: LabelInput): Promise<HT
   const light = luminance(st.color) > 0.45;
   const ink = light ? '#111214' : '#FFFFFF';
   const ink2 = light ? 'rgba(17,18,20,0.82)' : 'rgba(255,255,255,0.88)';
-  const muted = light ? 'rgba(17,18,20,0.45)' : 'rgba(255,255,255,0.55)';
   const ruleC = light ? 'rgba(17,18,20,0.55)' : 'rgba(255,255,255,0.7)';
   ctx.fillStyle = st.color;
   ctx.fillRect(0, 0, W, H);
@@ -368,22 +364,9 @@ async function renderVitrine(format: LabelFormat, input: LabelInput): Promise<HT
 
   // Signature de la plateforme, centrée tout en bas.
   {
-    const brandPx = (square ? 34 : 36) * u;
-    // Graphie du LOGO (26 nov. 2026, identité unique) : « Salon » 600, « DZ » 400 gris.
-    ctx.font = `600 ${brandPx}px ${SANS}`;
-    const wSalon = ctx.measureText('Salon').width;
-    ctx.font = `400 ${brandPx}px ${SANS}`;
-    const wDz = ctx.measureText('DZ').width;
-    const gapB = brandPx * 0.18;
-    const x0 = cx - (wSalon + gapB + wDz) / 2;
-    const yB = H - (square ? 52 : 74) * u;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = ink;
-    ctx.font = `600 ${brandPx}px ${SANS}`;
-    ctx.fillText('Salon', x0, yB);
-    ctx.fillStyle = muted;
-    ctx.font = `400 ${brandPx}px ${SANS}`;
-    ctx.fillText('DZ', x0 + wSalon + gapB, yB);
+    // LOGO DÉFINITIF (4 déc. 2026, `lib/logo.ts`) : « SALON DZ » en capitales larges espacées.
+    const cap = (square ? 22 : 24) * u;
+    dessinerNom(ctx, cap, cx, H - (square ? 52 : 74) * u - cap, ink);
   }
 
   // Titre

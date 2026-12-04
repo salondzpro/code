@@ -3,13 +3,14 @@
  * Instagram, WhatsApp et X quand on colle un lien de salondz.com. Avant, l'aperçu montrait la seule
  * icône 512 px (ou une image SVG que les réseaux refusent).
  *   node scripts/make-og-image.mjs   → apps/web/public/og/salondz.png (clientes) et og/pro.png (pros)
- * Charte (claude.css) : fond crème, encre brun foncé, titres Lora, logo « Salon DZ » en Inter ;
+ * Charte (claude.css) : fond crème, encre brun foncé, titres Lora, LOGO DÉFINITIF (`lib/logo.ts`, 4 déc. 2026) ;
  * captures RÉELLES de l'application (`public/home/*.webp`, refaites par make-home-screens.mjs).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { logoSvg } from '../apps/web/src/lib/logo.ts';
 
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'apps', 'web', 'public');
 const u = (p) => pathToFileURL(path.join(PUB, p)).href;
@@ -24,9 +25,7 @@ const page = (titre, sous, ecrans, pro) => `<!doctype html><html><head><style>
 body{width:1200px;height:630px;background:#faf9f5;font-family:Poppins;color:#2f2c28;overflow:hidden;position:relative}
 .halo{position:absolute;border-radius:50%;filter:blur(70px)}
 .g{position:absolute;left:64px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center;gap:26px}
-.logo{font-family:Inter;font-size:40px;letter-spacing:-1px}
-.logo b{font-weight:600}.logo i{font-style:normal;font-weight:400;color:#9a968c}
-.pro{display:inline-block;margin-left:10px;font:600 15px Inter;letter-spacing:.5px;background:#2f2c28;color:#fff;border-radius:8px;padding:5px 9px;vertical-align:middle}
+.logo{line-height:0;align-self:flex-start}.logo svg{height:${pro ? 44 : 22}px;width:auto;display:block}
 h1{font-family:Lora;font-weight:600;font-size:58px;line-height:1.08;letter-spacing:-1.2px}
 p{font-size:24px;line-height:1.4;color:#6b675f}
 .url{font-size:20px;color:#2f2c28;border:1.5px solid #e8e6dc;background:#fff;border-radius:999px;padding:10px 20px;align-self:flex-start}
@@ -38,7 +37,7 @@ p{font-size:24px;line-height:1.4;color:#6b675f}
 <div class="halo" style="width:520px;height:520px;right:-60px;top:-80px;background:${pro ? 'rgba(106,155,204,.28)' : 'rgba(240,106,155,.22)'}"></div>
 <div class="halo" style="width:420px;height:420px;right:260px;bottom:-200px;background:rgba(201,198,187,.45)"></div>
 <div class="g">
-  <div class="logo"><b>Salon</b> <i>DZ</i>${pro ? '<span class="pro">PRO</span>' : ''}</div>
+  <div class="logo">${logoSvg({ forme: 'nom', pro, couleur: '#111214' }).svg}</div>
   <h1>${titre}</h1>
   <p>${sous}</p>
   <span class="url">salondz.com${pro ? '/professionnels' : ''}</span>

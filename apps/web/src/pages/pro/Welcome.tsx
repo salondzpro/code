@@ -74,10 +74,7 @@ export function ProWelcome() {
       <span className="pwo-voile" aria-hidden />
 
       <header className="pwo-bar">
-        <span className="flex items-center gap-2">
-          <Wordmark size={1.143} light />
-          <span className="aph-pro">Pro</span>
-        </span>
+        <Wordmark size={1.143} light pro />
         <LangSwitch />
       </header>
 
@@ -85,11 +82,7 @@ export function ProWelcome() {
         <p className="pwo-k">{t('Bienvenue sur')}</p>
         {/* Le titre EST le logo de Salon DZ Pro (26 nov. 2026, identité unique). */}
         <h1 className="pwo-t" aria-label="Salon DZ Pro">
-          <span className="sdz-logo" dir="ltr" aria-hidden>
-            <b>Salon</b>
-            <i>DZ</i>
-          </span>{' '}
-          <span className="aph-pro pwo-pro" aria-hidden>PRO</span>
+          <Wordmark size={1.9} pro />
         </h1>
         <p className="pwo-s">{t('Votre agenda, votre page de réservation et vos clientes, au même endroit.')}</p>
       </main>

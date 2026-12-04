@@ -123,7 +123,7 @@ export function Home() {
       <nav className="hx-nav" aria-label={t('Navigation')}>
         <div className="hx-nav-i">
           <Link to="/" aria-label="Salon DZ">
-            <Wordmark size={1.357} />
+            <Wordmark size={0.8} />
           </Link>
           <div className="hx-nav-l">
             <a href="#metiers">{t('Métiers')}</a>

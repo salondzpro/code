@@ -15,6 +15,7 @@ import { Activity, BellRing, CalendarSearch, Clapperboard, Crown, ChevronRight, 
 import { ApiError, useAdminMe } from '@salondz/api-client';
 import { useAuth } from '@/lib/auth';
 import { Button, I } from '@/components/ui';
+import { Wordmark } from '@/components/Wordmark';
 import { ICONE } from '@/lib/actionIcons';
 import { AdminSearch } from './AdminSearch';
 import { PageLoading } from '@/components/PageLoading';
@@ -165,8 +166,7 @@ export function AdminLayout() {
     <div className="ad h-app">
       <aside className="ad-rail" aria-label={t('Administration')}>
         <span className="ad-marque">
-          <span className="font-semibold">Salon</span>
-          <span className="font-light text-muted">DZ</span>
+          <Wordmark size={1.143} />
           <span className="ad-badge">{t('Plateforme')}</span>
         </span>
         {sections.map((sec) => (
@@ -191,8 +191,7 @@ export function AdminLayout() {
       <div className="ad-main">
         <header className="ad-top">
           <span className="ad-marque ad-marque-m">
-            <span className="font-semibold">Salon</span>
-            <span className="font-light text-muted">DZ</span>
+            <Wordmark size={1.143} />
             <span className="ad-badge">{t('Plateforme')}</span>
           </span>
           <AdminSearch owner={owner} />

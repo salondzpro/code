@@ -73,8 +73,7 @@ export function ProSite() {
       <nav className="hx-nav" aria-label={t('Navigation')}>
         <div className="hx-nav-i">
           <Link to="/professionnels" aria-label="Salon DZ Pro" className="flex items-center gap-2">
-            <Wordmark size={1.357} />
-            <span className="hx-pro">Pro</span>
+            <Wordmark size={0.8} pro />
           </Link>
           <div className="hx-nav-l">
             <a href="#outil">{t('L’outil')}</a>
@@ -241,10 +240,7 @@ export function ProSite() {
       </div>
 
       <footer className="hx-pied">
-        <span className="flex items-center gap-2">
-          <Wordmark size={1.286} />
-          <span className="hx-pro">Pro</span>
-        </span>
+        <Wordmark size={1.286} pro />
         <nav>
           <Link to="/">{t('Pour les clients')}</Link>
           <Link to="/cgu">{t('CGU')}</Link>

@@ -25,6 +25,7 @@ import { ProNav } from './ProNav';
 import { useDesktop } from '@/lib/breakpoint';
 import { NotificationsSheet } from '@/pages/AccountNotifications';
 import { t } from '@/i18n';
+import { Wordmark } from './Wordmark';
 
 /** Événement qui ouvre le menu pro (envoyé par l'onglet « Plus » de la barre du bas). */
 export const PRO_MENU_EVENT = 'salondz:pro-menu';
@@ -60,13 +61,7 @@ export function ProHeader() {
       <Dim onClose={() => setOpen(false)} className="!z-[45]" />
       <nav className="drw !gap-1" aria-label={t("Menu professionnel")}>
         <div className="flex items-center justify-between">
-          <span className="text-[1.143rem] leading-none tracking-[-0.4px]">
-            <span className="font-semibold">Salon</span>
-            <span className="ms-[0.16em] font-light text-muted">DZ</span>
-            <span className="ms-2 text-[0.857rem] font-medium text-muted">
-              {t("Pro")}
-            </span>
-          </span>
+          <Wordmark size={1.143} pro />
           <button
             type="button"
             className="ib !border-0 !bg-transparent"
@@ -89,12 +84,8 @@ export function ProHeader() {
       <div className="mx-auto flex h-[3.5rem] max-w-[var(--shell-w)] items-center gap-2 px-4 lg:px-2">
         {/* Sur ordinateur, la marque tient exactement la largeur du rail : l'en-tête et le
             rail sont alignés, comme dans un outil de bureau. */}
-        <span className="hidden w-[var(--rail-w)] flex-none items-center ps-3 text-[1.143rem] leading-none tracking-[-0.4px] lg:flex">
-          <span className="font-semibold">Salon</span>
-          <span className="ms-[0.16em] font-light text-muted">DZ</span>
-          <span className="ms-2 text-[0.857rem] font-medium text-muted">
-            {t("Pro")}
-          </span>
+        <span className="hidden w-[var(--rail-w)] flex-none items-center ps-3 lg:flex">
+          <Wordmark size={1.143} pro />
         </span>
         <span className="flex-1" />
         {/* Cloche : la liste des notifications, avec le compte des non-lues. Rouge discret, chiffre

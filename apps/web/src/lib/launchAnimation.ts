@@ -1,11 +1,10 @@
 /**
  * OUVERTURE DE L'APPLICATION MOBILE — FAÇON PLANITY (3 déc. 2026, demande du propriétaire, d'après
  * l'enregistrement d'écran de Planity), Salon DZ comme Salon DZ Pro :
- *   1. fond gris très clair, « SALON DZ » en capitales espacées au centre ;
+ *   1. fond gris très clair, « SALON DZ » au centre — le LOGO DÉFINITIF (4 déc. 2026, `lib/logo.ts`) ;
  *   2. les lettres s'effacent une à une, de la dernière vers la deuxième, et le mot se RESSERRE
  *      sur le « S » ;
- *   3. le « S » pivote et devient le symbole : un grand « S » fin, à l'encre, sans fond (4 déc. 2026,
- *      demande du propriétaire : plus de carré noir, un trait plus fin) ;
+ *   3. le « S » pivote et devient le symbole du logo (« PRO » dessous dans l'application pro) ;
  *   4. l'écran s'efface : l'application est là.
  *
  * Écrite en HTML et CSS bruts, injectée AVANT React : elle couvre le temps de chargement au lieu de
@@ -14,11 +13,12 @@
  * le mot reste, sans mouvement. Sans effet sur le site ouvert dans un navigateur.
  */
 import { PRO_ONLY } from './flavor';
+import { lettresNom, proLargeur, proLigne, symbole, S_RATIO } from './logo';
 
 const FOND = '#f6f6f7';
 const TEXTE = '#1d1d20';
-/** « DZ » en gris, comme dans la marque (4 déc. 2026, demande du propriétaire). */
-const GRIS = '#9aa0a6';
+/** Hauteur des capitales de « SALON DZ », en px (logo définitif du 4 déc. 2026). */
+const CAP = 17;
 const ENCRE = '#111214';
 /** Le temps de voir tout le geste, même si l'application est prête avant. */
 const MIN_VISIBLE_MS = 2750;
@@ -37,60 +37,63 @@ function barreEtat(clair: boolean): void {
 export function startLaunchAnimation(): void {
   if (overlay) return;
   startedAt = Date.now();
-  // « SALON DZ » lettre par lettre : chacune s'efface et le mot se RESSERRE sur le « S » (gardé),
-  // de la dernière vers la deuxième — l'œil suit le mot qui se replie vers son initiale.
-  const lettres = [...'SALON DZ'];
+  // « SALON DZ » lettre par lettre, aux tracés du LOGO (`lib/logo.ts`) : chacune s'efface et le mot
+  // se RESSERRE sur le « S », de la dernière vers la deuxième — l'œil suit le mot qui se replie.
+  const lettres = lettresNom(CAP);
   const n = lettres.length;
   const spans = lettres
-    .map((c, i) =>
+    .map((l, i) =>
       i === 0
-        ? '<span class="l k">S</span>'
-        : `<span class="l${i > 5 ? ' dz' : ''}" style="--d:${(0.95 + (n - 1 - i) * 0.075).toFixed(3)}s">${c === ' ' ? '&nbsp;' : c}</span>`,
+        ? `<span class="l k" style="width:${l.pas.toFixed(2)}px;max-width:${l.pas.toFixed(2)}px;--w:${l.w.toFixed(2)}px">${l.svg}</span>`
+        : `<span class="l" style="width:${l.pas.toFixed(2)}px;max-width:${l.pas.toFixed(2)}px;--d:${(0.95 + (n - 1 - i) * 0.075).toFixed(3)}s">${l.svg}</span>`,
     )
     .join('');
+  const sh = 52;
+  const icone = PRO_ONLY
+    ? `<svg viewBox="0 0 ${(sh * S_RATIO).toFixed(1)} ${sh + 30}" width="${(sh * S_RATIO).toFixed(1)}" height="${sh + 30}">${symbole(sh, 0, 0, ENCRE)}${proLigne(11, (sh * S_RATIO - proLargeur(11)) / 2, sh + 19, ENCRE)}</svg>`
+    : `<svg viewBox="0 0 ${(sh * S_RATIO).toFixed(1)} ${sh}" width="${(sh * S_RATIO).toFixed(1)}" height="${sh}">${symbole(sh, 0, 0, ENCRE)}</svg>`;
   const el = document.createElement('div');
   el.id = 'sdz-launch';
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `
     <style>
-      @font-face{font-family:SdzJak;font-weight:200 800;font-display:block;src:url(/fonts/jakarta-latin.woff2) format('woff2')}
-      @font-face{font-family:SdzInter;font-weight:600;font-display:block;src:url(/fonts/inter-600.woff2) format('woff2')}
       #sdz-launch{position:fixed;inset:0;z-index:2147483000;background:${FOND};overflow:hidden;
         display:flex;align-items:center;justify-content:center;
-        font-family:SdzJak,Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
         transition:opacity ${SORTIE_MS}ms cubic-bezier(.4,0,.2,1)}
-      #sdz-launch .mot{position:relative;display:flex;align-items:center;justify-content:center;perspective:600px;font-family:SdzInter,Inter,-apple-system,system-ui,sans-serif;
-        font-size:1.8rem;font-weight:600;line-height:1;color:${TEXTE};white-space:nowrap}
-      /* Chaque lettre porte son espacement (au lieu de letter-spacing) : en s'effaçant, elle rend sa
-         place, et le mot se resserre vers le centre. */
-      #sdz-launch .l{display:inline-block;overflow:hidden;max-width:1.2em;margin-inline-end:.42em;
+      #sdz-launch .bloc{position:relative;display:flex;flex-direction:column;align-items:center}
+      #sdz-launch .mot{position:relative;display:flex;align-items:center;justify-content:center;perspective:600px;
+        height:${CAP}px;color:${TEXTE};white-space:nowrap}
+      /* Chaque lettre porte son espacement (sa largeur maximale = chasse + espace) : en s'effaçant, elle
+         rend sa place, et le mot se resserre vers le centre. */
+      #sdz-launch .l{display:block;flex:none;overflow:hidden;height:${CAP}px;
         animation:sdz-part .42s cubic-bezier(.4,0,.2,1) var(--d,0s) forwards}
-      /* Le « S » garde son espace comme les autres lettres (sinon il colle au « A »), et le rend en même temps
-         que le « A » s'efface. */
-      #sdz-launch .l.dz{color:${GRIS}}
+      #sdz-launch .l svg{display:block}
+      /* Le « S » rend son espace en même temps que le « A » s'efface, puis pivote. */
       #sdz-launch .l.k{overflow:visible;animation:sdz-serre .42s cubic-bezier(.4,0,.2,1) ${(0.95 + (n - 2) * 0.075).toFixed(3)}s forwards,
-        sdz-flip-out .26s cubic-bezier(.4,0,1,1) 1.82s forwards;
-        backface-visibility:hidden}
-      #sdz-launch .pro{position:absolute;left:100%;top:50%;margin:-.62rem 0 0 .7rem;font-size:.76rem;letter-spacing:.18em;
-        color:${TEXTE};opacity:.55;animation:sdz-fade-out .3s ease .9s forwards}
-      /* Le « S » pivote et devient le symbole : grand, fin (Plus Jakarta Sans 200), à l'encre, sans fond. */
-      #sdz-launch .icone{position:absolute;left:50%;top:50%;width:5rem;height:5rem;margin:-2.5rem 0 0 -2.5rem;
-        display:grid;place-items:center;color:${ENCRE};
-        font-family:SdzJak,-apple-system,system-ui,sans-serif;font-size:4.6rem;font-weight:200;line-height:1;letter-spacing:0;
-        opacity:0;transform:rotateY(-90deg) scale(.8);backface-visibility:hidden;
+        sdz-flip-out .26s cubic-bezier(.4,0,1,1) 1.82s forwards;backface-visibility:hidden}
+      /* Application professionnelle : « PRO » sous le nom, comme le logo. */
+      #sdz-launch .pro{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);line-height:0;
+        animation:sdz-fade-out .3s ease .9s forwards}
+      /* Le « S » pivote et devient le symbole du logo (et « PRO » dessous pour l'application pro). */
+      #sdz-launch .icone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotateY(-90deg) scale(.8);
+        line-height:0;opacity:0;backface-visibility:hidden;
         animation:sdz-flip-in .46s cubic-bezier(.2,.8,.2,1) 2.06s forwards}
       #sdz-launch.out{opacity:0}
-      @keyframes sdz-part{to{opacity:0;max-width:0;margin-inline-end:0;filter:blur(3px)}}
-      @keyframes sdz-serre{to{margin-inline-end:0}}
+      @keyframes sdz-part{to{opacity:0;max-width:0;filter:blur(3px)}}
+      @keyframes sdz-serre{to{max-width:var(--w)}}
       @keyframes sdz-flip-out{to{transform:rotateY(90deg);opacity:0}}
-      @keyframes sdz-flip-in{to{transform:none;opacity:1}}
+      @keyframes sdz-flip-in{to{transform:translate(-50%,-50%);opacity:1}}
       @keyframes sdz-fade-out{to{opacity:0}}
       @media (prefers-reduced-motion:reduce){
         #sdz-launch .l,#sdz-launch .l.k,#sdz-launch .pro{animation:none}
         #sdz-launch .icone{animation:none;opacity:0}
       }
     </style>
-    <div class="mot" dir="ltr">${spans}${PRO_ONLY ? '<span class="pro">PRO</span>' : ''}<span class="icone">S</span></div>`;
+    <div class="bloc">
+      <div class="mot" dir="ltr">${spans}</div>
+      ${PRO_ONLY ? `<span class="pro"><svg viewBox="0 0 ${proLargeur(CAP * 0.62).toFixed(1)} ${(CAP * 0.62).toFixed(1)}" width="${proLargeur(CAP * 0.62).toFixed(1)}" height="${(CAP * 0.62).toFixed(1)}">${proLigne(CAP * 0.62, 0, 0, TEXTE)}</svg></span>` : ''}
+    </div>
+    <span class="icone">${icone}</span>`;
   document.body.appendChild(el);
   overlay = el;
   // Fond CLAIR : icônes de la barre d'état en foncé dès l'ouverture.

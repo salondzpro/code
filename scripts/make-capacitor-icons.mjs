@@ -1,6 +1,6 @@
 /**
- * Icônes Android de l'application mobile (coque Capacitor) : le wordmark « Salon DZ » sur fond noir,
- * la MÊME marque que l'en-tête du site et que le favicon.
+ * Icônes de l'application mobile (coque Capacitor) : LOGO DÉFINITIF du 4 déc. 2026 (`apps/web/src/lib/logo.ts`),
+ * le « S » blanc sur fond d'encre, « PRO » dessous pour l'application professionnelle.
  *
  *   node scripts/make-capacitor-icons.mjs          → l'application grand public
  *   node scripts/make-capacitor-icons.mjs --pro    → la variante PROFESSIONNELLE (res-pro/)
@@ -15,6 +15,7 @@ import fs, { readFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pw from 'playwright-core';
+import { iconeSvg, nomLargeur, nomLigne, proLargeur, proLigne } from '../apps/web/src/lib/logo.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
@@ -47,10 +48,18 @@ const FONT_CSS = [400, 600].map(font).join('');
  * espacées, à l'encre — exactement la première image de l'animation d'ouverture (`launchAnimation.ts`).
  */
 const CLAIR = '#f6f6f7';
-const splashMot = (size, fontSize) => {
-  const ls = fontSize * 0.42;
-  // L'espacement s'ajoute aussi APRÈS la dernière lettre : on décale d'une demi-espace pour centrer.
-  return `<rect width="${size}" height="${size}" fill="${CLAIR}"/><text x="${size / 2 + ls / 2}" y="${size / 2 + (CAP * fontSize) / 2}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="${fontSize}" letter-spacing="${ls}" fill="#1d1d20">SALON <tspan fill="#9aa0a6">DZ</tspan></text>`;
+/**
+ * LOGO DÉFINITIF (4 déc. 2026, `apps/web/src/lib/logo.ts`) : « SALON DZ » en tracés, capitales de
+ * hauteur `cap`, centré — la première image de l'animation d'ouverture. Pro : « PRO » dessous.
+ */
+const splashMot = (size, cap) => {
+  const w = nomLargeur(cap);
+  let corps = nomLigne(cap, (size - w) / 2, (size - cap) / 2, '#1d1d20');
+  if (PRO) {
+    const pc = cap * 0.62;
+    corps += proLigne(pc, (size - proLargeur(pc)) / 2, (size + cap) / 2 + cap * 0.6, '#1d1d20');
+  }
+  return `<rect width="${size}" height="${size}" fill="${CLAIR}"/>${corps}`;
 };
 const wordmark = (size, fontSize, textWidth) =>
   `<text x="${size / 2}" y="${size / 2 + (CAP * fontSize) / 2}" text-anchor="middle" font-family="Inter" font-size="${fontSize}" textLength="${textWidth}" lengthAdjust="spacingAndGlyphs"><tspan font-weight="600" fill="#fff">Salon </tspan><tspan font-weight="400" fill="#9aa0a6">DZ</tspan></text>`;
@@ -92,43 +101,26 @@ try {
   for (const [density, size] of Object.entries(DENSITIES)) {
     const dir = path.join(RES, `mipmap-${density}`);
     mkdirSync(dir, { recursive: true });
-    const full = PRO
-      ? svg(
-          size,
-          `<rect width="${size}" height="${size}" fill="${INK}"/>` +
-            `<g transform="translate(0 ${-size * 0.1})">${wordmark(size, size * 0.165, size * 0.72)}</g>` +
-            badgePro(size),
-        )
-      : svg(size, `<rect width="${size}" height="${size}" fill="${INK}"/>${wordmark(size, size * 0.185, size * 0.8)}`);
+    // LOGO DÉFINITIF (4 déc. 2026) : « S » blanc sur encre ; « PRO » dessous pour l'application pro.
+    const full = iconeSvg({ taille: size, pro: PRO });
     await shoot(path.join(dir, 'ic_launcher.png'), size, full);
     await shoot(path.join(dir, 'ic_launcher_round.png'), size, full);
     // Premier plan adaptatif : le fond est fourni à part, et seul le disque central est garanti visible.
-    await shoot(
-      path.join(dir, 'ic_launcher_foreground.png'),
-      size,
-      PRO
-        ? svg(
-            size,
-            `<g transform="translate(0 ${-size * 0.07})">${wordmark(size, size * 0.112, size * 0.48)}</g>` +
-              `<g transform="translate(${size * 0.5} ${size * 0.5}) scale(0.66) translate(${-size * 0.5} ${-size * 0.5})">${badgePro(size)}</g>`,
-          )
-        : svg(size, wordmark(size, size * 0.127, size * 0.55)),
-      true,
-    );
+    await shoot(path.join(dir, 'ic_launcher_foreground.png'), size, iconeSvg({ taille: size, pro: PRO, zone: 0.42, fond: null }), true);
     console.log('✔', `mipmap-${density}`, `${size}px`);
   }
   // Écran de démarrage natif : le fond d'encre et le wordmark, identiques à l'animation d'ouverture,
   // pour qu'on ne voie aucune rupture entre l'écran système et l'application.
   const SPLASH = { mdpi: 320, hdpi: 480, xhdpi: 720, xxhdpi: 960, xxxhdpi: 1280 };
   for (const [density, size] of Object.entries(SPLASH)) {
-    const body = svg(size, splashMot(size, size * 0.057));
+    const body = svg(size, splashMot(size, size * 0.0381));
     for (const orientation of ['port', 'land']) {
       const dir = path.join(RES, `drawable-${orientation}-${density}`);
       mkdirSync(dir, { recursive: true });
       await shoot(path.join(dir, 'splash.png'), size, body);
     }
   }
-  await shoot(path.join(RES, 'drawable', 'splash.png'), 480, svg(480, splashMot(480, 27)));
+  await shoot(path.join(RES, 'drawable', 'splash.png'), 480, svg(480, splashMot(480, 18.3)));
   console.log('✔ écrans de démarrage');
 
   // iOS : une seule icône de 1024 (Xcode décline les tailles), et l'écran de démarrage en trois
@@ -142,7 +134,7 @@ try {
   const IOS = PRO ? null : XCASSETS;
   const iconSet = IOS ? path.join(IOS, 'AppIcon.appiconset') : null;
   if (iconSet && fs.existsSync(iconSet)) {
-    await shoot(path.join(iconSet, 'AppIcon-512@2x.png'), 1024, svg(1024, `<rect width="1024" height="1024" fill="${INK}"/>${wordmark(1024, 190, 820)}`));
+    await shoot(path.join(iconSet, 'AppIcon-512@2x.png'), 1024, iconeSvg({ taille: 1024 }));
     console.log('✔ icône iOS 1024');
   }
   /**
@@ -161,14 +153,14 @@ try {
     await shoot(
       path.join(proSet, 'AppIcon-512@2x.png'),
       1024,
-      svg(1024, `<rect width="1024" height="1024" fill="${INK}"/><g transform="translate(0 -102)">${wordmark(1024, 170, 738)}</g>${badgePro(1024)}`),
+      iconeSvg({ taille: 1024, pro: true }),
     );
     console.log('✔ icône iOS 1024 (pro, AppIcon-Pro.appiconset)');
   }
   const splashSet = IOS ? path.join(IOS, 'Splash.imageset') : null;
   if (splashSet && fs.existsSync(splashSet)) {
     for (const [nom, taille] of [['splash-2732x2732.png', 2732], ['splash-2732x2732-1.png', 2732], ['splash-2732x2732-2.png', 2732]]) {
-      await shoot(path.join(splashSet, nom), taille, svg(taille, splashMot(taille, taille * 0.030)));
+      await shoot(path.join(splashSet, nom), taille, svg(taille, splashMot(taille, taille * 0.02)));
     }
     console.log('✔ écran de démarrage iOS');
   }
@@ -177,10 +169,7 @@ try {
   const store = path.join(ROOT, 'apps', 'web', 'android', 'store');
   mkdirSync(store, { recursive: true });
   const nomStore = PRO ? 'icone-play-store-512-pro.png' : 'icone-play-store-512.png';
-  const dessinStore = PRO
-    ? `<rect width="512" height="512" fill="${INK}"/><g transform="translate(0 -51)">${wordmark(512, 85, 369)}</g>${badgePro(512)}`
-    : `<rect width="512" height="512" fill="${INK}"/>${wordmark(512, 96, 410)}`;
-  await shoot(path.join(store, nomStore), 512, svg(512, dessinStore));
+  await shoot(path.join(store, nomStore), 512, iconeSvg({ taille: 512, pro: PRO }));
   console.log('✔ icône Play Store 512', PRO ? '(pro)' : '');
 } finally {
   await browser.close();

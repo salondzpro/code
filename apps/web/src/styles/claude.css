@@ -1060,22 +1060,22 @@ html:root .pl-btn.pl-btn-sk {
  * ---------------------------------------------------------------------------------------------- */
 @font-face { font-family: 'SdzLogo'; font-weight: 400; font-display: swap; src: url('/fonts/inter-400.woff2') format('woff2'); }
 @font-face { font-family: 'SdzLogo'; font-weight: 600; font-display: swap; src: url('/fonts/inter-600.woff2') format('woff2'); }
+/* LOGO DÉFINITIF (4 déc. 2026) : SVG en tracés (`components/Wordmark.tsx`, `lib/logo.ts`), une seule
+   couleur, celle du texte (`currentColor`). La hauteur est posée par le composant. */
 .sdz-logo {
-  font-family: 'SdzLogo', Inter, -apple-system, system-ui, sans-serif;
-  letter-spacing: -0.045em;
-  line-height: 1;
-  white-space: nowrap;
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 0;
+  flex: none;
   color: var(--color-text);
 }
-.sdz-logo b { font-weight: 600; }
-.sdz-logo i { font-style: normal; font-weight: 400; color: var(--color-logo-dz); margin-inline-start: 0.18em; }
+.sdz-logo svg { display: block; height: 100%; width: auto; }
 .sdz-logo.light { color: #fff; }
 /* L'en-tête écrivait « S A L O N  D Z » espacé : le logo y prend sa graphie. */
 .pl-mark { letter-spacing: normal; text-transform: none; }
 
 /* Titre des écrans d'ouverture = le logo (Inter, pas Lora) ; pastille PRO à la taille du titre. */
-.pwo-t .sdz-logo { font-size: inherit; }
-.pwo-t .pwo-pro { font-size: 0.32em; vertical-align: middle; position: relative; top: -0.12em; }
+
 
 /* ------------------------------------------------------------------------------------------------
  * AVEC QUI ? (réservation, 26 nov. 2026) : une tuile par personne (photo ou initiales + prénom) et
@@ -1098,10 +1098,8 @@ html:root .pl-btn.pl-btn-sk {
 /* Titre des écrans d'ouverture : posé sur la partie CLAIRE du dégradé (26 nov. 2026, capture du
    propriétaire) — « Salon » en encre, et la pastille PRO en noir pour rester lisible. */
 .pwo-t .sdz-logo { color: var(--color-text); }
-.pwo-t .pwo-pro { background: var(--color-logo-bg); color: #fff; border-color: transparent; }
 /* Logo blanc posé sur une photo : « DZ » en blanc voilé, le gris s'y perdait (26 nov. 2026). */
-.sdz-logo.light i { color: rgba(255, 255, 255, 0.72); }
-.sdz-logo.light { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.18); }
+.sdz-logo.light svg { filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.18)); }
 
 /* AMBIANCE « POUR FEMMES » (26 nov. 2026, `components/AmbianceFemmes.tsx`) : verre rose très léger
    derrière la place de marché, 5 s puis plus rien. Fixe, sous le contenu, jamais cliquable. */
