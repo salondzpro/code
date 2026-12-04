@@ -63,13 +63,52 @@ function marquerJouee(): void {
   }
 }
 
-export function startLaunchAnimation(): void {
-  if (overlay) return;
-  if (dejaJouee()) {
-    // Rechargement juste après l'ouverture : pas de seconde animation, la barre d'état reste foncée.
+/**
+ * ÉCRAN NATIF D'AVANT (4 déc. 2026, « toujours deux fois l'animation ») : les versions des boutiques
+ * jusqu'à Android 228 / Pro 33 et iPhone 30 / Pro 20 (build) affichent l'ANCIEN écran de démarrage
+ * natif (fond noir, logo). Suivi de l'animation claire, cela faisait DEUX intros. Sur ces versions,
+ * pas d'animation : l'écran natif reste jusqu'à ce que l'application soit prête — une seule intro.
+ * Les versions suivantes ont l'écran natif clair = première image de l'animation : elle s'enchaîne.
+ */
+const DERNIER_ANCIEN = { android: { client: 228, pro: 33 }, ios: { client: 30, pro: 20 } } as const;
+async function ecranNatifAncien(): Promise<boolean> {
+  try {
+    const { Capacitor } = await import('@capacitor/core');
+    const plateforme = Capacitor.getPlatform();
+    if (plateforme !== 'android' && plateforme !== 'ios') return false;
+    const { App } = await import('@capacitor/app');
+    const build = Number((await App.getInfo()).build) || 0;
+    return build > 0 && build <= DERNIER_ANCIEN[plateforme][PRO_ONLY ? 'pro' : 'client'];
+  } catch {
+    return false;
+  }
+}
+
+/** L'écran de démarrage natif reste jusqu'à ce que l'animation le recouvre, ou que l'application soit prête. */
+let cacherAuRendu = false;
+/** L'application est déjà affichée (la décision ci-dessous est asynchrone : elle peut arriver après). */
+let appPrete = false;
+function cacherEcranNatif(): void {
+  void import('@capacitor/splash-screen')
+    .then(({ SplashScreen }) => SplashScreen.hide())
+    .catch(() => undefined);
+}
+
+export async function startLaunchAnimation(): Promise<void> {
+  if (overlay || cacherAuRendu) return;
+  const sans = dejaJouee() || (await ecranNatifAncien());
+  if (appPrete) {
+    // Application déjà là : plus rien à couvrir.
+    cacherEcranNatif();
+    return;
+  }
+  if (sans) {
+    // Pas d'animation : l'écran natif (s'il est là) couvre le chargement et part au premier rendu.
+    cacherAuRendu = true;
     barreEtat(false);
     return;
   }
+  if (overlay) return;
   marquerJouee();
   startedAt = Date.now();
   // « SALON DZ » lettre par lettre, aux tracés du LOGO (`lib/logo.ts`) : chacune s'efface et le mot
@@ -131,12 +170,20 @@ export function startLaunchAnimation(): void {
     <span class="icone">${icone}</span>`;
   document.body.appendChild(el);
   overlay = el;
+  // L'animation est posée : l'écran natif peut partir, elle prend le relais sans coupure.
+  requestAnimationFrame(() => cacherEcranNatif());
   // Fond CLAIR : icônes de la barre d'état en foncé dès l'ouverture.
   barreEtat(false);
 }
 
 /** À appeler quand l'application est affichée : l'écran se dissipe, sans jamais clignoter. */
 export function endLaunchAnimation(): void {
+  appPrete = true;
+  if (cacherAuRendu) {
+    cacherAuRendu = false;
+    cacherEcranNatif();
+    return;
+  }
   if (!overlay) return;
   const el = overlay;
   overlay = null;

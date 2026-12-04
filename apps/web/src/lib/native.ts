@@ -185,7 +185,9 @@ async function setupChrome(): Promise<void> {
   if (!document.getElementById('sdz-launch')) await StatusBar.setStyle({ style: Style.Light }).catch(() => undefined);
   await StatusBar.setOverlaysWebView({ overlay: true }).catch(() => undefined);
   await StatusBar.setBackgroundColor({ color: '#00000000' }).catch(() => undefined);
-  await SplashScreen.hide().catch(() => undefined);
+  // L'écran de démarrage natif est retiré par `launchAnimation.ts` (dès que l'animation le recouvre, ou
+  // au premier rendu quand il n'y a pas d'animation). Filet : retiré de toute façon après 8 s.
+  window.setTimeout(() => void SplashScreen.hide().catch(() => undefined), 8000);
 }
 
 /**
