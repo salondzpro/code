@@ -34,8 +34,39 @@ function barreEtat(clair: boolean): void {
     .catch(() => undefined);
 }
 
+/**
+ * UNE SEULE ANIMATION PAR OUVERTURE (4 déc. 2026, demande du propriétaire). Au lancement, la mise à
+ * jour automatique (`liveUpdate.ts`) applique souvent la nouvelle version en RECHARGEANT l'écran,
+ * quelques secondes après l'animation : elle se rejouait aussitôt. Un repère dans la session de la
+ * vue web (et l'heure, au cas où le rechargement la viderait) dit qu'elle vient d'être jouée.
+ */
+const JOUEE = 'salondz:ouverture:jouee';
+function dejaJouee(): boolean {
+  try {
+    if (sessionStorage.getItem(JOUEE) === '1') return true;
+    const t = Number(localStorage.getItem(JOUEE) ?? 0);
+    return Date.now() - t < 30_000;
+  } catch {
+    return false;
+  }
+}
+function marquerJouee(): void {
+  try {
+    sessionStorage.setItem(JOUEE, '1');
+    localStorage.setItem(JOUEE, String(Date.now()));
+  } catch {
+    /* stockage indisponible : l'animation se jouera, sans plus */
+  }
+}
+
 export function startLaunchAnimation(): void {
   if (overlay) return;
+  if (dejaJouee()) {
+    // Rechargement juste après l'ouverture : pas de seconde animation, la barre d'état reste foncée.
+    barreEtat(false);
+    return;
+  }
+  marquerJouee();
   startedAt = Date.now();
   // « SALON DZ » lettre par lettre, aux tracés du LOGO (`lib/logo.ts`) : chacune s'efface et le mot
   // se RESSERRE sur le « S », de la dernière vers la deuxième — l'œil suit le mot qui se replie.
