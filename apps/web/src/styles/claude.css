@@ -2217,3 +2217,9 @@ html:root .mk-head .mk-to-women {
     border-radius: 14px;
   }
 }
+
+/* Créneaux proposés (« Quand ? », 4 déc. 2026, demande du propriétaire) : fond gris très clair ; le créneau
+   touché ou choisi garde l'encre. Rien d'autre ne change. */
+html:root .pl-slot:not(.on):not(:active) {
+  background: var(--color-line-soft);
+}
