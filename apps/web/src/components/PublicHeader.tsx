@@ -150,7 +150,7 @@ export function PublicHeader() {
           <I icon={Menu} size={26} strokeWidth={1.8} />
         </button>
         <Link to={MARCHE} className="pl-mark" aria-label={t('Salon DZ · accueil')}>
-          <Wordmark size={1.6} />
+          <Wordmark size={0.85} />
         </Link>
         <nav className="pl-hdr-nav" aria-label={t('Navigation')}>
           {links.map((l) => (
