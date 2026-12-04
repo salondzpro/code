@@ -50,7 +50,7 @@ const CLAIR = '#f6f6f7';
 const splashMot = (size, fontSize) => {
   const ls = fontSize * 0.42;
   // L'espacement s'ajoute aussi APRÈS la dernière lettre : on décale d'une demi-espace pour centrer.
-  return `<rect width="${size}" height="${size}" fill="${CLAIR}"/><text x="${size / 2 + ls / 2}" y="${size / 2 + (CAP * fontSize) / 2}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="${fontSize}" letter-spacing="${ls}" fill="#1d1d20">SALON DZ</text>`;
+  return `<rect width="${size}" height="${size}" fill="${CLAIR}"/><text x="${size / 2 + ls / 2}" y="${size / 2 + (CAP * fontSize) / 2}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="${fontSize}" letter-spacing="${ls}" fill="#1d1d20">SALON <tspan fill="#9aa0a6">DZ</tspan></text>`;
 };
 const wordmark = (size, fontSize, textWidth) =>
   `<text x="${size / 2}" y="${size / 2 + (CAP * fontSize) / 2}" text-anchor="middle" font-family="Inter" font-size="${fontSize}" textLength="${textWidth}" lengthAdjust="spacingAndGlyphs"><tspan font-weight="600" fill="#fff">Salon </tspan><tspan font-weight="400" fill="#9aa0a6">DZ</tspan></text>`;

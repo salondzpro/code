@@ -17,6 +17,8 @@ import { PRO_ONLY } from './flavor';
 
 const FOND = '#f6f6f7';
 const TEXTE = '#1d1d20';
+/** « DZ » en gris, comme dans la marque (4 déc. 2026, demande du propriétaire). */
+const GRIS = '#9aa0a6';
 const ENCRE = '#111214';
 /** Le temps de voir tout le geste, même si l'application est prête avant. */
 const MIN_VISIBLE_MS = 2750;
@@ -43,7 +45,7 @@ export function startLaunchAnimation(): void {
     .map((c, i) =>
       i === 0
         ? '<span class="l k">S</span>'
-        : `<span class="l" style="--d:${(0.95 + (n - 1 - i) * 0.075).toFixed(3)}s">${c === ' ' ? '&nbsp;' : c}</span>`,
+        : `<span class="l${i > 5 ? ' dz' : ''}" style="--d:${(0.95 + (n - 1 - i) * 0.075).toFixed(3)}s">${c === ' ' ? '&nbsp;' : c}</span>`,
     )
     .join('');
   const el = document.createElement('div');
@@ -65,6 +67,7 @@ export function startLaunchAnimation(): void {
         animation:sdz-part .42s cubic-bezier(.4,0,.2,1) var(--d,0s) forwards}
       /* Le « S » garde son espace comme les autres lettres (sinon il colle au « A »), et le rend en même temps
          que le « A » s'efface. */
+      #sdz-launch .l.dz{color:${GRIS}}
       #sdz-launch .l.k{overflow:visible;animation:sdz-serre .42s cubic-bezier(.4,0,.2,1) ${(0.95 + (n - 2) * 0.075).toFixed(3)}s forwards,
         sdz-flip-out .26s cubic-bezier(.4,0,1,1) 1.82s forwards;
         backface-visibility:hidden}
