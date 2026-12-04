@@ -14,7 +14,7 @@ import { db } from '../lib/supabase';
 import { PRO_APP_ID, appMatchesRole, sendTestPush } from '../lib/push';
 import { readLabelSettings } from '../lib/labelSettings';
 import { camelize, snakeize } from '../lib/mappers';
-import { unwrap, conflict } from '../lib/errors';
+import { badRequest, unwrap, conflict } from '../lib/errors';
 import { loadOwnedSalon, noAccount } from '../plugins/auth';
 import { attachNextSlots } from '../lib/availability';
 import { eraseClientAccount, eraseProAccount } from '../lib/moderation';
@@ -180,6 +180,10 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
     // compte client (16 nov. 2026) : aucune notification ne peut atterrir dans l'autre application.
     if (!appMatchesRole(req.body.appId ?? null, req.profile!.role))
       throw noAccount(req.body.appId === PRO_APP_ID ? 'pro' : 'client');
+    // Un téléphone dit TOUJOURS de quelle application il vient (4 déc. 2026) : sans cela, impossible de
+    // garantir que la notification arrive dans la bonne application quand les deux sont installées.
+    if ((req.body.platform === 'ios' || req.body.platform === 'android') && !req.body.appId)
+      throw badRequest('APP_ID_REQUIRED', 'Application inconnue : mettez à jour Salon DZ.');
     const ligne = {
       user_id: req.user!.id,
       token: req.body.token,

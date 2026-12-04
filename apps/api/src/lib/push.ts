@@ -46,6 +46,17 @@ export function appMatchesRole(appId: string | null | undefined, role: string | 
 }
 
 /**
+ * Le BON appareil pour ce compte (4 déc. 2026, demande du propriétaire : « une personne peut avoir
+ * l'application pro ET l'application client sur le même téléphone ») : `appMatchesRole`, et un
+ * appareil de TÉLÉPHONE (Android, iPhone) qui ne dit pas de quelle application il vient n'est jamais
+ * servi — on ne devine pas dans quelle application une notification atterrirait.
+ */
+export function appareilPourRole(t: { app_id: string | null; platform?: string | null }, role: string | null | undefined): boolean {
+  if ((t.platform === 'ios' || t.platform === 'android') && !t.app_id) return false;
+  return appMatchesRole(t.app_id, role);
+}
+
+/**
  * Retire des jetons morts, UN PAR UN par égalité exacte (20 nov. 2026). Un abonnement NAVIGATEUR est un
  * texte JSON (guillemets, virgules, deux-points) : dans un filtre `in.(…)` il ne correspondait jamais,
  * et les abonnements périmés restaient en base, relancés à chaque notification. `eq` compare la valeur
@@ -80,6 +91,7 @@ interface DeviceToken {
   token: string;
   /** Application qui a enregistré le jeton : sert de `apns-topic` (voir migration 0051). */
   app_id: string | null;
+  platform?: string | null;
   /** Navigateur qui s'est abonné (début du user-agent) : distingue un ordinateur d'un téléphone. */
   device_name: string | null;
   /** Session de connexion qui a inscrit l'appareil (migration 0069) ; null = inscription antérieure. */
@@ -173,15 +185,23 @@ export async function dispatchPendingPush(log: FastifyBaseLogger, bookingId?: st
   // rater) : le réglage « Confirmations » du client n'existe plus, `notify_confirmations` est ignoré.
 
   const lireAppareils = (cols: string) => db.from('push_tokens').select(cols).in('user_id', userIds);
-  let { data: tokensBruts, error: tErr } = await lireAppareils('user_id, token, app_id, device_name, session_id');
+  let { data: tokensBruts, error: tErr } = await lireAppareils('user_id, token, platform, app_id, device_name, session_id');
   // Base sans `session_id` (migration 0069 pas encore appliquée) : on lit sans.
-  if (tErr && /session_id/.test(tErr.message ?? '')) ({ data: tokensBruts, error: tErr } = await lireAppareils('user_id, token, app_id, device_name'));
+  if (tErr && /session_id/.test(tErr.message ?? '')) ({ data: tokensBruts, error: tErr } = await lireAppareils('user_id, token, platform, app_id, device_name'));
   if (tErr) throw tErr;
   // Jamais vers l'application de l'autre côté (voir `appMatchesRole`).
   const roles = await rolesOf(userIds);
   // Une langue illisible ne bloque jamais l'envoi : le texte part alors en français.
   const langues = await languesOf(userIds).catch(() => new Map<string, Langue>());
-  const tokens = await sansSessionsFermees(((tokensBruts ?? []) as unknown as DeviceToken[]).filter((t) => appMatchesRole(t.app_id, roles.get(t.user_id))));
+  const appareils = (tokensBruts ?? []) as unknown as DeviceToken[];
+  // Un appareil de l'AUTRE application inscrit sur ce compte (inscription d'avant la règle du 16 nov.)
+  // ne recevra jamais rien : il est retiré, pas seulement ignoré. Seulement quand le rôle est connu.
+  const etrangers = appareils.filter((t) => roles.has(t.user_id) && !appareilPourRole(t, roles.get(t.user_id))).map((t) => t.token);
+  if (etrangers.length) {
+    const n = await retirerJetons(log, etrangers);
+    log.warn({ retires: n }, 'push : appareils de l’autre application retirés');
+  }
+  const tokens = await sansSessionsFermees(appareils.filter((t) => appareilPourRole(t, roles.get(t.user_id))));
 
   // Quatre canaux, quatre protocoles, reconnus à la FORME du jeton : Expo (ancienne application),
   // APNs (iPhone), Firebase (Android), Web Push (navigateur). L'ORDRE des tests compte — un jeton
@@ -378,7 +398,7 @@ export async function sendTestPush(log: FastifyBaseLogger, userId: string): Prom
   if (error && /session_id/.test(error.message ?? '')) ({ data: bruts, error } = await lire('token, platform, app_id, device_name'));
   if (error) throw error;
   const role = (await rolesOf([userId])).get(userId);
-  const data = await sansSessionsFermees(((bruts ?? []) as unknown as { token: string; app_id: string | null; session_id?: string | null }[]).filter((t) => appMatchesRole(t.app_id, role)));
+  const data = await sansSessionsFermees(((bruts ?? []) as unknown as { token: string; platform: string; app_id: string | null; session_id?: string | null }[]).filter((t) => appareilPourRole(t, role)));
   const payload = {
     title: '🔔 Salon DZ',
     body: 'Notification de test : tout fonctionne sur cet appareil.',
