@@ -22,6 +22,7 @@
   --color-line: #ececef; /* bordures — gris neutre clair (2 déc. 2026 : blanc plus net, ex-beige #e8e6dc) */
   --color-line-strong: #e0e0e4; /* contour des champs, des ronds blancs, lignes des heures */
   --color-line-soft: #f3f3f5; /* séparateurs de liste */
+  --color-band: #eef0f2; /* bande grise de la recherche de la place de marché (mesurée sur Planity, 4 déc. 2026) */
 
   /* ---------------------------------------------------------------- Texte */
   --color-text: #2f2c28;
