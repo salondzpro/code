@@ -4,7 +4,8 @@
  *   1. fond gris très clair, « SALON DZ » en capitales espacées au centre ;
  *   2. les lettres s'effacent une à une, de la dernière vers la deuxième, et le mot se RESSERRE
  *      sur le « S » ;
- *   3. le « S » pivote et devient le symbole de l'application (carré d'encre, « S » blanc) ;
+ *   3. le « S » pivote et devient le symbole : un grand « S » fin, à l'encre, sans fond (4 déc. 2026,
+ *      demande du propriétaire : plus de carré noir, un trait plus fin) ;
  *   4. l'écran s'efface : l'application est là.
  *
  * Écrite en HTML et CSS bruts, injectée AVANT React : elle couvre le temps de chargement au lieu de
@@ -57,23 +58,27 @@ export function startLaunchAnimation(): void {
         font-family:SdzJak,Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
         transition:opacity ${SORTIE_MS}ms cubic-bezier(.4,0,.2,1)}
       #sdz-launch .mot{position:relative;display:flex;align-items:center;justify-content:center;perspective:600px;font-family:SdzInter,Inter,-apple-system,system-ui,sans-serif;
-        font-size:1.45rem;font-weight:600;line-height:1;color:${TEXTE};white-space:nowrap}
+        font-size:1.8rem;font-weight:600;line-height:1;color:${TEXTE};white-space:nowrap}
       /* Chaque lettre porte son espacement (au lieu de letter-spacing) : en s'effaçant, elle rend sa
          place, et le mot se resserre vers le centre. */
       #sdz-launch .l{display:inline-block;overflow:hidden;max-width:1.2em;margin-inline-end:.42em;
         animation:sdz-part .42s cubic-bezier(.4,0,.2,1) var(--d,0s) forwards}
-      #sdz-launch .l.k{overflow:visible;margin-inline-end:0;animation:sdz-flip-out .26s cubic-bezier(.4,0,1,1) 1.82s forwards;
+      /* Le « S » garde son espace comme les autres lettres (sinon il colle au « A »), et le rend en même temps
+         que le « A » s'efface. */
+      #sdz-launch .l.k{overflow:visible;animation:sdz-serre .42s cubic-bezier(.4,0,.2,1) ${(0.95 + (n - 2) * 0.075).toFixed(3)}s forwards,
+        sdz-flip-out .26s cubic-bezier(.4,0,1,1) 1.82s forwards;
         backface-visibility:hidden}
-      #sdz-launch .pro{position:absolute;left:100%;top:50%;margin:-.55rem 0 0 .6rem;font-size:.62rem;letter-spacing:.18em;
+      #sdz-launch .pro{position:absolute;left:100%;top:50%;margin:-.62rem 0 0 .7rem;font-size:.76rem;letter-spacing:.18em;
         color:${TEXTE};opacity:.55;animation:sdz-fade-out .3s ease .9s forwards}
-      /* Le « S » pivote et devient le symbole de l'application (carré d'encre, « S » blanc). */
-      #sdz-launch .icone{position:absolute;left:50%;top:50%;width:3.1rem;height:3.1rem;margin:-1.55rem 0 0 -1.55rem;
-        display:grid;place-items:center;border-radius:.85rem;background:${ENCRE};color:#fff;
-        font-family:SdzInter,Inter,-apple-system,system-ui,sans-serif;font-size:1.7rem;font-weight:600;letter-spacing:-.04em;
-        opacity:0;transform:rotateY(-90deg) scale(.7);backface-visibility:hidden;
-        animation:sdz-flip-in .38s cubic-bezier(.2,.8,.2,1) 2.06s forwards}
+      /* Le « S » pivote et devient le symbole : grand, fin (Plus Jakarta Sans 200), à l'encre, sans fond. */
+      #sdz-launch .icone{position:absolute;left:50%;top:50%;width:5rem;height:5rem;margin:-2.5rem 0 0 -2.5rem;
+        display:grid;place-items:center;color:${ENCRE};
+        font-family:SdzJak,-apple-system,system-ui,sans-serif;font-size:4.6rem;font-weight:200;line-height:1;letter-spacing:0;
+        opacity:0;transform:rotateY(-90deg) scale(.8);backface-visibility:hidden;
+        animation:sdz-flip-in .46s cubic-bezier(.2,.8,.2,1) 2.06s forwards}
       #sdz-launch.out{opacity:0}
       @keyframes sdz-part{to{opacity:0;max-width:0;margin-inline-end:0;filter:blur(3px)}}
+      @keyframes sdz-serre{to{margin-inline-end:0}}
       @keyframes sdz-flip-out{to{transform:rotateY(90deg);opacity:0}}
       @keyframes sdz-flip-in{to{transform:none;opacity:1}}
       @keyframes sdz-fade-out{to{opacity:0}}

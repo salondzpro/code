@@ -121,14 +121,14 @@ try {
   // pour qu'on ne voie aucune rupture entre l'écran système et l'application.
   const SPLASH = { mdpi: 320, hdpi: 480, xhdpi: 720, xxhdpi: 960, xxxhdpi: 1280 };
   for (const [density, size] of Object.entries(SPLASH)) {
-    const body = svg(size, splashMot(size, size * 0.046));
+    const body = svg(size, splashMot(size, size * 0.057));
     for (const orientation of ['port', 'land']) {
       const dir = path.join(RES, `drawable-${orientation}-${density}`);
       mkdirSync(dir, { recursive: true });
       await shoot(path.join(dir, 'splash.png'), size, body);
     }
   }
-  await shoot(path.join(RES, 'drawable', 'splash.png'), 480, svg(480, splashMot(480, 22)));
+  await shoot(path.join(RES, 'drawable', 'splash.png'), 480, svg(480, splashMot(480, 27)));
   console.log('✔ écrans de démarrage');
 
   // iOS : une seule icône de 1024 (Xcode décline les tailles), et l'écran de démarrage en trois
@@ -168,7 +168,7 @@ try {
   const splashSet = IOS ? path.join(IOS, 'Splash.imageset') : null;
   if (splashSet && fs.existsSync(splashSet)) {
     for (const [nom, taille] of [['splash-2732x2732.png', 2732], ['splash-2732x2732-1.png', 2732], ['splash-2732x2732-2.png', 2732]]) {
-      await shoot(path.join(splashSet, nom), taille, svg(taille, splashMot(taille, taille * 0.024)));
+      await shoot(path.join(splashSet, nom), taille, svg(taille, splashMot(taille, taille * 0.030)));
     }
     console.log('✔ écran de démarrage iOS');
   }
