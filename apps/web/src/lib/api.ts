@@ -61,6 +61,10 @@ async function sessionRefusee(): Promise<void> {
     if (!data.session) return;
     const { data: u, error } = await supabase.auth.getUser();
     if (u?.user && !error) return;
+    // SESSIONS ILLIMITÉES (4 déc. 2026) : seul un REFUS du serveur d'authentification (401 / 403, ou
+    // session introuvable) ferme la session. Un réseau coupé ou lent ne déconnecte jamais personne.
+    const statut = (error as { status?: number } | null)?.status;
+    if (!error || !(statut === 401 || statut === 403 || /session.*(missing|not.?found)|refresh.?token/i.test(error.message ?? ''))) return;
     await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
     const next = window.location.pathname + window.location.search;
     window.location.assign(`${APPLI === 'pro' ? '/pro/bienvenue' : '/intro'}?next=${encodeURIComponent(next)}`);

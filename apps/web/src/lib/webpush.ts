@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import type { ApiClient } from '@salondz/api-client';
 import { Capacitor } from '@capacitor/core';
 import { env } from './env';
+import { retenirAOublier } from './pushOubli';
 
 const SW_URL = '/sw.js';
 
@@ -220,7 +221,7 @@ export async function disableWebPush(api: ApiClient): Promise<void> {
     if (!sub) return;
     const token = JSON.stringify(sub.toJSON());
     await sub.unsubscribe().catch(() => undefined);
-    await api.me.removePushToken(token).catch(() => undefined);
+    await api.me.removePushToken(token).catch(() => retenirAOublier(token));
   } catch (err) {
     console.warn('[push] désabonnement impossible', err);
   } finally {

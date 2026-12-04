@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import type { FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
+import { z } from 'zod';
 import { ALIAS_DOMAIN, DEMO_LOGIN_CODE, demoAccountFor, isAliasEmail } from '@salondz/constants';
 import { verifySupabaseJwt } from '../plugins/auth';
 import { authGoQuerySchema, devLoginSchema, emailCheckSchema, emailLinkSchema, emailSignupSchema, passwordLoginSchema, phoneCodeSchema, phoneVerifySchema, type EmailCheckStatus } from '@salondz/validation';
@@ -31,6 +32,23 @@ const anon = createClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY, 
  * construit ou complété à chaque connexion. Se désactive avec `TEST_LOGIN_ENABLED=0`.
  */
 const authRoutes: FastifyPluginAsyncZod = async (app) => {
+  /**
+   * DÉCONNECTÉ = PLUS DE NOTIFICATIONS, MÊME HORS RÉSEAU (4 déc. 2026, demande du propriétaire). Une
+   * déconnexion faite sans réseau n'a pas pu retirer l'appareil : l'application garde son jeton et
+   * l'envoie ici dès que le réseau revient, SANS session (il n'y en a plus). Le jeton est l'identifiant
+   * secret de l'appareil, connu de lui seul : le retirer ne fait que couper les notifications de cet
+   * appareil. Réponse toujours 204.
+   */
+  app.post(
+    '/push-tokens/forget',
+    { config: { rateLimit: { max: 20, timeWindow: '1 minute' } }, schema: { body: z.object({ token: z.string().min(10).max(1000) }) } },
+    async (req, reply) => {
+      await db.from('push_tokens').delete().eq('token', req.body.token);
+      reply.status(204);
+      return null;
+    },
+  );
+
   app.post(
     '/auth/dev-login',
     { config: { rateLimit: { max: 20, timeWindow: '1 minute' } }, schema: { body: devLoginSchema } },

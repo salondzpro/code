@@ -460,6 +460,8 @@ export function createApiClient(opts: ApiClientOptions) {
   return {
     request,
     auth: {
+      /** Retire cet appareil des notifications sans session (déconnexion faite hors réseau). */
+      forgetPushToken: (token: string) => post<void>('/push-tokens/forget', { token }),
       /** Inscription par e-mail : le compte est créé, le lien de confirmation part par nos e-mails. */
       /** `{ opened: true }` : compte client ouvert tout de suite (se connecter au mot de passe) ; sinon lien envoyé. */
       // `login` : l'adresse de connexion (l'interne quand la vraie sert déjà à un compte de l'autre côté).

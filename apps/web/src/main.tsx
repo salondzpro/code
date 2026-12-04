@@ -53,6 +53,16 @@ if (inNativeShell) void import('./lib/launchAnimation').then((m) => m.startLaunc
 // Applications embarquées : cherche et télécharge la dernière version du site dès l'ouverture
 // (`lib/liveUpdate.ts`), pendant l'animation, au lieu d'attendre la fin de l'initialisation.
 if (inNativeShell) void import('./lib/liveUpdate').then((m) => m.initLiveUpdate()).catch(() => undefined);
+// Appareils déconnectés hors réseau : les faire oublier des notifications dès que le réseau est là
+// (`lib/pushOubli.ts`, 4 déc. 2026). Au démarrage puis à chaque retour du réseau.
+{
+  const oublier = () =>
+    void Promise.all([import('./lib/pushOubli'), import('./lib/api')])
+      .then(([o, { api }]) => o.oublierEnAttente(api))
+      .catch(() => undefined);
+  setTimeout(oublier, 3000);
+  window.addEventListener('online', oublier);
+}
 
 void loadDictionary(getLocale())
   .catch(() => undefined)

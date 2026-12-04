@@ -169,8 +169,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const demoLogin = useCallback(
     async (identifier: string) => {
       if (!demoAccountFor(identifier)) throw new Error('Compte de démonstration inconnu.');
-      // Une vraie session ouverte à côté serait ambiguë : on la ferme d'abord.
-      await supabase.auth.signOut().catch(() => undefined);
+      // Une vraie session ouverte à côté serait ambiguë : on la ferme d'abord (cet appareil seulement).
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
       startDemo(identifier);
       qc.clear();
       setSession(demoSession());
@@ -222,12 +222,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           })(),
           4000,
         );
-        // Révoque la session côté serveur (tous les jetons de rafraîchissement) quand le réseau le
-        // permet, puis efface TOUJOURS la session de cet appareil.
-        // `local` : ne fermer QUE cet appareil (refus de compte, 24 nov. 2026). Une fermeture globale
-        // révoquait aussi la session ouverte au même moment dans l'autre application.
-        const global = options?.local ? null : await borne(supabase.auth.signOut(), 4000);
-        if (!global || global.error) await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+        // SESSIONS ILLIMITÉES PAR APPAREIL (4 déc. 2026, demande du propriétaire) : se déconnecter ne
+        // ferme QUE la session de CET appareil — révoquée côté serveur (ses notifications s'arrêtent :
+        // `push_sessions_alive`), jamais celles des autres téléphones, tablettes ou ordinateurs du compte.
+        // Avant, la fermeture était globale et déconnectait tous les appareils d'un coup.
+        const fin = await borne(supabase.auth.signOut({ scope: 'local' }), 4000);
+        if (!fin || fin.error) await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
         qc.clear();
         setSession(null);
       } finally {

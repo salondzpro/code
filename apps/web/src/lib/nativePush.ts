@@ -15,6 +15,7 @@
 import type { ApiClient } from '@salondz/api-client';
 import { PRO_ONLY } from './flavor';
 import { cheminNotif } from './notifRoute';
+import { nePlusOublier, retenirAOublier } from './pushOubli';
 
 type PushModule = typeof import('@capacitor/push-notifications');
 type PushPlugin = PushModule['PushNotifications'];
@@ -103,6 +104,7 @@ export async function enableNativePushDetailed(api: ApiClient): Promise<NativeEn
         deviceName: `${ios ? 'Application iPhone' : 'Application Android'}${PRO_ONLY ? ' Pro' : ''}`,
         appId: APP_ID,
       });
+      nePlusOublier(value);
     } catch {
       return { ok: false, reason: 'server' };
     }
@@ -163,7 +165,8 @@ export async function disableNativePush(api: ApiClient): Promise<void> {
     await Push.register();
     const value = await token.value;
     await Push.unregister().catch(() => undefined);
-    if (value) await api.me.removePushToken(value).catch(() => undefined);
+    // Sans réseau, le retrait échoue : on le refera dès le retour du réseau (`pushOubli.ts`).
+    if (value) await api.me.removePushToken(value).catch(() => retenirAOublier(value));
   } catch {
     /* sans conséquence */
   }

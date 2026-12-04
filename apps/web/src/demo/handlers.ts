@@ -391,6 +391,7 @@ on('POST', '/reviews/:id/report', () => none());
 // Visite de page (compteur anonyme) : rien à compter dans un monde de démonstration.
 on('POST', '/salons/:id/view', () => none());
 on('DELETE', '/me/push-tokens/:token', () => none());
+on('POST', '/push-tokens/forget', () => none());
 // La démonstration n'enregistre aucun appareil : le site se comporte comme pour un compte sans application.
 on('GET', '/me/push-devices', () => ok({ app: 0, web: 0 }));
 on('POST', '/me/push-test', () => ok({ devices: [] }));
