@@ -155,6 +155,8 @@ export function useRealtimeBookings(salonId: string | null | undefined, userId?:
     },
     (qc) => {
       void qc.invalidateQueries({ queryKey: queryKeys.pro.bookingsAll });
+      // La FICHE d'un rendez-vous ouverte suit aussi (5 déc. 2026) : elle a sa propre clé de cache.
+      void qc.invalidateQueries({ queryKey: ['pro', 'booking'] });
       void qc.invalidateQueries({ queryKey: queryKeys.pro.stats });
       void qc.invalidateQueries({ queryKey: queryKeys.notifications });
     },
@@ -185,6 +187,11 @@ export function useRealtimeMyBookings(userId: string | null | undefined): void {
         ),
     (qc) => {
       void qc.invalidateQueries({ queryKey: queryKeys.myBookingsAll });
+      // LE RENDEZ-VOUS AFFICHÉ suit aussi (5 déc. 2026, demande du propriétaire) : la confirmation
+      // « Demande envoyée » passe d'elle-même à « Confirmé » ou « Annulé » quand le salon répond, sans
+      // actualiser. Sa clé (`['booking', id]`) n'est pas sous `['me', 'bookings']`. Seules les requêtes
+      // AFFICHÉES se rechargent : aucun coût pour les autres.
+      void qc.invalidateQueries({ queryKey: ['booking'] });
       void qc.invalidateQueries({ queryKey: queryKeys.notifications });
     },
   );

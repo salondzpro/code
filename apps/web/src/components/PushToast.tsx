@@ -32,6 +32,8 @@ export function PushToast() {
       // Le serveur est la source de vérité : on recharge, on n'invente aucun compteur.
       void qc.invalidateQueries({ queryKey: queryKeys.notifications });
       void qc.invalidateQueries({ queryKey: queryKeys.myBookingsAll });
+      void qc.invalidateQueries({ queryKey: ['booking'] });
+      void qc.invalidateQueries({ queryKey: ['pro', 'booking'] });
       void qc.invalidateQueries({ queryKey: queryKeys.pro.bookingsAll });
       void qc.invalidateQueries({ queryKey: queryKeys.pro.stats });
       // UNE SEULE NOTIFICATION (5 déc. 2026, demande du propriétaire) : sur iPhone, le système affiche

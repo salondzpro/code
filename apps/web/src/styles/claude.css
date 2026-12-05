@@ -2256,3 +2256,12 @@ html .hx-aura {
 html .pwo-ph {
   animation: none;
 }
+
+/* Confirmation : le salon a refusé ou annulé (5 déc. 2026, mise à jour en direct). */
+html .cf.no {
+  --cf: var(--color-danger);
+  --cf-bg: var(--color-cancel-bg);
+}
+html .cf.no .cf-wave {
+  display: none;
+}

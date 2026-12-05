@@ -40,9 +40,12 @@ export function ConfirmedView({ booking: initial }: { booking: BookingWithSalon 
   const navigate = useNavigate();
   // Le cache suit le rendez-vous (justificatif envoyé, versement validé) ; la réponse de la création sert d'amorce.
   const b = useBooking(initial.id).data ?? initial;
-  const confirmed = b.status === 'confirmed';
+  const confirmed = b.status === 'confirmed' || b.status === 'completed';
+  // Le salon répond pendant qu'on regarde l'écran (temps réel, 5 déc. 2026) : refus ou annulation
+  // ont leur propre état, plus jamais « Demande envoyée » sous une étiquette « Annulé ».
+  const annule = b.status === 'cancelled' || b.status === 'no_show';
   const deposit = b.status === 'pending' && !!b.depositAmount && !!b.depositStatus && b.depositStatus !== 'accepted';
-  const state = confirmed ? 'ok' : deposit ? 'dep' : 'wait';
+  const state = annule ? 'no' : confirmed ? 'ok' : deposit ? 'dep' : 'wait';
   const lines = b.items?.length
     ? b.items.map((it) => ({ id: it.id, name: it.serviceName, minutes: it.durationMinutes, priceDa: it.priceDa }))
     : [{ id: b.id, name: b.serviceName, minutes: b.durationMinutes, priceDa: b.priceDa }];
@@ -78,6 +81,8 @@ export function ConfirmedView({ booking: initial }: { booking: BookingWithSalon 
             <svg viewBox="0 0 24 24" width="30" height="30">
               {state === 'ok' ? (
                 <path className="cf-draw" d="M5 12.5l4.2 4.2L19 7" pathLength={24} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+              ) : state === 'no' ? (
+                <path className="cf-draw" d="M7 7l10 10M17 7L7 17" pathLength={24} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
               ) : (
                 <>
                   <circle className="cf-draw" cx="12" cy="12" r="8.5" pathLength={24} fill="none" stroke="currentColor" strokeWidth="2.2" />
@@ -87,7 +92,15 @@ export function ConfirmedView({ booking: initial }: { booking: BookingWithSalon 
               )}
             </svg>
           </span>
-          <h1 className="cf-t">{state === 'ok' ? t('Rendez-vous confirmé') : t('Demande envoyée')}</h1>
+          <h1 className="cf-t">
+            {state === 'ok'
+              ? t('Rendez-vous confirmé')
+              : state === 'no'
+                ? b.cancelledBy === 'salon'
+                  ? t('Demande refusée')
+                  : t('Rendez-vous annulé')
+                : t('Demande envoyée')}
+          </h1>
         </div>
       )}
       {state === 'dep' && <DepositCard booking={b} />}

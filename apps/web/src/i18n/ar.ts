@@ -1588,6 +1588,7 @@ export const ar: Record<string, string> = {
   "Annulation ou report gratuits jusqu'à {h} h avant. Rappel 1 h puis 30 min avant.": "الإلغاء أو التأجيل مجاني حتى {h} سا قبل الموعد. تذكير قبل ساعة ثم قبل 30 د.",
   "Réservation…": "جارٍ الحجز…",
   "Demande envoyée": "تم إرسال الطلب",
+  "Demande refusée": "تم رفض الطلب",
   "Le salon répond à votre demande. Vous recevrez une notification.": "سيرد الصالون على طلبك. ستصلك إشعار.",
   "Paiement sur place, aucun acompte": "الدفع في الصالون، دون عربون",
   "Acompte demandé sur place": "عربون يُطلب في الصالون",

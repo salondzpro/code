@@ -1604,6 +1604,7 @@ export const en: Record<string, string> = {
   "Annulation ou report gratuits jusqu'à {h} h avant. Rappel 1 h puis 30 min avant.": "Free cancellation or rescheduling up to {h} h before. Reminder 1 h then 30 min before.",
   "Réservation…": "Booking…",
   "Demande envoyée": "Request sent",
+  "Demande refusée": "Request declined",
   "Le salon répond à votre demande. Vous recevrez une notification.": "The salon will reply to your request. You will get a notification.",
   "Paiement sur place, aucun acompte": "Pay at the salon, no deposit",
   "Acompte demandé sur place": "Deposit requested at the salon",
