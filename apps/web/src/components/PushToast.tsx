@@ -1,9 +1,9 @@
 /**
  * NOTIFICATION REÇUE PENDANT QUE L'APPLICATION EST OUVERTE.
  *
- * Android ne montre rien quand l'application est au premier plan, et iOS montre un bandeau système
- * sans que l'écran bouge. Ici : les données se rechargent (rendez-vous, compteurs) et un bandeau
- * dit ce qui vient d'arriver ; le toucher mène au rendez-vous, comme un appui sur la notification.
+ * Android ne montre rien quand l'application est au premier plan : un bandeau dit ce qui vient
+ * d'arriver. iOS montre déjà la notification système : pas de bandeau (5 déc. 2026). Partout, les
+ * données se rechargent (rendez-vous, compteurs) ; sur Android, le toucher mène au rendez-vous, comme un appui sur la notification.
  * Il part seul après quelques secondes — c'est une information du moment, pas un écran.
  *
  * Monté UNE fois, dans `AppFrame` : présent sur tous les écrans, sans que chacun ait à y penser.
@@ -18,6 +18,7 @@ import { PUSH_EVENT, type ForegroundPush } from '@/lib/nativePush';
 import { I } from './ui';
 
 const DUREE_MS = 5_000;
+const iphone = () => (window as { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.() === 'ios';
 
 export function PushToast() {
   const [push, setPush] = useState<ForegroundPush | null>(null);
@@ -33,6 +34,10 @@ export function PushToast() {
       void qc.invalidateQueries({ queryKey: queryKeys.myBookingsAll });
       void qc.invalidateQueries({ queryKey: queryKeys.pro.bookingsAll });
       void qc.invalidateQueries({ queryKey: queryKeys.pro.stats });
+      // UNE SEULE NOTIFICATION (5 déc. 2026, demande du propriétaire) : sur iPhone, le système affiche
+      // déjà la vraie notification par-dessus l'application (`presentationOptions`) — notre bandeau la
+      // doublait. On ne le garde que sur Android, où rien ne s'afficherait sinon.
+      if (iphone()) return;
       setPush(detail);
     };
     window.addEventListener(PUSH_EVENT, onPush);
