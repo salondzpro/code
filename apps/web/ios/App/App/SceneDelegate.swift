@@ -34,12 +34,28 @@ class SalonBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(ReglagesNotificationsPlugin())
         bridge?.registerPluginInstance(ConnexionWebPlugin())
         bloquerZoom()
+        sansVoileEnHaut()
         // L'application restait AGRANDIE (signalé le 28 oct. 2026) : iOS zoome sur un champ au
         // focus, et une fois l'échelle figée il n'y avait plus de geste pour revenir. On remet
         // donc l'échelle à 1 à chaque fermeture du clavier et à chaque retour au premier plan.
         let centre = NotificationCenter.default
         centre.addObserver(self, selector: #selector(remettreEchelle), name: UIResponder.keyboardDidHideNotification, object: nil)
         centre.addObserver(self, selector: #selector(remettreEchelle), name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    /**
+     * PAS DE VOILE SOMBRE EN HAUT (5 déc. 2026, demande du propriétaire, application PRO seulement).
+     * Depuis iOS 26, une vue qui défile sous la barre d'état reçoit un « effet de bord » : un dégradé
+     * sombre et flou derrière l'heure et la batterie. L'application Pro dessine de bord à bord avec son
+     * propre haut (photo du salon, barres blanches) : on retire cet effet. Sans iOS 26 / Xcode 26, rien.
+     */
+    private func sansVoileEnHaut() {
+        guard Bundle.main.bundleIdentifier == "pro.salondz.app", let scroll = webView?.scrollView else { return }
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            scroll.topEdgeEffect.isHidden = true
+        }
+        #endif
     }
 
     @objc private func remettreEchelle() {
