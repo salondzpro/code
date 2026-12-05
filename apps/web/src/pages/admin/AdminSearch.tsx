@@ -189,7 +189,7 @@ export function AdminSearch({ owner }: { owner: boolean }) {
                     else if (e.key === 'Enter') ouvrir(lignes[sel]);
                   }}
                 />
-                {cherche && <span className="ad-pal-dot" aria-hidden />}
+
                 <kbd onClick={() => setOpen(false)}>Échap</kbd>
               </div>
               <div className="ad-pal-tags" role="tablist">

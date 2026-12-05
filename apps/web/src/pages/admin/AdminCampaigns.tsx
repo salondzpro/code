@@ -174,7 +174,7 @@ export function AdminCampaigns() {
         <div className="cp-grid">
           <div className="crd !gap-4">
             <Field label={t('Titre')} htmlFor="cp-t">
-              <Input id="cp-t" maxLength={65} value={titre} onChange={(e) => setTitre(e.target.value)} placeholder={t('🎁 Une surprise vous attend')} />
+              <Input id="cp-t" maxLength={65} value={titre} onChange={(e) => setTitre(e.target.value)} placeholder={t('Une surprise vous attend')} />
               <small className="cp-cpt">{titre.length}/65</small>
             </Field>
             <Field label={t('Message')} htmlFor="cp-b">

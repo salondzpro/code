@@ -224,8 +224,9 @@ export function Badge({
   children: ReactNode;
 }) {
   return (
+    // Plus de pastille ronde devant le libellé (5 déc. 2026, demande du propriétaire) : la couleur de
+    // l'étiquette suffit. `dot` reste accepté pour ne rien casser chez les appelants.
     <span className={`badge b-${tone}${lg ? ' lg' : md ? ' md' : ''}`}>
-      {dot && <span className="dot" />}
       {children}
     </span>
   );

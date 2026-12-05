@@ -383,7 +383,7 @@ export function ProBookingNew() {
     return `/pro/rendez-vous/nouveau${q ? `?${q}` : ''}`;
   })();
   const confirmation = `https://api.whatsapp.com/send?phone=${phone.replace(/\D/g, '')}&text=${encodeURIComponent(
-    t('Salam {first} 😊 Votre rendez-vous chez {salon} est bien noté : {day} à {time}.', {
+    t('Salam {first}, votre rendez-vous chez {salon} est bien noté : {day} à {time}.', {
       first: name.trim().split(' ')[0] ?? name,
       salon: salon.name,
       day: relativeDayLabelDZ(date).toLowerCase(),

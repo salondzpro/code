@@ -2233,3 +2233,26 @@ html:root .mk-head .mk-to-women {
 html:root .pl-slot:not(.on):not(:active) {
   background: var(--color-line-soft);
 }
+
+/* PLUS DE PASTILLES DÉCORATIVES (5 déc. 2026, demande du propriétaire : « supprime ces points ») — devant
+   un état (fenêtre et fiche d'un rendez-vous), devant l'heure du prochain rendez-vous, devant un créneau
+   libre. Le libellé et sa couleur suffisent. Restent les pastilles qui DISENT quelque chose : non-lus de
+   la cloche, jours qui ont du nouveau, légende des couleurs de l'agenda. */
+html .ag9-sc::before,
+html.pro-theme .ag9-sc::before,
+html .h11-when i,
+html .h13-when i,
+html .fs-k i {
+  display: none;
+}
+
+/* SANS EFFETS DÉCORATIFS (5 déc. 2026, demande du propriétaire : « aucune trace d'IA, un travail de
+   designer, minimaliste et haut de gamme ») : plus de halos lumineux qui flottent (écrans d'ouverture,
+   choix de la langue, pages d'accueil du site) ni de photo qui dérive en boucle. La photo reste, immobile. */
+html .pwo-aura,
+html .hx-aura {
+  display: none;
+}
+html .pwo-ph {
+  animation: none;
+}
