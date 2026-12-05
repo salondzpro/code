@@ -47,9 +47,9 @@ function dejaJouee(): boolean {
     const maj = Number(localStorage.getItem('salondz:maj:rechargement') ?? 0);
     if (maj) localStorage.removeItem('salondz:maj:rechargement');
     if (Date.now() - maj < 120_000) return true;
-    if (sessionStorage.getItem(JOUEE) === '1') return true;
-    const t = Number(localStorage.getItem(JOUEE) ?? 0);
-    return Date.now() - t < 30_000;
+    // Même vue web (rechargement sans fermer l'application) : déjà jouée. Une vraie ouverture repart
+    // d'une session neuve et la rejoue toujours, même rouverte quelques secondes après.
+    return sessionStorage.getItem(JOUEE) === '1';
   } catch {
     return false;
   }
@@ -57,30 +57,8 @@ function dejaJouee(): boolean {
 function marquerJouee(): void {
   try {
     sessionStorage.setItem(JOUEE, '1');
-    localStorage.setItem(JOUEE, String(Date.now()));
   } catch {
     /* stockage indisponible : l'animation se jouera, sans plus */
-  }
-}
-
-/**
- * ÉCRAN NATIF D'AVANT (4 déc. 2026, « toujours deux fois l'animation ») : les versions des boutiques
- * jusqu'à Android 228 / Pro 33 et iPhone 30 / Pro 20 (build) affichent l'ANCIEN écran de démarrage
- * natif (fond noir, logo). Suivi de l'animation claire, cela faisait DEUX intros. Sur ces versions,
- * pas d'animation : l'écran natif reste jusqu'à ce que l'application soit prête — une seule intro.
- * Les versions suivantes ont l'écran natif clair = première image de l'animation : elle s'enchaîne.
- */
-const DERNIER_ANCIEN = { android: { client: 228, pro: 33 }, ios: { client: 30, pro: 20 } } as const;
-async function ecranNatifAncien(): Promise<boolean> {
-  try {
-    const { Capacitor } = await import('@capacitor/core');
-    const plateforme = Capacitor.getPlatform();
-    if (plateforme !== 'android' && plateforme !== 'ios') return false;
-    const { App } = await import('@capacitor/app');
-    const build = Number((await App.getInfo()).build) || 0;
-    return build > 0 && build <= DERNIER_ANCIEN[plateforme][PRO_ONLY ? 'pro' : 'client'];
-  } catch {
-    return false;
   }
 }
 
@@ -96,7 +74,9 @@ function cacherEcranNatif(): void {
 
 export async function startLaunchAnimation(): Promise<void> {
   if (overlay || cacherAuRendu) return;
-  const sans = dejaJouee() || (await ecranNatifAncien());
+  // TOUJOURS l'animation à l'ouverture (5 déc. 2026, demande du propriétaire) — sauf la page rechargée
+  // juste après par la mise à jour automatique, qui ne la rejoue pas (une seule animation).
+  const sans = dejaJouee();
   if (appPrete) {
     // Application déjà là : plus rien à couvrir.
     cacherEcranNatif();
