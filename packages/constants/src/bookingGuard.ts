@@ -4,7 +4,7 @@
  *
  * Deux étages :
  *   1. Les LIMITES DU SALON, réglables par le pro (Règles de réservation) : nombre de prestations
- *      par rendez-vous (1 par défaut) et nombre de rendez-vous à venir par client chez lui (1 par
+ *      par rendez-vous (3 par défaut, 1 jusqu’au 5 déc. 2026) et nombre de rendez-vous à venir par client chez lui (2 par
  *      défaut). Gardées dans `app_settings` (`booking_guard:<salon>`), appliquées par le serveur.
  *   2. Le MOTEUR DE FRAUDE de la plateforme (`apps/api/src/lib/fraud.ts`) : un score de risque à
  *      chaque tentative (vitesse, rafales depuis une même adresse, demandes en attente empilées,
@@ -20,7 +20,9 @@ export interface BookingGuard {
   maxUpcoming: number;
 }
 
-export const BOOKING_GUARD_DEFAULT: BookingGuard = { maxServices: 1, maxUpcoming: 1 };
+// Assoupli le 5 déc. 2026 (demande du propriétaire) : 3 prestations (coupe + barbe + soin) et 2 rendez-vous
+// à venir par client, par défaut ; chaque pro peut resserrer ou élargir dans ses Règles de réservation.
+export const BOOKING_GUARD_DEFAULT: BookingGuard = { maxServices: 3, maxUpcoming: 2 };
 export const BOOKING_GUARD_SERVICES_CHOICES = [1, 2, 3, 4, 5] as const;
 export const BOOKING_GUARD_UPCOMING_CHOICES = [1, 2, 3, 5] as const;
 
@@ -43,7 +45,8 @@ export function cleanBookingGuard(x: Partial<BookingGuard> | null | undefined): 
  */
 export const FRAUD = {
   refuse: 60,
-  block: 100,
+  /** 100 jusqu'au 5 déc. 2026 : une suspension doit rester l'exception. */
+  block: 150,
   /** Tentatives d'un même compte. */
   burst10min: 5,
   perHour: 6,
@@ -51,9 +54,9 @@ export const FRAUD = {
   /** Comptes différents depuis une même adresse IP en une heure. */
   ipAccountsHour: 3,
   /** Demandes en attente de validation, tous salons confondus. */
-  pendingMax: 3,
+  pendingMax: 5,
   /** Réservations annulées par le client moins d'une heure après les avoir prises, sur 24 h. */
-  churnDay: 2,
+  churnDay: 3,
   /** Tentatives refusées sur 24 h. */
   refusedDay: 4,
   /** Un compte de moins de 24 h est surveillé de plus près. */

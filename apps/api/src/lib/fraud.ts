@@ -66,11 +66,15 @@ async function count(q: PromiseLike<{ count: number | null; error: unknown }>): 
  */
 export async function scoreAttempt(p: { userId: string; ip: string | null; accountCreatedAt: string | null }): Promise<FraudResult> {
   const att = () => db.from('booking_attempts').select('id', { count: 'exact', head: true }).eq('user_id', p.userId);
+  // ASSOUPLI (5 déc. 2026, demande du propriétaire) : les rafales ne comptent que les réservations
+  // réellement PRISES. Une tentative refusée par une limite du salon (score 0 : rendez-vous déjà à venir,
+  // trop de prestations…) ou déjà refusée par ce moteur ne compte plus : réessayer après un refus faisait
+  // monter le score en boule de neige, jusqu'à suspendre un client de bonne foi en une minute.
   const [n10, n60, nDay, refusedDay, ipAccounts, pending, churn] = await Promise.all([
-    count(att().gte('created_at', since(10 * MIN))),
-    count(att().gte('created_at', since(HOUR))),
-    count(att().gte('created_at', since(DAY))),
-    count(att().neq('outcome', 'ok').gte('created_at', since(DAY))),
+    count(att().eq('outcome', 'ok').gte('created_at', since(10 * MIN))),
+    count(att().eq('outcome', 'ok').gte('created_at', since(HOUR))),
+    count(att().eq('outcome', 'ok').gte('created_at', since(DAY))),
+    count(att().neq('outcome', 'ok').gt('score', 0).gte('created_at', since(DAY))),
     // Comptes DIFFÉRENTS qui ont tenté de réserver depuis la même adresse dans l'heure.
     p.ip
       ? db

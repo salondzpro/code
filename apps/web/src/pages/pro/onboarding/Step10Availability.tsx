@@ -2,8 +2,8 @@
  * RÈGLES DE RÉSERVATION (Paramètres) — réduites à l'essentiel le 15 nov. 2026 (demande du propriétaire :
  * « supprime définitivement tous les paramètres pas utiles »). Trois lignes, une carte :
  *   Je valide chaque demande · Réserver au plus tard · Annulation gratuite jusqu'à.
- * BOUCLIER (26 nov. 2026, demande du propriétaire) : + Prestations par rendez-vous (1 par défaut) et
- *   Rendez-vous à venir par client (1 par défaut) — un client ne remplit plus la journée du pro.
+ * BOUCLIER (26 nov. 2026, demande du propriétaire) : + Prestations par rendez-vous (3 par défaut depuis le 5 déc.) et
+ *   Rendez-vous à venir par client (2 par défaut) — un client ne remplit plus la journée du pro.
  * Retirés de l'affichage, partout : rendez-vous en même temps, pause entre deux rendez-vous, pas des
  * créneaux, réservable jusqu'à, report par le client, et les blocs d'information. Leurs valeurs en base
  * restent celles d'aujourd'hui (défauts du salon) ; rien n'est remis à zéro.
