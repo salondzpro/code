@@ -795,6 +795,9 @@ export function createApiClient(opts: ApiClientOptions) {
         post<{ item: ProNewsItem; notified: number }>('/admin/news', body),
       deleteNews: (id: string) => del<void>(`/admin/news/${id}`),
       /** Campagnes de notifications (25 nov. 2026) : publics filtrés, envoi immédiat / programmé / répété. */
+      /** Message prédéfini (`PRO_MESSAGES`) à un salon : e-mail et/ou notification (5 déc. 2026). */
+      messageSalon: (id: string, body: { message: string; email: boolean; push: boolean }) =>
+        post<{ email: 'sent' | 'no_address' | 'skipped'; push: 'queued' | 'no_device' | 'skipped'; devices: number }>(`/admin/salons/${id}/message`, body),
       campaigns: () => get<{ items: AdminCampaign[] }>('/admin/campaigns'),
       campaignPreview: (audience: CampaignAudience) =>
         post<{ total: number; clients: number; pros: number; reachable: number }>('/admin/campaigns/preview', { audience }),

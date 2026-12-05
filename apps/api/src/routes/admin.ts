@@ -27,6 +27,8 @@ import { cancelCampaign, createCampaign, previewAudience, readCampaigns, runCamp
 import { enforceFreeLimits, readAllPlans, writePlan } from '../lib/plans';
 import { listRushes, readAcqStats, rushReadUrl, rushUploadUrl } from '../lib/marketing';
 import { cancelAsPlatform, eraseClientAccount } from '../lib/moderation';
+import { sendProMessage } from '../lib/proMessage';
+import { PRO_MESSAGES } from '@salondz/constants';
 import { issueControlToken } from '../lib/control';
 import { config } from '../config';
 import { forbidden } from '../lib/errors';
@@ -604,6 +606,28 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     await trace(req, 'campaign_cancel', 'platform', null, c.title);
     return { campaign: c };
   });
+
+  // ------------------------------------------------------------------ messages au professionnel (5 déc. 2026)
+  // Depuis la fiche d'un salon : un message prédéfini (`PRO_MESSAGES`) par e-mail et/ou notification.
+  app.post(
+    '/salons/:id/message',
+    {
+      preHandler: app.requireOwner,
+      config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
+      schema: {
+        params: z.object({ id: uuid }),
+        body: z
+          .object({ message: z.enum(PRO_MESSAGES.map((m) => m.id) as [string, ...string[]]), email: z.boolean(), push: z.boolean() })
+          .refine((b) => b.email || b.push, { message: 'Choisissez au moins un canal.' }),
+      },
+    },
+    async (req) => {
+      const r = await sendProMessage(req.log, { salonId: req.params.id, messageId: req.body.message, email: req.body.email, push: req.body.push });
+      const canaux = [req.body.email ? `e-mail ${r.email}` : null, req.body.push ? `notification ${r.push}` : null].filter(Boolean).join(' · ');
+      await trace(req, 'pro_message', 'salon', req.params.id, `${req.body.message} · ${canaux}`);
+      return r;
+    },
+  );
 
   // ------------------------------------------------------------------ abonnements des salons (20 nov. 2026)
   // Tous les salons avec leur offre (Découverte par défaut). Le super admin (owner) pose l'offre après

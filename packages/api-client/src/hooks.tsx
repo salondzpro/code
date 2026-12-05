@@ -738,6 +738,11 @@ export function useAdminActions() {
       mutationFn: ({ id, reason }: { id: string; reason?: string }) => api.admin.unhideReview(id, reason),
       onSuccess: fait,
     }),
+    /** Message prédéfini au professionnel (e-mail et/ou notification), 5 déc. 2026. */
+    messageSalon: useMutation({
+      mutationFn: ({ id, ...body }: { id: string; message: string; email: boolean; push: boolean }) => api.admin.messageSalon(id, body),
+      onSuccess: fait,
+    }),
     cancelBooking: useMutation({
       mutationFn: ({ id, reason }: { id: string; reason: string }) => api.admin.cancelBooking(id, reason),
       onSuccess: fait,

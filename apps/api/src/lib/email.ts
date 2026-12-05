@@ -19,6 +19,9 @@ interface Mail {
   subject: string;
   html: string;
   text: string;
+  /** Expéditeur et réponse propres à ce message (messages de l'équipe : contact@). */
+  from?: string;
+  replyTo?: string;
 }
 
 export async function sendMail(log: FastifyBaseLogger, mail: Mail): Promise<void> {
@@ -28,7 +31,7 @@ export async function sendMail(log: FastifyBaseLogger, mail: Mail): Promise<void
     method: 'POST',
     headers: { authorization: `Bearer ${config.RESEND_API_KEY}`, 'content-type': 'application/json' },
     // Les réponses arrivent au support : `noreply@` n'est lu par personne.
-    body: JSON.stringify({ from: config.EMAIL_FROM, to: [mail.to], reply_to: config.EMAIL_REPLY_TO, subject: mail.subject, html: mail.html, text: mail.text }),
+    body: JSON.stringify({ from: mail.from ?? config.EMAIL_FROM, to: [mail.to], reply_to: mail.replyTo ?? config.EMAIL_REPLY_TO, subject: mail.subject, html: mail.html, text: mail.text }),
   });
   if (res.ok) return;
   const body = await res.text();
@@ -52,7 +55,7 @@ function layout(title: string, intro: string, cta: string, url: string, footer: 
   const html = `<!doctype html><html lang="fr"><body style="margin:0;background:#f4f5f6;font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;color:#17181a">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f5f6;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;background:#ffffff;border:1px solid #e6e7e9;border-radius:8px">
-<tr><td style="padding:28px 24px 8px;font-size:22px;font-weight:600;letter-spacing:-0.045em;color:#111214">Salon<span style="color:#9aa0a6;font-weight:400"> DZ</span></td></tr>
+<tr><td style="padding:28px 24px 12px;font-size:15px;font-weight:600;letter-spacing:0.42em;color:#111214">SALON DZ</td></tr>
 <tr><td style="padding:8px 24px 0;font-size:22px;font-weight:600;letter-spacing:-0.4px">${esc(title)}</td></tr>
 <tr><td style="padding:12px 24px 0;font-size:15px;line-height:1.5;color:#3d4043">${esc(intro)}</td></tr>
 <tr><td style="padding:24px 24px 8px"><a href="${esc(url)}" style="display:block;background:#111214;color:#ffffff;text-decoration:none;text-align:center;font-weight:600;font-size:16px;padding:14px 16px;border-radius:6px">${esc(cta)}</a></td></tr>
@@ -100,4 +103,53 @@ export function recoveryMail(url: string): Omit<Mail, 'to'> {
       "Ce lien est valable une heure. Si vous n'avez rien demandé, votre mot de passe reste inchangé.",
     ),
   };
+}
+
+/**
+ * MESSAGE DE L'ÉQUIPE À UN PROFESSIONNEL (5 déc. 2026, `PRO_MESSAGES`) : salutation, paragraphes,
+ * étapes numérotées facultatives, un bouton, l'aide (répondre à l'e-mail ou WhatsApp), la signature.
+ */
+export function proMessageMail(m: {
+  prenom: string | null;
+  subject: string;
+  paragraphs: string[];
+  steps?: { title: string; text: string }[];
+  cta: string;
+  url: string;
+  whatsapp: string;
+}): Omit<Mail, 'to'> {
+  const p = (s: string) => `<tr><td style="padding:12px 24px 0;font-size:15px;line-height:1.55;color:#3d4043">${s}</td></tr>`;
+  const steps = (m.steps ?? [])
+    .map(
+      (st, i) => `<tr><td style="padding:14px 24px 0"><table role="presentation" cellspacing="0" cellpadding="0"><tr>
+<td valign="top" style="width:26px;font-size:15px;font-weight:600;color:#111214">${i + 1}.</td>
+<td style="font-size:15px;line-height:1.55;color:#3d4043"><b style="color:#111214">${esc(st.title)}</b><br>${esc(st.text)}</td></tr></table></td></tr>`,
+    )
+    .join('');
+  const bonjour = m.prenom ? `Bonjour ${m.prenom},` : 'Bonjour,';
+  const html = `<!doctype html><html lang="fr"><body style="margin:0;background:#f4f5f6;font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;color:#17181a">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f5f6;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#ffffff;border:1px solid #e6e7e9;border-radius:8px">
+<tr><td style="padding:28px 24px 12px;font-size:15px;font-weight:600;letter-spacing:0.42em;color:#111214">SALON DZ</td></tr>
+<tr><td style="padding:8px 24px 0;font-size:22px;font-weight:600;letter-spacing:-0.4px;color:#111214">${esc(bonjour)}</td></tr>
+${m.paragraphs.map((x) => p(esc(x))).join('')}
+${steps}
+<tr><td style="padding:24px 24px 8px"><a href="${esc(m.url)}" style="display:block;background:#111214;color:#ffffff;text-decoration:none;text-align:center;font-weight:600;font-size:16px;padding:14px 16px;border-radius:6px">${esc(m.cta)}</a></td></tr>
+${p(`Une question, besoin d’un coup de main ? Répondez simplement à cet e-mail, ou écrivez-nous sur <a href="${esc(m.whatsapp)}" style="color:#111214">WhatsApp</a> : nous vous aidons volontiers.`)}
+<tr><td style="padding:16px 24px 28px;font-size:15px;line-height:1.55;color:#3d4043">À très bientôt,<br><b style="color:#111214">L’équipe Salon DZ</b></td></tr>
+</table></td></tr></table></body></html>`;
+  const text = [
+    bonjour,
+    '',
+    ...m.paragraphs.flatMap((x) => [x, '']),
+    ...(m.steps ?? []).flatMap((st, i) => [`${i + 1}. ${st.title} — ${st.text}`]),
+    ...(m.steps?.length ? [''] : []),
+    `${m.cta} : ${m.url}`,
+    '',
+    `Une question, besoin d’un coup de main ? Répondez simplement à cet e-mail, ou écrivez-nous sur WhatsApp : ${m.whatsapp}`,
+    '',
+    'À très bientôt,',
+    'L’équipe Salon DZ',
+  ].join('\n');
+  return { subject: m.subject, html, text, from: 'Salon DZ <contact@salondz.com>', replyTo: 'contact@salondz.com' };
 }

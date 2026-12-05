@@ -32,6 +32,7 @@ import { Screen } from '@/components/AppFrame';
 import { actionLabel } from './AdminShell';
 import { ReasonSheet } from './ReasonSheet';
 import { useEnterSalon } from './useEnterSalon';
+import { ContacterPro } from './ContacterPro';
 import { formatDuration } from '@/lib/format';
 import { t } from '@/i18n';
 
@@ -113,6 +114,9 @@ export function AdminSalon() {
         </Button>
         {espace.error && <ErrorMessage error={espace.error} />}
       </div>
+
+      <span className="h3">{t('Contacter le professionnel')}</span>
+      <ContacterPro salonId={s.id} salonName={s.name} ownerName={owner?.fullName ?? null} ownerEmail={ownerEmail} />
 
       <span className="h3">{t('Décisions de la plateforme')}</span>
       <div className="crd !gap-3">
