@@ -602,6 +602,7 @@ export const ar: Record<string, string> = {
   'Réservé': 'محجوز',
   'Réservé par': 'حجزه',
   'Réserver': 'احجز',
+  'Réserver en ligne': 'احجز عبر الإنترنت',
   'Réserver à nouveau': 'احجز مجددًا',
   'Réserver au plus tard': 'الحجز على الأكثر',
   'Réserver un autre créneau': 'احجز وقتًا آخر',

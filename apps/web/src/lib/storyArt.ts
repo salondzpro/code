@@ -16,7 +16,7 @@ export const STORY_MS = 8000;
 /** Instant « tout est en place » : c'est l'image fixe. */
 export const STORY_STILL = Number.POSITIVE_INFINITY;
 
-export type StoryModel = 'photo' | 'violet' | 'clair';
+export type StoryModel = 'photo' | 'violet' | 'clair' | 'elegance';
 
 export interface StoryArt {
   model: StoryModel;
@@ -88,7 +88,7 @@ function cover(g: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y:
 
 type Theme = { text: string; sub: string; card: string; cardText: string; cardLine: string | null; icon: string; iconFg: string; chip: string; chipText: string; bar: string; barText: string; step: string; stepText: string };
 
-const THEMES: Record<StoryModel, Theme> = {
+const THEMES: Record<Exclude<StoryModel, 'elegance'>, Theme> = {
   photo: {
     text: '#ffffff',
     sub: 'rgba(255,255,255,.86)',
@@ -488,12 +488,17 @@ function linkBar(g: CanvasRenderingContext2D, a: StoryArt, th: Theme, ms: number
 
 /** Dessine la story à l'instant `ms` (STORY_STILL = l'image fixe). Le contexte peut être réduit par `scale`. */
 export function drawStoryFrame(g: CanvasRenderingContext2D, a: StoryArt, ms: number) {
-  const th = THEMES[a.model === 'photo' && !a.photo ? 'violet' : a.model];
   g.save();
   g.textBaseline = 'alphabetic';
   g.textAlign = 'left';
   g.direction = 'ltr';
   R = !!a.rtl;
+  if (a.model === 'elegance') {
+    drawElegance(g, a, ms);
+    g.restore();
+    return;
+  }
+  const th = THEMES[a.model === 'photo' && !a.photo ? 'violet' : a.model];
   background(g, a, ms);
   header(g, a, th, ms);
   kicker(g, th, ms);
@@ -502,4 +507,163 @@ export function drawStoryFrame(g: CanvasRenderingContext2D, a: StoryArt, ms: num
   steps(g, a, th, ms);
   linkBar(g, a, th, ms);
   g.restore();
+}
+
+/* ------------------------------------------------------------------ modèle « Élégance » (5 déc. 2026) */
+
+/**
+ * « ÉLÉGANCE » (5 déc. 2026, demande du propriétaire : « l'élégance de Planity, confiance,
+ * professionnalisme, modernité ») : fond clair, typographie nette à l'encre, la photo du salon dans un
+ * grand cadre arrondi, les créneaux en pastilles grises sobres, un seul bouton noir « Réserver en
+ * ligne » avec le lien. Animation discrète : chaque bloc apparaît en fondu, rien ne clignote.
+ */
+const E_BG = '#f7f7f7';
+const E_INK = '#202020';
+const E_SUB = '#4e5860';
+const E_SLOT = '#eef0f2';
+
+function drawElegance(g: CanvasRenderingContext2D, a: StoryArt, ms: number) {
+  g.fillStyle = E_BG;
+  g.fillRect(0, 0, STORY_W, STORY_H);
+
+  // En-tête : logo rond, nom du salon, « Réservation en ligne ».
+  enter(g, step(ms, 0, 600), 0, -20, () => {
+    const s = 96;
+    const x = BX(M, s);
+    const y = SAFE_TOP - 20;
+    g.save();
+    g.beginPath();
+    g.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2);
+    g.closePath();
+    g.fillStyle = E_INK;
+    g.fill();
+    const img = a.logo ?? a.photo;
+    if (img) {
+      g.clip();
+      cover(g, img, x, y, s, s);
+    } else {
+      g.fillStyle = '#ffffff';
+      font(g, 600, 40);
+      g.textAlign = 'center';
+      g.fillText(a.salon.slice(0, 1).toUpperCase(), x + s / 2, y + s / 2 + 14);
+    }
+    g.restore();
+    g.fillStyle = E_INK;
+    fit(g, a.salon, 600, 42, STORY_W - M * 2 - s - 26);
+    lead(g, a.salon, M + s + 26, y + 44);
+    g.fillStyle = E_SUB;
+    font(g, 500, 28, BODY);
+    lead(g, t('Réservation en ligne'), M + s + 26, y + 84);
+  });
+
+  // MISE EN PAGE ADAPTATIVE : des heures seules → trois colonnes, des plages → deux. La photo prend la
+  // place qui reste (entre 340 et 520 px) ; sans photo, le bloc se centre entre l'en-tête et le bouton.
+  const gap = 18;
+  const ch = 96;
+  const cols = a.times.every((x) => !x.includes('–') && !x.includes('-')) ? 3 : 2;
+  const cw = (STORY_W - M * 2 - gap * (cols - 1)) / cols;
+  const top = SAFE_TOP + 130;
+  const bottom = LINK_Y - 64;
+  const titre = 230;
+  const hauteurCreneaux = (n: number) => Math.ceil(n / cols) * (ch + gap) - gap;
+  let photoH = 0;
+  if (a.photo) photoH = Math.max(340, Math.min(520, bottom - top - 70 - titre - hauteurCreneaux(a.times.length)));
+  const avantCreneaux = top + (photoH ? photoH + 70 : 0) + titre;
+  const rows = Math.max(1, Math.floor((bottom - avantCreneaux + gap) / (ch + gap)));
+  const max = rows * cols;
+  const shown = a.times.length > max ? a.times.slice(0, max - 1) : a.times;
+  const rest = a.times.length - shown.length;
+  const items = rest > 0 ? [...shown, `+${rest}`] : shown;
+  const libre = bottom - avantCreneaux - hauteurCreneaux(items.length);
+  let y = top + (photoH ? 0 : Math.max(0, libre) * 0.4);
+
+  // La photo du salon dans un grand cadre arrondi.
+  if (a.photo && photoH) {
+    const photo = a.photo;
+    const py = y;
+    enter(g, step(ms, 200, 700), 0, 30, () => {
+      g.save();
+      g.shadowColor = 'rgba(32,32,32,.14)';
+      g.shadowBlur = 40;
+      g.shadowOffsetY = 14;
+      rr(g, M, py, STORY_W - M * 2, photoH, 32);
+      g.fillStyle = '#ffffff';
+      g.fill();
+      g.restore();
+      g.save();
+      rr(g, M, py, STORY_W - M * 2, photoH, 32);
+      g.clip();
+      const drift = ms === STORY_STILL ? 1 : clamp(ms / STORY_MS);
+      cover(g, photo, M, py, STORY_W - M * 2, photoH, 1.06 - 0.04 * drift);
+      g.restore();
+    });
+    y += photoH + 70;
+  }
+
+  // Le jour, en grand, et ce qu'il reste.
+  const ty = y;
+  enter(g, step(ms, 450, 600), 0, 24, () => {
+    g.fillStyle = E_SUB;
+    font(g, 600, 30, BODY);
+    lead(g, t('Prochaines disponibilités'), M, ty);
+    g.fillStyle = E_INK;
+    fit(g, a.dayLabel, 700, 104, STORY_W - M * 2);
+    lead(g, a.dayLabel, M - 3, ty + 112);
+    const n = a.times.length;
+    const left = n === 1 ? t('Encore 1 créneau libre') : t('Encore {n} créneaux libres', { n });
+    g.fillStyle = E_SUB;
+    const line = a.dateLabel ? `${a.dateLabel} · ${left}` : left;
+    fit(g, line, 500, 34, STORY_W - M * 2, BODY);
+    lead(g, line, M, ty + 168);
+  });
+  y += titre;
+
+  // Les créneaux : pastilles grises, autant qu'il en tient ; le reste en « +N ».
+  items.forEach((range, i) => {
+    const k = step(ms, 900 + i * 110, 460);
+    const cx = (i % cols) * (cw + gap);
+    const cy = y + Math.floor(i / cols) * (ch + gap);
+    enter(g, k, 0, 16, () => {
+      const x = BX(M + cx, cw);
+      rr(g, x, cy, cw, ch, 20);
+      g.fillStyle = E_SLOT;
+      g.fill();
+      g.fillStyle = E_INK;
+      g.textAlign = 'center';
+      fit(g, range, 600, 40, cw - 36);
+      g.fillText(range, x + cw / 2, cy + ch / 2 + 14);
+      g.textAlign = 'left';
+    });
+  });
+
+  // Le bouton : « Réserver en ligne » et le lien, sur l'encre.
+  const at = 1100 + items.length * 110 + 300;
+  enter(g, step(ms, at, 560), 0, 40, () => {
+    const x = M;
+    const w = STORY_W - M * 2;
+    rr(g, x, LINK_Y, w, LINK_H, 26);
+    g.fillStyle = E_INK;
+    g.fill();
+    g.fillStyle = '#ffffff';
+    font(g, 600, 40, BODY);
+    lead(g, t('Réserver en ligne'), x + 48, LINK_Y + 58);
+    g.fillStyle = 'rgba(255,255,255,.7)';
+    fit(g, a.link, 500, 30, w - 160, BODY);
+    lead(g, a.link, x + 48, LINK_Y + 100, true);
+    // Flèche fine au bout, dans le sens de la lecture.
+    const ax = X(x + w - 64);
+    const ay = LINK_Y + LINK_H / 2;
+    const d = R ? -1 : 1;
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 5;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(ax - 18 * d, ay);
+    g.lineTo(ax + 16 * d, ay);
+    g.moveTo(ax + 2 * d, ay - 14);
+    g.lineTo(ax + 16 * d, ay);
+    g.lineTo(ax + 2 * d, ay + 14);
+    g.stroke();
+  });
 }

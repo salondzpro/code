@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { ChevronDown, ImagePlus } from 'lucide-react';
 import { addDaysToKey, formatLocale, minutesToTime, toLocalDateKey } from '@salondz/constants';
 import type { SalonOwnerView } from '@salondz/types';
-import { InstagramGlyph, WhatsAppLogo } from './BrandIcons';
+import { InstagramGlyph, SnapchatLogo } from './BrandIcons';
 import { I, Skeleton } from './ui';
 import { StoryLive } from './StoryLive';
 import { canMakeStoryVideo, shareStory, storyMessage, type StoryChannel, type StoryInput } from '@/lib/storyImage';
@@ -49,7 +49,7 @@ export function StoryCard({ salon, url, short }: { salon: SalonOwnerView; url: s
   };
 
   const input: StoryInput | null = times.length
-    ? { model: 'photo', photo, logo: salon.logoUrl, dayLabel: label(date), dateLabel: fullStoryDate(date), times, salon: salon.name, link: short }
+    ? { model: 'elegance', photo, logo: salon.logoUrl, dayLabel: label(date), dateLabel: fullStoryDate(date), times, salon: salon.name, link: short }
     : null;
   const ready = useStoryFile(input, canMakeStoryVideo());
   const image = ready.blob;
@@ -60,7 +60,7 @@ export function StoryCard({ salon, url, short }: { salon: SalonOwnerView; url: s
   const share = async (channel: StoryChannel) => {
     if (!image || busy) return;
     setBusy(channel);
-    if (channel !== 'whatsapp') setNote(t('Lien copié : collez-le dans le sticker Lien de la story.'));
+    setNote(t('Lien copié : collez-le dans le sticker Lien de la story.'));
     try {
       await shareStory({ blob: image, name: storyFileName(salon.slug, image), channel, link: url, message: storyMessage(label(date), times, url) });
     } finally {
@@ -168,9 +168,11 @@ export function StoryCard({ salon, url, short }: { salon: SalonOwnerView; url: s
               {busy === 'instagram' || preparing ? <span className="btn-spin" aria-hidden /> : <InstagramGlyph size={20} />}
               {preparing && ready.progress > 0 ? t('Vidéo… {n} %', { n: Math.round(ready.progress * 100) }) : t('Story Instagram')}
             </button>
-            <button type="button" disabled={!image} aria-busy={busy === 'whatsapp' || undefined} onClick={() => void share('whatsapp')}>
-              {busy === 'whatsapp' ? <span className="btn-spin" aria-hidden /> : <WhatsAppLogo size={20} />}
-              {t('Statut WhatsApp')}
+            {/* Instagram et Snapchat (5 déc. 2026, demande du propriétaire) : les deux réseaux où les pros
+                publient leurs stories ; le statut WhatsApp n'est plus proposé ici. */}
+            <button type="button" disabled={!image} aria-busy={busy === 'snapchat' || undefined} onClick={() => void share('snapchat')}>
+              {busy === 'snapchat' ? <span className="btn-spin" aria-hidden /> : <SnapchatLogo size={20} />}
+              {t('Story Snapchat')}
             </button>
           </div>
           {note && (

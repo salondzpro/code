@@ -602,6 +602,7 @@ export const en: Record<string, string> = {
   'Réservé': 'Booked',
   'Réservé par': 'Booked by',
   'Réserver': 'Book',
+  'Réserver en ligne': 'Book online',
   'Réserver à nouveau': 'Book again',
   'Réserver au plus tard': 'Book at the latest',
   'Réserver un autre créneau': 'Book another time slot',

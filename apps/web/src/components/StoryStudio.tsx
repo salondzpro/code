@@ -42,6 +42,7 @@ export function StoryStudio({
   const photo = salon.coverUrl ?? salon.photos[0]?.url ?? null;
   const models = useMemo<{ id: StoryModel; name: string }[]>(
     () => [
+      { id: 'elegance' as const, name: t('Élégance') },
       ...(photo ? [{ id: 'photo' as const, name: t('Photo') }] : []),
       { id: 'violet', name: t('Encre') },
       { id: 'clair', name: t('Clair') },
