@@ -62,6 +62,8 @@ export function actionLabel(action: string): string {
   switch (action) {
     case 'view_salon':
       return t('Fiche salon consultée');
+    case 'pro_message':
+      return t('Message envoyé au professionnel');
     case 'view_profile':
       return t('Fiche compte consultée');
     case 'salon_control_start':
