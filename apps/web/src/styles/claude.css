@@ -1077,7 +1077,7 @@ html:root .pl-btn.pl-btn-sk {
    centré à l'écran mais ne prend jamais plus que l'espace entre le menu et les boutons de droite (cloche +
    compte, ~100 px de chaque côté) — il ne passe plus sous la cloche, même sur un petit écran. */
 @media (max-width: 1023px) {
-  .pl-mark .sdz-logo { height: auto !important; width: min(140px, calc(100vw - 2 * (100px + 15px))); }
+  .pl-mark .sdz-logo { height: auto !important; width: min(135px, calc(100vw - 2 * (100px + 15px))); }
   .pl-mark .sdz-logo svg { width: 100%; height: auto; }
   /* Hauteur de l'en-tête de Planity sur téléphone (mesurée le 4 déc. 2026) : 56 px. */
   .pl-hdr-in { height: 56px; }
