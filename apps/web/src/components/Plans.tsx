@@ -10,7 +10,7 @@ import { Link } from 'react-router';
 import { Check, CreditCard, Crown, Gift } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from '@salondz/api-client';
-import { PLANS, PLAN_PROMO_END, PLAN_TRIAL_MONTHS, formatDA, planById, supportWhatsAppUrl, type PlanId } from '@salondz/constants';
+import { PLANS, PLAN_PROMO_END, PLAN_PROMO_UNLIMITED, PLAN_TRIAL_MONTHS, formatDA, planById, supportWhatsAppUrl, type PlanId } from '@salondz/constants';
 import { WhatsAppLogo } from './BrandIcons';
 import { I } from './ui';
 import { t } from '@/i18n';
@@ -74,8 +74,7 @@ export function PlanCards({
    */
   rail?: boolean;
 }) {
-  const jours = joursRestants();
-  const promo = jours !== null;
+  const promo = PLAN_PROMO_UNLIMITED || joursRestants() !== null;
   const piste = useRef<HTMLDivElement | null>(null);
   const depart = Math.max(0, PLANS.findIndex((p) => p.id === (!current || current === 'free' ? 'pro' : current)));
   const [vue, setVue] = useState(depart);
@@ -210,7 +209,7 @@ export function PlanLock({ need, what }: { need: 'pro' | 'salon'; what: string }
   const plan = usePlan().data?.plan;
   if (!plan || RANG[plan] >= RANG[need]) return null;
   const def = planById(need);
-  const promo = joursRestants() !== null;
+  const promo = PLAN_PROMO_UNLIMITED || joursRestants() !== null;
   return (
     <div className="plan-lock">
       <I icon={Crown} size={20} strokeWidth={1.9} />

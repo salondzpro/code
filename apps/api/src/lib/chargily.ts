@@ -15,7 +15,7 @@
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyBaseLogger } from 'fastify';
-import { PLANS, PLAN_PROMO_END, type PlanId } from '@salondz/constants';
+import { PLANS, PLAN_PROMO_END, planPromoActive, type PlanId } from '@salondz/constants';
 import { config } from '../config';
 import { db } from './supabase';
 import { AppError } from './errors';
@@ -87,7 +87,7 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Algiers
  */
 export async function planPrice(salonId: string, plan: Exclude<PlanId, 'free'>, months: 1 | 12): Promise<number> {
   const def = PLANS.find((p) => p.id === plan)!;
-  let lancement = today() <= PLAN_PROMO_END;
+  let lancement = planPromoActive(today());
   if (!lancement) {
     const deja = await db
       .from('plan_payments')

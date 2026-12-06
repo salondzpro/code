@@ -11,7 +11,7 @@
  * Un conseil déjà réglé n'apparaît jamais. Aucun chiffre de résultat : rien ici ne promet ce qu'on ne
  * peut pas prouver (seuls les prix des offres sont des chiffres).
  */
-import { PLANS, PLAN_PROMO_END, formatDA, toLocalDateKey } from '@salondz/constants';
+import { PLANS, planPromoActive, formatDA, toLocalDateKey } from '@salondz/constants';
 import type { SalonOwnerView } from '@salondz/types';
 import { t } from '@/i18n';
 
@@ -49,10 +49,10 @@ const MAX_GROWTH = 3;
 /** « 690 DA / mois » (tarif de lancement tant qu'il court, sinon le prix normal). */
 function prix(id: 'pro' | 'salon'): string {
   const p = PLANS.find((x) => x.id === id)!;
-  const lancement = toLocalDateKey() <= PLAN_PROMO_END;
+  const lancement = planPromoActive(toLocalDateKey());
   return t('{prix} / mois', { prix: formatDA(lancement ? p.promo : p.price) });
 }
-const lancementEnCours = () => toLocalDateKey() <= PLAN_PROMO_END;
+const lancementEnCours = () => planPromoActive(toLocalDateKey());
 
 export function proTips(c: ProTipsContext): ProTip[] {
   const { salon } = c;

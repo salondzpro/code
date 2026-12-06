@@ -68,9 +68,20 @@ export const PLAN_TRIAL_MONTHS = 3;
 /** Personnes actives au plus dans l'équipe avec l'offre Max (Gratuit et Pro : une). */
 export const PLAN_TEAM_MAX = 8;
 
-/** Dernier jour du tarif de lancement (inclus, heure d'Alger). Prix de lancement 690 / 890 DA
- *  « au lieu de » 1 200 / 1 500 DA (6 déc. 2026, demande du propriétaire). */
+/** Dernier jour du tarif de lancement (inclus, heure d'Alger). Ignoré tant que `PLAN_PROMO_UNLIMITED`. */
 export const PLAN_PROMO_END = '2027-12-31';
+
+/**
+ * Promo de lancement SANS échéance (6 déc. 2026, demande du propriétaire) : le tarif de lancement
+ * 690 / 890 DA est le prix courant, le prix normal reste barré, indéfiniment. Pour revenir à une
+ * promo datée : mettre `false` et une date dans `PLAN_PROMO_END`.
+ */
+export const PLAN_PROMO_UNLIMITED = true;
+
+/** La promo de lancement est-elle active à cette date (clé AAAA-MM-JJ, heure d'Alger) ? */
+export function planPromoActive(todayKey: string): boolean {
+  return PLAN_PROMO_UNLIMITED || todayKey <= PLAN_PROMO_END;
+}
 
 /** Le numéro WhatsApp du support professionnel (questions, choix d'une offre). */
 export const SUPPORT_WHATSAPP = '+33603044618';
