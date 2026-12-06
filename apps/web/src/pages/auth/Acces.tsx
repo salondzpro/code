@@ -24,10 +24,10 @@ import { OAuthButtons } from '@/components/GoogleButton';
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { MailCheck } from 'lucide-react';
+import { Gift, MailCheck } from 'lucide-react';
 import { VisageFemme, VisageHomme } from '@/components/GenderFaces';
 import { PhoneDZField, afficherNumero, numeroConnexion, numeroDZ, type PaysTel } from '@/components/PhoneDZField';
-import { demoAccountFor, demoAccountForCredentials, isDemoEmail } from '@salondz/constants';
+import { PLAN_TRIAL_MONTHS, demoAccountFor, demoAccountForCredentials, isDemoEmail } from '@salondz/constants';
 import { describeAuthError, useAuth, type AuthErrorKind } from '@/lib/auth';
 import { readAuthFlow, writeAuthFlow } from '@/lib/authFlow';
 import { api } from '@/lib/api';
@@ -350,6 +350,11 @@ export function AccesCreer() {
     return (
       <AuthScreen back={`${base}${q()}`} titre={t('Créer mon espace professionnel')}>
         <form onSubmit={continuer} noValidate className="pa-form pl-auth">
+          {/* 3 MOIS OFFERTS (6 déc. 2026) : rappelés dès l'inscription du professionnel. */}
+          <span className="plan-gift">
+            <I icon={Gift} size={15} />
+            {t('{n} mois de Max offerts à l’inscription', { n: PLAN_TRIAL_MONTHS })}
+          </span>
           <PhoneDZField
             id="pa-creer-tel"
             digits={digits}
@@ -374,6 +379,12 @@ export function AccesCreer() {
   return (
     <AuthScreen back={etape2 ? `${base}/creer${q()}` : `${base}${q()}`} titre={role === 'pro' ? t('Créer mon espace professionnel') : t('Créer mon compte')}>
       <form onSubmit={creer} noValidate className="pa-form pl-auth">
+        {role === 'pro' && (
+            <span className="plan-gift">
+              <I icon={Gift} size={15} />
+              {t('{n} mois de Max offerts à l’inscription', { n: PLAN_TRIAL_MONTHS })}
+            </span>
+        )}
         <Field label={`${t('Prénom et nom')} *`} htmlFor="pa-creer-nom">
           <Input
             id="pa-creer-nom"

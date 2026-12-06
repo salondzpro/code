@@ -11,6 +11,8 @@
  * et on l'ajoute ici — jamais une icône approximative.
  */
 import {
+  CircleArrowDown,
+  Gift,
   CreditCard,
   Globe,
   MoreHorizontal,
@@ -101,6 +103,10 @@ export const ICONE = {
   enregistrer: Check,
   // Abonnement payé en ligne (Chargily, 26 nov. 2026).
   payer: CreditCard,
+  // Essai offert de 3 mois (6 déc. 2026) : l'ouvrir, changer d'offre, revenir au Gratuit.
+  essaiOffert: Gift,
+  changerOffre: ArrowLeftRight,
+  retourGratuit: CircleArrowDown,
   modifier: Pencil,
   ajouter: Plus,
   continuer: ArrowRight,

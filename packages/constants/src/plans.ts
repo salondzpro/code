@@ -62,6 +62,9 @@ export const PLANS: PlanDef[] = [
   },
 ];
 
+/** Essai offert à chaque nouveau professionnel : mois de Max gratuits, une fois par salon (6 déc. 2026). */
+export const PLAN_TRIAL_MONTHS = 3;
+
 /** Personnes actives au plus dans l'équipe avec l'offre Max (Gratuit et Pro : une). */
 export const PLAN_TEAM_MAX = 8;
 

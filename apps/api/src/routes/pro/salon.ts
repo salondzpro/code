@@ -1,4 +1,4 @@
-import { readPlan, requirePlan } from '../../lib/plans';
+import { changeTrialPlan, readPlanForPro, requirePlan, startTrial } from '../../lib/plans';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import {
   DEFAULT_OPENING_HOURS,
@@ -109,6 +109,8 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
         db.from('profiles').update({ role: 'pro' }).eq('id', req.user!.id),
       ]);
       for (const r of [catRes, hoursRes, roleRes]) if (r.error) throw r.error;
+      // 3 mois de Max offerts à chaque nouveau salon (6 déc. 2026) — jamais bloquant.
+      await startTrial(created.id).catch((err) => req.log.error({ err, salonId: created.id }, 'essai offert'));
 
       reply.status(201);
       return loadOwnerView(created.id);
@@ -120,8 +122,21 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
   // Abonnement du salon (20 nov. 2026) : posé par le super admin, Découverte par défaut.
   app.get('/plan', { preHandler: app.requireSalon }, async (req, reply) => {
     reply.header('Cache-Control', 'private, no-store');
-    return readPlan(req.salon!.id);
+    return readPlanForPro(req.salon!.id);
   });
+  // ESSAI OFFERT (6 déc. 2026) : l'ouvrir (une fois par salon) ; en changer pendant l'essai.
+  app.post('/plan/trial', { preHandler: app.requireSalon, config: { rateLimit: { max: 10, timeWindow: '10 minutes' } } }, async (req) => {
+    await startTrial(req.salon!.id);
+    return readPlanForPro(req.salon!.id);
+  });
+  app.post(
+    '/plan/change',
+    { preHandler: app.requireSalon, config: { rateLimit: { max: 20, timeWindow: '10 minutes' } }, schema: { body: z.object({ plan: z.enum(['free', 'pro', 'salon']) }) } },
+    async (req) => {
+      await changeTrialPlan(req.salon!.id, (req.body as { plan: 'free' | 'pro' | 'salon' }).plan);
+      return readPlanForPro(req.salon!.id);
+    },
+  );
   /**
    * PAYER SON ABONNEMENT EN LIGNE (Chargily Pay, 26 nov. 2026). Prix calculés ici, jamais par l'écran.
    * Un administrateur qui pilote l'espace d'un pro ne paie pas à sa place.

@@ -183,7 +183,8 @@ export async function reconcilePayment(log: FastifyBaseLogger, checkoutId: strin
     if (!won.data) return;
     const cur = await readPlan(pay.salon_id);
     const jour = today();
-    const depart = cur.plan === pay.plan && cur.until && cur.until >= jour ? cur.until : jour;
+    // Payé pendant l'essai offert : le payé commence À LA FIN de l'essai (les mois offerts restent).
+    const depart = (cur.plan === pay.plan || cur.trial) && cur.until && cur.until >= jour ? cur.until : jour;
     const until = addMonths(depart, pay.months);
     await writePlan(pay.salon_id, { plan: pay.plan, until, note: `Payé en ligne (Chargily${pay.livemode ? '' : ', TEST sans argent réel'}) · ${pay.amount_da} DA · ${pay.months} mois` });
     await db.from('plan_payments').update({ plan_until: until }).eq('id', pay.id);

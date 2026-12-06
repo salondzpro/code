@@ -3,7 +3,7 @@
  * `{ plan, until, note, updatedAt }`. Sans ligne, le salon est en Découverte (`free`).
  * Seul le super admin l'écrit (`PUT /v1/admin/salons/:id/plan`) ; le pro le lit (`GET /v1/pro/plan`).
  */
-import { PLAN_TEAM_MAX, type PlanId } from '@salondz/constants';
+import { PLAN_TEAM_MAX, PLAN_TRIAL_MONTHS, type PlanId } from '@salondz/constants';
 import { db } from './supabase';
 import { AppError } from './errors';
 
@@ -13,6 +13,10 @@ export interface SalonPlan {
   until: string | null;
   note: string | null;
   updatedAt: string | null;
+  /** Essai offert en cours (3 mois, `PLAN_TRIAL_MONTHS`) : rien n'a été payé. */
+  trial?: boolean;
+  /** Le salon peut encore ouvrir son essai (jamais eu d'essai, offre Gratuite). Rendu par `GET /pro/plan`. */
+  trialAvailable?: boolean;
 }
 
 const FREE: SalonPlan = { plan: 'free', until: null, note: null, updatedAt: null };
@@ -25,7 +29,7 @@ function parse(v: unknown): SalonPlan {
     const until = typeof o.until === 'string' ? o.until : null;
     // Échu : retour en Découverte (le super admin renouvelle).
     if (plan !== 'free' && until && until < new Date().toISOString().slice(0, 10)) return { ...FREE, note: o.note ?? null, updatedAt: o.updatedAt ?? null };
-    return { plan, until, note: o.note ?? null, updatedAt: o.updatedAt ?? null };
+    return { plan, until, note: o.note ?? null, updatedAt: o.updatedAt ?? null, ...(plan !== 'free' && o.trial === true ? { trial: true } : {}) };
   } catch {
     return FREE;
   }
@@ -46,8 +50,14 @@ export async function readAllPlans(): Promise<Map<string, SalonPlan>> {
   return out;
 }
 
-export async function writePlan(salonId: string, input: { plan: PlanId; until: string | null; note: string | null }): Promise<SalonPlan> {
-  const v: SalonPlan = { plan: input.plan, until: input.plan === 'free' ? null : input.until, note: input.note, updatedAt: new Date().toISOString() };
+export async function writePlan(salonId: string, input: { plan: PlanId; until: string | null; note: string | null; trial?: boolean }): Promise<SalonPlan> {
+  const v: SalonPlan = {
+    plan: input.plan,
+    until: input.plan === 'free' ? null : input.until,
+    note: input.note,
+    updatedAt: new Date().toISOString(),
+    ...(input.plan !== 'free' && input.trial ? { trial: true } : {}),
+  };
   const r = await db.from('app_settings').upsert({ key: key(salonId), value: JSON.stringify(v), updated_at: v.updatedAt }, { onConflict: 'key' });
   if (r.error) throw r.error;
   return v;
@@ -115,10 +125,116 @@ export async function expirePlans(): Promise<number> {
       const o = JSON.parse(String(row.value)) as Partial<SalonPlan>;
       if ((o.plan === 'pro' || o.plan === 'salon') && typeof o.until === 'string' && o.until < today) {
         const salonId = String(row.key).slice(5);
-        await writePlan(salonId, { plan: 'free', until: null, note: `Échu le ${o.until}` });
+        await writePlan(salonId, { plan: 'free', until: null, note: o.trial ? `Essai offert terminé le ${o.until}` : `Échu le ${o.until}` });
         await enforceFreeLimits(salonId);
         n++;
       }
+    } catch {
+      /* ligne illisible : ignorée */
+    }
+  }
+  return n;
+}
+
+// ------------------------------------------------------------------------------------------------
+// ESSAI OFFERT : 3 MOIS DE MAX (6 déc. 2026, demande du propriétaire, « comme Claude »).
+//   - Ouvert d'office à la création du salon, ou par le pro (« Activer mes 3 mois offerts ») s'il
+//     est en Gratuit et n'en a jamais eu. UN essai par salon, pour toujours (`plan_trial:<salon>`).
+//   - Pendant l'essai, le pro passe librement de Max à Pro (même échéance) ou revient au Gratuit.
+//   - Payer pendant l'essai ne fait pas perdre les mois offerts : le payé commence À LA FIN de l'essai.
+//   - À l'échéance, retour automatique au Gratuit (`expirePlans`) sauf paiement : rien n'est débité
+//     sans geste du pro. Rappels 7 jours et 1 jour avant la fin (`remindTrials`).
+// ------------------------------------------------------------------------------------------------
+
+const trialKey = (salonId: string) => `plan_trial:${salonId}`;
+
+function addMonthsIso(day: string, months: number): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  const jour = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  const fin = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(jour, fin));
+  return d.toISOString().slice(0, 10);
+}
+
+/** Le salon a-t-il déjà eu son essai ? */
+export async function trialUsed(salonId: string): Promise<boolean> {
+  const r = await db.from('app_settings').select('key').eq('key', trialKey(salonId)).maybeSingle();
+  if (r.error) throw r.error;
+  return !!r.data;
+}
+
+/** Offre lue par le pro : + `trialAvailable`. */
+export async function readPlanForPro(salonId: string): Promise<SalonPlan> {
+  const p = await readPlan(salonId);
+  const available = p.plan === 'free' && !(await trialUsed(salonId));
+  return { ...p, trialAvailable: available };
+}
+
+/**
+ * Ouvre l'essai de 3 mois en Max. Refusé si le salon a déjà eu son essai ou a une offre payée en
+ * cours (`TRIAL_USED`, `PLAN_ACTIVE`). La marque est posée AVANT l'offre : deux appels simultanés
+ * n'ouvrent qu'un essai (clé unique de `app_settings`).
+ */
+export async function startTrial(salonId: string): Promise<SalonPlan> {
+  const cur = await readPlan(salonId);
+  if (cur.plan !== 'free') throw new AppError(409, 'PLAN_ACTIVE', 'Votre salon a déjà une offre en cours.');
+  const today = new Date().toISOString().slice(0, 10);
+  const mark = await db.from('app_settings').insert({ key: trialKey(salonId), value: today, updated_at: new Date().toISOString() });
+  if (mark.error) {
+    if (mark.error.code === '23505') throw new AppError(409, 'TRIAL_USED', 'Votre essai offert a déjà été utilisé.');
+    throw mark.error;
+  }
+  return writePlan(salonId, { plan: 'salon', until: addMonthsIso(today, PLAN_TRIAL_MONTHS), note: `Essai offert ${PLAN_TRIAL_MONTHS} mois`, trial: true });
+}
+
+/**
+ * Changer d'offre PENDANT l'essai : Max ⇄ Pro (même échéance), ou Gratuit tout de suite (fin de
+ * l'essai, limites du Gratuit appliquées). Hors essai, une offre payée court jusqu'à son échéance.
+ */
+export async function changeTrialPlan(salonId: string, plan: PlanId): Promise<SalonPlan> {
+  const cur = await readPlan(salonId);
+  if (!cur.trial) throw new AppError(409, 'NOT_IN_TRIAL', 'Votre offre payée reste active jusqu’à son échéance, puis repasse au Gratuit si vous ne la renouvelez pas.');
+  if (plan === cur.plan) return cur;
+  if (plan === 'free') {
+    const v = await writePlan(salonId, { plan: 'free', until: null, note: 'Essai offert arrêté par le professionnel' });
+    await enforceFreeLimits(salonId);
+    return v;
+  }
+  // Max → Pro : l'équipe déjà en place n'est jamais retirée (comme au retour au Gratuit).
+  return writePlan(salonId, { plan, until: cur.until, note: cur.note, trial: true });
+}
+
+/** Cron : rappels « votre essai se termine » 7 jours puis 1 jour avant. Rend le nombre envoyé. */
+export async function remindTrials(): Promise<number> {
+  const today = new Date().toISOString().slice(0, 10);
+  const r = await db.from('app_settings').select('key, value').like('key', 'plan:%');
+  if (r.error) throw r.error;
+  let n = 0;
+  for (const row of r.data ?? []) {
+    try {
+      const o = JSON.parse(String(row.value)) as Partial<SalonPlan>;
+      if (!o.trial || (o.plan !== 'pro' && o.plan !== 'salon') || typeof o.until !== 'string') continue;
+      const jours = Math.round((Date.parse(`${o.until}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86_400_000);
+      const palier = jours <= 1 && jours >= 0 ? 1 : jours <= 7 && jours > 1 ? 7 : null;
+      if (palier === null) continue;
+      const salonId = String(row.key).slice(5);
+      const markKey = `plan_trial_reminder:${salonId}:${palier}`;
+      const mark = await db.from('app_settings').insert({ key: markKey, value: today, updated_at: new Date().toISOString() });
+      if (mark.error) continue; // déjà prévenu pour ce palier
+      const s = await db.from('salons').select('owner_id').eq('id', salonId).maybeSingle();
+      if (s.error || !s.data?.owner_id) continue;
+      const nom = o.plan === 'salon' ? 'Max' : 'Pro';
+      const ins = await db.from('notifications').insert({
+        user_id: s.data.owner_id,
+        type: 'booking_completed',
+        title: palier === 1 ? `Votre essai ${nom} se termine demain` : `Votre essai ${nom} se termine dans ${jours} jours`,
+        body: `Gardez ${nom} en vous abonnant, ou revenez au Gratuit : rien n’est débité sans votre accord.`,
+        data: { kind: 'plan_trial', audience: 'pro', url: '/pro/abonnement', until: o.until },
+        booking_id: null,
+      });
+      if (!ins.error) n++;
     } catch {
       /* ligne illisible : ignorée */
     }

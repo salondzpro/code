@@ -13,11 +13,12 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi, useProSalon } from '@salondz/api-client';
-import { formatDA, formatDateShortDZ, planById } from '@salondz/constants';
+import { PLAN_TRIAL_MONTHS, formatDA, formatDateShortDZ, planById } from '@salondz/constants';
 import { Screen } from '@/components/AppFrame';
 import { BottomSheet, Button, Dim, TopBar } from '@/components/ui';
 import { PlanCards, PlanTag, SupportWhatsApp, usePlan } from '@/components/Plans';
 import { errorText } from '@/components/ErrorMessage';
+import { TrialReveal } from '@/components/TrialReveal';
 import { ICONE } from '@/lib/actionIcons';
 import { isNative } from '@/lib/native';
 import { openExternal } from '@/lib/openExternal';
@@ -36,6 +37,27 @@ export function ProPlan() {
   const [mois, setMois] = useState<1 | 12>(1);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  // Essai offert (6 déc. 2026) : dévoilement, changement d'offre, retour au Gratuit confirmé.
+  const [reveal, setReveal] = useState(false);
+  const [gratuit, setGratuit] = useState(false);
+  const [change, setChange] = useState<null | 'free' | 'pro' | 'salon'>(null);
+  const [changeErr, setChangeErr] = useState<string | null>(null);
+  const essai = plan.data?.trial === true;
+  const changer = async (o: 'free' | 'pro' | 'salon') => {
+    setChangeErr(null);
+    setChange(o);
+    try {
+      const p = await api.pro.planChange(o);
+      qc.setQueryData(['pro', 'plan'], p);
+      setGratuit(false);
+    } catch (e) {
+      setChangeErr(errorText(e));
+    } finally {
+      setChange(null);
+    }
+  };
+  const joursEssai = essai && plan.data?.until ? Math.max(0, Math.ceil((Date.parse(`${plan.data.until}T23:59:59+01:00`) - Date.now()) / 86_400_000)) : 0;
+  const totalEssai = PLAN_TRIAL_MONTHS * 30.4;
 
   // Retour de la page de paiement : `?paiement=<id>` (et `&echec=1` si Chargily renvoie sur l'échec).
   const [params, setParams] = useSearchParams();
@@ -99,17 +121,57 @@ export function ProPlan() {
         </div>
       )}
 
+      {plan.data?.trialAvailable && salon && (
+        <div className="tr-banner">
+          <b>{t('{n} mois offerts', { n: PLAN_TRIAL_MONTHS })}</b>
+          <span className="text-[0.938rem]">{t('Pro et Max gratuits, sans engagement')}</span>
+          <Button icon={ICONE.essaiOffert} onClick={() => setReveal(true)}>
+            {t('Activer mes {n} mois offerts', { n: PLAN_TRIAL_MONTHS })}
+          </Button>
+        </div>
+      )}
+
       <div className="crd plan-now">
         <span className="min-w-0 flex-1">
-          <span className="plan-now-l">{t('Votre offre')}</span>
+          <span className="plan-now-l">{essai ? t('Essai offert') : t('Votre offre')}</span>
           <span className="plan-now-n">{id ? t(planById(id).name) : '…'}</span>
-          {plan.data?.until && <span className="block text-[0.929rem] text-muted">{t('Jusqu’au {date}', { date: formatDateShortDZ(plan.data.until) })}</span>}
+          {essai ? (
+            <span className="block text-[0.929rem] text-muted">
+              {t('Encore {n} jours · jusqu’au {date}', { n: joursEssai, date: formatDateShortDZ(plan.data!.until!) })}
+            </span>
+          ) : (
+            plan.data?.until && (
+              <span className="block text-[0.929rem] text-muted">{t('Puis Gratuit le {date}, sauf renouvellement', { date: formatDateShortDZ(plan.data.until) })}</span>
+            )
+          )}
         </span>
-        <PlanTag plan={id} />
+        <PlanTag plan={id} trial={essai} />
       </div>
+      {essai && (
+        <>
+          <div className="tr-bar" aria-hidden>
+            <i style={{ width: `${Math.min(100, Math.max(4, 100 - (joursEssai / totalEssai) * 100))}%` }} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Button variant="g" icon={ICONE.changerOffre} loading={change === (id === 'salon' ? 'pro' : 'salon')} disabled={!!change} onClick={() => void changer(id === 'salon' ? 'pro' : 'salon')}>
+              {id === 'salon' ? t('Passer à Pro pendant l’essai') : t('Passer à Max pendant l’essai')}
+            </Button>
+            <Button variant="g" icon={ICONE.retourGratuit} disabled={!!change} onClick={() => setGratuit(true)}>
+              {t('Revenir au Gratuit')}
+            </Button>
+          </div>
+          {changeErr && !gratuit && (
+            <p className="text-[0.938rem] text-danger" role="alert">
+              {changeErr}
+            </p>
+          )}
+        </>
+      )}
       <PlanCards
         current={id}
         salonName={salon?.name}
+        gift={plan.data?.trialAvailable === true}
+        trial={essai}
         rail
         onPay={
           enLigne
@@ -123,11 +185,35 @@ export function ProPlan() {
       />
       <SupportWhatsApp />
 
+      {reveal && salon && <TrialReveal salonId={salon.id} mode="offre" onClose={() => setReveal(false)} />}
+
+      {gratuit && (
+        <>
+          <Dim onClose={() => !change && setGratuit(false)} />
+          <BottomSheet modal>
+            <h2 className="text-[1.25rem] font-semibold">{t('Revenir au Gratuit ?')}</h2>
+            <p className="text-[0.938rem] text-muted">{t('Versement, fidélité et promotions s’arrêtent tout de suite. L’essai offert ne pourra pas être repris.')}</p>
+            {changeErr && (
+              <p className="text-[0.938rem] text-danger" role="alert">
+                {changeErr}
+              </p>
+            )}
+            <Button variant="d" icon={ICONE.retourGratuit} loading={change === 'free'} onClick={() => void changer('free')}>
+              {t('Revenir au Gratuit')}
+            </Button>
+            <Button variant="g" icon={ICONE.garder} disabled={!!change} onClick={() => setGratuit(false)}>
+              {t('Garder mon essai')}
+            </Button>
+          </BottomSheet>
+        </>
+      )}
+
       {choix && prix.data && (
         <>
           <Dim onClose={() => !envoi && setChoix(null)} />
           <BottomSheet modal>
             <h2 className="text-[1.25rem] font-semibold">{t('Payer {offre}', { offre: t(planById(choix).name) })}</h2>
+            {essai && plan.data?.until && <p className="text-[0.938rem] text-muted">{t('Commence le {date}, après vos mois offerts', { date: formatDateShortDZ(plan.data.until) })}</p>}
             <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('Durée')}>
               {([1, 12] as const).map((m) => (
                 <button

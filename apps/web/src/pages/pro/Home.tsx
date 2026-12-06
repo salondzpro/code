@@ -9,6 +9,8 @@
  *   4. MA STORY : préparée sur place.
  */
 import { PlanTag, usePlan } from '@/components/Plans';
+import { TrialReveal, essaiDejaVu } from '@/components/TrialReveal';
+import { useActingAs } from '@/lib/actingAs';
 import { Link } from 'react-router';
 import { WhatsAppGlyph } from '@/components/BrandIcons';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
@@ -58,7 +60,13 @@ export function ProHome() {
   const me = useMe();
   const proSalon = useProSalon().data;
   const salon = proSalon?.salon ?? null;
-  const plan = usePlan(!!salon).data?.plan;
+  const planInfo = usePlan(!!salon).data;
+  const plan = planInfo?.plan;
+  // « 3 mois offerts » (6 déc. 2026) : dévoilé une fois par salon et par appareil — essai qui vient
+  // de s'ouvrir, ou offre à activer pour un salon en Gratuit qui ne l'a jamais eu.
+  const pilotage = useActingAs();
+  const [revealFerme, setRevealFerme] = useState(false);
+  const revealMode = !salon || pilotage || revealFerme || essaiDejaVu(salon.id) ? null : planInfo?.trial ? 'ouvert' : planInfo?.trialAvailable ? 'offre' : null;
   const today = toLocalDateKey();
   const tomorrow = addDaysToKey(today, 1);
   const week = weekKeys(today);
@@ -147,7 +155,7 @@ export function ProHome() {
                 {t('Bonjour')} {firstName}
               </span>
               <Link to="/pro/abonnement" className="flex-none" aria-label={t('Mon abonnement')}>
-                <PlanTag plan={plan} />
+                <PlanTag plan={plan} trial={planInfo?.trial} />
               </Link>
             </span>
           </div>
@@ -252,6 +260,7 @@ export function ProHome() {
       )}
       {bell && <NotificationsSheet onClose={() => setBell(false)} />}
       {peek && <BookingPeekSheet id={peek} onClose={() => setPeek(null)} />}
+      {revealMode && salon && <TrialReveal salonId={salon.id} mode={revealMode} until={planInfo?.until} onClose={() => setRevealFerme(true)} />}
     </Screen>
   );
 }

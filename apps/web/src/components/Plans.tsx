@@ -7,10 +7,10 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { Check, CreditCard, Crown } from 'lucide-react';
+import { Check, CreditCard, Crown, Gift } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from '@salondz/api-client';
-import { PLANS, PLAN_PROMO_END, formatDA, planById, supportWhatsAppUrl, type PlanId } from '@salondz/constants';
+import { PLANS, PLAN_PROMO_END, PLAN_TRIAL_MONTHS, formatDA, planById, supportWhatsAppUrl, type PlanId } from '@salondz/constants';
 import { WhatsAppLogo } from './BrandIcons';
 import { I } from './ui';
 import { t } from '@/i18n';
@@ -28,10 +28,11 @@ export function usePlan(enabled = true) {
   return useQuery({ queryKey: ['pro', 'plan'], queryFn: () => api.pro.plan(), enabled, staleTime: 5 * 60_000 });
 }
 
-/** Tag de l'offre du compte : « Free » pour Gratuit, sinon le nom de l'offre. */
-export function PlanTag({ plan, className = '' }: { plan: PlanId | undefined; className?: string }) {
+/** Tag de l'offre du compte : « Free » pour Gratuit, sinon le nom de l'offre (« · Essai » pendant l'essai offert). */
+export function PlanTag({ plan, trial, className = '' }: { plan: PlanId | undefined; trial?: boolean; className?: string }) {
   if (!plan) return null;
-  return <span className={`plan-tag ${plan} ${className}`}>{plan === 'free' ? t('Free') : t(planById(plan).name)}</span>;
+  const nom = plan === 'free' ? t('Free') : t(planById(plan).name);
+  return <span className={`plan-tag ${plan} ${className}`}>{trial && plan !== 'free' ? t('{offre} · Essai', { offre: nom }) : nom}</span>;
 }
 
 /** Bouton « Une question ? WhatsApp » — le contact direct du support pro. */
@@ -54,8 +55,14 @@ export function PlanCards({
   signupTo = '/pro/acces',
   rail = false,
   onPay,
+  gift = false,
+  trial = false,
 }: {
   current?: PlanId;
+  /** « 3 mois offerts » sur Pro et Max (site pro, et salon qui peut encore ouvrir son essai). */
+  gift?: boolean;
+  /** L'offre actuelle est l'essai offert : son bouton devient « Garder … ». */
+  trial?: boolean;
   /** Espace pro (26 nov. 2026) : payer en ligne (Chargily, CIB / Edahabia) au lieu de passer par WhatsApp. */
   onPay?: (plan: 'pro' | 'salon') => void;
   salonName?: string;
@@ -112,6 +119,12 @@ export function PlanCards({
                 {p.id === 'pro' && <span className="plan-pop">{t('Recommandé')}</span>}
                 {actuel && <span className="plan-cur">{t('Votre offre')}</span>}
               </div>
+              {gift && p.id !== 'free' && (
+                <span className="plan-gift">
+                  <I icon={Gift} size={15} />
+                  {t('{n} mois offerts', { n: PLAN_TRIAL_MONTHS })}
+                </span>
+              )}
               <p className="plan-for">{t(p.tagline)}</p>
               <p className="plan-price">
                 {p.price === 0 ? (
@@ -145,7 +158,7 @@ export function PlanCards({
                 <>
                   <button type="button" className="btn plan-btn" onClick={() => onPay(p.id as 'pro' | 'salon')}>
                     <I icon={CreditCard} size={18} />
-                    {actuel ? t('Prolonger') : t('Payer {offre}', { offre: t(p.name) })}
+                    {actuel ? (trial ? t('Garder {offre}', { offre: t(p.name) }) : t('Prolonger')) : t('Payer {offre}', { offre: t(p.name) })}
                   </button>
                   {/* WhatsApp reste proposé, en BLANC (26 nov. 2026, demande du propriétaire). */}
                   <a className="plan-wa plan-btn" href={supportWhatsAppUrl(msg)} target="_blank" rel="noopener noreferrer">
@@ -153,7 +166,7 @@ export function PlanCards({
                     {t('Payer sur WhatsApp')}
                   </a>
                 </>
-              ) : actuel ? (
+              ) : actuel && !trial ? (
                 <span className="btn g plan-btn" aria-disabled>
                   {t('Offre actuelle')}
                 </span>
@@ -166,7 +179,7 @@ export function PlanCards({
               ) : (
                 <a className="plan-wa plan-btn" href={supportWhatsAppUrl(msg)} target="_blank" rel="noopener noreferrer">
                   <WhatsAppLogo size={18} />
-                  {t('Choisir {offre}', { offre: t(p.name) })}
+                  {actuel ? t('Garder {offre}', { offre: t(p.name) }) : t('Choisir {offre}', { offre: t(p.name) })}
                 </a>
               )}
             </article>

@@ -11,11 +11,11 @@
  * ni promesse inventés — les montants visibles sont ceux de la démonstration.
  */
 import { StoreBadges } from '@/components/StoreBadges';
-import { supportWhatsAppUrl } from '@salondz/constants';
+import { PLAN_TRIAL_MONTHS, supportWhatsAppUrl } from '@salondz/constants';
 import { MARCHE } from '@/lib/flavor';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ArrowRight, CalendarDays, Inbox, LineChart, Send, Users, Wallet, QrCode, Share2, type LucideIcon } from 'lucide-react';
+import { ArrowRight, CalendarDays, Gift, Inbox, LineChart, Send, Users, Wallet, QrCode, Share2, type LucideIcon } from 'lucide-react';
 import { DEMO_ACCOUNTS } from '@salondz/constants';
 import { InstagramLogo, SnapchatLogo, TikTokLogo, WhatsAppLogo } from '@/components/BrandIcons';
 import { useAuth } from '@/lib/auth';
@@ -91,6 +91,11 @@ export function ProSite() {
 
       {/* ------------------------------------------------------------------ Ouverture */}
       <header className="hx-hero">
+        {/* 3 MOIS OFFERTS (6 déc. 2026, demande du propriétaire) : mis en avant dès l'ouverture. */}
+        <a href="#offres" className="hx-in hx-gift">
+          <I icon={Gift} size={16} />
+          {t('{n} mois de Max offerts à l’inscription', { n: PLAN_TRIAL_MONTHS })}
+        </a>
         <p className="hx-in hx-k">{t('Salon DZ pour les professionnels de la beauté')}</p>
         <h1 className="hx-in hx-h1 pro" style={{ ['--d' as string]: '120ms' }}>
           {t('Votre salon se remplit')} <span className="hx-h1-b">{t('pendant que vous coiffez')}</span>
@@ -100,7 +105,7 @@ export function ProSite() {
         </p>
         <div className="hx-in hx-cta" style={{ ['--d' as string]: '360ms' }}>
           <Link to={creer} className="hx-btn">
-            {session ? t('Ouvrir mon espace') : t('Créer mon espace — gratuit')} <I icon={ArrowRight} size={18} className="rtl:-scale-x-100" />
+            {session ? t('Ouvrir mon espace') : t('Créer mon espace — {n} mois offerts', { n: PLAN_TRIAL_MONTHS })} <I icon={ArrowRight} size={18} className="rtl:-scale-x-100" />
           </Link>
           {!session && (
             <button type="button" className="hx-btn o" onClick={() => setDemo((v) => !v)} aria-expanded={demo}>
@@ -213,7 +218,7 @@ export function ProSite() {
             </h2>
           </div>
           <div data-reveal style={{ ['--d' as string]: '140ms' }}>
-            <PlanCards signupTo={creer} />
+            <PlanCards signupTo={creer} gift />
           </div>
           <div data-reveal className="mt-6 flex justify-center">
             <SupportWhatsApp />

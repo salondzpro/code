@@ -609,6 +609,8 @@ export function createApiClient(opts: ApiClientOptions) {
       news: () => get<{ items: ProNewsItem[] }>('/pro/news'),
       /** Abonnement du salon (Découverte par défaut, posé par le super admin). */
       plan: () => get<SalonPlanInfo>('/pro/plan'),
+      planTrial: () => post<SalonPlanInfo>('/pro/plan/trial', {}),
+      planChange: (plan: 'free' | 'pro' | 'salon') => post<SalonPlanInfo>('/pro/plan/change', { plan }),
       /** Versement à la réservation : montant (fixe ou %), portée, compte où verser. */
       depositSettings: () => get<DepositSettings>('/pro/deposit-settings'),
       /** Bouclier de réservation (26 nov. 2026). */
@@ -914,6 +916,10 @@ export interface SalonPlanInfo {
   until: string | null;
   note: string | null;
   updatedAt: string | null;
+  /** Essai offert en cours (6 déc. 2026). */
+  trial?: boolean;
+  /** Le salon peut encore ouvrir ses 3 mois offerts. */
+  trialAvailable?: boolean;
 }
 
 /** Une ligne de la gestion des abonnements (administration). */

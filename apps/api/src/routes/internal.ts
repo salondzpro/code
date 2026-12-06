@@ -1,4 +1,4 @@
-import { expirePlans } from '../lib/plans';
+import { expirePlans, remindTrials } from '../lib/plans';
 import { timingSafeEqual } from 'node:crypto';
 import type { FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
@@ -194,6 +194,9 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
       log.error({ err }, 'abonnements échus');
       return 0;
     });
+
+    // 3 bis) Essais offerts : rappel 7 jours puis 1 jour avant la fin (6 déc. 2026).
+    await remindTrials().catch((err) => log.error({ err }, 'rappels essai offert'));
 
     // 3 bis) Campagnes de notifications arrivées à échéance (programmées, répétées) — 25 nov. 2026.
     const campaigns = await runDueCampaigns(req.log).catch((err) => {
