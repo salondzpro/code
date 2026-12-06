@@ -3,6 +3,19 @@
  * (salons, barbers, nail and lash artists), not word for word.
  */
 export const en: Record<string, string> = {
+  // Contact book « Mes contacts » (6 Dec 2026)
+  'Mes contacts': 'My contacts',
+  'Rechercher un contact': 'Search a contact',
+  'Importer mes contacts': 'Import my contacts',
+  'Synchroniser mes contacts': 'Sync my contacts',
+  'Ajouter un contact': 'Add a contact',
+  'Votre carnet est vide': 'Your contact book is empty',
+  'Retrouvez vos contacts sur tous vos appareils.': 'Find your contacts on all your devices.',
+  'Aucun contact ne correspond.': 'No matching contact.',
+  'Supprimer mon carnet': 'Delete my contact book',
+  'Supprimer mon carnet ?': 'Delete my contact book?',
+  'Tous vos contacts enregistrés seront effacés. Définitif.': 'All your saved contacts will be erased. This is permanent.',
+  'Garder mon carnet': 'Keep my contact book',
   'Connexion professionnelle': 'Professional sign in',
   'Email': 'Email',
   'Connexion…': 'Signing in…',

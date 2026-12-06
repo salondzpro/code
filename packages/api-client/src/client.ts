@@ -43,6 +43,7 @@ import type {
   ProClient,
   ProClientHistoryItem,
   BookingStanding,
+  UserContact,
 } from '@salondz/types';
 import type { ReportReason, Wilaya } from '@salondz/constants';
 import type {
@@ -69,6 +70,7 @@ import type {
   PasswordLoginInput,
   EmailCheckStatus,
   EmailLinkInput,
+  ImportContactsInput,
 } from '@salondz/validation';
 
 export class ApiError extends Error {
@@ -583,6 +585,12 @@ export function createApiClient(opts: ApiClientOptions) {
       stats: () => get<MeStats>('/me/stats'),
       addFavorite: (salonId: string) => put<void>(`/me/favorites/${salonId}`),
       removeFavorite: (salonId: string) => del<void>(`/me/favorites/${salonId}`),
+      /** Carnet « Mes contacts » (privé au compte, jamais lu par l'administration). */
+      contacts: () => get<{ items: UserContact[] }>('/me/contacts'),
+      /** Remplace tout le carnet par cet ensemble (re-synchronisation depuis le répertoire). */
+      replaceContacts: (body: ImportContactsInput) => put<{ count: number }>('/me/contacts', body),
+      /** Vider son carnet. */
+      clearContacts: () => del<void>('/me/contacts'),
     },
     bookings: {
       create: (body: CreateBookingInput) => post<BookingWithSalon>('/bookings', body),

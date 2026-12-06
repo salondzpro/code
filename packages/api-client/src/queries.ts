@@ -21,6 +21,7 @@ export const queryKeys = {
   bookingStanding: (salonId: string) => ['me', 'booking-standing', salonId] as const,
   notifications: ['me', 'notifications'] as const,
   favorites: ['me', 'favorites'] as const,
+  contacts: ['me', 'contacts'] as const,
   meStats: ['me', 'stats'] as const,
   myBookings: (q: Partial<MyBookingsQuery>) => ['me', 'bookings', q] as const,
   myBookingsAll: ['me', 'bookings'] as const,
@@ -151,6 +152,12 @@ export function makeQueries(api: ApiClient) {
         queryKey: queryKeys.meStats,
         queryFn: () => api.me.stats(),
         staleTime: 30_000,
+      }),
+    contacts: () =>
+      queryOptions({
+        queryKey: queryKeys.contacts,
+        queryFn: () => api.me.contacts(),
+        staleTime: 5 * MIN,
       }),
     myBookings: (q: Partial<MyBookingsQuery> = {}) =>
       queryOptions({

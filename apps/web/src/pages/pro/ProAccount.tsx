@@ -70,6 +70,15 @@ export function ProAccount() {
         )}
       </div>
 
+      {/* Carnet personnel : suit le compte connecté, donc caché en pilotage (ce serait celui de l'administrateur). */}
+      {!owner && (
+        <div className="crd !gap-0 !py-1">
+          <ListRow to="/pro/compte/contacts">
+            <RowText icon={ICONE.contacts} title={t('Mes contacts')} />
+          </ListRow>
+        </div>
+      )}
+
       <div className="crd !gap-0 !py-1">
         <div className="li">
           <RowText icon={Languages} title={t("Langue")} />

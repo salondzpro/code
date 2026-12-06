@@ -17,6 +17,8 @@ import {
   Globe,
   MoreHorizontal,
   Navigation,
+  Contact,
+  RefreshCw,
   Archive,
   ArrowLeft,
   ArrowLeftRight,
@@ -163,6 +165,9 @@ export const ICONE = {
   credit: HandCoins,
   // Connexion par numéro (code WhatsApp, 23 nov. 2026)
   codeWhatsApp: BulleWhatsApp,
+  // Carnet « Mes contacts » (6 déc. 2026)
+  contacts: Contact,
+  importerContacts: RefreshCw,
 } satisfies Record<string, LucideIcon>;
 
 export type ActionIcone = keyof typeof ICONE;

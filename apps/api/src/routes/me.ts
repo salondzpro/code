@@ -3,11 +3,12 @@ import { langueDe, localiserNotif } from '../lib/notifI18n';
 import { z } from 'zod';
 import {
   chooseRoleSchema,
+  importContactsSchema,
   registerPushTokenSchema,
   updateProfileSchema,
   uuid,
 } from '@salondz/validation';
-import type { BookingStanding, MeStats, Notification, Profile, SalonSummary } from '@salondz/types';
+import type { BookingStanding, MeStats, Notification, Profile, SalonSummary, UserContact } from '@salondz/types';
 import { checkPromo, clientCards, clientProgress } from '../lib/loyalty';
 import { clientCredits } from '../lib/promos';
 import { db } from '../lib/supabase';
@@ -436,21 +437,74 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
     },
   );
 
+  // ---- Carnet « Mes contacts » (privé au compte, client ET pro) ----
+  /**
+   * CARNET PERSONNEL (6 déc. 2026, demande du propriétaire) : rangé sous le compte pour se retrouver
+   * d'un appareil à l'autre. Visible SEULEMENT par le titulaire — aucune route d'administration ne lit
+   * `user_contacts`, et la RLS (migration 0071) ne laisse lire que ses propres lignes. Pas dans
+   * `CLIENT_SEULEMENT` : un professionnel a aussi son carnet (ses clientes).
+   */
+  app.get('/me/contacts', async (req, reply) => {
+    const res = await db
+      .from('user_contacts')
+      .select('id, display_name, phones, emails, source, imported_at, created_at')
+      .eq('user_id', req.user!.id)
+      .order('display_name', { ascending: true });
+    reply.header('Cache-Control', 'private, no-store');
+    return { items: camelize<UserContact[]>(unwrap(res) ?? []) };
+  });
+
+  /**
+   * REMPLACE tout le carnet par ce qui est envoyé (re-synchronisation depuis le répertoire actuel) :
+   * on vide les lignes du compte puis on insère les nouvelles. Un carnet vidé est un envoi légitime.
+   */
+  app.put('/me/contacts', { schema: { body: importContactsSchema } }, async (req, reply) => {
+    const uid = req.user!.id;
+    const now = new Date().toISOString();
+    const rows = req.body.contacts.map((c) => ({
+      user_id: uid,
+      display_name: c.name,
+      phones: c.phones,
+      emails: c.emails,
+      source: c.source,
+      imported_at: now,
+    }));
+    const del = await db.from('user_contacts').delete().eq('user_id', uid);
+    if (del.error) throw del.error;
+    if (rows.length > 0) {
+      const ins = await db.from('user_contacts').insert(rows);
+      if (ins.error) throw ins.error;
+    }
+    reply.header('Cache-Control', 'private, no-store');
+    return { count: rows.length };
+  });
+
+  /** Vider son carnet (« Supprimer mon carnet »). */
+  app.delete('/me/contacts', async (req, reply) => {
+    const res = await db.from('user_contacts').delete().eq('user_id', req.user!.id);
+    if (res.error) throw res.error;
+    reply.status(204);
+    return null;
+  });
+
   // ---- Données personnelles : export et effacement ----
 
   /** Tout ce que Salon DZ conserve sur ce compte, en JSON (droit d'accès et de portabilité). */
   app.get('/me/export', async (req, reply) => {
     const uid = req.user!.id;
-    const [bookings, reviews, favorites] = await Promise.all([
+    const [bookings, reviews, favorites, contacts] = await Promise.all([
       db.from('bookings').select('id, salon_id, service_name, starts_at, ends_at, status, price_da, client_name, client_phone, notes, created_at').or(`client_id.eq.${uid},booked_by.eq.${uid}`).order('starts_at', { ascending: false }),
       db.from('reviews').select('id, salon_id, booking_id, rating, comment, created_at').eq('client_id', uid),
       // `favorites` est rattachée par `user_id` (0001), pas `client_id` : la colonne n'existe pas, et
       // cet export répondait 500 depuis toujours — aucun test ne le couvrait, il en a un désormais.
       db.from('favorites').select('salon_id, created_at').eq('user_id', uid),
+      // Carnet « Mes contacts » (migration 0071) : donnée du compte, donc dans l'export.
+      db.from('user_contacts').select('display_name, phones, emails, source, imported_at').eq('user_id', uid),
     ]);
     if (bookings.error) throw bookings.error;
     if (reviews.error) throw reviews.error;
     if (favorites.error) throw favorites.error;
+    if (contacts.error) throw contacts.error;
     reply.header('Cache-Control', 'private, no-store');
     reply.header('Content-Disposition', 'attachment; filename="salondz-mes-donnees.json"');
     return {
@@ -460,6 +514,7 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
       bookings: camelize(bookings.data ?? []),
       reviews: camelize(reviews.data ?? []),
       favorites: camelize(favorites.data ?? []),
+      contacts: camelize(contacts.data ?? []),
     };
   });
 

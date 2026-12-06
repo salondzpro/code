@@ -14,6 +14,7 @@ import type {
   MyBookingsQuery,
   SearchSalonsQuery,
   ClientHistoryStatus,
+  ImportContactsInput,
 } from '@salondz/validation';
 import type { ApiClient } from './client';
 import { makeQueries, queryKeys, type Queries } from './queries';
@@ -90,6 +91,11 @@ export const useBooking = (id: string) => useQuery(useApi().queries.booking(id))
 export const useMeStats = (enabled = true) => {
   const { queries } = useApi();
   return useQuery({ ...queries.meStats(), enabled });
+};
+/** Carnet « Mes contacts » (privé au compte). */
+export const useMyContacts = (enabled = true) => {
+  const { queries } = useApi();
+  return useQuery({ ...queries.contacts(), enabled });
 };
 
 // ---------- Listes paginées (« Voir plus ») : jamais tout charger d'un coup ----------
@@ -220,6 +226,26 @@ export function useToggleFavorite() {
     mutationFn: ({ salonId, on }: { salonId: string; on: boolean }) =>
       on ? api.me.addFavorite(salonId) : api.me.removeFavorite(salonId),
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.favorites }),
+  });
+}
+
+/** Remplace tout le carnet « Mes contacts » par l'ensemble importé. */
+export function useReplaceContacts() {
+  const { api } = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ImportContactsInput) => api.me.replaceContacts(body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.contacts }),
+  });
+}
+
+/** Vider son carnet « Mes contacts ». */
+export function useClearContacts() {
+  const { api } = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.me.clearContacts(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.contacts }),
   });
 }
 

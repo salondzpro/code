@@ -123,6 +123,7 @@ export function Profile() {
           }
         />
         <SettingRow to="/fidelite" icon={ICONE.fidelite} title={t('Ma fidélité')} />
+        <SettingRow to="/compte/contacts" icon={ICONE.contacts} title={t('Mes contacts')} />
         <SettingRow to="/reglages" icon={Settings} title={t('Réglages')} />
       </div>
 

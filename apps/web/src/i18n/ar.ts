@@ -3,6 +3,19 @@
  * الحلاقة والتجميل (صالون، حلاق، خدمة، موعد، حجز)، وليست ترجمة حرفية.
  */
 export const ar: Record<string, string> = {
+  // Carnet « Mes contacts » (6 déc. 2026)
+  'Mes contacts': 'جهات اتصالي',
+  'Rechercher un contact': 'ابحث عن جهة اتصال',
+  'Importer mes contacts': 'استيراد جهات اتصالي',
+  'Synchroniser mes contacts': 'مزامنة جهات اتصالي',
+  'Ajouter un contact': 'إضافة جهة اتصال',
+  'Votre carnet est vide': 'دفتر جهاتك فارغ',
+  'Retrouvez vos contacts sur tous vos appareils.': 'استعد جهات اتصالك على كل أجهزتك.',
+  'Aucun contact ne correspond.': 'لا توجد جهة اتصال مطابقة.',
+  'Supprimer mon carnet': 'حذف دفتري',
+  'Supprimer mon carnet ?': 'حذف دفتري؟',
+  'Tous vos contacts enregistrés seront effacés. Définitif.': 'ستُحذف كل جهات اتصالك المحفوظة. نهائي.',
+  'Garder mon carnet': 'الاحتفاظ بدفتري',
   'Connexion professionnelle': 'دخول المحترفين',
   'Email': 'البريد الإلكتروني',
   'Connexion…': 'جارٍ الدخول…',

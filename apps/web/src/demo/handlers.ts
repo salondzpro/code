@@ -452,6 +452,33 @@ on('DELETE', '/me/favorites/:salonId', (c, p) => {
   saveWorld();
   return none();
 });
+// Carnet « Mes contacts » (démonstration : en mémoire, par appareil et par compte).
+const demoContacts = new Map<string, Array<{ id: string; displayName: string; phones: string[]; emails: string[]; source: 'device' | 'manual'; importedAt: string; createdAt: string }>>();
+on('GET', '/me/contacts', (c) => {
+  const u = requireUser(c);
+  return ok({ items: demoContacts.get(u.id) ?? [] });
+});
+on('PUT', '/me/contacts', (c) => {
+  const u = requireUser(c);
+  const src = Array.isArray(c.body.contacts) ? (c.body.contacts as Array<Record<string, unknown>>) : [];
+  const now = new Date().toISOString();
+  const items = src.map((x, i) => ({
+    id: `dc-${i}`,
+    displayName: String(x.name ?? ''),
+    phones: Array.isArray(x.phones) ? (x.phones as string[]) : [],
+    emails: Array.isArray(x.emails) ? (x.emails as string[]) : [],
+    source: x.source === 'manual' ? ('manual' as const) : ('device' as const),
+    importedAt: now,
+    createdAt: now,
+  }));
+  demoContacts.set(u.id, items);
+  return ok({ count: items.length });
+});
+on('DELETE', '/me/contacts', (c) => {
+  const u = requireUser(c);
+  demoContacts.delete(u.id);
+  return none();
+});
 on('GET', '/me/export', (c) => {
   const u = requireUser(c);
   const { email, ...profile } = u;
@@ -462,6 +489,7 @@ on('GET', '/me/export', (c) => {
     bookings: c.w.bookings.filter((b) => b.clientId === u.id || b.bookedBy === u.id),
     reviews: c.w.reviews.filter((r) => r.clientId === u.id),
     favorites: c.w.favorites.filter((f) => f.userId === u.id),
+    contacts: demoContacts.get(u.id) ?? [],
   });
 });
 on('DELETE', '/me', (c) => {

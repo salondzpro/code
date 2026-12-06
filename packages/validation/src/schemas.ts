@@ -34,6 +34,27 @@ export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 
 export const chooseRoleSchema = z.object({ role: z.enum(USER_ROLES) });
 
+// ---------- Carnet « Mes contacts » (privé au compte) ----------
+/**
+ * Import du carnet : on REMPLACE l'ensemble du carnet par ce qui est envoyé (une re-synchronisation
+ * repart du répertoire actuel). Les numéros ne sont PAS contraints au format algérien : un répertoire
+ * contient des numéros de tous pays. On nettoie seulement (trim, longueurs, un nom obligatoire).
+ */
+const contactString = z.string().trim().min(1).max(120);
+export const importContactsSchema = z.object({
+  contacts: z
+    .array(
+      z.object({
+        name: contactString,
+        phones: z.array(contactString).max(20).default([]),
+        emails: z.array(z.string().trim().max(160)).max(20).default([]),
+        source: z.enum(['device', 'manual']).default('device'),
+      }),
+    )
+    .max(5000),
+});
+export type ImportContactsInput = z.infer<typeof importContactsSchema>;
+
 // ---------- Salon (pro) ----------
 export const createSalonSchema = z.object({
   name: p.shortText(80),

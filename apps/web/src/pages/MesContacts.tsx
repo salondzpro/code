@@ -1,0 +1,219 @@
+/**
+ * MES CONTACTS (6 déc. 2026, demande du propriétaire) — carnet PRIVÉ du compte, côté client comme
+ * côté pro, pour retrouver ses contacts sur tous ses appareils (téléphone, PC) après déconnexion.
+ *
+ * Personne d'autre ne les voit : ni le super administrateur, ni un autre compte (RLS + aucune route
+ * d'administration ne lit `user_contacts`, migration 0071). « Importer mes contacts » ouvre la
+ * feuille système où la personne choisit (elle peut tout sélectionner) ; là où le téléphone ne sait
+ * pas l'ouvrir (iPhone, ordinateur), on ajoute à la main. « Supprimer mon carnet » efface tout.
+ */
+import { useMemo, useState } from 'react';
+import { ICONE } from '@/lib/actionIcons';
+import { Contact } from 'lucide-react';
+import { useMyContacts, useReplaceContacts, useClearContacts } from '@salondz/api-client';
+import type { UserContact } from '@salondz/types';
+import { canPickContacts, pickDeviceContacts } from '@/lib/contacts';
+import { Screen, NAV_PAD } from '@/components/AppFrame';
+import { BottomSheet, Button, Dim, Field, Input, SearchBox, TopBar } from '@/components/ui';
+import { PageLoading } from '@/components/PageLoading';
+import { errorText } from '@/components/ErrorMessage';
+import { t } from '@/i18n';
+
+/** Clé de dédoublonnage : même nom + mêmes numéros = même personne. */
+const cle = (name: string, phones: string[]) => `${name.trim().toLowerCase()}|${[...phones].sort().join(',')}`;
+
+type Ligne = { name: string; phones: string[]; emails: string[]; source: 'device' | 'manual' };
+
+export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
+  const liste = useMyContacts();
+  const remplacer = useReplaceContacts();
+  const vider = useClearContacts();
+  const [q, setQ] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [occupe, setOccupe] = useState(false);
+  const [confirmVider, setConfirmVider] = useState(false);
+  const [saisie, setSaisie] = useState<{ nom: string; tel: string } | null>(null);
+
+  const items = liste.data?.items ?? [];
+  const filtres = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    if (!s) return items;
+    return items.filter(
+      (c) => c.displayName.toLowerCase().includes(s) || c.phones.some((p) => p.includes(s)),
+    );
+  }, [items, q]);
+
+  if (liste.isPending) return <PageLoading />;
+
+  const enregistrer = async (ajouts: Ligne[]) => {
+    // On FUSIONNE avec l'existant (l'API remplace tout le carnet) : réimporter enrichit, n'efface pas.
+    const map = new Map<string, Ligne>();
+    for (const c of items as UserContact[])
+      map.set(cle(c.displayName, c.phones), { name: c.displayName, phones: c.phones, emails: c.emails, source: c.source });
+    for (const a of ajouts) map.set(cle(a.name, a.phones), a);
+    await remplacer.mutateAsync({ contacts: [...map.values()] });
+  };
+
+  const importer = async () => {
+    setError(null);
+    setOccupe(true);
+    try {
+      const choisis = await pickDeviceContacts();
+      if (choisis.length > 0) await enregistrer(choisis);
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setOccupe(false);
+    }
+  };
+
+  const ajouterManuel = async () => {
+    if (!saisie) return;
+    const name = saisie.nom.trim();
+    const tel = saisie.tel.trim();
+    if (!name && !tel) return setSaisie(null);
+    setError(null);
+    try {
+      await enregistrer([{ name: name || tel, phones: tel ? [tel] : [], emails: [], source: 'manual' }]);
+      setSaisie(null);
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+
+  const viderCarnet = async () => {
+    setError(null);
+    try {
+      await vider.mutateAsync();
+      setConfirmVider(false);
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+
+  const peutImporter = canPickContacts();
+  const vide = items.length === 0;
+
+  return (
+    <Screen bottom={NAV_PAD} gap={16}>
+      <TopBar backTo={backTo} title={t('Mes contacts')} />
+
+      {!vide && (
+        <SearchBox value={q} onChange={setQ} placeholder={t('Rechercher un contact')} />
+      )}
+
+      {/* Actions d'import : la feuille système si le téléphone sait l'ouvrir, sinon la saisie à la main. */}
+      <div className="flex flex-col gap-2.5">
+        {peutImporter && (
+          <Button
+            icon={ICONE.importerContacts}
+            loading={occupe || remplacer.isPending}
+            onClick={() => void importer()}
+          >
+            {vide ? t('Importer mes contacts') : t('Synchroniser mes contacts')}
+          </Button>
+        )}
+        <Button variant="g" icon={ICONE.ajouter} onClick={() => setSaisie({ nom: '', tel: '' })}>
+          {t('Ajouter un contact')}
+        </Button>
+      </div>
+
+      {error && (
+        <p className="text-[1rem] text-danger" role="alert">
+          {error}
+        </p>
+      )}
+
+      {vide ? (
+        <div className="flex flex-col items-center gap-2 px-5 py-8 text-center">
+          <span className="mb-1 flex h-[3.714rem] w-[3.714rem] items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+            <Contact size={24} strokeWidth={1.9} />
+          </span>
+          <div className="h2">{t('Votre carnet est vide')}</div>
+          <p className="p">{t('Retrouvez vos contacts sur tous vos appareils.')}</p>
+        </div>
+      ) : (
+        <>
+          <div className="crd !gap-0 !py-1">
+            {filtres.map((c) => (
+              <div key={c.id} className="li">
+                <span className="flex min-w-0 flex-col">
+                  <b className="min-w-0 truncate text-[1rem] font-semibold">{c.displayName}</b>
+                  {c.phones[0] && (
+                    <small className="truncate text-[0.929rem] text-muted" dir="ltr">
+                      {c.phones.join(' · ')}
+                    </small>
+                  )}
+                </span>
+              </div>
+            ))}
+            {filtres.length === 0 && (
+              <div className="li">
+                <span className="text-[1rem] text-muted">{t('Aucun contact ne correspond.')}</span>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className="self-center text-[0.929rem] text-danger underline underline-offset-2"
+            onClick={() => setConfirmVider(true)}
+          >
+            {t('Supprimer mon carnet')}
+          </button>
+        </>
+      )}
+
+      {/* Ajouter un contact à la main */}
+      {saisie && (
+        <>
+          <Dim onClose={() => setSaisie(null)} />
+          <BottomSheet modal>
+            <div className="h1 !text-[1.429rem]">{t('Ajouter un contact')}</div>
+            <Field label={t('Nom')} htmlFor="c-nom">
+              <Input
+                id="c-nom"
+                value={saisie.nom}
+                onChange={(e) => setSaisie({ ...saisie, nom: e.target.value })}
+                autoComplete="name"
+              />
+            </Field>
+            <Field label={t('Téléphone')} htmlFor="c-tel">
+              <Input
+                id="c-tel"
+                value={saisie.tel}
+                onChange={(e) => setSaisie({ ...saisie, tel: e.target.value })}
+                inputMode="tel"
+                dir="ltr"
+                autoComplete="tel"
+              />
+            </Field>
+            <Button icon={ICONE.enregistrer} loading={remplacer.isPending} onClick={() => void ajouterManuel()}>
+              {t('Enregistrer')}
+            </Button>
+            <Button variant="g" icon={ICONE.fermerFenetre} onClick={() => setSaisie(null)}>
+              {t('Annuler')}
+            </Button>
+          </BottomSheet>
+        </>
+      )}
+
+      {/* Supprimer tout le carnet */}
+      {confirmVider && (
+        <>
+          <Dim onClose={() => (vider.isPending ? undefined : setConfirmVider(false))} />
+          <BottomSheet modal>
+            <div className="h1 !text-[1.429rem]">{t('Supprimer mon carnet ?')}</div>
+            <p className="p">{t('Tous vos contacts enregistrés seront effacés. Définitif.')}</p>
+            <Button icon={ICONE.supprimer} variant="d" loading={vider.isPending} onClick={() => void viderCarnet()}>
+              {t('Supprimer définitivement')}
+            </Button>
+            <Button icon={ICONE.garder} variant="g" onClick={() => setConfirmVider(false)} disabled={vider.isPending}>
+              {t('Garder mon carnet')}
+            </Button>
+          </BottomSheet>
+        </>
+      )}
+    </Screen>
+  );
+}

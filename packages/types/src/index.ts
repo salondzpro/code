@@ -303,6 +303,20 @@ export interface MeStats {
   reviews: number;
 }
 
+/**
+ * Une ligne du carnet « Mes contacts » (privé au compte, synchronisé entre appareils).
+ * Jamais lu par l'administration ; voir la migration 0071.
+ */
+export interface UserContact {
+  id: string;
+  displayName: string;
+  phones: string[];
+  emails: string[];
+  source: 'device' | 'manual';
+  importedAt: string;
+  createdAt: string;
+}
+
 /** Situation d'un client vis-à-vis des règles anti-abus (annulations récentes, absences, suspension en cours). */
 /** Peut-on réserver en ligne chez CE salon ? Connu avant de confirmer (bouton grisé, message en haut). */
 export interface BookingStanding extends ClientStanding {

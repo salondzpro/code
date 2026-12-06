@@ -52,6 +52,7 @@ import { Loyalty } from '@/pages/client/Loyalty';
 import { Profile } from '@/pages/client/Profile';
 import { Settings } from '@/pages/client/Settings';
 import { AccountInfo } from '@/pages/client/AccountInfo';
+import { MesContacts } from '@/pages/MesContacts';
 import { AccountNotifications } from '@/pages/AccountNotifications';
 // Pro (design PRO-F 01 → 26)
 
@@ -165,6 +166,7 @@ const routesClient = PRO_ONLY
               { path: '/profil', element: <Profile /> },
               { path: '/reglages', element: <Settings /> },
               { path: '/compte/informations', element: <AccountInfo /> },
+              { path: '/compte/contacts', element: <MesContacts /> },
               { path: '/notifications', element: <AccountNotifications /> },
             ],
           },
@@ -368,6 +370,7 @@ export const router = createBrowserRouter([
               { path: 'specialites', element: <ProSpecialties /> },
               { path: 'compte', element: <ProAccount /> },
               { path: 'compte/informations', element: <AccountInfo backTo="/pro/compte" /> },
+              { path: 'compte/contacts', element: <MesContacts backTo="/pro/compte" /> },
               { path: 'notifications', element: <AccountNotifications /> },
             ],
           },
