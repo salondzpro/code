@@ -43,16 +43,16 @@ function marquerVu(salonId: string) {
 
 // Confettis : positions tirées une fois (aplats de la charte, aucun dégradé).
 const COULEURS = ['#ffffff', 'var(--color-ok)', 'var(--color-pending)', 'var(--color-info)', 'var(--color-women)', 'var(--color-danger)'];
-const CONFETTIS = Array.from({ length: 44 }, (_, i) => {
-  const a = (i / 44) * Math.PI * 2 + (i % 3) * 0.21;
-  const d = 130 + ((i * 53) % 120);
+const CONFETTIS = Array.from({ length: 64 }, (_, i) => {
+  const a = (i / 64) * Math.PI * 2 + (i % 3) * 0.21;
+  const d = 150 + ((i * 53) % 170);
   return {
     x: Math.round(Math.cos(a) * d),
     y: Math.round(Math.sin(a) * d * 0.8 - 40),
     r: (i * 67) % 360,
     c: COULEURS[i % COULEURS.length]!,
-    w: i % 4 === 0 ? 8 : 6,
-    h: i % 4 === 0 ? 8 : 12,
+    w: i % 4 === 0 ? 12 : 9,
+    h: i % 4 === 0 ? 12 : 18,
     rond: i % 5 === 0,
     t: ((i * 37) % 9) * 0.02,
   };

@@ -2500,12 +2500,13 @@ html:root .tr-banner .btn:not(.g):not(.d):not(.ok):not(.off):not(.soft):not(.gho
   left: 0;
   top: 0;
   opacity: 0;
-  animation: tr-confetti 1.6s cubic-bezier(0.15, 0.7, 0.3, 1) calc(1.15s + var(--t)) both;
+  animation: tr-confetti 2.6s cubic-bezier(0.12, 0.75, 0.3, 1) calc(1.15s + var(--t)) both;
 }
 @keyframes tr-confetti {
   0% { opacity: 1; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
-  55% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(calc(var(--r) * 0.6)); }
-  100% { opacity: 0; transform: translate(calc(var(--x) * 1.1), calc(var(--y) + 260px)) rotate(var(--r)); }
+  35% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(calc(var(--r) * 0.5)); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 420px)) rotate(var(--r)); }
 }
 .tr-card.boom {
   position: relative;
