@@ -77,6 +77,8 @@
     <!-- Position : à l'ouverture seulement, pour trouver les salons proches. Jamais en arrière-plan. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- « Mes contacts » (6 déc. 2026) : reprise du répertoire après autorisation de la personne. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
 
     <!-- « Ouvrir Gmail » (ReglagesNotificationsPlugin.ouvrirMessagerie) : Android 11+ cache les
          applications non déclarées ici, et l'ouverture par paquet échouerait. -->

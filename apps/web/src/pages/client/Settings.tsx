@@ -104,6 +104,9 @@ export function Settings() {
 
       <SectionLabel>{t("Compte")}</SectionLabel>
       <div className="crd !gap-0 !py-1" id="contact">
+        <ListRow to="/compte/contacts">
+          <span className="text-[1rem]">{t('Mes contacts')}</span>
+        </ListRow>
         <ListRow onClick={() => void exportData()}>
           <span className="text-[1rem]">{exporting ? t('Préparation…') : t("Télécharger mes données")}</span>
         </ListRow>

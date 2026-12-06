@@ -2,6 +2,7 @@ import UIKit
 import Capacitor
 import UserNotifications
 import AuthenticationServices
+import Contacts
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -33,6 +34,7 @@ class SalonBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(ReglagesNotificationsPlugin())
         bridge?.registerPluginInstance(ConnexionWebPlugin())
+        bridge?.registerPluginInstance(ContactsReaderPlugin())
         bloquerZoom()
         sansVoileEnHaut()
         // L'application restait AGRANDIE (signalé le 28 oct. 2026) : iOS zoome sur un champ au
@@ -195,5 +197,50 @@ public class ConnexionWebPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticatio
 
     public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
         return self.bridge?.viewController?.view.window ?? ASPresentationAnchor()
+    }
+}
+
+/**
+ * « MES CONTACTS » (6 déc. 2026, demande du propriétaire, « comme Yassir ») : autorisation système
+ * (CNContactStore) puis reprise de TOUT le répertoire. Greffon à nous, enregistré dans
+ * `capacitorDidLoad`. Nécessite `NSContactsUsageDescription` dans l'Info.plist et un nouveau binaire.
+ */
+@objc(ContactsReaderPlugin)
+public class ContactsReaderPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "ContactsReaderPlugin"
+    public let jsName = "ContactsReader"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "lire", returnType: CAPPluginReturnPromise),
+    ]
+
+    @objc func lire(_ call: CAPPluginCall) {
+        let store = CNContactStore()
+        store.requestAccess(for: .contacts) { granted, _ in
+            if !granted {
+                call.reject("REFUSE")
+                return
+            }
+            let keys = [
+                CNContactGivenNameKey,
+                CNContactFamilyNameKey,
+                CNContactPhoneNumbersKey,
+                CNContactEmailAddressesKey,
+            ] as [CNKeyDescriptor]
+            let req = CNContactFetchRequest(keysToFetch: keys)
+            req.sortOrder = .givenName
+            var out: [[String: Any]] = []
+            do {
+                try store.enumerateContacts(with: req) { c, _ in
+                    let nom = [c.givenName, c.familyName].filter { !$0.isEmpty }.joined(separator: " ")
+                    let phones = c.phoneNumbers.map { $0.value.stringValue }.filter { !$0.isEmpty }
+                    let emails = c.emailAddresses.map { $0.value as String }.filter { !$0.isEmpty }
+                    if nom.isEmpty && phones.isEmpty { return }
+                    out.append(["name": nom, "phones": phones, "emails": emails])
+                }
+                call.resolve(["contacts": out])
+            } catch {
+                call.reject("LECTURE")
+            }
+        }
     }
 }

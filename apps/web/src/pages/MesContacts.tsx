@@ -12,7 +12,7 @@ import { ICONE } from '@/lib/actionIcons';
 import { Contact } from 'lucide-react';
 import { useMyContacts, useReplaceContacts, useClearContacts } from '@salondz/api-client';
 import type { UserContact } from '@salondz/types';
-import { canPickContacts, pickDeviceContacts } from '@/lib/contacts';
+import { canImportContacts, importContacts } from '@/lib/contacts';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { BottomSheet, Button, Dim, Field, Input, SearchBox, TopBar } from '@/components/ui';
 import { PageLoading } from '@/components/PageLoading';
@@ -58,7 +58,7 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
     setError(null);
     setOccupe(true);
     try {
-      const choisis = await pickDeviceContacts();
+      const choisis = await importContacts();
       if (choisis.length > 0) await enregistrer(choisis);
     } catch (e) {
       setError(errorText(e));
@@ -91,7 +91,7 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
     }
   };
 
-  const peutImporter = canPickContacts();
+  const peutImporter = canImportContacts();
   const vide = items.length === 0;
 
   return (

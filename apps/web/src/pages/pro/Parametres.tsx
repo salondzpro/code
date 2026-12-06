@@ -50,6 +50,7 @@ export function Parametres() {
         />
         <SettingRow to="/pro/promotions" icon={ICONE.promo} title={t('Promotions')} />
         <SettingRow to="/pro/credits" icon={ICONE.credit} title={t('Crédits clients')} />
+        <SettingRow to="/pro/contacts" icon={ICONE.contacts} title={t('Mes contacts')} />
       </div>
       <div className="lst">
         {/* À plusieurs, « Équipe » est dans le menu « Plus » : une seule entrée. */}

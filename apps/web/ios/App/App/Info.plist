@@ -91,6 +91,8 @@
 	<string>Salon DZ accède à vos photos pour illustrer votre salon ou votre profil.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Salon DZ enregistre votre affiche QR dans vos photos.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Salon DZ reprend vos contacts pour constituer votre carnet « Mes contacts », le retrouver sur vos autres appareils et inviter vos proches. Visibles par vous seul.</string>
 	<!-- Chiffrement : l’application n’utilise que HTTPS standard, ce qui évite la déclaration
 	     d’exportation à chaque envoi sur App Store Connect. -->
 	<key>ITSAppUsesNonExemptEncryption</key>

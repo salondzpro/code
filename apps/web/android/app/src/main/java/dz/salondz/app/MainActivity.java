@@ -34,6 +34,9 @@ public class MainActivity extends BridgeActivity {
     // Greffon propre à l'application (état réel des notifications, écran de réglages) : il doit être
     // enregistré AVANT le démarrage du pont, sinon la page ne le voit pas.
     registerPlugin(ReglagesNotificationsPlugin.class);
+    // « Mes contacts » (6 déc. 2026) : autorisation système puis reprise du répertoire. Enregistré
+    // AVANT le pont, comme les autres greffons à nous.
+    registerPlugin(ContactsReaderPlugin.class);
     super.onCreate(savedInstanceState);
 
     // De bord à bord : le fond de l'application occupe tout l'écran, et c'est le CSS qui écarte le
