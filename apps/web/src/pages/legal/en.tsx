@@ -137,6 +137,7 @@ export function Privacy() {
         <li>Appointments: salon, service, team member, date and time, status, notes you leave for the salon, the person concerned if you book for someone else.</li>
         <li>Reviews: rating and comment, published under your first name and the initial of your last name.</li>
         <li>Location: only if you allow it, to show nearby salons or locate a salon; it is not stored by our servers.</li>
+        <li>Contacts: with your permission, the contacts you choose from your phone, to build your “My contacts” address book, find it again on your other devices and invite the people close to you to use the app. They are visible to you alone, never sold or shared, and you can delete them at any time from “My contacts”.</li>
         <li>Professionals: business information (name, address, contact details, services, prices, opening hours, team, photos) and management data (clients, appointments, revenue calculated from appointments).</li>
         <li>Technical: your device’s notification identifiers, operating logs and error reports, without personal content.</li>
       </ul>

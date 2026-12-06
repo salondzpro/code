@@ -193,6 +193,7 @@ function PrivacyFr() {
         <li>Rendez-vous : salon, prestation, membre de l'équipe, date et heure, statut, notes que vous laissez au salon, personne concernée si vous réservez pour quelqu'un d'autre.</li>
         <li>Avis : note et commentaire, publiés sous votre prénom et l'initiale de votre nom.</li>
         <li>Position : uniquement si vous l'autorisez, pour afficher les salons proches ou situer un salon ; elle n'est pas conservée par nos serveurs.</li>
+        <li>Contacts : avec votre autorisation, les contacts que vous choisissez dans votre téléphone, pour constituer votre carnet « Mes contacts », le retrouver sur vos autres appareils et inviter vos proches à utiliser l'application. Ils ne sont visibles que par vous, ne sont jamais vendus ni partagés, et vous pouvez les supprimer à tout moment depuis « Mes contacts ».</li>
         <li>Professionnels : informations de l'établissement (nom, adresse, coordonnées, prestations, prix, horaires, équipe, photos) et données de gestion (clientèle, rendez-vous, chiffre d'affaires calculé à partir des rendez-vous).</li>
         <li>Technique : identifiants de notification de votre appareil, journaux de fonctionnement et rapports d'erreur, sans contenu personnel.</li>
       </ul>
