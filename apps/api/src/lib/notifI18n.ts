@@ -42,6 +42,9 @@ const TITRES: Regle[] = [
   [/^\+1 visite chez (.+)$/, '+1 زيارة عند $1', '+1 visit at $1'],
   [/^\+(\d+) points chez (.+)$/, '+$1 نقطة عند $2', '+$1 points at $2'],
   [/^Crédit enregistré chez (.+)$/, 'تم تسجيل دين عند $1', 'Credit recorded at $1'],
+  [/^3 mois MAX offerts, profitez 🎉🎉$/, '3 أشهر من MAX مجانًا، استمتع 🎉🎉', '3 months of MAX free, enjoy 🎉🎉'],
+  [/^Votre essai (Max|Pro) se termine demain$/, 'تجربتك $1 تنتهي غدًا', 'Your $1 trial ends tomorrow'],
+  [/^Votre essai (Max|Pro) se termine dans (\d+) jours$/, 'تجربتك $1 تنتهي بعد $2 أيام', 'Your $1 trial ends in $2 days'],
   [/^Paiement reçu par (.+)$/, 'استلم $1 الدفع', 'Payment received by $1'],
 ];
 
@@ -52,6 +55,16 @@ const CORPS: Regle[] = [
     /^Partagez votre lien Salon DZ en story : vos clientes réservent même quand vous êtes occupé\.$/,
     'شارك رابط Salon DZ في القصة: زبوناتك يحجزن حتى وأنت مشغول.',
     'Share your Salon DZ link in your story: clients book even while you’re busy.',
+  ],
+  [
+    /^Votre salon passe en Max : mis en avant, versement, fidélité, promotions et équipe\. Touchez pour découvrir\.$/,
+    'صالونك ينتقل إلى Max: إبراز، عربون، وفاء، عروض وفريق. المس لتكتشف.',
+    'Your salon moves to Max: featured, deposits, loyalty, promotions and team. Tap to discover.',
+  ],
+  [
+    /^Gardez (Max|Pro) en vous abonnant, ou revenez au Gratuit : rien n’est débité sans votre accord\.$/,
+    'احتفظ بـ $1 بالاشتراك، أو عد إلى المجاني: لا يُخصم أي مبلغ دون موافقتك.',
+    'Keep $1 by subscribing, or go back to Free: nothing is charged without your consent.',
   ],
   [/^Encore (\d+) points avant votre cadeau \((.+)\)\.$/, 'بقي $1 نقطة قبل هديتك ($2).', '$1 more points before your gift ($2).'],
   [/^Encore (\d+) visites? avant votre cadeau \((.+)\)\.$/, 'بقيت $1 زيارة قبل هديتك ($2).', '$1 more visit(s) before your gift ($2).'],

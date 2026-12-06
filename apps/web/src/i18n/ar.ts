@@ -2732,4 +2732,5 @@ export const ar: Record<string, string> = {
   "Commence le {date}, après vos mois offerts": "يبدأ في {date}، بعد أشهرك المجانية",
   "{n} mois de Max offerts à l’inscription": "{n} أشهر من Max مجانًا عند التسجيل",
   "Créer mon espace — {n} mois offerts": "أنشئ مساحتي — {n} أشهر مجانية",
+  "Offert": "مجاني",
 };

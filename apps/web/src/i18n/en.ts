@@ -2746,4 +2746,5 @@ export const en: Record<string, string> = {
   "Commence le {date}, après vos mois offerts": "Starts on {date}, after your free months",
   "{n} mois de Max offerts à l’inscription": "{n} months of Max free when you sign up",
   "Créer mon espace — {n} mois offerts": "Create my space — {n} months free",
+  "Offert": "Free",
 };

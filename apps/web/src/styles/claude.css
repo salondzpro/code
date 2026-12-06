@@ -2482,3 +2482,59 @@ html:root .tr-banner .btn:not(.g):not(.d):not(.ok):not(.off):not(.soft):not(.gho
   font-size: calc(14px * var(--fz, 1));
   font-weight: 600;
 }
+/* BOOM de l'essai offert (6 déc. 2026) : confettis en aplats depuis la carte, tampon « Offert ». */
+.tr-scene {
+  position: relative;
+}
+.tr-boom {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 0;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.tr-boom i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  animation: tr-confetti 1.6s cubic-bezier(0.15, 0.7, 0.3, 1) calc(1.15s + var(--t)) both;
+}
+@keyframes tr-confetti {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+  55% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(calc(var(--r) * 0.6)); }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 1.1), calc(var(--y) + 260px)) rotate(var(--r)); }
+}
+.tr-card.boom {
+  position: relative;
+  animation: tr-monte 0.95s cubic-bezier(0.2, 1.15, 0.3, 1) 0.12s both, tr-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 1.15s;
+}
+@keyframes tr-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.tr-stamp {
+  position: absolute;
+  top: 58px;
+  inset-inline-end: 18px;
+  padding: 6px 14px;
+  border: 2px solid var(--color-ok);
+  border-radius: 10px;
+  color: var(--color-ok);
+  font-weight: 700;
+  font-size: calc(15px * var(--fz, 1));
+  letter-spacing: 0.5px;
+  transform: rotate(-12deg);
+  animation: tr-tampon 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) 1.35s both;
+}
+@keyframes tr-tampon {
+  0% { opacity: 0; transform: rotate(-12deg) scale(2.4); }
+  100% { opacity: 1; transform: rotate(-12deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tr-boom { display: none; }
+  .tr-card.boom, .tr-stamp { animation: none; }
+}

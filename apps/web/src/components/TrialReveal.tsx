@@ -6,6 +6,10 @@
  *   mode `offre`  : salon en Gratuit qui n'a jamais eu d'essai → « Activer mes 3 mois offerts ».
  *   mode `ouvert` : essai qui vient de s'ouvrir (nouveau salon) → « C'est parti ».
  *
+ * BOOM (6 déc. 2026, demande du propriétaire, ouverture par la notification « 3 mois MAX offerts ») :
+ * dès que l'essai est ouvert, des confettis en aplats jaillissent de la carte et un tampon « Offert »
+ * vient frapper la carte, avec une vibration plus marquée.
+ *
  * Montré une fois par salon et par appareil (`salondz:essai-vu:<salon>`), jamais en pilotage
  * administrateur. Aplats seulement (charte), rien d'animé sous `prefers-reduced-motion`.
  */
@@ -37,6 +41,45 @@ function marquerVu(salonId: string) {
   }
 }
 
+// Confettis : positions tirées une fois (aplats de la charte, aucun dégradé).
+const COULEURS = ['#ffffff', 'var(--color-ok)', 'var(--color-pending)', 'var(--color-info)', 'var(--color-women)', 'var(--color-danger)'];
+const CONFETTIS = Array.from({ length: 44 }, (_, i) => {
+  const a = (i / 44) * Math.PI * 2 + (i % 3) * 0.21;
+  const d = 130 + ((i * 53) % 120);
+  return {
+    x: Math.round(Math.cos(a) * d),
+    y: Math.round(Math.sin(a) * d * 0.8 - 40),
+    r: (i * 67) % 360,
+    c: COULEURS[i % COULEURS.length]!,
+    w: i % 4 === 0 ? 8 : 6,
+    h: i % 4 === 0 ? 8 : 12,
+    rond: i % 5 === 0,
+    t: ((i * 37) % 9) * 0.02,
+  };
+});
+
+function Boom() {
+  return (
+    <div className="tr-boom" aria-hidden>
+      {CONFETTIS.map((c, i) => (
+        <i
+          key={i}
+          style={{
+            ['--x' as string]: `${c.x}px`,
+            ['--y' as string]: `${c.y}px`,
+            ['--r' as string]: `${c.r + 540}deg`,
+            ['--t' as string]: `${c.t}s`,
+            background: c.c,
+            width: c.w,
+            height: c.h,
+            borderRadius: c.rond ? 999 : 2,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 const AVANTAGES = ['Mis en avant dans votre ville', 'Versement à la réservation (CCP)', 'Programme fidélité et promotions', 'Équipe : jusqu’à 8 personnes'];
 
 export function TrialReveal({ salonId, mode, until, onClose }: { salonId: string; mode: 'offre' | 'ouvert'; until?: string | null; onClose: () => void }) {
@@ -56,7 +99,7 @@ export function TrialReveal({ salonId, mode, until, onClose }: { salonId: string
       return;
     }
     const ids = [window.setTimeout(() => setChiffre(2), 900), window.setTimeout(() => setChiffre(PLAN_TRIAL_MONTHS), 1150)];
-    ids.push(window.setTimeout(() => navigator.vibrate?.([12, 40, 18]), 1200));
+    ids.push(window.setTimeout(() => navigator.vibrate?.(mode === 'ouvert' ? [30, 50, 60] : [12, 40, 18]), 1200));
     return () => ids.forEach((i) => window.clearTimeout(i));
   }, []);
 
@@ -81,7 +124,7 @@ export function TrialReveal({ salonId, mode, until, onClose }: { salonId: string
       qc.setQueryData(['pro', 'plan'], p);
       setFin(p.until);
       setEtat('ouvert');
-      navigator.vibrate?.(20);
+      navigator.vibrate?.([30, 50, 60]);
     } catch (e) {
       setErreur(errorText(e));
     } finally {
@@ -92,7 +135,9 @@ export function TrialReveal({ salonId, mode, until, onClose }: { salonId: string
   return createPortal(
     <div className="tr-rv" role="dialog" aria-modal="true" aria-label={t('{n} mois offerts', { n: PLAN_TRIAL_MONTHS })}>
       <div className="tr-scene">
-        <div className="tr-card">
+        {etat === 'ouvert' && <Boom key={fin ?? 'boom'} />}
+        <div className={`tr-card${etat === 'ouvert' ? ' boom' : ''}`}>
+          {etat === 'ouvert' && <span className="tr-stamp">{t('Offert')}</span>}
           <div className="tr-card-hd">
             <Wordmark size={1} pro forme="nom" />
             <span className="tr-max">Max</span>

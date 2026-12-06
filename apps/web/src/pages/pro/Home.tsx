@@ -11,7 +11,7 @@
 import { PlanTag, usePlan } from '@/components/Plans';
 import { TrialReveal, essaiDejaVu } from '@/components/TrialReveal';
 import { useActingAs } from '@/lib/actingAs';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { WhatsAppGlyph } from '@/components/BrandIcons';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -66,7 +66,14 @@ export function ProHome() {
   // de s'ouvrir, ou offre à activer pour un salon en Gratuit qui ne l'a jamais eu.
   const pilotage = useActingAs();
   const [revealFerme, setRevealFerme] = useState(false);
-  const revealMode = !salon || pilotage || revealFerme || essaiDejaVu(salon.id) ? null : planInfo?.trial ? 'ouvert' : planInfo?.trialAvailable ? 'offre' : null;
+  // `?cadeau=1` = ouvert par la notification « 3 mois MAX offerts » : montré même déjà vu.
+  const [params, setParams] = useSearchParams();
+  const cadeau = params.get('cadeau') === '1';
+  const revealMode = !salon || pilotage || revealFerme || (!cadeau && essaiDejaVu(salon.id)) ? null : planInfo?.trial ? 'ouvert' : planInfo?.trialAvailable ? 'offre' : null;
+  const fermerReveal = () => {
+    setRevealFerme(true);
+    if (cadeau) setParams((p) => (p.delete('cadeau'), p), { replace: true });
+  };
   const today = toLocalDateKey();
   const tomorrow = addDaysToKey(today, 1);
   const week = weekKeys(today);
@@ -260,7 +267,7 @@ export function ProHome() {
       )}
       {bell && <NotificationsSheet onClose={() => setBell(false)} />}
       {peek && <BookingPeekSheet id={peek} onClose={() => setPeek(null)} />}
-      {revealMode && salon && <TrialReveal salonId={salon.id} mode={revealMode} until={planInfo?.until} onClose={() => setRevealFerme(true)} />}
+      {revealMode && salon && <TrialReveal salonId={salon.id} mode={revealMode} until={planInfo?.until} onClose={fermerReveal} />}
     </Screen>
   );
 }
