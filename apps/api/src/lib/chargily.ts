@@ -33,11 +33,11 @@ const isTest = () => KEY().startsWith('test_');
  * essayer le parcours) ; les pros gardent le bouton WhatsApp. Clé de production posée → tout le monde.
  * (Du 26 nov. après-midi au soir, le paiement de test était ouvert à tous à la demande du propriétaire.)
  */
-export async function paymentOpenTo(userId: string): Promise<boolean> {
+export async function paymentOpenTo(_userId: string): Promise<boolean> {
   if (!chargilyReady()) return false;
-  if (!isTest()) return true;
-  const admin = await db.from('platform_admins').select('user_id').eq('user_id', userId).is('disabled_at', null).maybeSingle();
-  return !!admin.data;
+  // Clé de TEST : paiement en ligne MASQUÉ pour tout le monde (6 déc. 2026, demande du propriétaire) —
+  // les offres ne montrent que WhatsApp. Il réapparaît tout seul avec la clé de PRODUCTION.
+  return !isTest();
 }
 const BASE = () => (isTest() ? 'https://pay.chargily.net/test/api/v2' : 'https://pay.chargily.net/api/v2');
 
