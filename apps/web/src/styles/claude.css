@@ -2391,7 +2391,8 @@ html .cf.no .cf-wave {
   font-size: calc(14px * var(--fz, 1));
   color: #ffb4a0;
 }
-html:root .tr-rv .tr-btn {
+/* Bouton blanc sur l'encre : doit l'emporter sur la règle du bouton principal (début de fichier). */
+html:root .tr-rv .btn.tr-btn:not(.g):not(.d):not(.ok):not(.off):not(.soft):not(.ghost) {
   background: #fff;
   color: var(--color-ink);
   box-shadow: none;
@@ -2450,7 +2451,7 @@ html:root .tr-rv .tr-btn {
   font-weight: 500;
   font-size: calc(22px * var(--fz, 1));
 }
-html:root .tr-banner .btn {
+html:root .tr-banner .btn:not(.g):not(.d):not(.ok):not(.off):not(.soft):not(.ghost) {
   background: #fff;
   color: var(--color-ink);
   box-shadow: none;
