@@ -38,9 +38,9 @@ export const PLANS: PlanDef[] = [
   {
     id: 'pro',
     name: 'Pro',
-    price: 1320,
-    promo: 790,
-    yearly: 7900,
+    price: 1200,
+    promo: 690,
+    yearly: 6900,
     tagline: 'Coiffeur ou esthéticienne indépendant(e)',
     features: [
       'Tout Gratuit',
@@ -54,9 +54,9 @@ export const PLANS: PlanDef[] = [
   {
     id: 'salon',
     name: 'Max',
-    price: 1650,
-    promo: 990,
-    yearly: 9900,
+    price: 1500,
+    promo: 890,
+    yearly: 8900,
     tagline: 'Salon avec une équipe',
     features: ['Tout Pro', 'Équipe : jusqu’à 8 personnes', 'Un agenda par personne', 'En tête de votre ville'],
   },
@@ -68,8 +68,9 @@ export const PLAN_TRIAL_MONTHS = 3;
 /** Personnes actives au plus dans l'équipe avec l'offre Max (Gratuit et Pro : une). */
 export const PLAN_TEAM_MAX = 8;
 
-/** Dernier jour du tarif de lancement (inclus, heure d'Alger). */
-export const PLAN_PROMO_END = '2026-11-30';
+/** Dernier jour du tarif de lancement (inclus, heure d'Alger). Prix de lancement 690 / 890 DA
+ *  « au lieu de » 1 200 / 1 500 DA (6 déc. 2026, demande du propriétaire). */
+export const PLAN_PROMO_END = '2027-12-31';
 
 /** Le numéro WhatsApp du support professionnel (questions, choix d'une offre). */
 export const SUPPORT_WHATSAPP = '+33603044618';

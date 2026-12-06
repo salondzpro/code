@@ -104,7 +104,7 @@ export const SCRIPTS: ScriptUgc[] = [
     accroche: 'Face caméra, très direct : « Les pros de la beauté, 15 secondes. »',
     plans: [
       { plan: 'A', dire: 'Les pros, 15 secondes. Salon DZ Pro : agenda, réservations en ligne, rappels.', sousTitre: 'Agenda, réservations en ligne, rappels.' },
-      { plan: 'B', montrer: 'Page « Offres » : Gratuit / Pro 790 DA / Max 990 DA, prix barrés.', sousTitre: 'Pro 790 DA au lieu de 1 320 DA. Max 990 DA.' },
+      { plan: 'B', montrer: 'Page « Offres » : Gratuit / Pro 690 DA / Max 890 DA, prix barrés.', sousTitre: 'Pro 690 DA au lieu de 1 200 DA. Max 890 DA.' },
       { plan: 'C', dire: '−40 % à vie, jusqu’au 30 novembre. Ktbouli f WhatsApp.', sousTitre: '−40 % à vie, jusqu’au 30 novembre. Écrivez-nous sur WhatsApp.' },
     ],
     legende: 'BLACK FRIDAY −40 % À VIE sur Salon DZ Pro 🖤 Jusqu’au 30 novembre. Gratuit pour commencer 👉 lien en bio #blackfriday #dz #salon',

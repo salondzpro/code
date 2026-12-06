@@ -46,7 +46,7 @@ export type ProTipsContext = {
 const MAX_TIPS = 8;
 const MAX_GROWTH = 3;
 
-/** « 790 DA / mois » (tarif de lancement tant qu'il court, sinon le prix normal). */
+/** « 690 DA / mois » (tarif de lancement tant qu'il court, sinon le prix normal). */
 function prix(id: 'pro' | 'salon'): string {
   const p = PLANS.find((x) => x.id === id)!;
   const lancement = toLocalDateKey() <= PLAN_PROMO_END;
