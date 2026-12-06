@@ -41,6 +41,11 @@ export function useApi(): ApiContextValue {
 
 // ---------- Public ----------
 export const useCategories = () => useQuery(useApi().queries.categories());
+/** Offres (prix et conditions) réglées par le super admin, pour les cartes d'abonnement. */
+export const usePublicPlans = (enabled = true) => {
+  const { api } = useApi();
+  return useQuery({ queryKey: ['plans'], queryFn: () => api.public.plans(), staleTime: 5 * 60_000, enabled });
+};
 export const useWilayas = () => useQuery(useApi().queries.wilayas());
 export const useSalonSearch = (q: Partial<SearchSalonsQuery>, enabled = true) => {
   const { queries } = useApi();

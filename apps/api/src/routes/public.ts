@@ -1,4 +1,4 @@
-import { planRank, readAllPlans } from '../lib/plans';
+import { planRank, readAllPlans, readPlanSettings, effectivePlans, promoActiveNow } from '../lib/plans';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { WILAYAS } from '@salondz/constants';
@@ -60,6 +60,22 @@ const publicRoutes: FastifyPluginAsyncZod = async (app) => {
     reply.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
     const plans = await readAllPlans();
     return (await activePrograms()).filter((x) => planRank(plans, x.salonId) >= 1);
+  });
+  /**
+   * Offres (prix et conditions) telles que le super admin les a réglées (`/admin/abonnements`) :
+   * les cartes du site pro et de l'espace pro les lisent ici, pour ne pas dépendre des constantes.
+   */
+  app.get('/plans', async (_req, reply) => {
+    reply.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
+    const s = await readPlanSettings();
+    return {
+      plans: effectivePlans(s),
+      promoActive: promoActiveNow(s),
+      promoMode: s.promoMode,
+      promoEnd: s.promoEnd,
+      trialMonths: s.trialMonths,
+      teamMax: s.teamMax,
+    };
   });
   app.get(
     '/categories',

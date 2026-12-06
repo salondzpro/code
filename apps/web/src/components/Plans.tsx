@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Check, CreditCard, Crown, Gift } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { useApi } from '@salondz/api-client';
+import { useApi, usePublicPlans } from '@salondz/api-client';
 import { PLANS, PLAN_PROMO_END, PLAN_PROMO_UNLIMITED, PLAN_TRIAL_MONTHS, formatDA, planById, supportWhatsAppUrl, type PlanId } from '@salondz/constants';
 import { WhatsAppLogo } from './BrandIcons';
 import { I } from './ui';
@@ -74,9 +74,13 @@ export function PlanCards({
    */
   rail?: boolean;
 }) {
-  const promo = PLAN_PROMO_UNLIMITED || joursRestants() !== null;
+  // Prix et conditions réglés par le super admin (repli sur les constantes avant la réponse).
+  const pp = usePublicPlans();
+  const plans = pp.data?.plans ?? PLANS;
+  const promo = pp.data ? pp.data.promoActive : PLAN_PROMO_UNLIMITED || joursRestants() !== null;
+  const trialMonths = pp.data?.trialMonths ?? PLAN_TRIAL_MONTHS;
   const piste = useRef<HTMLDivElement | null>(null);
-  const depart = Math.max(0, PLANS.findIndex((p) => p.id === (!current || current === 'free' ? 'pro' : current)));
+  const depart = Math.max(0, plans.findIndex((p) => p.id === (!current || current === 'free' ? 'pro' : current)));
   const [vue, setVue] = useState(depart);
   const aller = (i: number, behavior: ScrollBehavior = 'smooth') => {
     const el = piste.current;
@@ -103,7 +107,7 @@ export function PlanCards({
       {/* Bandeau « Black Friday −40 % à vie · Encore N jours » retiré (25 nov. 2026, demande du
           propriétaire) : les prix gardent leur −40 % et le prix normal barré. */}
       <div ref={piste} className={rail ? 'plan-rail' : 'plan-grid'} onScroll={rail ? suivre : undefined}>
-        {PLANS.map((p) => {
+        {plans.map((p) => {
           const actuel = current === p.id;
           const prix = promo ? p.promo : p.price;
           const msg = t('Bonjour, je veux l’offre {offre} à {prix} par mois{salon}.', {
@@ -121,7 +125,7 @@ export function PlanCards({
               {gift && p.id !== 'free' && (
                 <span className="plan-gift">
                   <I icon={Gift} size={15} />
-                  {t('{n} mois offerts', { n: PLAN_TRIAL_MONTHS })}
+                  {t('{n} mois offerts', { n: trialMonths })}
                 </span>
               )}
               <p className="plan-for">{t(p.tagline)}</p>
@@ -187,7 +191,7 @@ export function PlanCards({
       </div>
       {rail && (
         <div className="plan-dots" role="tablist" aria-label={t('Offres')}>
-          {PLANS.map((p, i) => (
+          {plans.map((p, i) => (
             <button key={p.id} type="button" role="tab" aria-selected={i === vue} aria-label={t(p.name)} className={i === vue ? 'on' : ''} onClick={() => aller(i)} />
           ))}
         </div>
@@ -207,9 +211,10 @@ const RANG: Record<PlanId, number> = { free: 0, pro: 1, salon: 2 };
  */
 export function PlanLock({ need, what }: { need: 'pro' | 'salon'; what: string }) {
   const plan = usePlan().data?.plan;
+  const pp = usePublicPlans();
   if (!plan || RANG[plan] >= RANG[need]) return null;
-  const def = planById(need);
-  const promo = PLAN_PROMO_UNLIMITED || joursRestants() !== null;
+  const def = (pp.data?.plans ?? PLANS).find((p) => p.id === need) ?? planById(need);
+  const promo = pp.data ? pp.data.promoActive : PLAN_PROMO_UNLIMITED || joursRestants() !== null;
   return (
     <div className="plan-lock">
       <I icon={Crown} size={20} strokeWidth={1.9} />

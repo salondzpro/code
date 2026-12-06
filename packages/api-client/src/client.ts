@@ -1,4 +1,4 @@
-import type { BookingGuard, ClientCredit, CreditFile, CreditKind, LabelSettings, LabelSocial, LabelStyle, LoyaltyCard, LoyaltyClientRow, LoyaltyProgram, LoyaltyPublic, LoyaltyState, SalonCreditRow, SalonPromos, ServicePromo } from '@salondz/constants';
+import type { BookingGuard, ClientCredit, CreditFile, CreditKind, LabelSettings, LabelSocial, LabelStyle, LoyaltyCard, LoyaltyClientRow, LoyaltyProgram, LoyaltyPublic, LoyaltyState, PlanDef, SalonCreditRow, SalonPromos, ServicePromo } from '@salondz/constants';
 
 /** Fidélité d'un rendez-vous (fenêtre du pro) : la récompense à offrir, s'il y en a une. */
 export interface BookingLoyalty {
@@ -331,6 +331,33 @@ export interface SlotAlert {
   createdAt: string;
 }
 
+/** Prix et conditions d'une offre payante, réglés par le super admin. */
+export interface PlanOverride {
+  price: number;
+  promo: number;
+  yearly: number;
+  tagline: string;
+  features: string[];
+}
+export type PlanPromoMode = 'unlimited' | 'until' | 'off';
+/** Réglages d'abonnement pilotés par le super admin (`/admin/abonnements`). */
+export interface PlanSettings {
+  promoMode: PlanPromoMode;
+  promoEnd: string;
+  trialMonths: number;
+  teamMax: number;
+  plans: { pro: PlanOverride; salon: PlanOverride };
+}
+/** Offres effectives servies au public (constantes + réglages du super admin). */
+export interface PublicPlans {
+  plans: PlanDef[];
+  promoActive: boolean;
+  promoMode: PlanPromoMode;
+  promoEnd: string;
+  trialMonths: number;
+  teamMax: number;
+}
+
 export function createApiClient(opts: ApiClientOptions) {
   const base = opts.baseUrl.replace(/\/+$/, '');
   const doFetch = opts.fetch ?? globalThis.fetch.bind(globalThis);
@@ -536,6 +563,8 @@ export function createApiClient(opts: ApiClientOptions) {
         get<{ summary: string | null }>(`/salons/${salonId}/reviews/summary`, { locale }, false),
       /** Fidélité : programmes actifs (icône sur les cartes des salons). */
       loyaltyPrograms: () => get<LoyaltyPublic[]>('/loyalty/programs', undefined, false),
+      /** Offres (prix et conditions) telles que réglées par le super admin. */
+      plans: () => get<PublicPlans>('/plans', undefined, false),
       /** Promotions en cours sur les prestations, tous salons. */
       promos: () => get<SalonPromos[]>('/promos', undefined, false),
     },
@@ -801,6 +830,9 @@ export function createApiClient(opts: ApiClientOptions) {
       marketingVideoUrl: (name: string) => get<{ url: string }>(`/admin/marketing/videos/${encodeURIComponent(name)}/url`),
       setPlan: (salonId: string, body: { plan: 'free' | 'pro' | 'salon'; until?: string | null; reason: string }) =>
         put<SalonPlanInfo>(`/admin/salons/${salonId}/plan`, body),
+      /** Prix et conditions des abonnements (owner). */
+      planSettings: () => get<PlanSettings>('/admin/plan-settings'),
+      savePlanSettings: (body: PlanSettings & { reason: string }) => put<PlanSettings>('/admin/plan-settings', body),
       publishNews: (body: { title: string; body: string; url?: string; action?: string; notify: boolean }) =>
         post<{ item: ProNewsItem; notified: number }>('/admin/news', body),
       deleteNews: (id: string) => del<void>(`/admin/news/${id}`),

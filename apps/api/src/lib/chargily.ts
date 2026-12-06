@@ -15,11 +15,11 @@
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyBaseLogger } from 'fastify';
-import { PLANS, PLAN_PROMO_END, planPromoActive, type PlanId } from '@salondz/constants';
+import { PLANS, type PlanId } from '@salondz/constants';
 import { config } from '../config';
 import { db } from './supabase';
 import { AppError } from './errors';
-import { readPlan, writePlan } from './plans';
+import { readPlan, writePlan, readPlanSettings, effectivePlan, promoActiveNow } from './plans';
 
 const KEY = () => config.CHARGILY_SECRET_KEY ?? '';
 export const chargilyReady = () => KEY().length > 10;
@@ -86,15 +86,17 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Algiers
  * pour un salon qui a déjà payé une fois au tarif de lancement ; 12 mois = 10 mois payés.
  */
 export async function planPrice(salonId: string, plan: Exclude<PlanId, 'free'>, months: 1 | 12): Promise<number> {
-  const def = PLANS.find((p) => p.id === plan)!;
-  let lancement = planPromoActive(today());
-  if (!lancement) {
+  const s = await readPlanSettings();
+  const def = effectivePlan(s, plan);
+  let lancement = promoActiveNow(s);
+  // Promo DATÉE échue : le tarif de lancement reste « à vie » pour un salon qui a déjà payé avant la fin.
+  if (!lancement && s.promoMode === 'until') {
     const deja = await db
       .from('plan_payments')
       .select('id', { count: 'exact', head: true })
       .eq('salon_id', salonId)
       .eq('status', 'paid')
-      .lte('paid_at', `${PLAN_PROMO_END}T23:59:59+01:00`);
+      .lte('paid_at', `${s.promoEnd}T23:59:59+01:00`);
     lancement = (deja.count ?? 0) > 0;
   }
   if (months === 12) return lancement ? def.yearly : def.price * 10;

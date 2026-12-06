@@ -3,7 +3,7 @@
  * `{ plan, until, note, updatedAt }`. Sans ligne, le salon est en Découverte (`free`).
  * Seul le super admin l'écrit (`PUT /v1/admin/salons/:id/plan`) ; le pro le lit (`GET /v1/pro/plan`).
  */
-import { PLAN_TEAM_MAX, PLAN_TRIAL_MONTHS, type PlanId } from '@salondz/constants';
+import { PLANS, PLAN_PROMO_END, PLAN_PROMO_UNLIMITED, PLAN_TEAM_MAX, PLAN_TRIAL_MONTHS, type PlanDef, type PlanId } from '@salondz/constants';
 import { db } from './supabase';
 import { AppError } from './errors';
 
@@ -85,9 +85,126 @@ export function planRank(plans: Map<string, SalonPlan>, salonId: string): number
   return RANG[plans.get(salonId)?.plan ?? 'free'];
 }
 
-/** Nombre maximal de personnes ACTIVES dans l'équipe selon l'offre. */
+/** Nombre maximal de personnes ACTIVES dans l'équipe selon l'offre (valeur par défaut ; le super
+ *  admin peut la changer, voir `PlanSettings.teamMax` et `readPlanSettings`). */
 export function teamMax(plan: PlanId): number {
   return plan === 'salon' ? PLAN_TEAM_MAX : 1;
+}
+
+// ------------------------------------------------------------------------------------------------
+// PRIX ET CONDITIONS DES ABONNEMENTS, PILOTÉS PAR LE SUPER ADMIN (6 déc. 2026, demande du propriétaire).
+//   Sans migration : `app_settings` `plan_settings`. En l'absence de réglage, tout vient des
+//   constantes (`packages/constants/src/plans.ts`). Le super admin (owner) modifie les prix (affiché,
+//   barré, annuel), le mode de promo, les conditions (sous-titre, avantages), l'essai offert et la
+//   taille d'équipe Max, dans `/admin/abonnements`. Le serveur fait foi : prix facturés et affichés.
+// ------------------------------------------------------------------------------------------------
+export type PlanPromoMode = 'unlimited' | 'until' | 'off';
+export interface PlanOverride {
+  price: number;
+  promo: number;
+  yearly: number;
+  tagline: string;
+  features: string[];
+}
+export interface PlanSettings {
+  promoMode: PlanPromoMode;
+  /** Utilisé seulement si `promoMode === 'until'` (AAAA-MM-JJ, heure d'Alger). */
+  promoEnd: string;
+  trialMonths: number;
+  teamMax: number;
+  plans: { pro: PlanOverride; salon: PlanOverride };
+}
+
+const PLAN_SETTINGS_KEY = 'plan_settings';
+
+function overrideFrom(id: 'pro' | 'salon'): PlanOverride {
+  const d = PLANS.find((p) => p.id === id)!;
+  return { price: d.price, promo: d.promo, yearly: d.yearly, tagline: d.tagline, features: [...d.features] };
+}
+
+export function defaultPlanSettings(): PlanSettings {
+  return {
+    promoMode: PLAN_PROMO_UNLIMITED ? 'unlimited' : 'until',
+    promoEnd: PLAN_PROMO_END,
+    trialMonths: PLAN_TRIAL_MONTHS,
+    teamMax: PLAN_TEAM_MAX,
+    plans: { pro: overrideFrom('pro'), salon: overrideFrom('salon') },
+  };
+}
+
+const clampInt = (v: unknown, min: number, max: number, def: number): number => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
+};
+
+function cleanOverride(v: unknown, base: PlanOverride): PlanOverride {
+  const o = (v ?? {}) as Partial<PlanOverride>;
+  const tagline = typeof o.tagline === 'string' && o.tagline.trim() ? o.tagline.trim().slice(0, 120) : base.tagline;
+  const features = Array.isArray(o.features)
+    ? o.features.map((f) => String(f).trim()).filter(Boolean).slice(0, 12)
+    : base.features;
+  return {
+    price: clampInt(o.price, 0, 1_000_000, base.price),
+    promo: clampInt(o.promo, 0, 1_000_000, base.promo),
+    yearly: clampInt(o.yearly, 0, 10_000_000, base.yearly),
+    tagline,
+    features: features.length ? features : base.features,
+  };
+}
+
+function cleanSettings(input: Partial<PlanSettings> | null | undefined): PlanSettings {
+  const def = defaultPlanSettings();
+  const o = input ?? {};
+  const mode: PlanPromoMode = o.promoMode === 'unlimited' || o.promoMode === 'until' || o.promoMode === 'off' ? o.promoMode : def.promoMode;
+  return {
+    promoMode: mode,
+    promoEnd: typeof o.promoEnd === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.promoEnd) ? o.promoEnd : def.promoEnd,
+    trialMonths: clampInt(o.trialMonths, 0, 24, def.trialMonths),
+    teamMax: clampInt(o.teamMax, 1, 50, def.teamMax),
+    plans: { pro: cleanOverride(o.plans?.pro, def.plans.pro), salon: cleanOverride(o.plans?.salon, def.plans.salon) },
+  };
+}
+
+export async function readPlanSettings(): Promise<PlanSettings> {
+  const r = await db.from('app_settings').select('value').eq('key', PLAN_SETTINGS_KEY).maybeSingle();
+  if (r.error || !r.data?.value) return defaultPlanSettings();
+  try {
+    return cleanSettings(JSON.parse(String(r.data.value)) as Partial<PlanSettings>);
+  } catch {
+    return defaultPlanSettings();
+  }
+}
+
+export async function writePlanSettings(input: Partial<PlanSettings>): Promise<PlanSettings> {
+  const clean = cleanSettings(input);
+  const w = await db
+    .from('app_settings')
+    .upsert({ key: PLAN_SETTINGS_KEY, value: JSON.stringify(clean), updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  if (w.error) throw w.error;
+  return clean;
+}
+
+const todayAlger = (): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Algiers' }).format(new Date());
+
+/** La promo de lancement est-elle active, d'après les réglages du super admin ? */
+export function promoActiveNow(s: PlanSettings): boolean {
+  return s.promoMode === 'unlimited' ? true : s.promoMode === 'off' ? false : todayAlger() <= s.promoEnd;
+}
+
+/** Les trois offres avec prix et conditions effectifs (constantes + réglages du super admin). */
+export function effectivePlans(s: PlanSettings): PlanDef[] {
+  return PLANS.map((p) => (p.id === 'pro' || p.id === 'salon' ? { ...p, ...s.plans[p.id] } : p));
+}
+
+/** Une offre payante avec ses valeurs effectives. */
+export function effectivePlan(s: PlanSettings, id: Exclude<PlanId, 'free'>): PlanDef {
+  return { ...PLANS.find((p) => p.id === id)!, ...s.plans[id] };
+}
+
+/** Taille d'équipe Max effective (réglage du super admin). */
+export async function teamMaxFor(plan: PlanId): Promise<number> {
+  if (plan !== 'salon') return 1;
+  return (await readPlanSettings()).teamMax;
 }
 
 /**
@@ -186,7 +303,8 @@ export async function startTrial(salonId: string): Promise<SalonPlan> {
     if (mark.error.code === '23505') throw new AppError(409, 'TRIAL_USED', 'Votre essai offert a déjà été utilisé.');
     throw mark.error;
   }
-  return writePlan(salonId, { plan: 'salon', until: addMonthsIso(today, PLAN_TRIAL_MONTHS), note: `Essai offert ${PLAN_TRIAL_MONTHS} mois`, trial: true });
+  const months = (await readPlanSettings()).trialMonths;
+  return writePlan(salonId, { plan: 'salon', until: addMonthsIso(today, months), note: `Essai offert ${months} mois`, trial: true });
 }
 
 /**

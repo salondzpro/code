@@ -1,4 +1,4 @@
-import { readPlan, requirePlan, teamMax } from '../../lib/plans';
+import { readPlan, requirePlan, teamMaxFor } from '../../lib/plans';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { MAX_STAFF_PER_SALON } from '@salondz/constants';
@@ -41,8 +41,9 @@ const proStaffRoutes: FastifyPluginAsyncZod = async (app) => {
     const { count, error } = await q;
     if (error) throw error;
     const plan = (await readPlan(salonId)).plan;
-    if ((count ?? 0) < teamMax(plan)) return;
-    if (plan === 'salon') throw conflict('LIMIT_REACHED', `L'offre Max compte au plus ${teamMax(plan)} personnes actives.`);
+    const max = await teamMaxFor(plan);
+    if ((count ?? 0) < max) return;
+    if (plan === 'salon') throw conflict('LIMIT_REACHED', `L'offre Max compte au plus ${max} personnes actives.`);
     await requirePlan(salonId, 'salon', 'Une équipe de plusieurs personnes');
   }
 

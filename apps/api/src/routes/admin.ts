@@ -24,7 +24,7 @@ import { trace } from '../lib/audit';
 import { readLabelSettings, readLabelSocials, readLabelStyle, writeLabelSettings } from '../lib/labelSettings';
 import { addProNews, notifyProsOfNews, readProNews, removeProNews } from '../lib/proNews';
 import { cancelCampaign, createCampaign, previewAudience, readCampaigns, runCampaign, testCampaign } from '../lib/campaigns';
-import { enforceFreeLimits, readAllPlans, writePlan } from '../lib/plans';
+import { enforceFreeLimits, readAllPlans, writePlan, readPlanSettings, writePlanSettings } from '../lib/plans';
 import { listRushes, readAcqStats, rushReadUrl, rushUploadUrl } from '../lib/marketing';
 import { cancelAsPlatform, eraseClientAccount } from '../lib/moderation';
 import { sendProMessage } from '../lib/proMessage';
@@ -675,6 +675,44 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       const v = await writePlan(req.params.id, { plan: req.body.plan, until: req.body.until ?? null, note: req.body.reason });
       if (v.plan === 'free') await enforceFreeLimits(req.params.id);
       await trace(req, 'salon_plan_set', 'salon', req.params.id, `${v.plan}${v.until ? ` jusqu'au ${v.until}` : ''} · ${req.body.reason}`);
+      return v;
+    },
+  );
+
+  // ---- Prix et conditions des abonnements (6 déc. 2026, demande du propriétaire) ----
+  // Le super admin (owner) règle les prix et les conditions de TOUTES les offres ; le serveur fait foi
+  // (facturation et cartes). Sans réglage, tout vient des constantes. Journal `plan_settings_update`.
+  app.get('/plan-settings', { preHandler: app.requireOwner }, async (_req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    return readPlanSettings();
+  });
+  const planOverrideSchema = z.object({
+    price: z.number().int().min(0).max(1_000_000),
+    promo: z.number().int().min(0).max(1_000_000),
+    yearly: z.number().int().min(0).max(10_000_000),
+    tagline: z.string().trim().min(1).max(120),
+    features: z.array(z.string().trim().min(1).max(200)).min(1).max(12),
+  });
+  app.put(
+    '/plan-settings',
+    {
+      preHandler: app.requireOwner,
+      schema: {
+        body: z.object({
+          promoMode: z.enum(['unlimited', 'until', 'off']),
+          promoEnd: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+          trialMonths: z.number().int().min(0).max(24),
+          teamMax: z.number().int().min(1).max(50),
+          plans: z.object({ pro: planOverrideSchema, salon: planOverrideSchema }),
+          reason: z.string().trim().min(3).max(300),
+        }),
+      },
+    },
+    async (req, reply) => {
+      reply.header('Cache-Control', 'private, no-store');
+      const { reason, ...settings } = req.body;
+      const v = await writePlanSettings(settings);
+      await trace(req, 'plan_settings_update', 'platform', null, reason);
       return v;
     },
   );
