@@ -139,16 +139,19 @@ svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
 .dark .nav.sc { border-color: rgba(255,255,255,.1); }
 .dark .nav .links { color: rgba(255,255,255,.78); }
 .dark .nav .links a:hover { color: #fff; }
-.phero { position: relative; min-height: min(860px, 100svh); display: flex; align-items: flex-end; overflow: hidden; }
-.phero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 22% center; }
-.phero::after { content: ''; position: absolute; inset: 0; background: rgba(12,12,14,.56); }
-.phero .wrap { position: relative; z-index: 1; width: 100%; padding-bottom: clamp(48px, 8vw, 96px); padding-top: 120px; }
+.phero { position: relative; overflow: hidden; background: var(--ink); }
+.phero > img.flou { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(36px) saturate(.9); transform: scale(1.1); opacity: .55; }
+.phero::after { content: ''; position: absolute; inset: 0; background: rgb(18 18 21 / .58); }
+.phero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(32px, 5vw, 80px); align-items: center; padding-top: clamp(48px, 7vw, 96px); padding-bottom: clamp(56px, 8vw, 104px); }
 .offre { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; background: #fff; color: var(--ink); padding: 8px 14px; border-radius: var(--pill); margin-bottom: 26px; }
-.phero .h1 { max-width: 11.5em; }
-.phero .lead { color: rgba(255,255,255,.78); margin-top: 22px; }
+.phero .h1 { max-width: 10.5em; color: #fff; }
+.phero .h1 em { color: rgb(255 255 255 / .72); }
+.phero .lead { color: rgb(255 255 255 / .86); margin-top: 22px; max-width: 26em; }
 .phero .row { display: flex; gap: 10px; margin-top: 34px; flex-wrap: wrap; }
-.metiers-pro { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 44px; }
-.metiers-pro span { font-size: 14px; font-weight: 500; padding: 9px 15px; border-radius: var(--pill); background: rgba(255,255,255,.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.ph-carte { margin: 0; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 5; box-shadow: 0 40px 80px -30px rgb(0 0 0 / .6), 0 0 0 1px rgb(255 255 255 / .08); }
+.ph-carte img { width: 100%; height: 100%; object-fit: cover; }
+.metiers-pro { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 40px; }
+.metiers-pro span { font-size: 14px; font-weight: 500; padding: 8px 14px; border-radius: var(--pill); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); }
 
 .light { background: #fff; color: var(--ink); }
 .pour { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -199,6 +202,8 @@ svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
   .steps .step:last-child { display: none; }
   .band { grid-template-columns: 1fr; }
   .band .ph { height: 320px; order: -1; }
+  .phero .wrap { grid-template-columns: 1fr; }
+  .ph-carte { max-width: 420px; justify-self: center; }
   .pour { grid-template-columns: 1fr 1fr; }
   .prix { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
   .foot .wrap { grid-template-columns: 1fr 1fr; }
@@ -224,5 +229,7 @@ svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
   .pour { gap: 10px; }
   .pour b { font-size: 16px; }
   .phero .row .btn { flex: 1; }
+  .phero .wrap { grid-template-columns: 1fr; padding-top: 32px; }
+  .ph-carte { max-width: 78%; margin: 4px auto 0; }
   .foot .wrap { grid-template-columns: 1fr; }
 }
