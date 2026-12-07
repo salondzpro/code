@@ -29,8 +29,8 @@ if (!NUMERO) {
 /** Texte des nouveautés, par langue de fiche. Une langue absente d'ici reçoit le texte français. */
 const NOUVEAUTES = {
   'fr-FR': PRO
-    ? 'Nouveau design, plus clair et plus élégant.\nChoix de votre langue au premier lancement (français, arabe, anglais), gardé jusqu’à vos réglages.\nConnexion simplifiée : votre adresse e-mail, puis votre mot de passe.\nL’application se met à jour toute seule.'
-    : 'Nouveau design, plus clair et plus élégant.\nChoix de votre langue au premier lancement (français, arabe, anglais).\nConnexion simplifiée : votre adresse e-mail, puis votre mot de passe.\nNouvelle barre de navigation flottante, carte et pages de salon plus lisibles.\nL’application se met à jour toute seule.',
+    ? 'Nouveau logo Salon DZ Pro : nouvelle icône et nouvel écran d’ouverture.\nConnexion plus rapide et notifications plus fiables.\nCorrections et améliorations.'
+    : 'Nouveau logo Salon DZ : nouvelle icône et nouvel écran d’ouverture.\nRecherche de salons plus rapide et notifications plus fiables.\nCorrections et améliorations.',
 };
 
 const lire = async (p) => (await asc('GET', p)).json?.data ?? null;
