@@ -2745,6 +2745,8 @@ html:root .tx-a:active { transform: scale(0.97); }
 }
 @media (prefers-reduced-motion: reduce) {
   html:root .tx-ic, html:root .tx-ic svg, html:root .tx-tag, html:root .tx-t span, html:root .tx-p, html:root .tx-a { animation: none; }
+}
+
 /* ------------------------------------------------------------------ Mon abonnement refait (7 déc. 2026)
    Demande du propriétaire : « trop zoomé », trois offres lisibles d'un coup d'œil, monter OU
    descendre. Offre actuelle en carte, puis les trois offres empilées (côte à côte dès 820 px). */
