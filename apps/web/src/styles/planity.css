@@ -1791,11 +1791,12 @@ html.espace-pro .scr {
    ============================================================================================ */
 html.pro-theme .nvb,
 html.client-theme .nvb {
-  bottom: calc(10px + var(--safe-bottom, 0px));
+  /* 7 déc. 2026 (demande du propriétaire) : plus basse et moins haute. */
+  bottom: calc(4px + var(--safe-bottom, 0px));
   width: calc(100% - 24px);
   max-width: 30rem;
-  height: 4.143rem;
-  padding: 5px;
+  height: 52px;
+  padding: 4px;
   gap: 2px;
   border-radius: 999px;
   background: rgb(255 255 255 / 0.72);
@@ -1831,9 +1832,9 @@ html.pro-theme .nvi.ctr.on {
   color: var(--color-text);
 }
 html.pro-theme .nvc {
-  width: 3.5rem;
-  height: 3.5rem;
-  margin-top: -1.5rem;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-top: -1.25rem;
   border: 4px solid rgb(255 255 255 / 0.85);
   background: var(--surface-ink);
   box-shadow: 0 10px 22px -8px rgb(0 0 0 / 0.45);

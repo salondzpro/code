@@ -634,19 +634,20 @@ html:root .rp-i.no {
   color: var(--color-danger) !important;
 }
 /* BARRE DU BAS FLOTTANTE (25 nov. 2026, demande du propriétaire) : détachée des bords, en pilule
-   de verre crème, posée au-dessus de la barre gestuelle ; le rond Agenda en noir brillant dépasse. */
+   de verre crème, posée au-dessus de la barre gestuelle ; le rond Agenda en noir brillant dépasse.
+   7 déc. 2026 (demande du propriétaire) : plus basse (4 px au-dessus de la zone sûre) et moins haute (56 px). */
 @media (max-width: 1023.98px) {
   html:root.pro-theme .nvb {
     left: 12px !important;
     right: 12px !important;
-    bottom: calc(10px + var(--safe-bottom, 0px)) !important;
+    bottom: calc(4px + var(--safe-bottom, 0px)) !important;
     transform: none !important;
     width: auto !important;
     max-width: none !important;
-    height: 66px !important;
+    height: 56px !important;
     margin: 0 !important;
     padding: 0 6px !important;
-    border-radius: 33px !important;
+    border-radius: 28px !important;
     border: 1px solid var(--color-line) !important;
     background: color-mix(in srgb, var(--color-bg) 88%, transparent) !important;
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
