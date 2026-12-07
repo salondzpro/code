@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Check, Download, Play, Share, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import { Check, Download, Play, Share, Volume2, VolumeX, X } from 'lucide-react';
 import { useApi, useLabelSocials } from '@salondz/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { minutesToTime, toLocalDateKey } from '@salondz/constants';
@@ -336,6 +336,21 @@ function VideoViewer({ load, version, file, photo, women, name, onClose }: { loa
   );
 }
 
+/**
+ * Icône du rond « Conseil » (7 déc. 2026, demande du propriétaire : au style de la vidéo des pros) :
+ * une ampoule dessinée au trait blanc sur le rond encre, culot à deux bagues, filament — ni étincelles
+ * ni halo (règle « aucune trace d'IA »). Même grille que le vocabulaire d'icônes : 24 × 24, trait 1,6.
+ */
+function ConseilIcon() {
+  return (
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.7.5 1.1 1.3 1.1 2.1v.4h5.2v-.4c0-.8.4-1.6 1.1-2.1A6.2 6.2 0 0 0 12 2.8z" fill="currentColor" fillOpacity="0.16" />
+      <path d="M9.6 19.2h4.8M10.4 21.6h3.2" />
+      <path d="M10.2 12.6 12 10.4l1.8 2.2M12 10.4v6" />
+    </svg>
+  );
+}
+
 export function ProStoryRail({ salon, short, pending }: { salon: SalonOwnerView; short: string; pending: number }) {
   const today = toLocalDateKey();
   const { date, hours, ready } = useStoryDefaultDay(salon);
@@ -392,7 +407,8 @@ export function ProStoryRail({ salon, short, pending }: { salon: SalonOwnerView;
     const instagram = socials.data?.find((s) => s.id === 'instagram')?.handle || null;
     return loadBioVideo(salon, short, date, hours.map((h) => minutesToTime(h.start)), instagram);
   };
-  const version = useMemo(() => bioVideoVersion(salon, short), [salon, short]);
+  const instagramHandle = socials.data?.find((s) => s.id === 'instagram')?.handle || null;
+  const version = useMemo(() => bioVideoVersion(salon, short, instagramHandle), [salon, short, instagramHandle]);
   const fileKey = `${version}|${date}`;
   // Le fichier se prépare en arrière-plan, quelques secondes après l'ouverture de l'accueil.
   useEffect(() => {
@@ -424,8 +440,8 @@ export function ProStoryRail({ salon, short, pending }: { salon: SalonOwnerView;
           {t('Ma pub')}
         </button>
         <button type="button" onClick={() => see('tips')}>
-          <span className={`h12-sv${readSeen(tipsKey) === tipsSeenValue ? '' : ' on'}`}>
-            <I icon={Sparkles} size={22} />
+          <span className={`h12-sv h12-sv-conseil${readSeen(tipsKey) === tipsSeenValue ? '' : ' on'}`}>
+            <ConseilIcon />
           </span>
           {t('Conseil')}
         </button>

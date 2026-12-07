@@ -2539,3 +2539,23 @@ html:root .tr-banner .btn:not(.g):not(.d):not(.ok):not(.off):not(.soft):not(.gho
   .tr-boom { display: none; }
   .tr-card.boom, .tr-stamp { animation: none; }
 }
+
+/* Ronds « Ma pub » et « Conseil » de l'accueil pro (7 déc. 2026, demande du propriétaire : au style
+   de la vidéo des pros) — rond ENCRE plein, ampoule blanche dessinée (`ConseilIcon`), et la lecture
+   de « Ma pub » en pastille encre sur la photo. Aplats seulement : ni dégradé ni halo. */
+html:root .h12-claude .h12-sv.h12-sv-conseil,
+html:root .h12-sv.h12-sv-conseil {
+  background-color: var(--surface-ink);
+  color: #fff;
+}
+html:root .h12-sv.h12-sv-conseil svg {
+  transition: transform 0.25s ease;
+}
+html:root .h12-rail > button:active .h12-sv-conseil svg {
+  transform: scale(0.9);
+}
+html:root .h12-sv i {
+  background: var(--surface-ink);
+  color: #fff;
+  box-shadow: 0 0 0 2px #fff;
+}
