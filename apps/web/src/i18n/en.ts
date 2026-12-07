@@ -6,6 +6,7 @@ export const en: Record<string, string> = {
   // Contact book « Mes contacts » (6 Dec 2026)
   'Mes contacts': 'My contacts',
   'Partager l’application': 'Share the app',
+  'L’import de tout votre répertoire se fait dans l’application Salon DZ. Ici, ajoutez vos contacts à la main.': 'Importing your whole address book happens in the Salon DZ app. Here, add your contacts manually.',
   'Lien copié': 'Link copied',
   'Inviter': 'Invite',
   'Bonjour, je prends mes rendez-vous sur Salon DZ. Téléchargez l’application : {lien}': 'Hi, I book my appointments on Salon DZ. Download the app: {lien}',

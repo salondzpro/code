@@ -161,6 +161,13 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
         </Button>
       </div>
 
+      {/* Là où le téléphone ne permet pas la reprise du répertoire (Safari iPhone, ordinateur) : on le dit. */}
+      {!peutImporter && (
+        <p className="text-[0.929rem] text-muted">
+          {t('L’import de tout votre répertoire se fait dans l’application Salon DZ. Ici, ajoutez vos contacts à la main.')}
+        </p>
+      )}
+
       {/* Autorisation refusée : on explique en une ligne et on ouvre les réglages du téléphone, comme
           les grandes applications. L'import reste proposé au-dessus : un nouveau toucher redemande. */}
       {refus && (
