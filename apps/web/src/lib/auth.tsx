@@ -17,7 +17,6 @@ import { ApiError, queryKeys } from '@salondz/api-client';
 import { demoAccountFor, type UserRole } from '@salondz/constants';
 import { api } from './api';
 import { preuve } from './antibot';
-import { env } from './env';
 import { supabase } from './supabase';
 import { currentDemo, startDemo, stopDemo, DEMO_USER_IDS } from '@/demo/session';
 import { stopActingAs } from './actingAs';
@@ -49,13 +48,6 @@ function borne<T>(p: Promise<T>, ms: number): Promise<T | null> {
       },
     );
   });
-}
-
-export function authRedirectUrl(path: string, next?: string): string {
-  // Les liens e-mail reviennent sur le domaine officiel (en dev : l'origine locale).
-  const url = new URL(path, env.siteUrl);
-  if (next) url.searchParams.set('next', next);
-  return url.toString();
 }
 
 interface AuthContextValue {

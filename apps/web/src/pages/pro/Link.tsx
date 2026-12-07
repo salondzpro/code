@@ -5,12 +5,7 @@
  *   génériques du design : demandé explicitement, à conserver lors d'une resynchronisation du design.
  * PRO-F 21 — QR code à imprimer.
  */
-import { ICONE } from '@/lib/actionIcons';
-import { useNavigate } from 'react-router';
 import {
-  Check,
-  Copy,
-  Download,
   Lock,
   MessageSquareText,
   MoreHorizontal,
@@ -18,7 +13,7 @@ import {
 } from 'lucide-react';
 import { LabelStudio } from '@/components/LabelStudio';
 import { DEFAULT_LABEL_SETTINGS } from '@salondz/constants';
-import { useCopy, useLabelUrl, usePublicUrl, useQr } from '@/lib/publicLinks';
+import { useCopy, useLabelUrl } from '@/lib/publicLinks';
 import {
   FacebookLogo,
   InstagramLogo,
@@ -27,19 +22,14 @@ import {
 } from '@/components/BrandIcons';
 import { useLabelSettings, useLabelSocials, useLabelStyle, useProSalon, useSaveLabelSocials, useSaveLabelStyle } from '@salondz/api-client';
 import {
-  Avatar,
-  Badge,
   BottomSheet,
   Button,
   I,
-  IconButton,
-  ListRow,
-  SectionLabel,
-  Toast,
-  TopBar, Dim } from '@/components/ui';
-import { Screen, SHEET_PAD } from '@/components/AppFrame';
+  TopBar,
+  Dim,
+} from '@/components/ui';
+import { Screen } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
-import { openExternal } from '@/lib/openExternal';
 import { t } from '@/i18n';
 
 function share(name: string, url: string) {

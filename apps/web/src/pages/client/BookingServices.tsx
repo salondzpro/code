@@ -4,22 +4,20 @@
  */
 import { ICONE } from '@/lib/actionIcons';
 import { PromoPrice } from '@/components/PromoPrice';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useSalon } from '@salondz/api-client';
-import { formatDA, groupServices, localDateTimeToISO } from '@salondz/constants';
-import { readDraft, shortDuration, writeDraft } from '@/lib/bookingDraft';
+import { groupServices, localDateTimeToISO } from '@salondz/constants';
+import { writeDraft } from '@/lib/bookingDraft';
 import { formatDuration } from '@/lib/format';
-import { Check } from 'lucide-react';
-import { BottomSheet, Button, I, Img, SectionLabel, TopBar } from '@/components/ui';
-import { Screen, SHEET_PAD } from '@/components/AppFrame';
+import { Button, SectionLabel, TopBar } from '@/components/ui';
+import { Screen } from '@/components/AppFrame';
 import { SalonNotFound } from '@/pages/NotFound';
 import { ErrorMessage, isNotFound } from '@/components/ErrorMessage';
 import { PageLoading } from '@/components/PageLoading';
 import type { Service } from '@salondz/types';
 import { t } from '@/i18n';
 
-const isFormula = (sv: Service) => /^formule\b/i.test(sv.name);
 
 export function BookingServices() {
   const { slug = '' } = useParams();

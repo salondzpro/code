@@ -122,8 +122,6 @@ export function Closures() {
           86_400_000,
       ) + 1
     : 0;
-  const daysText =
-    nDays <= 1 ? 'ce jour-là' : nDays === 2 ? 'sur ces deux jours' : `sur ces ${nDays} jours`;
 
   // Rendez-vous touchés par la fermeture : renvoyés par l'API (409), confirmés par le pro avant annulation.
   const [conflict, setConflict] = useState<{ id: string; clientName: string; serviceName: string; startsAt: string }[] | null>(null);

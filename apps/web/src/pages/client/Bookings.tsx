@@ -10,9 +10,10 @@ import { LoadMore } from '@/components/LoadMore';
 import {
   formatDA,
   formatTimeDZ,
-  relativeDayLabelDZ,
   toLocalDateKey,
-  untilLabelFR, formatLocale, MAX_CLIENT_RESCHEDULES, rescheduleMinHours } from '@salondz/constants';
+  untilLabelFR,
+  formatLocale,
+} from '@salondz/constants';
 import {
   CalendarClock,
   ChevronRight,
@@ -30,7 +31,7 @@ import { ErrorMessage } from '@/components/ErrorMessage';
 import type { BookingWithSalon } from '@salondz/types';
 import { t } from '@/i18n';
 import { MARCHE } from '@/lib/flavor';
-import { cibleCarte, itineraireUrl } from '@/lib/maps';
+import { itineraireUrl } from '@/lib/maps';
 
 /** Itinéraire vers le salon d'un rendez-vous : l'application de cartes du téléphone (`lib/maps.ts`). */
 export function directionsUrl(b: BookingWithSalon): string {
@@ -39,13 +40,6 @@ export function directionsUrl(b: BookingWithSalon): string {
 }
 
 type Scope = 'upcoming' | 'past' | 'cancelled';
-const DZ = 'Africa/Algiers';
-const dayNum = (iso: string) =>
-  new Intl.DateTimeFormat(formatLocale(), { day: 'numeric', timeZone: DZ }).format(new Date(iso));
-const monthShort = (iso: string) =>
-  new Intl.DateTimeFormat(formatLocale(), { month: 'short', timeZone: DZ }).format(new Date(iso));
-const weekday = (iso: string) =>
-  new Intl.DateTimeFormat(formatLocale(), { weekday: 'short', timeZone: DZ }).format(new Date(iso));
 
 /** Heure courante rafraîchie chaque minute (« dans 25 min »). */
 function useNow(): number {
@@ -57,20 +51,6 @@ function useNow(): number {
   return now;
 }
 
-/** Pavé date (jour en grand, mois, jour de semaine) des rendez-vous passés / annulés. */
-function DateBlock({ iso, muted }: { iso: string; muted?: boolean }) {
-  return (
-    <span
-      className={`flex w-[3.75rem] flex-none flex-col items-center rounded-[var(--radius-card-sm)] bg-fill py-2 ${muted ? 'text-muted' : ''}`}
-    >
-      <span className="text-[0.857rem] font-semibold text-muted">
-        {weekday(iso).replace('.', '')}
-      </span>
-      <span className="text-[1.714rem] font-semibold leading-none tracking-[-0.5px]">{dayNum(iso)}</span>
-      <span className="text-[0.857rem] text-muted">{monthShort(iso).replace('.', '')}</span>
-    </span>
-  );
-}
 
 /** « Jeudi 20 novembre à 19:00 » — la ligne de tête d'une carte, comme Planity. */
 function jourHeure(iso: string): string {
@@ -86,7 +66,6 @@ function UpcomingCard({ b, now }: { b: BookingWithSalon; now: number }) {
   const today = dayKey === toLocalDateKey();
   const started = new Date(b.startsAt).getTime() <= now;
   const open = () => navigate(`/rendez-vous/${b.id}`);
-  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
   return (
     <div
       role="link"

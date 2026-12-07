@@ -20,7 +20,6 @@ import type { AvailabilitySlot, Booking, ClientStanding, ProClient, ProDashboard
 import type { World } from './world';
 
 const DAY = 86_400_000;
-const toMin = (hm: string) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
 
 export interface SlotOptions {
   staffId?: string | null;

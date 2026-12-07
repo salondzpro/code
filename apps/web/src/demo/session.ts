@@ -43,15 +43,6 @@ export function stopDemo(): void {
   }
 }
 
-/** Une démonstration a-t-elle déjà tourné sur cet appareil (monde enregistré) ? */
-export function hasDemoWorld(): boolean {
-  try {
-    return localStorage.getItem('salondz:demo:world') !== null;
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Repartir d'une démonstration neuve : fermer la session ET vider le monde. Le monde vit dans
  * `world.ts` (qui importe ce fichier) : c'est donc `resetWorld` qu'on appelle, jamais un effacement

@@ -22,7 +22,6 @@ import {
   rescheduleMinHours,
   formatDA,
   formatDateLongDZ,
-  formatDZPhone,
   formatTimeDZ,
   CLIENT_CANCEL_REASONS_FR,
   reasonOptions,
@@ -33,10 +32,11 @@ import {
   Button,
   I,
   InfoBox,
-  Input,
   LinkButton,
   StatusBadge,
-  TopBar, Dim } from '@/components/ui';
+  TopBar,
+  Dim,
+} from '@/components/ui';
 import { Screen } from '@/components/AppFrame';
 import { PickerField } from '@/components/Picker';
 import { ErrorMessage } from '@/components/ErrorMessage';

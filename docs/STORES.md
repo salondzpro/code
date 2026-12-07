@@ -5,7 +5,7 @@ Textes et réponses à copier dans les consoles. Écrit le 21 septembre 2026 ; �
 - Identifiant de l'application : **`dz.salondz.app`** (Android `package` et iOS `bundleIdentifier`). Définitif dès le premier envoi.
 - Éditeur : le compte développeur du propriétaire. Contact public : `support@salondz.com`. Site : `https://salondz.com`.
 - URL de confidentialité : `https://salondz.com/confidentialite` · Aide : `https://salondz.com/aide` · CGU : `https://salondz.com/cgu`.
-- Images de marque : `node scripts/make-app-icons.mjs --store <dossier>` (icône 512 et image de présentation 1024×500).
+- Images de marque : `node scripts/play-visuels.mjs --icone` (icône et visuels à partir du logo définitif, `apps/web/src/lib/logo.ts`).
 
 ## 1. Fiche (français)
 

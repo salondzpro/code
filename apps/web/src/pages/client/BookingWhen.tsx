@@ -13,7 +13,7 @@
  */
 import { OAuthButtons } from '@/components/GoogleButton';
 import { ICONE } from '@/lib/actionIcons';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ChevronDown, Plus, Users, X } from 'lucide-react';
 import { useAvailability, useSalon, useSalonBookingLimits } from '@salondz/api-client';
@@ -74,7 +74,7 @@ export function BookingWhen() {
   const [draft, setDraft] = useState(() => readDraft(slug));
   const today = toLocalDateKey();
   // Jamais dans le passé : un vieux brouillon garde parfois un jour déjà écoulé.
-  const [debut, setDebut] = useState(draft.date && draft.date > today ? draft.date : today);
+  const [debut] = useState(draft.date && draft.date > today ? draft.date : today);
   const [nbJours, setNbJours] = useState(PAQUET);
   const [staffId, setStaffId] = useState<string | null>(draft.staffId ?? null);
   /**

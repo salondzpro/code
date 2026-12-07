@@ -6,7 +6,7 @@
  */
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router';
-import { useProPendingUnseenCount, useProSalon, useProUnseenBookings } from '@salondz/api-client';
+import { useProPendingUnseenCount, useProUnseenBookings } from '@salondz/api-client';
 import { useRemindersToSend } from '@/lib/reminders';
 import { Calendar, CalendarDays, Inbox, LayoutGrid, Menu, User, type LucideIcon, Send } from 'lucide-react';
 import { I } from './ui';

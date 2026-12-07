@@ -4,14 +4,13 @@
  */
 import { ICONE } from '@/lib/actionIcons';
 import { PromoPrice } from '@/components/PromoPrice';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
 import {
   ChevronDown,
   Heart,
   Share,
   Star,
-  Info,
   MapPin,
   Map as MapIcon,
   Phone,
@@ -34,17 +33,13 @@ import {
   type ReviewSort,
   useBookingStanding,
 } from '@salondz/api-client';
-import { LoadMore } from '@/components/LoadMore';
 import {
   DAY_LABELS_FR,
   WEEK_DAYS,
   categoryLabel,
-  formatDA,
   wilayaName,
   groupServices,
   formatDateShortDZ,
-  ARRIVAL_ADVANCE_MINUTES,
-  LATE_TOLERANCE_MINUTES,
   dayOfWeekFromKey,
   toLocalDateKey,
   loyaltyReward,
@@ -56,27 +51,23 @@ import { formatRating } from '@/lib/clientPrefs';
 import { formatDuration } from '@/lib/format';
 import {
   Accordion,
-  Button,
   I,
-  Img,
   LinkButton,
   Pill,
   Skeleton,
   Tabs,
   Avatar,
 } from '@/components/ui';
-import { SHEET_PAD } from '@/components/AppFrame';
 import { SalonNotFound } from '@/pages/NotFound';
 import { ErrorMessage, isNotFound } from '@/components/ErrorMessage';
 import { ReviewReply } from '@/components/ReviewReply';
 import { ReviewService, ReviewSummary } from '@/components/ReviewExtras';
 import { ReportReviewButton } from '@/components/ReportReview';
 import { PageLoading } from '@/components/PageLoading';
-import type { SalonPublic, Service } from '@salondz/types';
+import type { SalonPublic } from '@salondz/types';
 import { cibleCarte, itineraireUrl } from '@/lib/maps';
 import { ETOILE } from '@/components/SalonListCard';
 import { getLocale, t } from '@/i18n';
-import { MARCHE } from '@/lib/flavor';
 
 type Tab = 'book' | 'reviews' | 'about';
 
@@ -198,7 +189,6 @@ export function Salon() {
   const isFav = !!favs.data?.items.some((x) => x.id === s.id);
   const status = openingStatus(s);
   const todayDow = dayOfWeekFromKey(toLocalDateKey());
-  const todayRows = s.openingHours.filter((h) => h.dayOfWeek === todayDow && !h.isClosed);
   const weekFromToday = WEEK_DAYS.map((_, k) => ((todayDow + k) % 7) as (typeof WEEK_DAYS)[number]);
   const cats = s.categoryIds.map((c) => categoryLabel(c)).join(' · ');
   const place = `${s.zone ?? s.city}, ${wilayaName(s.wilayaCode)}`;

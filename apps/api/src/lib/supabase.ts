@@ -28,11 +28,3 @@ export const db: SupabaseClient = createClient(config.SUPABASE_URL, config.SUPAB
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   global: { headers: { 'x-application-name': 'salondz-api' }, fetch: fetchWithTimeout },
 });
-
-/** Client "utilisateur" (clé publique + JWT) : respecte la RLS — utile pour des lectures déléguées. */
-export function userClient(accessToken: string): SupabaseClient {
-  return createClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { headers: { Authorization: `Bearer ${accessToken}` } },
-  });
-}

@@ -27,7 +27,7 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import { Gift, MailCheck } from 'lucide-react';
 import { VisageFemme, VisageHomme } from '@/components/GenderFaces';
 import { PhoneDZField, afficherNumero, numeroConnexion, numeroDZ, type PaysTel } from '@/components/PhoneDZField';
-import { PLAN_TRIAL_MONTHS, demoAccountFor, demoAccountForCredentials, isDemoEmail } from '@salondz/constants';
+import { PLAN_TRIAL_MONTHS, demoAccountForCredentials } from '@salondz/constants';
 import { describeAuthError, useAuth, type AuthErrorKind } from '@/lib/auth';
 import { readAuthFlow, writeAuthFlow } from '@/lib/authFlow';
 import { api } from '@/lib/api';

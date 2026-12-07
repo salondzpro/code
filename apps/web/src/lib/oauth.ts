@@ -83,11 +83,6 @@ export function useFournisseursEtat(liste: Fournisseur[]): { actifs: Fournisseur
   return etat;
 }
 
-/** Ceux des fournisseurs demandés qui sont activés (sans l'état de chargement). */
-export function useFournisseurs(liste: Fournisseur[]): Fournisseur[] {
-  return useFournisseursEtat(liste).actifs;
-}
-
 /**
  * ADRESSE DE RETOUR D'UNE CONNEXION LANCÉE SUR LE SITE (26 nov. 2026, signalé par le propriétaire :
  * Google depuis le portail pro du site ouvrait l'application CLIENTE sur iPhone). Un iPhone garde en

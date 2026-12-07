@@ -13,7 +13,7 @@ import { PickerField } from '@/components/Picker';
 import { formatDZPhone } from '@salondz/constants';
 import { useSignOut } from '@/lib/auth';
 import { errorText } from '@/components/ErrorMessage';
-import { BottomSheet, Button, Dim, I, ListRow, SectionLabel, Toggle, TopBar } from '@/components/ui';
+import { BottomSheet, Button, Dim, I, ListRow, Toggle, TopBar } from '@/components/ui';
 import { BrandFooter } from '@/components/BrandFooter';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';

@@ -181,11 +181,6 @@ export async function enableWebPushDetailed(api: ApiClient): Promise<EnableResul
   return { ok: true };
 }
 
-/** Variante booléenne, pour les appels qui n'affichent rien. */
-export async function enableWebPush(api: ApiClient): Promise<boolean> {
-  return (await enableWebPushDetailed(api)).ok;
-}
-
 /**
  * Réenregistre l'abonnement quand la permission est DÉJÀ accordée, sans jamais afficher de
  * demande. À appeler au chargement : un abonnement peut être renouvelé par le navigateur,

@@ -15,7 +15,7 @@ import { WhatsAppLogo } from '@/components/BrandIcons';
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Check, Search, StickyNote, UserPlus, MessageCircle } from 'lucide-react';
+import { Check, Search, StickyNote, UserPlus } from 'lucide-react';
 import {
   ApiError,
   pagesItems,

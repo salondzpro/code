@@ -38,22 +38,6 @@ export function writeAuthFlow(patch: Partial<AuthFlowState>): AuthFlowState {
   return next;
 }
 
-export function clearAuthFlow(): void {
-  try {
-    sessionStorage.removeItem(KEY);
-  } catch {
-    /* ignore */
-  }
-}
-
-/** « +213 6 61 24 87 90 » (présentation du design) à partir d'un E.164. */
-export function formatIntlDZ(e164: string): string {
-  const digits = e164.replace(/\D/g, '');
-  const local = digits.startsWith('213') ? digits.slice(3) : digits.replace(/^0/, '');
-  if (local.length !== 9) return e164;
-  return `+213 ${local[0]} ${local.slice(1, 3)} ${local.slice(3, 5)} ${local.slice(5, 7)} ${local.slice(7, 9)}`;
-}
-
 /** « 6 61 24 87 90 » : 9 chiffres saisis après +213, groupés comme dans le design. */
 /**
  * Saisie d'un numéro algérien après « +213 » (17 nov. 2026) : AVEC ou SANS le 0 du début, et même

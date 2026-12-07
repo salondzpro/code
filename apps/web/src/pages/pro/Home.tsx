@@ -15,7 +15,7 @@ import { Link, useSearchParams } from 'react-router';
 import { WhatsAppGlyph } from '@/components/BrandIcons';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell, CalendarClock, Check, Copy, Download, MessageCircle, Phone, QrCode, Send, X } from 'lucide-react';
+import { Bell, CalendarClock, Check, Copy, Download, Phone, QrCode, X } from 'lucide-react';
 import {
   useMe,
   useProBookingMutations,
@@ -26,8 +26,7 @@ import {
   useSeenOnDisplay,
   useUnreadNotifications,
 } from '@salondz/api-client';
-import { addDaysToKey, formatLocale, toLocalDateKey, weekKeys } from '@salondz/constants';
-import type { SalonOwnerView } from '@salondz/types';
+import { formatLocale, toLocalDateKey, weekKeys } from '@salondz/constants';
 import { I, Skeleton } from '@/components/ui';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { ErrorMessage } from '@/components/ErrorMessage';
@@ -75,7 +74,6 @@ export function ProHome() {
     if (cadeau) setParams((p) => (p.delete('cadeau'), p), { replace: true });
   };
   const today = toLocalDateKey();
-  const tomorrow = addDaysToKey(today, 1);
   const week = weekKeys(today);
   const todayList = useProBookings({ from: today, to: today, limit: 50 }, !!salon);
   const pending = useProPendingBookings();
@@ -294,22 +292,6 @@ function Overlay({ onClose, children, center }: { onClose: () => void; children:
   );
 }
 
-function SheetHead({ title, sub, onClose }: { title: string; sub?: string; onClose: () => void }) {
-  return (
-    <>
-      <span className="h11-grab" aria-hidden />
-      <div className="h11-sh-h">
-        <div className="min-w-0">
-          <h3>{title}</h3>
-          {sub && <p dir="auto">{sub}</p>}
-        </div>
-        <button type="button" className="rx" aria-label={t('Fermer')} onClick={onClose}>
-          <I icon={X} size={18} />
-        </button>
-      </div>
-    </>
-  );
-}
 
 function QrDialog({ url, name, slug, onClose }: { url: string; name: string; slug: string; onClose: () => void }) {
   const qr = useQr(url, 520);

@@ -389,7 +389,6 @@ export const en: Record<string, string> = {
   'Les prestations restent réservables, sans catégorie.': 'The services stay bookable, without a category.',
   'Les rendez-vous déjà confirmés ne sont pas annulés automatiquement.': 'Already confirmed appointments are not cancelled automatically.',
   'Libre': 'Free',
-  'Lien copié': 'Link copied',
   'Lien de connexion envoyé': 'Sign-in link sent',
   'Lien et partage': 'Link and sharing',
   'Lieu': 'Place',

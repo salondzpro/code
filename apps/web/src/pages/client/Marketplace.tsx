@@ -17,38 +17,25 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { RECHERCHE_VUE } from './SearchLanding';
 import { Pencil, Search } from 'lucide-react';
 import { SearchFlow } from '@/components/SearchFlow';
-import { pagesItems, useMe, useSalonSearchInfinite, useUnreadNotifications } from '@salondz/api-client';
-import { formatLocale } from '@salondz/constants';
-import { useAuth } from '@/lib/auth';
-import { useDesktop } from '@/lib/breakpoint';
+import { pagesItems, useSalonSearchInfinite } from '@salondz/api-client';
 import { LoadMore } from '@/components/LoadMore';
 import {
-  MARKET_LABELS_FR,
   categoryLabel,
   type CategoryId,
-  type Market,
 } from '@salondz/constants';
 import { useLocationPrefs } from '@/lib/clientPrefs';
 import { useClientMarket } from '@/lib/useClientMarket';
 import { I, Pill, Skeleton } from '@/components/ui';
-import { SearchField, SearchTools } from '@/components/SearchTools';
+import { SearchTools } from '@/components/SearchTools';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { SalonListCard } from '@/components/SalonListCard';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { t } from '@/i18n';
-import { MARCHE } from '@/lib/flavor';
 
-const NOUN: Record<Market, [string, string]> = {
-  men: ['barbier', 'barbiers'],
-  women: ['salon', 'salons'],
-};
 
 export function Marketplace() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const { session } = useAuth();
-  const me = useMe(!!session);
-  const desktop = useDesktop();
   const { market, setMarket, ready } = useClientMarket();
   const [prefs, setPrefs] = useLocationPrefs();
   const category = params.get('category') ?? '';
@@ -90,12 +77,6 @@ export function Marketplace() {
     setParams(next, { replace: true });
   };
 
-  const setQuery = (v: string) => {
-    const next = new URLSearchParams(params);
-    if (v) next.set('q', v);
-    else next.delete('q');
-    setParams(next, { replace: true });
-  };
 
   const [flow, setFlow] = useState(false);
   const quoi = q || (category ? categoryLabel(category) : t('Tous les salons'));
@@ -105,23 +86,8 @@ export function Marketplace() {
   const all = pagesItems(query.data);
   // « Ouvert maintenant » se filtre côté client : l'état d'ouverture est déjà dans chaque carte.
   const items = prefs.openNow ? all.filter((s) => s.isOpenNow) : all;
-  const total = prefs.openNow ? items.length : (query.data?.pages[0]?.total ?? items.length);
 
-  const noun = t(NOUN[market][total > 1 ? 1 : 0]);
-  // Compteur honnête : « disponibles aujourd'hui » seulement si des créneaux du jour existent dans la page.
-  const todayCount = items.filter((x) => x.nextSlots.length > 0).length;
-  const countLabel =
-    todayCount > 0
-      ? t('{n} {noun} disponible(s) aujourd’hui', { n: todayCount, noun: t(NOUN[market][todayCount > 1 ? 1 : 0]) })
-      : t('{n} {noun} · prochaines disponibilités ci-dessous', { n: total, noun });
 
-  // ACCUEIL CLIENT = ACCUEIL PRO (14 nov. 2026) : la date, « Bonjour », la cloche, sur la photo du
-  // premier salon proposé, très floutée (`.h12-top.photo`, thème minimal éditorial). Sur ordinateur,
-  // l'en-tête de la coque porte déjà la cloche : on ne la répète pas.
-  const firstName = (me.data?.profile.fullName ?? '').split(' ')[0];
-  // Façon Planity (19 nov. 2026) : fond uni, plus de photo floutée ; cloche et compte sont dans l'en-tête.
-  const fond: string | null = null;
-  const dateLine = new Intl.DateTimeFormat(formatLocale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Algiers' }).format(new Date());
 
   // PREMIÈRE PAGE DE RECHERCHE (2 déc. 2026) : à l'entrée de la place de marché, une fois par
   // session, la page façon Planity à un seul champ ; elle revient ici avec la recherche.

@@ -9,7 +9,6 @@ import { BottomSheet, Button, TopBar } from '@/components/ui';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { MAX_SPECIALTIES, SpecialtiesGrid, specialtiesFor } from '@/components/SpecialtiesGrid';
 import { PageLoading } from '@/components/PageLoading';
-import { StepTitle } from './onboarding/Shared';
 import { t } from '@/i18n';
 
 export function ProSpecialties() {

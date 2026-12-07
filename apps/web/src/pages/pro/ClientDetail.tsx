@@ -12,10 +12,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
   Ban,
-  CalendarClock,
   ChevronLeft,
   ChevronRight,
-  MessageCircle,
   NotebookPen,
   Phone,
   ShieldCheck,
@@ -32,13 +30,11 @@ import {
 import {
   formatDA,
   formatTimeDZ,
-  relativeDayLabelDZ,
-  toLocalDateKey,
-  untilLabelFR, formatLocale } from '@salondz/constants';
+  formatLocale,
+} from '@salondz/constants';
 import type { ProClientHistoryItem } from '@salondz/types';
 import type { ClientHistoryStatus } from '@salondz/validation';
 import { ErrorMessage, errorText } from '@/components/ErrorMessage';
-import { FactRow } from '@/components/BookingFacts';
 import {
   Avatar,
   Badge,
@@ -238,7 +234,6 @@ export function ClientDetail() {
   // Le total pour ce filtre vient avec la page (fenêtre SQL) : exact, sans requête de plus.
   const total = history.data?.total ?? 0;
   const newBookingUrl = `/pro/rendez-vous/nouveau?name=${encodeURIComponent(c.name)}${c.phone ? `&phone=${encodeURIComponent(c.phone)}` : ''}`;
-  const nextKey = c.nextAt ? toLocalDateKey(new Date(c.nextAt)) : null;
   const wa = c.phone ? `https://wa.me/${c.phone.replace(/\D/g, '')}` : null;
 
   /** Le signal qui compte : annulations et absences, seulement s'il y en a. */

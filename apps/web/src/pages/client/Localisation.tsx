@@ -9,7 +9,7 @@
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useRef, useState } from 'react';
 import { useBack } from '@/lib/useBack';
-import { Building2, Check, Clock, MapPin, Navigation, Settings, Smartphone } from 'lucide-react';
+import { Check, Clock, MapPin, Settings, Smartphone } from 'lucide-react';
 import { useSalonCities, useSalonSearch } from '@salondz/api-client';
 import { useClientMarket } from '@/lib/useClientMarket';
 import { MARKET_LABELS_FR, reverseGeocode, wilayaName } from '@salondz/constants';
@@ -29,12 +29,6 @@ type GeoState = 'idle' | 'asking' | 'granted' | 'denied';
 /** Lieu sélectionné dans l'écran : quartier/ville (filtre `city`), wilaya entière, ou point géocodé (rayon). */
 type Choice = { kind: 'city'; city: string; wilaya: number; label: string } | { kind: 'wilaya'; wilaya: number; label: string } | { kind: 'point'; lat: number; lng: number; label: string } | { kind: 'gps' };
 
-function normalize(s: string): string {
-  return s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
-}
 
 export function Localisation() {
   const back = useBack(MARCHE);

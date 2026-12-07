@@ -43,14 +43,12 @@ import { STATUT_COULEUR, statutCle, type StatutCle } from '@/lib/statusColors';
 import { formatDuration } from '@/lib/format';
 import { useDesktop } from '@/lib/breakpoint';
 import {
-  Badge,
   I,
   IconButton,
-  Segmented,
   StatusBadge,
   cancelledLabel,
 } from '@/components/ui';
-import { DayCarousel, DayScroller } from '@/components/DayCarousel';
+import { DayCarousel } from '@/components/DayCarousel';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import type { BookingWithStaff } from '@salondz/types';

@@ -160,7 +160,6 @@ export function AdminSearch({ owner }: { owner: boolean }) {
     { v: 'salon', label: t('Professionnels') },
     { v: 'compte', label: t('Comptes') },
   ];
-  const cherche = direct && (salons.isFetching || comptes.isFetching);
 
   return (
     <>

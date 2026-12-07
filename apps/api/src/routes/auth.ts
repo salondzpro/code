@@ -124,10 +124,6 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
    * (règle SpamAssassin URI_NOVOWEL), et un lien vers un domaine inconnu inquiète le lecteur.
    * Cette route redirige vers la vérification Supabase avec le même jeton.
    */
-  // Jamais l'en-tête Host en production (un attaquant y mettrait son domaine et recevrait le jeton) :
-  // API_PUBLIC_URL est obligatoire là-bas (config.ts) ; le repli ne sert qu'en local.
-  const apiOrigin = (req: { protocol: string; headers: { host?: string } }) =>
-    config.API_PUBLIC_URL ?? (config.isProd ? config.webUrl : `${req.protocol}://${req.headers.host ?? 'localhost'}`);
   /**
    * LIEN D'E-MAIL → L'APPLICATION (20 nov. 2026) : l'adresse écrite dans l'e-mail est une page du SITE
    * que l'application du compte réclame déjà — `/pro/lien` (Salon DZ Pro) ou `/rendez-vous/lien`

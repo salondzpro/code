@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { PickerField } from '@/components/Picker';
 import { useMe, useUpdateProfile } from '@salondz/api-client';
 import { MARKET_LABELS_FR } from '@salondz/constants';
-import { useAuth, useSignOut } from '@/lib/auth';
+import { useSignOut } from '@/lib/auth';
 import { useLocationPrefs } from '@/lib/clientPrefs';
 import { BottomSheet, Button, ListRow, SectionLabel, TopBar, Dim } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -14,7 +14,6 @@ import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { LOCALES, switchLocale, t, useLocale } from '@/i18n';
 
 export function Settings() {
-  const { session } = useAuth();
   const { seDeconnecter } = useSignOut();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -50,7 +49,7 @@ export function Settings() {
   };
   const me = useMe();
   const update = useUpdateProfile();
-  const [prefs, setPrefs] = useLocationPrefs();
+  const [prefs] = useLocationPrefs();
   const p = me.data?.profile;
   const [locale] = useLocale();
 

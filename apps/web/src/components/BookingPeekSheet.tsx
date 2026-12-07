@@ -19,8 +19,6 @@ import {
   formatDA,
   formatTimeDZ,
   isLate,
-  LATE_TOLERANCE_MINUTES,
-  relativeDayLabelDZ,
   SALON_CANCEL_REASONS_FR,
   reasonOptions,
   toLocalDateKey,

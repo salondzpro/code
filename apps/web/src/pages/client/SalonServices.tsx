@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 import { PromoPrice } from '@/components/PromoPrice';
 import { ChevronRight } from 'lucide-react';
 import { useSalon } from '@salondz/api-client';
-import { formatDA, groupServices } from '@salondz/constants';
+import { groupServices } from '@salondz/constants';
 import { formatDuration } from '@/lib/format';
 import { I, Img, TopBar } from '@/components/ui';
 import { Screen } from '@/components/AppFrame';

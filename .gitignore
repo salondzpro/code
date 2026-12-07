@@ -15,18 +15,13 @@ build/
 # hébergeur. N'y ajouter aucun secret : son en-tête le rappelle.
 !.env.production
 
-# expo / mobile
-.expo/
-.expo-shared/
-apps/mobile/ios/
-apps/mobile/android/
+# signature
 *.jks
 *.p8
 *.p12
 *.key
 *.mobileprovision
 # Clé de compte de service Firebase = secret d'envoi FCM, jamais dans git.
-# apps/mobile/google-services.json, lui, est versionné : il est embarqué dans l'APK et public par conception.
 *firebase-adminsdk*.json
 fcm-service-account.json
 
@@ -42,12 +37,6 @@ coverage/
 !.vscode/extensions.json
 .idea/
 
-# captures des écrans du design (régénérables : node design/split.mjs)
-design/screens/*.png
-
-# captures du test e2e mobile (Expo web)
-apps/mobile/test/shots/
-
 # comptes de démonstration (sessions) — pnpm demo:seed / demo:cleanup
 scripts/.demo.json
 # Sauvegardes locales de la base (pnpm db:backup)
@@ -56,8 +45,7 @@ backups/
 # Clés et fichiers de publication (Play Console, App Store Connect, APNs) : jamais dans git.
 secrets/
 
-# Artefacts de build téléchargés localement pour import manuel Play Console : volumineux, régénérables,
-# et gonflent l'archive envoyée à EAS Build s'ils traînent dans apps/mobile.
+# Artefacts de build téléchargés localement pour import manuel Play Console : volumineux, régénérables.
 *.aab
 *.apk
 
@@ -71,9 +59,6 @@ apps/web/android/capacitor-cordova-android-plugins/
 apps/web/android/app/src/main/assets/public/
 apps/web/android/app/src/main/assets/capacitor.config.json
 apps/web/android/app/src/main/assets/capacitor.plugins.json
-
-# Identifiants de signature locaux (mot de passe du .p12) : jamais dans git.
-apps/mobile/credentials.json
 
 # Panorama des visuels de boutique : 4,7 Mo de polices et d images en base64, entierement
 # regenere par scripts/make-store-panels.mjs. Ce sont les PNG decoupes qui sont la livraison.

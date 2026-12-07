@@ -17,8 +17,6 @@
 import QRCode from 'qrcode';
 import { dessinerNom, dessinerSymbole, S_RATIO } from './logo';
 import {
-  categoryLabel,
-  categoryTone,
   FACEBOOK_COLOR,
   INSTAGRAM_GRADIENT,
   INSTAGRAM_PATH,
@@ -32,7 +30,11 @@ import {
   LABEL_TEXTS,
   normalizeLabelStyle,
   type LabelStyle,
-  type LabelFormat, type LabelSocial, type LabelSocialId, type LabelTemplateId } from '@salondz/constants';
+  type LabelFormat,
+  type LabelSocial,
+  type LabelSocialId,
+  type LabelTemplateId,
+} from '@salondz/constants';
 
 export interface LabelInput {
   name: string;

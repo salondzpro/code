@@ -119,10 +119,6 @@ export function chooseLocale(l: Locale): boolean {
   return true;
 }
 
-export function isRtl(): boolean {
-  return current === 'ar';
-}
-
 /** Traduit une phrase française dans la langue courante, avec variables `{nom}`. */
 export function t(fr: string, vars?: Record<string, string | number>): string {
   let out = DICTS[current][fr] ?? fr;

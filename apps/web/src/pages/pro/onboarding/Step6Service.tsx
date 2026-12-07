@@ -6,7 +6,7 @@ import { CATEGORY_BY_ID, categoriesForSalon, serviceTemplatesFor, type CategoryI
 import { createServiceSchema } from '@salondz/validation';
 import { formatDuration } from '@/lib/format';
 import { errorText } from '@/components/ErrorMessage';
-import { Field, Input, Pill, Textarea, Toggle } from '@/components/ui';
+import { Field, Input, Pill, Toggle } from '@/components/ui';
 import { PickerField } from '@/components/Picker';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
@@ -29,7 +29,7 @@ export function Step6Service() {
   const [categoryId, setCategoryId] = useState<string>(existing?.categoryId ?? '');
   const [group, setGroup] = useState(existing?.groupName ?? '');
   const [creating, setCreating] = useState(false);
-  const [description, setDescription] = useState(existing?.description ?? '');
+  const [description] = useState(existing?.description ?? '');
   // L'activation vit ici (plus d'interrupteur dans la liste) ; un enregistrement ne réactive plus une prestation coupée.
   const [isActive, setIsActive] = useState(existing?.isActive ?? true);
   const [error, setError] = useState<string | null>(null);

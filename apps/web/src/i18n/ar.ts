@@ -389,7 +389,6 @@ export const ar: Record<string, string> = {
   'Les prestations restent réservables, sans catégorie.': 'تبقى الخدمات قابلة للحجز، بدون فئة.',
   'Les rendez-vous déjà confirmés ne sont pas annulés automatiquement.': 'المواعيد المؤكدة سابقًا لا تُلغى تلقائيًا.',
   'Libre': 'متاح',
-  'Lien copié': 'تم نسخ الرابط',
   'Lien de connexion envoyé': 'تم إرسال رابط الدخول',
   'Lien et partage': 'الرابط والمشاركة',
   'Lieu': 'المكان',

@@ -14,7 +14,7 @@ import type { SalonSummary } from '@salondz/types';
 import { addDaysToKey, categoryLabel, dayChipLabelDZ, toLocalDateKey } from '@salondz/constants';
 import { formatKm, formatRating } from '@/lib/clientPrefs';
 import { useAuth } from '@/lib/auth';
-import { I, IconButton, Img } from './ui';
+import { I, IconButton } from './ui';
 import { ICONE } from '@/lib/actionIcons';
 import { t } from '@/i18n';
 
@@ -60,25 +60,6 @@ export function RatingLine({ avg, count }: { avg: number; count: number }) {
         <span className="text-muted">{t('Nouveau')}</span>
       )}
     </span>
-  );
-}
-
-export function SlotPills({
-  slots,
-  empty = "Complet aujourd'hui",
-}: {
-  slots: string[];
-  empty?: string;
-}) {
-  if (slots.length === 0) return <span className="s">{empty}</span>;
-  return (
-    <div className="flex flex-wrap gap-2">
-      {slots.map((t) => (
-        <span key={t} className="pill soft mono !px-4 !py-2.5 !text-[0.857rem]">
-          {t}
-        </span>
-      ))}
-    </div>
   );
 }
 

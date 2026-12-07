@@ -12,12 +12,11 @@ Deux espaces : **professionnels** (salon, services, équipe, agenda temps réel)
 apps/
   api/      Fastify 5 + TypeScript + Zod  → Render      (port 8080)
   web/      React 19 + Vite 7 + TypeScript → Render (site statique)
-  mobile/   React Native + Expo SDK 54 + Expo Router → EAS (iOS + Android)
 packages/
   constants/   wilayas, catégories, DA, dates (dimanche), téléphone DZ
   types/       entités + DTO partagés
   validation/  schémas Zod partagés front ↔ back
-  api-client/  client HTTP typé + hooks TanStack Query (web + mobile)
+  api-client/  client HTTP typé + hooks TanStack Query (web)
 supabase/
   migrations/  schéma Postgres, RLS, fonctions atomiques, cron
 scripts/
@@ -34,7 +33,6 @@ cp .env.example .env        # puis renseigner les clés Supabase
 pnpm db:migrate             # applique supabase/migrations/*.sql
 pnpm dev:api                # http://localhost:8080/health
 pnpm dev:web                # http://localhost:5173
-pnpm dev:mobile             # Expo (scanner le QR avec Expo Go / dev build)
 ```
 
 Tests :
@@ -53,7 +51,7 @@ Voir `.env.example`. Résumé :
 | Variable | Où | Rôle |
 | --- | --- | --- |
 | `SUPABASE_URL` | api | URL du projet |
-| `SUPABASE_PUBLISHABLE_KEY` | api, web (`VITE_`), mobile (`EXPO_PUBLIC_`) | clé publique |
+| `SUPABASE_PUBLISHABLE_KEY` | api, web (`VITE_`) | clé publique |
 | `SUPABASE_SECRET_KEY` | api uniquement | contourne la RLS, jamais côté front |
 | `SUPABASE_JWT_SECRET` | api | secours HS256 (les tokens sont ES256 via JWKS) |
 | `DATABASE_URL` | scripts | migrations (mot de passe URL-encodé) |
@@ -93,7 +91,7 @@ Auth : JWT Supabase vérifié localement (JWKS ES256, secours HS256). OTP par **
 - **Supabase** : migrations via `pnpm db:migrate`. Après déploiement de l'API, renseigner `app_settings` (`api_url`, `cron_token`) pour activer le cron (`0003_cron_tick.sql`).
 - **API → Render** (Francfort, plan gratuit, sans carte bancaire) : `render.yaml` à la racine (Blueprint Docker, `apps/api/Dockerfile`, contexte racine, healthcheck `/health`, déploiement auto sur `main` filtré sur `apps/api`, `packages`, lockfile). Secrets à renseigner dans le dashboard : `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWT_SECRET`, `INTERNAL_CRON_TOKEN` (+ `SENTRY_DSN`). Mise en veille après 15 min sans trafic → le cron Supabase toutes les 10 min (`0010`) maintient l’instance éveillée (≈ 744 h/mois sur les 750 h gratuites : un seul service Render par workspace).
 - **Web → Render, site statique** (gratuit, CDN, hors quota des 750 h) : https://salondz.com (alias https://salondz.onrender.com), déclaré dans `render.yaml` (build `pnpm --filter @salondz/web build`, sortie `apps/web/dist`, règle SPA `/* → /index.html`, en-têtes cache/sécurité, variables `VITE_*`). Création/mise à jour sans dashboard : `node --env-file=.env scripts/render-web.mjs` (clé `RENDER_API_KEY` dans `.env`). `_redirects`/`_headers` restent pour Cloudflare Pages si l'on y migre un jour.
-- **Mobile → EAS** : `eas build --profile preview --platform android` (APK interne) ; push via Expo Push (gratuit).
+- **Applications Android / iOS** : le site embarqué par Capacitor (`apps/web/android`, `apps/web/ios`) ; iOS compilé par Codemagic (`codemagic.yaml`).
 - **Sentry** : renseigner les DSN.
 
 ## Conventions

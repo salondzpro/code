@@ -5,7 +5,7 @@ import { useBack } from '@/lib/useBack';
 import { useNavigate, useParams } from 'react-router';
 import { ChevronLeft, Heart } from 'lucide-react';
 import { useFavorites, useSalon, useToggleFavorite } from '@salondz/api-client';
-import { categoryLabel, formatDA } from '@salondz/constants';
+import { categoryLabel } from '@salondz/constants';
 import { useAuth } from '@/lib/auth';
 import { formatRating } from '@/lib/clientPrefs';
 import { formatDuration } from '@/lib/format';

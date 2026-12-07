@@ -14,7 +14,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { CalendarCheck2, Inbox, Plus } from 'lucide-react';
-import { useProBookings, useProPendingBookings, useProSalon, useSeenOnDisplay } from '@salondz/api-client';
+import { useProBookings, useProPendingBookings, useSeenOnDisplay } from '@salondz/api-client';
 import { addDaysToKey, formatDA, formatLocale, relativeDayLabelDZ, toLocalDateKey } from '@salondz/constants';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { RefuseRequestSheet, type RefusedRequest } from '@/components/RefuseRequestSheet';
@@ -34,7 +34,6 @@ type Tab = 'pending' | 'upcoming';
 export function Requests() {
   const navigate = useNavigate();
   const pending = useProPendingBookings();
-  const salon = useProSalon().data?.salon ?? null;
   const today = toLocalDateKey();
   const next = useProBookings({ from: today, to: addDaysToKey(today, HORIZON_DAYS), limit: 100 });
   const [refusing, setRefusing] = useState<RefusedRequest | null>(null);

@@ -12,24 +12,14 @@
  */
 import { Link, NavLink } from 'react-router';
 import {
-  CalendarCog,
   CalendarDays,
-  CalendarOff,
-  ChartColumn,
-  Clock,
   Send,
-  Eye,
   House,
   Inbox,
   LogOut,
-  Share2,
-  Star,
-  Store,
-  Tag,
-  UserCircle,
-  Users,
   type LucideIcon,
-  ExternalLink, QrCode } from 'lucide-react';
+  ExternalLink,
+} from 'lucide-react';
 import type { SalonOwnerView } from '@salondz/types';
 import { useProUnseenBookings } from '@salondz/api-client';
 import { useSignOut } from '@/lib/auth';
@@ -37,7 +27,6 @@ import { useRemindersToSend } from '@/lib/reminders';
 import { Avatar, Badge, I } from './ui';
 import { usePublicUrl } from '@/lib/publicLinks';
 import { usePlusTiles } from './ProPlusSheet';
-import { env } from '@/lib/env';
 import { openExternal } from '@/lib/openExternal';
 import { t } from '@/i18n';
 

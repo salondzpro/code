@@ -17,13 +17,10 @@ import { Pencil } from 'lucide-react';
 import {
   addDaysToKey,
   formatDA,
-  formatDateLongDZ,
   formatDateShortDZ,
   formatTimeDZ,
-  LATE_TOLERANCE_MINUTES,
   isLate,
   localDateTimeToISO,
-  relativeDayLabelDZ,
   toLocalDateKey,
   ceilToStep,
   nowTimeDZ,
@@ -31,27 +28,12 @@ import {
   reasonOptions,
 } from '@salondz/constants';
 import {
-  AlarmClock,
-  ArrowLeft,
-  Banknote,
-  CalendarClock,
-  CalendarDays,
-  Check,
-  CheckCircle2,
-  History,
-  MessageCircle,
-  Phone,
-  Scissors,
-  StickyNote,
-  UserRound,
-  UserX,
   XCircle,
 } from 'lucide-react';
-import { Avatar, BottomSheet, Button, I, Input, Skeleton, StatusBadge, TopBar, Dim } from '@/components/ui';
+import { BottomSheet, Button, I, StatusBadge, TopBar, Dim } from '@/components/ui';
 import { PickerField } from '@/components/Picker';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { ErrorMessage } from '@/components/ErrorMessage';
-import { FactRow } from '@/components/BookingFacts';
 import { DepositDecision, DepositReview } from '@/components/DepositReview';
 import { BookingLoyaltyNote } from '@/components/Loyalty';
 import { depositPayNote } from '@/lib/deposit';
@@ -124,10 +106,6 @@ export function ProBookingDetail() {
     .map((p, i) => (i === 0 ? p : `${p.charAt(0)}.`))
     .join(' ');
 
-  const dayKey = toLocalDateKey(new Date(b.startsAt));
-  const dayLabel = relativeDayLabelDZ(dayKey);
-  // « Demain · sam. 14 nov. » : le jour relatif, puis la date courte — jamais l'année de l'année en cours.
-  const quand = /^\p{L}+\. \d/u.test(dayLabel) ? dayLabel : `${dayLabel} · ${formatDateShortDZ(b.startsAt)}`;
   const team = (salon.staff ?? []).filter((m) => m.isActive).length > 1;
   const confirmable = b.status === 'pending' && !past;
   const closable = b.status === 'confirmed' && past;

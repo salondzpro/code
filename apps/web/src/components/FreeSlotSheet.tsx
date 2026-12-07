@@ -11,13 +11,8 @@ import { useNavigate } from 'react-router';
 import { Lock, LockOpen, Plus, Sparkles, X } from 'lucide-react';
 import { useProBlockMutations } from '@salondz/api-client';
 import {
-  DAY_LABELS_FR,
-  addDaysToKey,
-  dayOfWeekFromKey,
-  formatLocale,
   localDateTimeToISO,
   minutesToTime,
-  toLocalDateKey,
 } from '@salondz/constants';
 import type { SalonOwnerView } from '@salondz/types';
 import { StoryStudio } from './StoryStudio';
