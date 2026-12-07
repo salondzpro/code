@@ -17,6 +17,7 @@ export const ar: Record<string, string> = {
   'Retrouvez vos contacts sur tous vos appareils.': 'استعد جهات اتصالك على كل أجهزتك.',
   'Aucun contact ne correspond.': 'لا توجد جهة اتصال مطابقة.',
   'Autorisez l’accès à vos contacts pour les importer.': 'اسمح بالوصول إلى جهات اتصالك لاستيرادها.',
+  'Mettez à jour l’application Salon DZ pour importer vos contacts.': 'حدّث تطبيق Salon DZ لاستيراد جهات اتصالك.',
   'Supprimer mon carnet': 'حذف دفتري',
   'Supprimer mon carnet ?': 'حذف دفتري؟',
   'Tous vos contacts enregistrés seront effacés. Définitif.': 'ستُحذف كل جهات اتصالك المحفوظة. نهائي.',

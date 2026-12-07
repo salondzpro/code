@@ -133,10 +133,15 @@ export function canImportContacts(): boolean {
   return isNative() || canPickContacts();
 }
 
-/** `refuse` = l'autorisation a été refusée (proposer d'ouvrir les réglages). */
+/**
+ * `refuse` = autorisation refusée (proposer d'ouvrir les réglages) ;
+ * `majApp` = on est dans l'application mais le greffon natif n'y est pas encore (ancienne version
+ * installée) → inviter à mettre l'application à jour.
+ */
 export interface ImportResult {
   contacts: PickedContact[];
   refuse: boolean;
+  majApp: boolean;
 }
 
 /**
@@ -147,9 +152,11 @@ export interface ImportResult {
  */
 export async function importContacts(): Promise<ImportResult> {
   const natif = await lireNatif();
-  if (natif === 'refuse') return { contacts: [], refuse: true };
-  if (natif !== 'absent') return { contacts: natif.contacts, refuse: false };
-  return { contacts: await pickDeviceContacts(), refuse: false };
+  if (natif === 'refuse') return { contacts: [], refuse: true, majApp: false };
+  if (natif !== 'absent') return { contacts: natif.contacts, refuse: false, majApp: false };
+  // Greffon absent : dans l'application = ancienne version (mise à jour nécessaire) ; sur le web = sélecteur.
+  if (isNative()) return { contacts: [], refuse: false, majApp: true };
+  return { contacts: await pickDeviceContacts(), refuse: false, majApp: false };
 }
 
 /** Ouvre les réglages du téléphone pour autoriser les contacts à la main. Faux si impossible (web). */

@@ -17,6 +17,7 @@ export const en: Record<string, string> = {
   'Retrouvez vos contacts sur tous vos appareils.': 'Find your contacts on all your devices.',
   'Aucun contact ne correspond.': 'No matching contact.',
   'Autorisez l’accès à vos contacts pour les importer.': 'Allow access to your contacts to import them.',
+  'Mettez à jour l’application Salon DZ pour importer vos contacts.': 'Update the Salon DZ app to import your contacts.',
   'Supprimer mon carnet': 'Delete my contact book',
   'Supprimer mon carnet ?': 'Delete my contact book?',
   'Tous vos contacts enregistrés seront effacés. Définitif.': 'All your saved contacts will be erased. This is permanent.',

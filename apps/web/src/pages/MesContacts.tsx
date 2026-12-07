@@ -14,7 +14,7 @@ import { useMyContacts, useReplaceContacts, useClearContacts } from '@salondz/ap
 import type { UserContact } from '@salondz/types';
 import { canImportContacts, importContacts, ouvrirReglagesContacts } from '@/lib/contacts';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
-import { BottomSheet, Button, Dim, Field, I, Input, SearchBox, TopBar } from '@/components/ui';
+import { BottomSheet, Button, Dim, Field, I, IconButton, Input, SearchBox, TopBar } from '@/components/ui';
 import { PageLoading } from '@/components/PageLoading';
 import { errorText } from '@/components/ErrorMessage';
 import { env } from '@/lib/env';
@@ -49,26 +49,7 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
   const [confirmVider, setConfirmVider] = useState(false);
   const [saisie, setSaisie] = useState<{ nom: string; tel: string } | null>(null);
   const [refus, setRefus] = useState(false);
-  const [copie, setCopie] = useState(false);
-
-  const partagerApp = async () => {
-    const { texte, lien } = messageInvitation();
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'Salon DZ', text: texte, url: lien });
-        return;
-      }
-    } catch {
-      return; // partage annulé
-    }
-    try {
-      await navigator.clipboard?.writeText(lien);
-      setCopie(true);
-      setTimeout(() => setCopie(false), 2500);
-    } catch {
-      /* presse-papiers indisponible */
-    }
-  };
+  const [maj, setMaj] = useState(false);
 
   const items = liste.data?.items ?? [];
   const filtres = useMemo(() => {
@@ -93,12 +74,15 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
   const importer = async () => {
     setError(null);
     setRefus(false);
+    setMaj(false);
     setOccupe(true);
     try {
       const res = await importContacts();
       if (res.contacts.length > 0) await enregistrer(res.contacts);
       // Refusé : on le dit et on propose d'ouvrir les réglages (relance possible à tout moment).
       else if (res.refuse) setRefus(true);
+      // Application installée sans le greffon (ancienne version) : inviter à mettre à jour.
+      else if (res.majApp) setMaj(true);
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -135,31 +119,31 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
 
   return (
     <Screen bottom={NAV_PAD} gap={16}>
-      <TopBar backTo={backTo} title={t('Mes contacts')} />
+      {/* Ajout manuel = action SECONDAIRE : une petite icône « + » dans la barre, pas un bouton. */}
+      <TopBar
+        backTo={backTo}
+        title={t('Mes contacts')}
+        right={
+          <IconButton aria-label={t('Ajouter un contact')} onClick={() => setSaisie({ nom: '', tel: '' })}>
+            <I icon={ICONE.ajouter} size={20} />
+          </IconButton>
+        }
+      />
 
       {!vide && (
         <SearchBox value={q} onChange={setQ} placeholder={t('Rechercher un contact')} />
       )}
 
-      {/* Actions d'import : la feuille système si le téléphone sait l'ouvrir, sinon la saisie à la main. */}
-      <div className="flex flex-col gap-2.5">
-        {peutImporter && (
-          <Button
-            icon={ICONE.importerContacts}
-            loading={occupe || remplacer.isPending}
-            onClick={() => void importer()}
-          >
-            {vide ? t('Importer mes contacts') : t('Synchroniser mes contacts')}
-          </Button>
-        )}
-        <Button variant="g" icon={ICONE.ajouter} onClick={() => setSaisie({ nom: '', tel: '' })}>
-          {t('Ajouter un contact')}
+      {/* PRIORITÉ DE LA PAGE : importer son répertoire. Un seul bouton, en évidence (plein noir). */}
+      {peutImporter && (
+        <Button
+          icon={ICONE.importerContacts}
+          loading={occupe || remplacer.isPending}
+          onClick={() => void importer()}
+        >
+          {vide ? t('Importer mes contacts') : t('Synchroniser mes contacts')}
         </Button>
-        {/* Partager l'application à n'importe qui (feuille système, ou copie du lien en repli). */}
-        <Button variant="g" icon={ICONE.partager} onClick={() => void partagerApp()}>
-          {copie ? t('Lien copié') : t('Partager l’application')}
-        </Button>
-      </div>
+      )}
 
       {/* Là où le téléphone ne permet pas la reprise du répertoire (Safari iPhone, ordinateur) : on le dit. */}
       {!peutImporter && (
@@ -177,6 +161,13 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
             {t('Ouvrir les réglages')}
           </Button>
         </div>
+      )}
+
+      {/* Application installée sans le greffon (ancienne version) : l'import n'est pas encore dans ce binaire. */}
+      {maj && (
+        <p className="text-[1rem]">
+          {t('Mettez à jour l’application Salon DZ pour importer vos contacts.')}
+        </p>
       )}
 
       {error && (
