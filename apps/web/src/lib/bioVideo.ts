@@ -31,7 +31,7 @@ const H = 1280;
 export const BIO_VIDEO_SIZE = { width: W, height: H };
 export const BIO_VIDEO_MS = 26000;
 /** Change avec le dessin : les vidéos déjà préparées sont refaites. */
-const DESIGN = 11;
+const DESIGN = 12;
 
 /* Charte (styles/claude.css, tokens.css) + les noirs et couleurs d'état de la vidéo des pros. */
 const CREAM = '#faf9f5';
@@ -345,35 +345,67 @@ function slam(g: CanvasRenderingContext2D, text: string, cx: number, y: number, 
   g.restore();
 }
 
-/** Le doigt : un rond blanc qui se pose, s'enfonce au toucher et laisse une onde. */
+/**
+ * La MAIN qui clique (7 déc. 2026, demande du propriétaire : jamais de rond pour un clic, une vraie
+ * icône de clic façon 👆, dessinée — jamais l'emoji). Index tendu, blanche à contour encre ; elle
+ * arrive en glissant, s'enfonce au clic, trois petits traits de clic jaillissent du bout du doigt.
+ */
+const HAND = new Path2D(
+  'M8 1.2c1.2 0 2.1.9 2.1 2.1v6.2c.4-.6 1-.9 1.8-.9 1.1 0 2 .8 2.1 1.9.4-.5 1-.8 1.7-.8 1.1 0 2 .8 2.1 1.9.4-.4.9-.6 1.5-.6 1.2 0 2.1.9 2.1 2.1v3.6c0 3.9-2.9 6.9-6.8 6.9h-2.3c-2.2 0-3.6-.7-5-2.2l-4-4.3c-.8-.9-.8-2.2.1-3 .9-.8 2.2-.7 3 .1l1.5 1.6V3.3c0-1.2.9-2.1 2.1-2.1z',
+);
+const FINGERS = new Path2D('M10.1 9.5v3.4M14 10.4v2.7M17.8 11.5v2');
+
+/** Dessine la main, le bout de l'index en (`x`, `y`). */
+function pointerHand(g: CanvasRenderingContext2D, x: number, y: number, s: number) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(-0.18);
+  g.scale(s, s);
+  g.translate(-8, -1.2);
+  g.save();
+  g.translate(1.4, 1.8);
+  g.fillStyle = 'rgba(0,0,0,.28)';
+  g.fill(HAND);
+  g.restore();
+  g.fillStyle = '#ffffff';
+  g.fill(HAND);
+  g.strokeStyle = '#111214';
+  g.lineWidth = 1.3;
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
+  g.stroke(HAND);
+  g.lineWidth = 1.05;
+  g.stroke(FINGERS);
+  g.restore();
+}
+
 function finger(g: CanvasRenderingContext2D, x: number, y: number, l: number, tap: number) {
-  const arrive = out((l - (tap - 450)) / 400);
+  const arrive = out((l - (tap - 500)) / 450);
   if (arrive <= 0) return;
-  const press = Math.abs(l - tap) < 140 ? 0.82 : 1;
-  const wave = (l - tap) / 520;
-  if (wave > 0 && wave < 1) {
+  const leave = clamp((l - tap - 320) / 240);
+  if (leave >= 1) return;
+  const down = Math.abs(l - tap) < 150;
+  // Traits de clic autour du bout du doigt, juste au moment du toucher.
+  const c = (l - tap) / 360;
+  if (c > 0 && c < 1) {
     g.save();
-    g.globalAlpha = (1 - wave) * 0.7;
-    g.strokeStyle = '#ffffff';
-    g.lineWidth = 5;
-    g.beginPath();
-    g.arc(x, y, 30 + wave * 70, 0, Math.PI * 2);
-    g.stroke();
+    g.globalAlpha = 1 - c;
+    g.strokeStyle = '#111214';
+    g.lineWidth = 4;
+    g.lineCap = 'round';
+    for (const a of [-2.4, -1.57, -0.75]) {
+      const r0 = 18 + c * 10;
+      const r1 = r0 + 14;
+      g.beginPath();
+      g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0);
+      g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1);
+      g.stroke();
+    }
     g.restore();
   }
-  const leave = clamp((l - tap - 260) / 200);
-  if (leave >= 1) return;
   g.save();
-  g.globalAlpha = arrive * (1 - leave) * 0.92;
-  shadowed(g, 18, 6, 0.35, () => {
-    g.fillStyle = 'rgba(255,255,255,.9)';
-    g.beginPath();
-    g.arc(x + (1 - arrive) * 120, y + (1 - arrive) * 160, 30 * press, 0, Math.PI * 2);
-    g.fill();
-  });
-  g.strokeStyle = 'rgba(17,18,20,.25)';
-  g.lineWidth = 2;
-  g.stroke();
+  g.globalAlpha = arrive * (1 - leave);
+  pointerHand(g, x + (1 - arrive) * 110, y + (1 - arrive) * 150 + (down ? 4 : 0), 3.4 * (down ? 0.9 : 1));
   g.restore();
 }
 
