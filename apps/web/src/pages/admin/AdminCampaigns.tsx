@@ -19,14 +19,14 @@ import { t } from '@/i18n';
 const AUDIENCE_DEFAUT: CampaignAudience = { role: 'all', device: 'any', plan: 'any', market: 'any', newSinceDays: null, olderThanDays: null };
 
 /** Destinations proposées : les écrans qui existent dans CHAQUE application. */
-const DEST_CLIENT = [
+export const DEST_CLIENT = [
   { v: '', l: 'Ouvrir l’application' },
   { v: '/salons', l: 'Place de marché' },
   { v: '/rendez-vous', l: 'Mes rendez-vous' },
   { v: '/fidelite', l: 'Ma fidélité' },
   { v: '/notifications', l: 'Mes notifications' },
 ];
-const DEST_PRO = [
+export const DEST_PRO = [
   { v: '', l: 'Ouvrir l’application' },
   { v: '/pro', l: 'Accueil' },
   { v: '/pro/agenda', l: 'Agenda' },
@@ -52,7 +52,7 @@ function Puces<T extends string>({ value, onChange, options }: { value: T; onCha
   );
 }
 
-function Destination({ label, value, onChange, options, prefix }: { label: string; value: string; onChange: (v: string) => void; options: { v: string; l: string }[]; prefix: string }) {
+export function Destination({ label, value, onChange, options, prefix }: { label: string; value: string; onChange: (v: string) => void; options: { v: string; l: string }[]; prefix: string }) {
   const preset = options.some((o) => o.v === value);
   return (
     <Field label={label}>

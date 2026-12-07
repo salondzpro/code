@@ -24,7 +24,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyBaseLogger } from 'fastify';
 import { db } from './supabase';
-import { CLIENT_APP_ID, PRO_APP_ID, dispatchPendingPush } from './push';
+import { CLIENT_APP_ID, PRO_APP_ID, appareilPourRole, dispatchPendingPush } from './push';
 import { readAllPlans } from './plans';
 import { isWebPushToken } from './webpush';
 
@@ -327,6 +327,43 @@ export async function testCampaign(
     runs: [],
   };
   return deliver(log, fake, [me]);
+}
+
+/**
+ * NOTIFICATION PERSONNALISÉE À UNE PERSONNE (7 déc. 2026, demande du propriétaire) : le super admin
+ * écrit lui-même titre et message et l'envoie au téléphone d'UN client ou d'UN professionnel, depuis
+ * sa fiche. Même chaîne qu'une campagne (`deliver`), destination ramenée au côté de la personne.
+ * Rend aussi le nombre d'appareils de SON application : 0 = elle la verra seulement dans la liste.
+ */
+export async function notifyPerson(
+  log: FastifyBaseLogger,
+  userId: string,
+  createdBy: string,
+  input: { title: string; body: string; url: string | null },
+): Promise<{ role: 'client' | 'pro'; devices: number; created: number } | null> {
+  const prof = await db.from('profiles').select('id, role').eq('id', userId).maybeSingle();
+  if (prof.error) throw prof.error;
+  if (!prof.data || (prof.data.role !== 'client' && prof.data.role !== 'pro')) return null;
+  const person: Person = { id: userId, role: prof.data.role as 'client' | 'pro' };
+  const tokens = await db.from('push_tokens').select('app_id, platform').eq('user_id', userId);
+  if (tokens.error) throw tokens.error;
+  const devices = (tokens.data ?? []).filter((t) => appareilPourRole(t as { app_id: string | null; platform: string | null }, person.role)).length;
+  const fake: Campaign = {
+    id: `perso-${randomUUID()}`,
+    title: input.title,
+    body: input.body,
+    urlClient: person.role === 'client' ? input.url : null,
+    urlPro: person.role === 'pro' ? input.url : null,
+    audience: { role: person.role, device: 'any', plan: 'any', market: 'any', newSinceDays: null, olderThanDays: null },
+    status: 'done',
+    repeat: 'none',
+    nextAt: null,
+    createdAt: new Date().toISOString(),
+    createdBy,
+    runs: [],
+  };
+  const run = await deliver(log, fake, [person]);
+  return { role: person.role, devices, created: run.created };
 }
 
 /** Cron : les campagnes arrivées à échéance (programmées et répétitions). Rend le nombre exécuté. */

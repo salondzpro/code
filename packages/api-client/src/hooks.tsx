@@ -774,6 +774,10 @@ export function useAdminActions() {
       mutationFn: ({ id, ...body }: { id: string; message: string; email: boolean; push: boolean }) => api.admin.messageSalon(id, body),
       onSuccess: fait,
     }),
+    /** Notification personnalisée à un compte (7 déc. 2026). */
+    notifyProfile: useMutation({
+      mutationFn: ({ id, ...body }: { id: string; title: string; body: string; url?: string }) => api.admin.notifyProfile(id, body),
+    }),
     cancelBooking: useMutation({
       mutationFn: ({ id, reason }: { id: string; reason: string }) => api.admin.cancelBooking(id, reason),
       onSuccess: fait,

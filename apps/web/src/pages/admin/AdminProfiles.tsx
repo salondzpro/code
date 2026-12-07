@@ -16,6 +16,7 @@ import { NotFoundState } from '@/pages/NotFound';
 import { Avatar, Badge, Button, Field, I, Input, Pill, Skeleton, StatusBadge, TopBar } from '@/components/ui';
 import { Screen } from '@/components/AppFrame';
 import { ReasonSheet } from './ReasonSheet';
+import { NotifierCompte } from './NotifierCompte';
 import { LOCALES, t } from '@/i18n';
 
 /** En français, zéro et un restent au singulier. */
@@ -219,6 +220,13 @@ export function AdminProfile() {
           </Button>
         )}
       </div>
+
+      {moi.data?.level === 'owner' && (p.role === 'client' || p.role === 'pro') && (
+        <>
+          <span className="h3">{t('Envoyer une notification')}</span>
+          <NotifierCompte profileId={p.id} role={p.role} />
+        </>
+      )}
 
       <div className="crd !gap-0 !py-1">
         <div className="li">

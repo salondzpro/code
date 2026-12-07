@@ -840,6 +840,9 @@ export function createApiClient(opts: ApiClientOptions) {
       /** Message prédéfini (`PRO_MESSAGES`) à un salon : e-mail et/ou notification (5 déc. 2026). */
       messageSalon: (id: string, body: { message: string; email: boolean; push: boolean }) =>
         post<{ email: 'sent' | 'no_address' | 'skipped'; push: 'queued' | 'no_device' | 'skipped'; devices: number }>(`/admin/salons/${id}/message`, body),
+      /** Notification écrite par le super admin, à UN compte (client ou pro), 7 déc. 2026. */
+      notifyProfile: (id: string, body: { title: string; body: string; url?: string }) =>
+        post<{ role: 'client' | 'pro'; devices: number; created: number }>(`/admin/profiles/${id}/notify`, body),
       campaigns: () => get<{ items: AdminCampaign[] }>('/admin/campaigns'),
       campaignPreview: (audience: CampaignAudience) =>
         post<{ total: number; clients: number; pros: number; reachable: number }>('/admin/campaigns/preview', { audience }),

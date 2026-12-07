@@ -23,7 +23,7 @@ import { loadOwnerView } from '../lib/queries';
 import { trace } from '../lib/audit';
 import { readLabelSettings, readLabelSocials, readLabelStyle, writeLabelSettings } from '../lib/labelSettings';
 import { addProNews, notifyProsOfNews, readProNews, removeProNews } from '../lib/proNews';
-import { cancelCampaign, createCampaign, previewAudience, readCampaigns, runCampaign, testCampaign } from '../lib/campaigns';
+import { cancelCampaign, createCampaign, notifyPerson, previewAudience, readCampaigns, runCampaign, testCampaign } from '../lib/campaigns';
 import { enforceFreeLimits, readAllPlans, writePlan, readPlanSettings, writePlanSettings } from '../lib/plans';
 import { listRushes, readAcqStats, rushReadUrl, rushUploadUrl } from '../lib/marketing';
 import { cancelAsPlatform, eraseClientAccount } from '../lib/moderation';
@@ -606,6 +606,41 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     await trace(req, 'campaign_cancel', 'platform', null, c.title);
     return { campaign: c };
   });
+
+  // ------------------------------------------------------------------ notification personnalisée (7 déc. 2026)
+  // Depuis la fiche d'un compte : titre et message écrits par le super admin, à cette seule personne.
+  app.post(
+    '/profiles/:id/notify',
+    {
+      preHandler: app.requireOwner,
+      config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
+      schema: {
+        params: z.object({ id: uuid }),
+        body: z.object({
+          title: contenu.title,
+          body: contenu.body,
+          url: z.string().trim().max(200).regex(/^\/[^\s]*$/, 'Destination : un chemin de l’application').optional().or(z.literal('')).transform((v) => v || null),
+        }),
+      },
+    },
+    async (req) => {
+      const b = req.body;
+      // Règle n° 4 : un pro n'est mené que dans l'espace pro, un client jamais.
+      const r0 = await db.from('profiles').select('role').eq('id', req.params.id).maybeSingle();
+      if (r0.error) throw r0.error;
+      if (!r0.data) throw notFound('Compte');
+      const versPro = !!b.url && /^\/pro(\/|\?|$)/.test(b.url);
+      if (b.url && (r0.data.role === 'pro') !== versPro)
+        throw badRequest(
+          'BAD_DESTINATION',
+          r0.data.role === 'pro' ? 'Pour un professionnel, la destination commence par /pro.' : 'Pour un client, la destination ne peut pas être dans l’espace pro.',
+        );
+      const r = await notifyPerson(req.log, req.params.id, req.user!.id, b);
+      if (!r) throw notFound('Compte');
+      await trace(req, 'profile_notify', 'profile', req.params.id, `${b.title} · ${r.devices} appareil(s)`);
+      return r;
+    },
+  );
 
   // ------------------------------------------------------------------ messages au professionnel (5 déc. 2026)
   // Depuis la fiche d'un salon : un message prédéfini (`PRO_MESSAGES`) par e-mail et/ou notification.
