@@ -56,7 +56,7 @@ function normaliser(bruts: ContactNatif[]): PickedContact[] {
     const cle = `${name}|${phones.join(',')}`;
     if (vus.has(cle)) continue;
     vus.add(cle);
-    out.push({ name: name || phones[0], phones, emails, source: 'device' });
+    out.push({ name: name || (phones[0] ?? ''), phones, emails, source: 'device' });
   }
   return out;
 }
