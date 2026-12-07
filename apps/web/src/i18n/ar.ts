@@ -5,6 +5,10 @@
 export const ar: Record<string, string> = {
   // Carnet « Mes contacts » (6 déc. 2026)
   'Mes contacts': 'جهات اتصالي',
+  'Partager l’application': 'شارك التطبيق',
+  'Lien copié': 'تم نسخ الرابط',
+  'Inviter': 'دعوة',
+  'Bonjour, je prends mes rendez-vous sur Salon DZ. Téléchargez l’application : {lien}': 'مرحبًا، أحجز مواعيدي عبر Salon DZ. حمّل التطبيق: {lien}',
   'Rechercher un contact': 'ابحث عن جهة اتصال',
   'Importer mes contacts': 'استيراد جهات اتصالي',
   'Synchroniser mes contacts': 'مزامنة جهات اتصالي',

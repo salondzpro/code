@@ -14,10 +14,25 @@ import { useMyContacts, useReplaceContacts, useClearContacts } from '@salondz/ap
 import type { UserContact } from '@salondz/types';
 import { canImportContacts, importContacts, ouvrirReglagesContacts } from '@/lib/contacts';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
-import { BottomSheet, Button, Dim, Field, Input, SearchBox, TopBar } from '@/components/ui';
+import { BottomSheet, Button, Dim, Field, I, Input, SearchBox, TopBar } from '@/components/ui';
 import { PageLoading } from '@/components/PageLoading';
 import { errorText } from '@/components/ErrorMessage';
+import { env } from '@/lib/env';
 import { t } from '@/i18n';
+
+/** Message d'invitation prêt à envoyer (lien universel de l'application). */
+function messageInvitation(): { texte: string; lien: string } {
+  const lien = `${env.siteUrl}/app`;
+  return { lien, texte: t('Bonjour, je prends mes rendez-vous sur Salon DZ. Téléchargez l’application : {lien}', { lien }) };
+}
+
+/** Numéro en format international pour WhatsApp (best effort, Algérie par défaut). */
+function waNumero(tel: string): string {
+  let d = tel.replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith('0') && d.length === 10) d = '213' + d.slice(1);
+  return d;
+}
 
 /** Clé de dédoublonnage : même nom + mêmes numéros = même personne. */
 const cle = (name: string, phones: string[]) => `${name.trim().toLowerCase()}|${[...phones].sort().join(',')}`;
@@ -34,6 +49,26 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
   const [confirmVider, setConfirmVider] = useState(false);
   const [saisie, setSaisie] = useState<{ nom: string; tel: string } | null>(null);
   const [refus, setRefus] = useState(false);
+  const [copie, setCopie] = useState(false);
+
+  const partagerApp = async () => {
+    const { texte, lien } = messageInvitation();
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Salon DZ', text: texte, url: lien });
+        return;
+      }
+    } catch {
+      return; // partage annulé
+    }
+    try {
+      await navigator.clipboard?.writeText(lien);
+      setCopie(true);
+      setTimeout(() => setCopie(false), 2500);
+    } catch {
+      /* presse-papiers indisponible */
+    }
+  };
 
   const items = liste.data?.items ?? [];
   const filtres = useMemo(() => {
@@ -120,6 +155,10 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
         <Button variant="g" icon={ICONE.ajouter} onClick={() => setSaisie({ nom: '', tel: '' })}>
           {t('Ajouter un contact')}
         </Button>
+        {/* Partager l'application à n'importe qui (feuille système, ou copie du lien en repli). */}
+        <Button variant="g" icon={ICONE.partager} onClick={() => void partagerApp()}>
+          {copie ? t('Lien copié') : t('Partager l’application')}
+        </Button>
       </div>
 
       {/* Autorisation refusée : on explique en une ligne et on ouvre les réglages du téléphone, comme
@@ -152,7 +191,7 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
           <div className="crd !gap-0 !py-1">
             {filtres.map((c) => (
               <div key={c.id} className="li">
-                <span className="flex min-w-0 flex-col">
+                <span className="flex min-w-0 flex-1 flex-col">
                   <b className="min-w-0 truncate text-[1rem] font-semibold">{c.displayName}</b>
                   {c.phones[0] && (
                     <small className="truncate text-[0.929rem] text-muted" dir="ltr">
@@ -160,6 +199,18 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
                     </small>
                   )}
                 </span>
+                {/* Inviter ce contact à télécharger l'application (WhatsApp pré-rempli). */}
+                {c.phones[0] && (
+                  <a
+                    className="btn g sm flex-none"
+                    href={`https://wa.me/${waNumero(c.phones[0])}?text=${encodeURIComponent(messageInvitation().texte)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <I icon={ICONE.codeWhatsApp} size={16} />
+                    {t('Inviter')}
+                  </a>
+                )}
               </div>
             ))}
             {filtres.length === 0 && (

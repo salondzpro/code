@@ -5,6 +5,10 @@
 export const en: Record<string, string> = {
   // Contact book « Mes contacts » (6 Dec 2026)
   'Mes contacts': 'My contacts',
+  'Partager l’application': 'Share the app',
+  'Lien copié': 'Link copied',
+  'Inviter': 'Invite',
+  'Bonjour, je prends mes rendez-vous sur Salon DZ. Téléchargez l’application : {lien}': 'Hi, I book my appointments on Salon DZ. Download the app: {lien}',
   'Rechercher un contact': 'Search a contact',
   'Importer mes contacts': 'Import my contacts',
   'Synchroniser mes contacts': 'Sync my contacts',
