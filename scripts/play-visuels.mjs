@@ -5,6 +5,9 @@
  *   node scripts/play-visuels.mjs            → « Salon DZ » (dz.salondz.app)
  *   node scripts/play-visuels.mjs --pro      → « Salon DZ Pro » (pro.salondz.app)
  *   node scripts/play-visuels.mjs --verifier → dit ce qui est en ligne, n'envoie rien
+ *   node scripts/play-visuels.mjs --icone [--pro] → remplace SEULEMENT l'icône 512 de la fiche
+ *     (`apps/web/android/store/icone-play-store-512[-pro].png`, `make-capacitor-icons.mjs`) —
+ *     sans nouvelle version de l'application.
  *
  * Les fichiers viennent de `apps/web/android/store/<client|pro>/` (produits par
  * `make-store-visuals.mjs`), dans l'ordre des noms : c'est l'ordre d'affichage. Tout passe par UNE
@@ -27,6 +30,8 @@ const TYPES = [
   { type: 'tenInchScreenshots', dossier: 'tablette-10' },
   { type: 'featureGraphic', fichier: 'image-de-presentation-1024x500.png' },
 ];
+const ICONE = process.argv.includes('--icone');
+if (ICONE) TYPES.splice(0, TYPES.length, { type: 'icon', chemin: path.join(ROOT, 'apps', 'web', 'android', 'store', PRO ? 'icone-play-store-512-pro.png' : 'icone-play-store-512.png') });
 
 const SECRETS = path.join(ROOT, 'secrets');
 const compte = ['play-service-account.json', 'fcm-service-account.json'].map((f) => path.join(SECRETS, f)).find((f) => fs.existsSync(f));
@@ -65,7 +70,7 @@ try {
         console.log(`  ${lang} · ${t.type} : ${enLigne.length} image(s)`);
         continue;
       }
-      const fichiers = t.fichier ? [path.join(SOURCE, t.fichier)] : fs.readdirSync(path.join(SOURCE, t.dossier)).filter((f) => f.endsWith('.png')).sort().map((f) => path.join(SOURCE, t.dossier, f));
+      const fichiers = t.chemin ? [t.chemin] : t.fichier ? [path.join(SOURCE, t.fichier)] : fs.readdirSync(path.join(SOURCE, t.dossier)).filter((f) => f.endsWith('.png')).sort().map((f) => path.join(SOURCE, t.dossier, f));
       if (!fichiers.length || !fichiers.every((f) => fs.existsSync(f))) throw new Error(`visuels manquants pour ${t.type} dans ${SOURCE}`);
       await g('DELETE', `${E}/listings/${lang}/${t.type}`);
       for (const f of fichiers) await g('POST', `${UP}/edits/${edit.id}/listings/${lang}/${t.type}?uploadType=media`, fs.readFileSync(f), 'image/png');
