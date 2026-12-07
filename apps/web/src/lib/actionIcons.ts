@@ -12,6 +12,7 @@
  */
 import {
   CircleArrowDown,
+  CircleArrowUp,
   Gift,
   CreditCard,
   Globe,
@@ -107,6 +108,9 @@ export const ICONE = {
   essaiOffert: Gift,
   changerOffre: ArrowLeftRight,
   retourGratuit: CircleArrowDown,
+  // Mon abonnement (7 déc. 2026) : monter ou descendre d'offre.
+  monterOffre: CircleArrowUp,
+  descendreOffre: CircleArrowDown,
   modifier: Pencil,
   ajouter: Plus,
   continuer: ArrowRight,

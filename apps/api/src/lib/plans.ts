@@ -308,20 +308,22 @@ export async function startTrial(salonId: string): Promise<SalonPlan> {
 }
 
 /**
- * Changer d'offre PENDANT l'essai : Max ⇄ Pro (même échéance), ou Gratuit tout de suite (fin de
- * l'essai, limites du Gratuit appliquées). Hors essai, une offre payée court jusqu'à son échéance.
+ * Changer d'offre (7 déc. 2026, demande du propriétaire : « qu'il puisse redescendre ») :
+ *   - PENDANT l'essai : Max ⇄ Pro (même échéance), ou Gratuit tout de suite.
+ *   - Offre PAYÉE : DESCENDRE seulement, tout de suite — Max → Pro garde l'échéance payée, Gratuit
+ *     arrête l'offre (le temps restant n'est pas remboursé, l'écran le dit). MONTER se paie.
+ * L'équipe déjà en place n'est jamais retirée ; le Gratuit coupe versement, fidélité et promotions.
  */
 export async function changeTrialPlan(salonId: string, plan: PlanId): Promise<SalonPlan> {
   const cur = await readPlan(salonId);
-  if (!cur.trial) throw new AppError(409, 'NOT_IN_TRIAL', 'Votre offre payée reste active jusqu’à son échéance, puis repasse au Gratuit si vous ne la renouvelez pas.');
   if (plan === cur.plan) return cur;
+  if (!cur.trial && RANG[plan] > RANG[cur.plan]) throw new AppError(409, 'NOT_IN_TRIAL', 'Pour passer à une offre supérieure, payez-la depuis Mon abonnement.');
   if (plan === 'free') {
-    const v = await writePlan(salonId, { plan: 'free', until: null, note: 'Essai offert arrêté par le professionnel' });
+    const v = await writePlan(salonId, { plan: 'free', until: null, note: cur.trial ? 'Essai offert arrêté par le professionnel' : 'Retour au Gratuit demandé par le professionnel' });
     await enforceFreeLimits(salonId);
     return v;
   }
-  // Max → Pro : l'équipe déjà en place n'est jamais retirée (comme au retour au Gratuit).
-  return writePlan(salonId, { plan, until: cur.until, note: cur.note, trial: true });
+  return writePlan(salonId, { plan, until: cur.until, note: cur.trial ? cur.note : 'Passé à Pro par le professionnel', ...(cur.trial ? { trial: true } : {}) });
 }
 
 /** Cron : rappels « votre essai se termine » 7 jours puis 1 jour avant. Rend le nombre envoyé. */

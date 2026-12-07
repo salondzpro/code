@@ -761,9 +761,16 @@ const demoSocials = new Map<string, ReturnType<typeof normalizeLabelSocials>>();
 // Conseils & nouveautés de l'administration (20 nov. 2026) : aucune publication dans la démonstration.
 on('GET', '/pro/news', () => ok({ items: [] }));
 // Démonstration : l'offre Max, pour tout montrer.
-on('GET', '/pro/plan', () => ok({ plan: 'salon', until: null, note: null, updatedAt: null, trialAvailable: false }));
-on('POST', '/pro/plan/trial', () => ok({ plan: 'salon', until: null, note: null, updatedAt: null, trialAvailable: false }));
-on('POST', '/pro/plan/change', () => ok({ plan: 'salon', until: null, note: null, updatedAt: null, trialAvailable: false }));
+// Monter ou descendre d'offre (7 déc. 2026) est retenu le temps de la session.
+let demoPlan: 'free' | 'pro' | 'salon' = 'salon';
+const demoPlanInfo = () => ({ plan: demoPlan, until: null, note: null, updatedAt: null, trialAvailable: false });
+on('GET', '/pro/plan', () => ok(demoPlanInfo()));
+on('POST', '/pro/plan/trial', () => ok(demoPlanInfo()));
+on('POST', '/pro/plan/change', (c) => {
+  const p = (c.body as { plan?: string }).plan;
+  if (p === 'free' || p === 'pro' || p === 'salon') demoPlan = p;
+  return ok(demoPlanInfo());
+});
 on('GET', '/pro/label-socials', (c) => ok(demoSocials.get(ownedSalon(c).id) ?? normalizeLabelSocials([])));
 on('PUT', '/pro/label-socials', (c) => {
   const v = normalizeLabelSocials(c.body as unknown);

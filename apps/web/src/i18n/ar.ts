@@ -2792,4 +2792,13 @@ export const ar: Record<string, string> = {
   "Postez « Ma pub » en story": "انشري « إعلاني » في الستوري",
   "Votre vidéo est prête, avec vos prestations.": "الفيديو جاهز، بخدماتك.",
   "Nouveauté": "جديد",
+  "Descendre à {offre}": "الانتقال إلى {offre}",
+  "Descendre à {offre} ?": "الانتقال إلى {offre}؟",
+  "Passer à {offre}": "الترقية إلى {offre}",
+  "Les 3 offres": "العروض الثلاثة",
+  "Garder {offre} après l’essai": "الاحتفاظ بـ {offre} بعد الفترة المجانية",
+  "Versement, fidélité et promotions s’arrêtent tout de suite. Le temps payé restant n’est pas remboursé.": "يتوقف العربون والولاء والتخفيضات فورًا. المدة المدفوعة المتبقية لا تُسترجع.",
+  "Votre équipe ne pourra plus s’agrandir. Pro jusqu’au {date}.": "لن يعود بإمكانك إضافة أعضاء إلى فريقك. Pro حتى {date}.",
+  "Votre équipe ne pourra plus s’agrandir.": "لن يعود بإمكانك إضافة أعضاء إلى فريقك.",
+  "Pour passer à une offre supérieure, payez-la depuis Mon abonnement.": "للترقية إلى عرض أعلى، ادفعه من صفحة اشتراكي.",
 };

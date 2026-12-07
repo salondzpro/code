@@ -23,6 +23,16 @@ function joursRestants(): number | null {
   return Math.floor(reste / 86_400_000);
 }
 
+/** Offres, prix et conditions réglés par le super admin (repli sur les constantes avant la réponse). */
+export function useOffres() {
+  const pp = usePublicPlans();
+  return {
+    plans: pp.data?.plans ?? PLANS,
+    promo: pp.data ? pp.data.promoActive : PLAN_PROMO_UNLIMITED || joursRestants() !== null,
+    trialMonths: pp.data?.trialMonths ?? PLAN_TRIAL_MONTHS,
+  };
+}
+
 export function usePlan(enabled = true) {
   const { api } = useApi();
   return useQuery({ queryKey: ['pro', 'plan'], queryFn: () => api.pro.plan(), enabled, staleTime: 5 * 60_000 });
@@ -74,11 +84,7 @@ export function PlanCards({
    */
   rail?: boolean;
 }) {
-  // Prix et conditions réglés par le super admin (repli sur les constantes avant la réponse).
-  const pp = usePublicPlans();
-  const plans = pp.data?.plans ?? PLANS;
-  const promo = pp.data ? pp.data.promoActive : PLAN_PROMO_UNLIMITED || joursRestants() !== null;
-  const trialMonths = pp.data?.trialMonths ?? PLAN_TRIAL_MONTHS;
+  const { plans, promo, trialMonths } = useOffres();
   const piste = useRef<HTMLDivElement | null>(null);
   const depart = Math.max(0, plans.findIndex((p) => p.id === (!current || current === 'free' ? 'pro' : current)));
   const [vue, setVue] = useState(depart);
@@ -203,7 +209,7 @@ export function PlanCards({
   );
 }
 
-const RANG: Record<PlanId, number> = { free: 0, pro: 1, salon: 2 };
+export const RANG: Record<PlanId, number> = { free: 0, pro: 1, salon: 2 };
 
 /**
  * Encart « Disponible avec l'offre Pro / Max » en tête d'un écran dont la fonction est payante. Le
@@ -211,10 +217,9 @@ const RANG: Record<PlanId, number> = { free: 0, pro: 1, salon: 2 };
  */
 export function PlanLock({ need, what }: { need: 'pro' | 'salon'; what: string }) {
   const plan = usePlan().data?.plan;
-  const pp = usePublicPlans();
+  const { plans, promo } = useOffres();
   if (!plan || RANG[plan] >= RANG[need]) return null;
-  const def = (pp.data?.plans ?? PLANS).find((p) => p.id === need) ?? planById(need);
-  const promo = pp.data ? pp.data.promoActive : PLAN_PROMO_UNLIMITED || joursRestants() !== null;
+  const def = plans.find((p) => p.id === need) ?? planById(need);
   return (
     <div className="plan-lock">
       <I icon={Crown} size={20} strokeWidth={1.9} />

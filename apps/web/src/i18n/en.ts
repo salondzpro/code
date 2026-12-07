@@ -2806,4 +2806,13 @@ export const en: Record<string, string> = {
   "Postez « Ma pub » en story": "Post « My ad » as a story",
   "Votre vidéo est prête, avec vos prestations.": "Your video is ready, with your services.",
   "Nouveauté": "New",
+  "Descendre à {offre}": "Switch to {offre}",
+  "Descendre à {offre} ?": "Switch to {offre}?",
+  "Passer à {offre}": "Upgrade to {offre}",
+  "Les 3 offres": "The 3 plans",
+  "Garder {offre} après l’essai": "Keep {offre} after the trial",
+  "Versement, fidélité et promotions s’arrêtent tout de suite. Le temps payé restant n’est pas remboursé.": "Deposits, loyalty and promotions stop right away. Remaining paid time is not refunded.",
+  "Votre équipe ne pourra plus s’agrandir. Pro jusqu’au {date}.": "You won't be able to add team members. Pro until {date}.",
+  "Votre équipe ne pourra plus s’agrandir.": "You won't be able to add team members.",
+  "Pour passer à une offre supérieure, payez-la depuis Mon abonnement.": "To upgrade, pay for the plan from My subscription.",
 };

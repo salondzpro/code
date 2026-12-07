@@ -2745,4 +2745,135 @@ html:root .tx-a:active { transform: scale(0.97); }
 }
 @media (prefers-reduced-motion: reduce) {
   html:root .tx-ic, html:root .tx-ic svg, html:root .tx-tag, html:root .tx-t span, html:root .tx-p, html:root .tx-a { animation: none; }
+/* ------------------------------------------------------------------ Mon abonnement refait (7 déc. 2026)
+   Demande du propriétaire : « trop zoomé », trois offres lisibles d'un coup d'œil, monter OU
+   descendre. Offre actuelle en carte, puis les trois offres empilées (côte à côte dès 820 px). */
+.ab-now {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.ab-now > .btn {
+  align-self: flex-start;
+}
+.ab-h {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: calc(18px * var(--fz, 1));
+  color: var(--color-text);
+  margin: 4px 0 -4px;
+}
+.ab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ab-o {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.ab-o.on {
+  border: 1.5px solid var(--color-ink);
+}
+.ab-hd {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.ab-hd h3 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: calc(19px * var(--fz, 1));
+  color: var(--color-text);
+}
+.ab-chip {
+  font-size: calc(12px * var(--fz, 1));
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-muted);
+  align-self: center;
+}
+.ab-chip.on {
+  background: var(--surface-ink);
+  border-color: transparent;
+  color: #fff;
+}
+.ab-px {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.ab-px b {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: calc(18px * var(--fz, 1));
+  color: var(--color-text);
+}
+.ab-px small {
+  font-size: calc(13px * var(--fz, 1));
+  color: var(--color-muted);
+  margin-inline-start: 3px;
+}
+.ab-sub {
+  display: flex;
+  gap: 8px;
+  margin-top: -6px;
+  font-size: calc(13px * var(--fz, 1));
+  color: var(--color-muted);
+}
+.ab-sub s {
+  margin-inline-start: auto;
+  color: var(--color-subtle);
+}
+.ab-o ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 2px 0;
+}
+.ab-o li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(14px * var(--fz, 1));
+  color: var(--color-text);
+}
+.ab-o li svg {
+  flex: none;
+  color: var(--color-ok);
+}
+.ab-o li.all {
+  font-weight: 600;
+}
+.ab-o > .btn {
+  margin-top: 4px;
+}
+html:root .btn:is(.ab-wa, .ab-wa-g) {
+  font-family: var(--font-sans);
+  margin-top: 4px;
+}
+.ab-note {
+  text-align: center;
+  font-size: calc(13px * var(--fz, 1));
+  color: var(--color-muted);
+}
+@media (min-width: 820px) {
+  .ab-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .ab-o > .btn {
+    margin-top: auto;
+  }
 }
