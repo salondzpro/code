@@ -1586,14 +1586,6 @@ html .plus-sheet .btn.d2 {
    - Barres blanches (en-tête client, barres à titre centré, agenda) : leur blanc couvre la zone de la
      barre d'état.
    ============================================================================================ */
-html[data-native] body::before {
-  height: var(--safe-top);
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
 /* En-tête client (façon Planity) : le blanc monte sous la barre d'état. */
 .pl-hdr {
   margin-top: calc(-1 * var(--safe-top, 0px));
