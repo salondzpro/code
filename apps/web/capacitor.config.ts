@@ -9,6 +9,10 @@
  * `androidScheme: 'https'` donne l'origine `https://localhost` : indispensable pour que le stockage local,
  * les cookies et Supabase se comportent comme sur le site. Cette origine doit figurer dans `CORS_ORIGINS`
  * de l'API.
+ *
+ * Build du 7 déc. 2026 : greffon natif « Mes contacts » (ContactsReader) — import du répertoire,
+ * demande d'autorisation et ouverture des réglages. (Ce commentaire marque le changeset natif pour
+ * que Codemagic exécute bien la compilation.)
  */
 import type { CapacitorConfig } from '@capacitor/cli';
 
