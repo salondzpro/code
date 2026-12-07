@@ -2,8 +2,11 @@ package dz.salondz.app;
 
 import android.Manifest;
 import android.content.ContentResolver;
+import android.content.Intent;
 import android.database.Cursor;
+import android.net.Uri;
 import android.provider.ContactsContract;
+import android.provider.Settings;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -50,6 +53,31 @@ public class ContactsReaderPlugin extends Plugin {
     } else {
       call.reject("REFUSE");
     }
+  }
+
+  /** État de l'autorisation : `granted` | `denied` | `prompt` (lu par l'écran « Mes contacts »). */
+  @PluginMethod
+  public void etat(PluginCall call) {
+    JSObject ret = new JSObject();
+    ret.put("state", getPermissionState("contacts").toString());
+    call.resolve(ret);
+  }
+
+  /** Ouvre la fiche de l'application dans les réglages (section Autorisations → Contacts). */
+  @PluginMethod
+  public void ouvrirReglages(PluginCall call) {
+    Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()));
+    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    boolean ouvert;
+    try {
+      getContext().startActivity(i);
+      ouvert = true;
+    } catch (Exception e) {
+      ouvert = false;
+    }
+    JSObject ret = new JSObject();
+    ret.put("ouvert", ouvert);
+    call.resolve(ret);
   }
 
   private static class Fiche {

@@ -211,7 +211,34 @@ public class ContactsReaderPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "ContactsReader"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "lire", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "etat", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ouvrirReglages", returnType: CAPPluginReturnPromise),
     ]
+
+    /// État de l'autorisation : `granted` | `denied` | `prompt`.
+    @objc func etat(_ call: CAPPluginCall) {
+        let st = CNContactStore.authorizationStatus(for: .contacts)
+        let s: String
+        switch st {
+        case .authorized: s = "granted"
+        case .notDetermined: s = "prompt"
+        default: s = "denied"
+        }
+        call.resolve(["state": s])
+    }
+
+    /// Ouvre les réglages de l'application (pour autoriser les contacts à la main).
+    @objc func ouvrirReglages(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let url = URL(string: UIApplication.openSettingsURLString) else {
+                call.resolve(["ouvert": false])
+                return
+            }
+            UIApplication.shared.open(url, options: [:]) { ouvert in
+                call.resolve(["ouvert": ouvert])
+            }
+        }
+    }
 
     @objc func lire(_ call: CAPPluginCall) {
         let store = CNContactStore()

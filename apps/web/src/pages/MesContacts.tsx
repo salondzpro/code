@@ -12,7 +12,7 @@ import { ICONE } from '@/lib/actionIcons';
 import { Contact } from 'lucide-react';
 import { useMyContacts, useReplaceContacts, useClearContacts } from '@salondz/api-client';
 import type { UserContact } from '@salondz/types';
-import { canImportContacts, importContacts } from '@/lib/contacts';
+import { canImportContacts, importContacts, ouvrirReglagesContacts } from '@/lib/contacts';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { BottomSheet, Button, Dim, Field, Input, SearchBox, TopBar } from '@/components/ui';
 import { PageLoading } from '@/components/PageLoading';
@@ -33,6 +33,7 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
   const [occupe, setOccupe] = useState(false);
   const [confirmVider, setConfirmVider] = useState(false);
   const [saisie, setSaisie] = useState<{ nom: string; tel: string } | null>(null);
+  const [refus, setRefus] = useState(false);
 
   const items = liste.data?.items ?? [];
   const filtres = useMemo(() => {
@@ -56,10 +57,13 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
 
   const importer = async () => {
     setError(null);
+    setRefus(false);
     setOccupe(true);
     try {
-      const choisis = await importContacts();
-      if (choisis.length > 0) await enregistrer(choisis);
+      const res = await importContacts();
+      if (res.contacts.length > 0) await enregistrer(res.contacts);
+      // Refusé : on le dit et on propose d'ouvrir les réglages (relance possible à tout moment).
+      else if (res.refuse) setRefus(true);
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -117,6 +121,17 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
           {t('Ajouter un contact')}
         </Button>
       </div>
+
+      {/* Autorisation refusée : on explique en une ligne et on ouvre les réglages du téléphone, comme
+          les grandes applications. L'import reste proposé au-dessus : un nouveau toucher redemande. */}
+      {refus && (
+        <div className="crd !gap-2.5">
+          <p className="text-[1rem]">{t('Autorisez l’accès à vos contacts pour les importer.')}</p>
+          <Button variant="g" icon={ICONE.reglages} onClick={() => void ouvrirReglagesContacts()}>
+            {t('Ouvrir les réglages')}
+          </Button>
+        </div>
+      )}
 
       {error && (
         <p className="text-[1rem] text-danger" role="alert">

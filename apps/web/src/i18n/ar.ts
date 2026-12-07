@@ -12,6 +12,7 @@ export const ar: Record<string, string> = {
   'Votre carnet est vide': 'دفتر جهاتك فارغ',
   'Retrouvez vos contacts sur tous vos appareils.': 'استعد جهات اتصالك على كل أجهزتك.',
   'Aucun contact ne correspond.': 'لا توجد جهة اتصال مطابقة.',
+  'Autorisez l’accès à vos contacts pour les importer.': 'اسمح بالوصول إلى جهات اتصالك لاستيرادها.',
   'Supprimer mon carnet': 'حذف دفتري',
   'Supprimer mon carnet ?': 'حذف دفتري؟',
   'Tous vos contacts enregistrés seront effacés. Définitif.': 'ستُحذف كل جهات اتصالك المحفوظة. نهائي.',

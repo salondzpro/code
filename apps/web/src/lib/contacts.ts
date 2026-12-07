@@ -35,6 +35,10 @@ interface ContactNatif {
 interface ContactsReaderPlugin {
   /** Demande l'autorisation puis rend TOUT le répertoire. Rejette « REFUSE » si l'utilisateur refuse. */
   lire(): Promise<{ contacts: ContactNatif[] }>;
+  /** État de l'autorisation : `granted` | `denied` | `prompt`. */
+  etat(): Promise<{ state: string }>;
+  /** Ouvre les réglages de l'application (pour autoriser les contacts à la main). */
+  ouvrirReglages(): Promise<{ ouvert: boolean }>;
 }
 const Natif = isNative() ? registerPlugin<ContactsReaderPlugin>('ContactsReader') : null;
 
@@ -57,19 +61,18 @@ function normaliser(bruts: ContactNatif[]): PickedContact[] {
   return out;
 }
 
-/**
- * Lecture native. Rend `null` quand le greffon n'est pas (encore) dans l'application compilée — on
- * retombe alors sur le sélecteur web. Un refus de l'utilisateur rend un tableau vide (rien importé).
- */
-async function lireNatif(): Promise<PickedContact[] | null> {
-  if (!Natif) return null;
+/** `absent` = greffon pas (encore) dans l'app compilée ; `refuse` = autorisation refusée. */
+type NatifResultat = { contacts: PickedContact[] } | 'absent' | 'refuse';
+
+async function lireNatif(): Promise<NatifResultat> {
+  if (!Natif) return 'absent';
   try {
     const r = await Natif.lire();
-    return normaliser(r.contacts ?? []);
+    return { contacts: normaliser(r.contacts ?? []) };
   } catch (e) {
     const msg = String((e as { message?: string })?.message ?? e ?? '');
-    if (/not implemented|unimplemented|not available/i.test(msg)) return null; // greffon absent → repli
-    if (/REFUSE|denied|refus/i.test(msg)) return []; // autorisation refusée : rien, sans erreur
+    if (/not implemented|unimplemented|not available/i.test(msg)) return 'absent'; // greffon absent → repli web
+    if (/REFUSE|REGLAGES|denied|refus/i.test(msg)) return 'refuse'; // autorisation refusée
     throw e;
   }
 }
@@ -130,12 +133,32 @@ export function canImportContacts(): boolean {
   return isNative() || canPickContacts();
 }
 
+/** `refuse` = l'autorisation a été refusée (proposer d'ouvrir les réglages). */
+export interface ImportResult {
+  contacts: PickedContact[];
+  refuse: boolean;
+}
+
 /**
  * Importe les contacts du téléphone : plein répertoire via le greffon natif quand il est présent,
- * sinon sélecteur du navigateur. Doit être appelée depuis un geste de l'utilisateur.
+ * sinon sélecteur du navigateur. Doit être appelée depuis un geste de l'utilisateur. Chaque appel
+ * REDEMANDE l'autorisation tant que le téléphone l'accepte ; une fois refusée pour de bon, `refuse`
+ * passe à vrai et l'écran propose d'ouvrir les réglages.
  */
-export async function importContacts(): Promise<PickedContact[]> {
+export async function importContacts(): Promise<ImportResult> {
   const natif = await lireNatif();
-  if (natif !== null) return natif;
-  return pickDeviceContacts();
+  if (natif === 'refuse') return { contacts: [], refuse: true };
+  if (natif !== 'absent') return { contacts: natif.contacts, refuse: false };
+  return { contacts: await pickDeviceContacts(), refuse: false };
+}
+
+/** Ouvre les réglages du téléphone pour autoriser les contacts à la main. Faux si impossible (web). */
+export async function ouvrirReglagesContacts(): Promise<boolean> {
+  if (!Natif) return false;
+  try {
+    const r = await Natif.ouvrirReglages();
+    return !!r?.ouvert;
+  } catch {
+    return false;
+  }
 }
