@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Check, Download, Play, Share, Volume2, VolumeX, X } from 'lucide-react';
+import { Download, Lightbulb, Megaphone, Play, Share, Volume2, VolumeX, X } from 'lucide-react';
 import { useApi, useLabelSocials } from '@salondz/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { INSTAGRAM_PATH, minutesToTime, toLocalDateKey } from '@salondz/constants';
@@ -15,14 +15,14 @@ import { I } from './ui';
 import { usePlan } from './Plans';
 import { BIO_VIDEO_MS, BIO_VIDEO_SIZE, bioVideoTypes, bioVideoVersion, drawBioFrame, loadBioVideo, type BioVideoData } from '@/lib/bioVideo';
 import { proProfile, profilePhotos, profileQuestion } from '@/lib/proProfile';
-import { proTips, type ProTip } from '@/lib/proTips';
+import { MAX_TIPS, proTips, type ProTip } from '@/lib/proTips';
 import { saveImage, shareImage } from '@/lib/storyImage';
 import { useStoryDefaultDay } from '@/lib/useStorySlots';
 import { isNativeApp } from '@/lib/nativeFile';
 import { loadVideoFonts, prepareVideo, provideVideo, soundtrack, useVideoFile } from '@/lib/bioVideoStore';
 import { t } from '@/i18n';
 
-const TIP_MS = 7000;
+const TIP_MS = 6000;
 const PREPARE_AFTER_MS = 3000;
 
 const seenKey = (kind: string, salonId: string) => `salondz:story:${kind}:${salonId}`;
@@ -55,52 +55,57 @@ function useFullScreen(onClose: () => void) {
   }, [onClose]);
 }
 
-function TipsViewer({ tips, photos, onClose }: { tips: ProTip[]; photos: string[]; onClose: () => void }) {
+/**
+ * Le lecteur de « Conseil » (refonte du 7 déc. 2026, demande du propriétaire : « maximum 3, bien
+ * animé, très résumé, haute qualité ») : salle noire façon Apple, trois segments de progression au
+ * plus, l'icône du conseil qui se pose dans un rond de verre, le titre mot à mot, une phrase, une
+ * capsule blanche. Aucune photo, aucun texte de plus.
+ */
+function TipsViewer({ tips, onClose }: { tips: ProTip[]; onClose: () => void }) {
   const navigate = useNavigate();
   const [i, setI] = useState(0);
   useFullScreen(onClose);
   const tip = tips[i]!;
-  // Un conseil qui liste des avantages reste plus longtemps : le temps de les lire.
-  const dur = tip.points ? TIP_MS + 2500 : TIP_MS;
   useEffect(() => {
-    const id = window.setTimeout(() => (i + 1 < tips.length ? setI(i + 1) : onClose()), dur);
+    const id = window.setTimeout(() => (i + 1 < tips.length ? setI(i + 1) : onClose()), TIP_MS);
     return () => window.clearTimeout(id);
-  }, [i, tips.length, onClose, dur]);
+  }, [i, tips.length, onClose]);
   const step = (n: number) => (i + n < 0 ? setI(0) : i + n >= tips.length ? onClose() : setI(i + n));
+  const Icone = tip.icon ?? Lightbulb;
 
   return createPortal(
-    <div className="sv tip" role="dialog" aria-modal="true" aria-label={t('Conseil')}>
-      <img className="sv-i" src={photos[i % photos.length]} alt="" />
+    <div className="sv tip tx" role="dialog" aria-modal="true" aria-label={t('Conseil')}>
       <div className="sv-b" aria-hidden>
         {tips.map((x, n) => (
-          <i key={x.id}>{n < i ? <b className="full" /> : n === i ? <b key={i} className="run" style={{ animationDuration: `${dur}ms` }} /> : null}</i>
+          <i key={x.id}>{n < i ? <b className="full" /> : n === i ? <b key={i} className="run" style={{ animationDuration: `${TIP_MS}ms` }} /> : null}</i>
         ))}
       </div>
       <header className="sv-h">
-        <span>{t('Conseil')}</span>
+        <span>
+          {t('Conseil')} <em>{`${i + 1}/${tips.length}`}</em>
+        </span>
         <button type="button" aria-label={t('Fermer')} onClick={onClose}>
           <I icon={X} size={22} />
         </button>
       </header>
       <button type="button" className="sv-z p" aria-label={t('Précédent')} onClick={() => step(-1)} />
       <button type="button" className="sv-z n" aria-label={t('Suivant')} onClick={() => step(1)} />
-      <div className="sv-t">
-        {tip.tag && <span className={`sv-tag${tip.upsell ? ' up' : ''}`}>{tip.tag}</span>}
-        <h2>{tip.title}</h2>
-        <p>{tip.body}</p>
-        {tip.points && (
-          <ul className="sv-pts">
-            {tip.points.map((x) => (
-              <li key={x}>
-                <I icon={Check} size={16} strokeWidth={2.2} />
-                {x}
-              </li>
-            ))}
-          </ul>
-        )}
+      <div className="tx-c" key={tip.id}>
+        <div className={`tx-ic${tip.urgent ? ' u' : ''}${tip.upsell ? ' g' : ''}`} aria-hidden>
+          <I icon={Icone} size={46} strokeWidth={1.6} />
+        </div>
+        {tip.tag && <span className={`tx-tag${tip.upsell ? ' g' : ''}`}>{tip.tag}</span>}
+        <h2 className="tx-t">
+          {tip.title.split(' ').map((w, n) => (
+            <span key={n} style={{ animationDelay: `${260 + n * 70}ms` }}>
+              {w}{' '}
+            </span>
+          ))}
+        </h2>
+        <p className="tx-p">{tip.body}</p>
         {tip.to && (
           <button
-            className={tip.upsell ? 'up' : undefined}
+            className="tx-a"
             type="button"
             onClick={() => {
               onClose();
@@ -398,23 +403,31 @@ export function ProStoryRail({ salon, short, pending }: { salon: SalonOwnerView;
   const promos = useQuery({ queryKey: ['pro', 'promos'], queryFn: () => api.pro.promos(), ...opt });
   const unanswered = useQuery({ queryKey: ['pro', 'reviews', 'unanswered'], queryFn: () => api.pro.reviews.unanswered(), ...opt });
   const contact = useQuery({ queryKey: ['pro', 'contact-settings'], queryFn: () => api.pro.contactSettings(), ...opt });
+  const [withNews, setWithNews] = useState(false);
   const tips = useMemo<ProTip[]>(
     () => [
-      ...(news.data?.items ?? []).map((n) => ({ id: `news-${n.id}`, title: n.title, body: n.body, to: n.url ?? undefined, action: n.url ? n.action ?? t('Voir') : undefined })),
+      // Les nouveautés de la plateforme ne s'y glissent que quand on arrive par leur notification : le
+      // Conseil reste personnel (7 déc. 2026).
+      ...(withNews ? (news.data?.items ?? []).slice(0, 1).map((n) => ({ id: `news-${n.id}`, icon: Megaphone, tag: t('Nouveauté'), title: n.title, body: n.body, to: n.url ?? undefined, action: n.url ? n.action ?? t('Voir') : undefined })) : []),
       ...proTips({
         salon,
         pending,
         dayIndex,
         question,
         plan: plan.data?.plan,
+        planUntil: plan.data?.until,
+        trial: plan.data?.trial,
+        trialAvailable: plan.data?.trialAvailable,
+        instagram: socials.isFetched ? socials.data?.find((x) => x.id === 'instagram')?.handle || null : undefined,
+        link: short,
         loyaltyOn: loyalty.data ? loyalty.data.enabled : undefined,
         promosOn: promos.data ? promos.data.some((x) => Date.parse(x.endsAt) > Date.now()) : undefined,
         depositOn: salon.depositMode ? salon.depositMode !== 'off' : undefined,
         unansweredReviews: unanswered.data?.count,
         showPhone: contact.data?.showPhone,
       }),
-    ],
-    [news.data, salon, pending, dayIndex, question, plan.data, loyalty.data, promos.data, unanswered.data, contact.data],
+    ].slice(0, MAX_TIPS),
+    [withNews, news.data, salon, pending, dayIndex, question, plan.data, loyalty.data, promos.data, unanswered.data, contact.data, socials.data, socials.isFetched, short],
   );
   // Ouvert depuis la notification « Nouveauté Salon DZ » (`/pro?conseil=1`) : le Conseil s'affiche d'office.
   const [params, setParams] = useSearchParams();
@@ -424,6 +437,7 @@ export function ProStoryRail({ salon, short, pending }: { salon: SalonOwnerView;
       p.delete('conseil');
       return p;
     }, { replace: true });
+    setWithNews(true);
     setOpen('tips');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params, news.isFetched]);
@@ -471,7 +485,7 @@ export function ProStoryRail({ salon, short, pending }: { salon: SalonOwnerView;
           {t('Conseil')}
         </button>
       </div>
-      {open === 'tips' && <TipsViewer tips={tips} photos={photos} onClose={close} />}
+      {open === 'tips' && <TipsViewer tips={tips} onClose={close} />}
       {open === 'video' && <VideoViewer load={loadVideo} version={fileKey} file={`salondz-video-${salon.slug}`} handle={instagramHandle?.replace(/^@/, '') ?? null} link={short} onClose={close} />}
     </>
   );
