@@ -95,6 +95,7 @@ svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
 .tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .grid-m { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 12px; }
 .grid-m[hidden] { display: none; }
+.grid-m[data-g="h"] { grid-template-columns: repeat(3, 1fr); }
 .met img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-sm); background: var(--soft); transition: opacity .2s; }
 .met:hover img { opacity: .92; }
 .met b { display: block; margin-top: 12px; font-family: var(--serif); font-size: 19px; font-weight: 500; }
@@ -215,7 +216,7 @@ svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
   .porte { height: 340px; }
   .porte:last-child { height: 240px; }
   .sec-hd { flex-direction: column; align-items: flex-start; }
-  .grid-m { grid-template-columns: 1fr 1fr; gap: 16px 10px; }
+  .grid-m, .grid-m[data-g="h"] { grid-template-columns: 1fr 1fr; gap: 16px 10px; }
   .steps { grid-template-columns: 1fr; }
   .steps .step:last-child { display: flex; }
   .feat { grid-template-columns: 1fr; }
