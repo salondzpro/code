@@ -2574,7 +2574,7 @@ html:root .sv.vid.vx {
 html:root .vx .sv-v { padding: 6px 20px 14px; }
 html:root .vx canvas {
   border-radius: 30px;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 30px 80px rgb(0 0 0 / 0.6);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
   animation: vx-up 0.55s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 @keyframes vx-up {
@@ -2642,3 +2642,6 @@ html:root .vx p { text-align: center; color: rgb(255 255 255 / 0.7); }
 @media (prefers-reduced-motion: reduce) {
   html:root .sv.vid.vx, html:root .vx canvas { animation: none; }
 }
+/* La vidéo animée forme son propre calque : la zone du bas doit passer au-dessus, sinon son ombre
+   voilait le titre. */
+html:root .vx .sv-a { position: relative; z-index: 1; }
