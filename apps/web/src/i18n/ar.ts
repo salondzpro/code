@@ -7,7 +7,6 @@ export const ar: Record<string, string> = {
   'Mes contacts': 'جهات اتصالي',
   'Partager l’application': 'شارك التطبيق',
   'L’import de tout votre répertoire se fait dans l’application Salon DZ. Ici, ajoutez vos contacts à la main.': 'استيراد كامل دفتر هاتفك يتم في تطبيق Salon DZ. هنا، أضف جهات اتصالك يدويًا.',
-  'Lien copié': 'تم نسخ الرابط',
   'Inviter': 'دعوة',
   'Bonjour, je prends mes rendez-vous sur Salon DZ. Téléchargez l’application : {lien}': 'مرحبًا، أحجز مواعيدي عبر Salon DZ. حمّل التطبيق: {lien}',
   'Rechercher un contact': 'ابحث عن جهة اتصال',
