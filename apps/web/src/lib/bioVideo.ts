@@ -29,9 +29,9 @@ import { dessinerNom } from './logo';
 const W = 720;
 const H = 1280;
 export const BIO_VIDEO_SIZE = { width: W, height: H };
-export const BIO_VIDEO_MS = 19800;
+export const BIO_VIDEO_MS = 26000;
 /** Change avec le dessin : les vidéos déjà préparées sont refaites. */
-const DESIGN = 10;
+const DESIGN = 11;
 
 /* Charte (styles/claude.css, tokens.css) + les noirs et couleurs d'état de la vidéo des pros. */
 const CREAM = '#faf9f5';
@@ -301,7 +301,7 @@ function shadowed(g: CanvasRenderingContext2D, blur: number, dy: number, alpha: 
 const ARABE = /[؀-ۿ]/;
 
 /** Typographie cinétique : chaque mot monte de derrière un cache, l'un après l'autre (centré). */
-function words(g: CanvasRenderingContext2D, text: string, cx: number, y: number, font: string, color: string, l: number, stagger = 80, dur = 460) {
+function words(g: CanvasRenderingContext2D, text: string, cx: number, y: number, font: string, color: string, l: number, stagger = 95, dur = 620) {
   if (l <= 0) return;
   const size = sizeOf(font);
   g.font = font;
@@ -334,9 +334,9 @@ function words(g: CanvasRenderingContext2D, text: string, cx: number, y: number,
 }
 
 /** Un mot qui « tombe » sur l'écran : arrive en grand et se pose. */
-function slam(g: CanvasRenderingContext2D, text: string, cx: number, y: number, font: string, color: string, l: number, dur = 300) {
+function slam(g: CanvasRenderingContext2D, text: string, cx: number, y: number, font: string, color: string, l: number, dur = 420) {
   if (l <= 0) return;
-  const s = mix(1.7, 1, out(l / dur));
+  const s = mix(1.5, 1, out(l / dur));
   g.save();
   g.globalAlpha = clamp(l / 90);
   g.translate(cx, y);
@@ -406,27 +406,27 @@ const shortLink = (link: string) => link.replace(/^https?:\/\//, '').replace(/^w
 /* ------------------------------ Les scènes ------------------------------ */
 
 /** Début de chaque scène (ms). Une scène nouvelle remonte par-dessus la précédente. */
-const S = { hook: 0, salon: 2600, insta: 4800, services: 8800, heure: 11400, promesse: 14600, fin: 16000 };
-const TAP = { lien: 1700, prestation: 1650, heure: 1250, confirmer: 1950 };
+const S = { hook: 0, salon: 3200, insta: 6000, services: 10000, heure: 14400, promesse: 19800, fin: 21800 };
+const TAP = { lien: 1900, prestation: 3000, heure: 2500, confirmer: 3900 };
 
 /** 1 · Accroche : « Tu cherches » + les vraies prestations du salon qui tombent une à une. */
 function sceneHook(g: CanvasRenderingContext2D, l: number, d: BioVideoData) {
   bg(g, DARK);
   words(g, t('Tu cherches'), W / 2, 470, f(500, 46), GREY, l - 80);
   const names = d.services.length ? d.services.map((s) => s.name) : [d.job || d.salon];
-  const per = names.length > 1 ? 1500 / names.length : 1500;
+  const per = names.length > 1 ? Math.max(520, 2200 / names.length) : 2200;
   const t0 = l - 450;
   if (t0 >= 0) {
     const idx = Math.min(names.length - 1, Math.floor(t0 / per));
     const li = t0 - idx * per;
     const name = names[idx]!;
     const font = fit(g, name, 600, 92, W - 90);
-    slam(g, name, W / 2, 650, font, '#ffffff', li, 260);
+    slam(g, name, W / 2, 650, font, '#ffffff', li, 380);
     g.font = font;
     const w = Math.min(W - 90, g.measureText(name).width) * out(li / 320);
     box(g, W / 2 - w / 2, 690, w, 10, 5, d.accent);
   }
-  if (d.city) words(g, t('à {ville} ?', { ville: d.city }), W / 2, 810, f(500, 46), GREY, l - 1550);
+  if (d.city) words(g, t('à {ville} ?', { ville: d.city }), W / 2, 810, f(500, 46), GREY, l - 2300);
 }
 
 /** 2 · Le salon : sa photo se retourne comme une carte, son rond, son nom, sa note. */
@@ -477,146 +477,82 @@ function sceneSalon(g: CanvasRenderingContext2D, l: number, d: BioVideoData) {
   }
 }
 
-/** Courbe d'une bosse : 0 → 1 → 0 sur `x` de 0 à 1 (le va-et-vient du boomerang). */
+/** Courbe d'une bosse : 0 → 1 → 0 sur `x` de 0 à 1 (rebond du lien de fin). */
 const bump = (x: number) => Math.sin(Math.PI * clamp(x));
 
 /**
- * Le zoom de la scène Instagram : après le toucher, un « boom » vers le lien (avec dépassement),
- * puis un BOOMERANG — recul et retour, deux fois, de plus en plus court — et une dernière poussée
- * qui plonge dans le lien juste avant la scène suivante. Le geste qui arrête le pouce dans une story.
+ * Lévitation d'un composant : une rotation 3D lente et douce, propre à chaque élément (`phase`),
+ * pour que l'interface « flotte » sans jamais s'agiter.
  */
-function instaZoom(l: number): number {
-  const boom = 0.8 * back((l - 1850) / 380);
-  const rang = -0.45 * bump((l - 2300) / 330) - 0.22 * bump((l - 2680) / 280);
-  const plonge = 2.2 * Math.pow(clamp((l - 3050) / 900), 2);
-  return 1 + Math.max(0, boom) + (l > 2300 ? rang : 0) + plonge;
-}
-/** Éclairs blancs très courts sur chaque impact du zoom. */
-const INSTA_HITS = [2230, 2630, 2960];
+const floatRy = (l: number, phase = 0) => Math.sin(l / 1300 + phase) * 0.09;
+const floatRx = (l: number, phase = 0) => Math.sin(l / 1700 + phase * 1.7) * 0.06;
+const floatY = (l: number, phase = 0) => Math.sin(l / 1500 + phase) * 6;
 
-/** 3 · Son profil Instagram : le lien de la bio, touché du doigt, puis le zoom boom / boomerang. */
+/**
+ * 3 · Le HAUT de son profil Instagram, et rien d'autre : rond, compte, nom, bio, lien. Le lien est
+ * touché, puis il SORT de la carte comme un composant à part et vient se poser devant (aucun zoom).
+ */
 function sceneInsta(g: CanvasRenderingContext2D, l: number, d: BioVideoData) {
   bg(g, DARK);
-  const ta = 1 - out((l - 1800) / 260);
-  if (ta > 0) {
-    g.save();
-    g.globalAlpha = ta;
-    words(g, t('Mon lien de réservation'), W / 2, 230, f(600, 52), '#ffffff', l - 60);
-    words(g, t('est dans ma bio'), W / 2, 296, f(600, 52), d.accent, l - 300);
-    g.restore();
-  }
-  const cw = 580;
-  const ch = 600;
+  words(g, t('Mon lien de réservation'), W / 2, 240, f(600, 52), '#ffffff', l - 80);
+  words(g, t('est dans ma bio'), W / 2, 306, f(600, 52), d.accent, l - 380);
+  const cw = 600;
+  const ch = 300;
   const x0 = -cw / 2;
   const y0 = -ch / 2;
-  const cy = 730;
-  const ly = y0 + 250;
+  const cy = 620;
+  const ly = y0 + 258;
   const link = shortLink(d.link);
   g.font = f(600, 24);
   const lw = Math.min(cw - 120, g.measureText(link).width);
-  const tapped = l >= TAP.lien;
-  const k = out(l / 750);
-  const card = () =>
-    tilt(g, 0, (1 - k) * 500, (1 - k) * 0.9 + Math.sin(l / 900) * 0.03, (1 - k) * 0.25, mix(0.9, 1, k), () => {
-      shadowed(g, 60, 30, 0.5, () => box(g, x0, y0, cw, ch, 36, '#ffffff'));
-      g.save();
-      g.beginPath();
-      g.roundRect(x0, y0, cw, ch, 36);
-      g.clip();
-      // Rond du profil à l'anneau Instagram : le logo du salon, sinon ses initiales (jamais une photo).
-      const ax = x0 + 92;
-      const ay = y0 + 100;
-      const ring = g.createLinearGradient(ax - 58, ay + 58, ax + 58, ay - 58);
-      IG.forEach((c, i) => ring.addColorStop(i / (IG.length - 1), c));
-      g.fillStyle = ring;
-      g.beginPath();
-      g.arc(ax, ay, 58, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = '#ffffff';
-      g.beginPath();
-      g.arc(ax, ay, 53, 0, Math.PI * 2);
-      g.fill();
-      avatar(g, { ...d, cover: null }, ax, ay, 48);
-      line(g, d.handle, x0 + 172, y0 + 92, f(600, 30), '#111214', 'left', cw - 200);
-      line(g, d.salon, x0 + 172, y0 + 130, f(400, 22), IG_MUTED, 'left', cw - 200);
-      line(g, [d.job, d.city].filter(Boolean).join(' · '), x0 + 40, y0 + 205, f(400, 23), '#111214', 'left', cw - 80);
-      // Le lien : il devient une pastille pleine à la couleur du salon dès qu'on le touche.
-      const lk = out((l - TAP.lien) / 220);
+  const k = out(l / 900);
+  // Après le toucher, la carte recule doucement et le lien s'en détache.
+  const lift = out((l - (TAP.lien + 350)) / 900);
+  tilt(g, W / 2, cy + (1 - k) * 260 + floatY(l) - lift * 30, (1 - k) * 0.8 + floatRy(l), (1 - k) * 0.3 + floatRx(l), mix(0.9, 1, k) * (1 - lift * 0.06), () => {
+    g.globalAlpha = 1 - lift * 0.45;
+    shadowed(g, 60, 30, 0.45, () => box(g, x0, y0, cw, ch, 32, '#ffffff'));
+    const ax = x0 + 92;
+    const ay = y0 + 96;
+    const ring = g.createLinearGradient(ax - 58, ay + 58, ax + 58, ay - 58);
+    IG.forEach((c, i) => ring.addColorStop(i / (IG.length - 1), c));
+    g.fillStyle = ring;
+    g.beginPath();
+    g.arc(ax, ay, 58, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.arc(ax, ay, 53, 0, Math.PI * 2);
+    g.fill();
+    avatar(g, { ...d, cover: null }, ax, ay, 48);
+    line(g, d.handle, x0 + 172, y0 + 88, f(600, 30), '#111214', 'left', cw - 200);
+    line(g, d.salon, x0 + 172, y0 + 126, f(400, 22), IG_MUTED, 'left', cw - 200);
+    line(g, [d.job, d.city].filter(Boolean).join(' · '), x0 + 40, y0 + 205, f(400, 23), '#111214', 'left', cw - 80);
+    // Le lien reste dessiné dans la carte tant qu'il n'en est pas sorti.
+    if (lift <= 0) {
+      const lk = out((l - TAP.lien) / 260);
       if (lk > 0) box(g, x0 + 32, ly - 32, (lw + 70) * lk, 46, 23, d.accent);
-      chain(g, x0 + 54, ly - 8, tapped ? '#ffffff' : '#00376b');
-      line(g, link, x0 + 80, ly, f(600, 24), tapped ? '#ffffff' : '#00376b', 'left', cw - 120);
-      box(g, x0 + 30, y0 + 290, (cw - 74) / 2, 54, 12, '#0095f6');
-      line(g, t('Suivre'), x0 + 30 + (cw - 74) / 4, y0 + 326, f(600, 22), '#ffffff', 'center');
-      box(g, x0 + 44 + (cw - 74) / 2, y0 + 290, (cw - 74) / 2, 54, 12, '#efefef');
-      line(g, t('Message'), x0 + 44 + ((cw - 74) * 3) / 4, y0 + 326, f(600, 22), '#111214', 'center');
-      // Les publications : des aplats qui reprennent ses prestations et ses prix — aucune photo.
-      const posts = (d.services.length ? d.services : [d.picked]).slice(0, 3);
-      const fills = [DARK, d.accent, FILL];
-      const gw = (cw - 4) / 3;
-      const gh = ch - 374;
-      for (let i = 0; i < 3; i += 1) {
-        const p = posts[i % posts.length]!;
-        const px = x0 + i * (gw + 2);
-        const py = y0 + 374;
-        g.fillStyle = fills[i]!;
-        g.fillRect(px, py, gw, gh);
-        const ink = i === 2 ? INK : '#ffffff';
-        const nf = fit(g, p.name, 600, 26, gw - 28);
-        line(g, p.name, px + gw / 2, py + gh / 2 - 4, nf, ink, 'center');
-        line(g, p.price, px + gw / 2, py + gh / 2 + 32, f(500, 20), ink, 'center');
-      }
-      g.restore();
+      const on = l >= TAP.lien;
+      chain(g, x0 + 54, ly - 8, on ? '#ffffff' : '#00376b');
+      line(g, link, x0 + 80, ly, f(600, 24), on ? '#ffffff' : '#00376b', 'left', cw - 120);
       finger(g, x0 + 80 + lw * 0.82, ly + 12, l, TAP.lien);
+    } else {
+      // Sa place vide dans la carte, à peine marquée.
+      box(g, x0 + 32, ly - 32, lw + 70, 46, 23, 'rgba(17,18,20,.06)');
+    }
+    g.globalAlpha = 1;
+  });
+  // Le lien, devenu composant : il glisse devant la carte, grandit et flotte.
+  if (lift > 0) {
+    const sx = W / 2 + x0 + 32 + (lw + 70) / 2;
+    const sy = cy + ly - 9;
+    const px = mix(sx, W / 2, lift);
+    const py = mix(sy, cy + 260, lift);
+    const s = mix(1, 1.45, back((l - (TAP.lien + 350)) / 900));
+    tilt(g, px, py + floatY(l, 2), floatRy(l, 2) * 1.4, floatRx(l, 2), s, () => {
+      shadowed(g, 40, 18 * lift, 0.5 * lift, () => box(g, -(lw + 70) / 2, -23, lw + 70, 46, 23, d.accent));
+      chain(g, -(lw + 70) / 2 + 22, 1, '#ffffff');
+      line(g, link, -(lw + 70) / 2 + 48, 9, f(600, 24), '#ffffff', 'left', lw + 10);
     });
-  // Le point visé : le milieu du lien, ramené vers le centre de l'image à mesure qu'on zoome.
-  const fx = W / 2 + x0 + 80 + lw / 2;
-  const fy = cy + ly - 8;
-  const view = (z: number, alpha: number) => {
-    const pull = clamp((z - 1) / 0.8);
-    g.save();
-    g.globalAlpha = alpha;
-    g.translate(mix(fx, W / 2, pull), mix(fy, 640, pull));
-    g.scale(z, z);
-    g.translate(-fx, -fy);
-    g.translate(W / 2, cy);
-    card();
-    g.restore();
-  };
-  const z = instaZoom(l);
-  const speed = Math.abs(z - instaZoom(l - 33));
-  // Flou de vitesse : deux échos un peu plus petits pendant les zooms rapides.
-  if (speed > 0.04) {
-    view(z * 0.9, 0.18);
-    view(z * 0.95, 0.28);
-  }
-  view(z, 1);
-  // Traits de vitesse partant du lien pendant le boom et la plongée.
-  const streak = Math.max(clamp(speed * 6), 0) * (l > 1850 ? 1 : 0);
-  if (streak > 0.05) {
-    g.save();
-    g.strokeStyle = '#ffffff';
-    g.lineCap = 'round';
-    for (let i = 0; i < 26; i += 1) {
-      const a = (i / 26) * Math.PI * 2 + rand(i) * 0.2;
-      const r0 = 260 + rand(i + 7) * 200;
-      const len = 120 + rand(i + 3) * 220 * streak;
-      g.globalAlpha = 0.35 * streak;
-      g.lineWidth = 3 + rand(i + 11) * 4;
-      g.beginPath();
-      g.moveTo(W / 2 + Math.cos(a) * r0, 640 + Math.sin(a) * r0);
-      g.lineTo(W / 2 + Math.cos(a) * (r0 + len), 640 + Math.sin(a) * (r0 + len));
-      g.stroke();
-    }
-    g.restore();
-  }
-  for (const h of INSTA_HITS) {
-    const e = (l - h) / 150;
-    if (e > 0 && e < 1) {
-      g.globalAlpha = (1 - e) * 0.35;
-      g.fillStyle = '#ffffff';
-      g.fillRect(0, 0, W, H);
-      g.globalAlpha = 1;
-    }
   }
 }
 
@@ -634,86 +570,161 @@ function chain(g: CanvasRenderingContext2D, x: number, y: number, color: string)
   g.restore();
 }
 
-/** 4 · Ses prestations, avec ses vrais prix, qui arrivent en cartes. */
+/**
+ * 4 · Le menu de ses prestations, comme dans l'application : un panneau qui flotte, et les lignes
+ * qui s'y AJOUTENT une à une — le nom seulement. La première est choisie.
+ */
 function sceneServices(g: CanvasRenderingContext2D, l: number, d: BioVideoData) {
   bg(g, CREAM);
-  words(g, t('Choisis ta prestation'), W / 2, 250, fit(g, t('Choisis ta prestation'), 600, 54, W - 80), INK, l - 60);
-  const list = d.services.length ? d.services : [d.picked];
+  words(g, t('Choisis ta prestation'), W / 2, 230, fit(g, t('Choisis ta prestation'), 600, 54, W - 80), INK, l - 80);
+  const names = (d.services.length ? d.services : [d.picked]).map((s) => s.name);
+  const rowH = 96;
+  const head = 96;
+  const pw = 560;
+  const added = (i: number) => out((l - 600 - i * 420) / 520);
+  const rows = names.reduce((a, _, i) => a + added(i), 0);
+  const ph = head + rows * rowH + 18;
+  const k = out(l / 800);
   const sel = l >= TAP.prestation;
-  list.forEach((s, i) => {
-    const p = back((l - 250 - i * 120) / 560);
-    if (p <= 0) return;
-    const y = 340 + i * 150;
-    const punch = i === 0 && sel ? 1 + Math.sin(clamp((l - TAP.prestation) / 260) * Math.PI) * 0.04 : 1;
-    const dim = sel && i > 0 ? 0.55 : 1;
-    tilt(g, W / 2 + (1 - p) * 620, y + 64, (1 - clamp(p)) * -0.9, 0, punch, () => {
-      g.globalAlpha = dim;
-      shadowed(g, 30, 12, 0.08, () => box(g, -300, -64, 600, 128, 22, '#ffffff'));
-      box(g, -300, -64, 600, 128, 22, null, i === 0 && sel ? d.accent : LINE, i === 0 && sel ? 4 : 1.5);
-      line(g, s.name, -268, -6, f(600, 30), INK, 'left', 360);
-      line(g, s.meta, -268, 34, f(400, 22), MUTED, 'left', 300);
-      line(g, s.price, 268, 14, f(600, 30), i === 0 && sel ? d.accent : INK, 'right');
-      g.globalAlpha = 1;
-      if (i === 0) finger(g, -10, 22, l, TAP.prestation);
+  tilt(g, W / 2, 300 + ph / 2 + (1 - k) * 200 + floatY(l, 1), (1 - k) * -0.7 + floatRy(l, 1), floatRx(l, 1), mix(0.92, 1, k), () => {
+    const x0 = -pw / 2;
+    const y0 = -ph / 2;
+    g.globalAlpha = clamp(l / 300);
+    shadowed(g, 50, 24, 0.12, () => box(g, x0, y0, pw, ph, 28, '#ffffff'));
+    line(g, d.salon, x0 + 32, y0 + 60, fit(g, d.salon, 600, 30, pw - 64), INK, 'left');
+    g.save();
+    g.beginPath();
+    g.roundRect(x0, y0, pw, ph, 28);
+    g.clip();
+    let y = y0 + head;
+    names.forEach((name, i) => {
+      const a = added(i);
+      if (a <= 0) return;
+      const h = rowH * a;
+      const on = i === 0 && sel;
+      g.save();
+      g.globalAlpha = a;
+      if (on) {
+        g.globalAlpha = a * out((l - TAP.prestation) / 260);
+        box(g, x0 + 12, y + 6, pw - 24, rowH - 12, 18, `${d.accent}22`);
+        g.globalAlpha = a;
+      }
+      box(g, x0 + 32, y, pw - 64, 1.5, 0, LINE);
+      const tx = x0 + 32 + (1 - a) * 80;
+      line(g, name, tx, y + h / 2 + 11, f(500, 30), INK, 'left', pw - 160);
+      // Le rond « + » du menu, qui devient une coche à la couleur du salon.
+      const cx = x0 + pw - 60;
+      const cyy = y + h / 2;
+      g.fillStyle = on ? d.accent : FILL;
+      g.beginPath();
+      g.arc(cx, cyy, 22, 0, Math.PI * 2);
+      g.fill();
+      if (on) check(g, cx, cyy, 22, out((l - TAP.prestation - 80) / 300), '#ffffff', 4);
+      else {
+        g.strokeStyle = INK;
+        g.lineWidth = 3;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(cx - 9, cyy);
+        g.lineTo(cx + 9, cyy);
+        g.moveTo(cx, cyy - 9);
+        g.lineTo(cx, cyy + 9);
+        g.stroke();
+      }
+      g.restore();
+      if (i === 0) finger(g, cx, cyy, l, TAP.prestation);
+      y += h;
     });
+    g.restore();
+    g.globalAlpha = 1;
   });
 }
 
-/** 5 · Son jour, ses vraies heures libres, puis la réservation faite. */
+/**
+ * 5 · Le parcours de réservation en trois composants qui flottent, l'un après l'autre : la
+ * prestation choisie, le jour et ses heures libres, puis « Confirmer » qui devient la réservation.
+ */
 function sceneHeure(g: CanvasRenderingContext2D, l: number, d: BioVideoData) {
   bg(g, DARK);
-  words(g, t('Choisis ton heure'), W / 2, 240, f(600, 54), '#ffffff', l - 60);
-  words(g, d.dateLong, W / 2, 302, f(600, 30), d.accent, l - 280, 60);
-  const hours = d.hours.length ? d.hours : ['10:00'];
-  const pick = Math.min(1, hours.length - 1);
-  const cw = 180;
-  const chh = 92;
-  const gx = (W - 3 * cw - 2 * 24) / 2;
-  hours.forEach((h, i) => {
-    const p = back((l - 350 - i * 70) / 380);
-    if (p <= 0) return;
-    const x = gx + (i % 3) * (cw + 24);
-    const y = 370 + Math.floor(i / 3) * 116;
-    const on = i === pick && l >= TAP.heure;
-    const s = p * (on ? 1 + Math.sin(clamp((l - TAP.heure) / 240) * Math.PI) * 0.08 : 1);
+  words(g, t('Réserve en 3 étapes'), W / 2, 220, f(600, 54), '#ffffff', l - 80);
+  const step = (n: number, x: number, y: number, a: number) => {
     g.save();
-    g.translate(x + cw / 2, y + chh / 2);
-    g.scale(s, s);
-    box(g, -cw / 2, -chh / 2, cw, chh, 20, on ? '#ffffff' : '#232326');
-    line(g, h, 0, 12, f(600, 34), on ? '#111214' : '#ffffff', 'center');
-    g.restore();
-    if (i === pick) finger(g, x + cw / 2, y + chh / 2, l, TAP.heure);
-  });
-  const rows = Math.ceil(hours.length / 3);
-  const by = 370 + rows * 116 + 34;
-  const bk = back((l - 1450) / 420);
-  if (bk <= 0) return;
-  const done = l >= TAP.confirmer + 120;
-  const press = Math.abs(l - TAP.confirmer) < 140 ? 0.95 : 1;
-  const color = d.confirmed ? GREEN : ORANGE;
-  g.save();
-  g.translate(W / 2, by + 52 + (1 - bk) * 160);
-  g.scale(press, press);
-  g.globalAlpha = clamp((l - 1450) / 150);
-  const morph = out((l - TAP.confirmer - 120) / 260);
-  box(g, -294, -52, 588, 104, 52, done ? color : '#ffffff');
-  if (!done) line(g, t('Confirmer · {heure}', { heure: hours[pick]! }), 0, 12, f(600, 32), '#111214', 'center', 520);
-  else {
-    const label = d.confirmed ? t('Rendez-vous confirmé') : t('Demande envoyée');
-    g.globalAlpha = morph;
-    g.font = f(600, 32);
-    const lw = Math.min(440, g.measureText(label).width);
-    g.fillStyle = '#ffffff';
+    g.globalAlpha = a;
+    g.fillStyle = d.accent;
     g.beginPath();
-    g.arc(-lw / 2 - 12, 0, 24, 0, Math.PI * 2);
+    g.arc(x, y, 20, 0, Math.PI * 2);
     g.fill();
-    check(g, -lw / 2 - 12, 0, 26, out((l - TAP.confirmer - 200) / 300), color, 5);
-    line(g, label, 26, 12, f(600, 32), '#ffffff', 'center', 440);
+    line(g, String(n), x, y + 8, f(600, 22), '#ffffff', 'center');
+    g.restore();
+  };
+  // 1 · La prestation choisie, en pastille.
+  const k1 = back((l - 300) / 700);
+  if (k1 > 0) {
+    tilt(g, W / 2, 330 + floatY(l, 0.5), floatRy(l, 0.5), floatRx(l, 0.5), k1, () => {
+      g.font = f(600, 28);
+      const w = Math.min(520, g.measureText(d.picked.name).width) + 124;
+      shadowed(g, 30, 14, 0.4, () => box(g, -w / 2, -40, w, 80, 40, '#ffffff'));
+      step(1, -w / 2 + 44, 0, 1);
+      line(g, d.picked.name, -w / 2 + 80, 10, f(600, 28), '#111214', 'left', 520);
+    });
   }
-  g.restore();
-  if (!done) finger(g, W / 2 + 120, by + 52, l, TAP.confirmer);
-  burst(g, W / 2, by + 52, l - TAP.confirmer - 120, [color, '#ffffff', d.accent, GOLD]);
-  words(g, `${d.picked.name} · ${d.salon}`, W / 2, by + 170, f(400, 26), GREY, l - TAP.confirmer - 500, 40);
+  // 2 · Le jour et ses vraies heures libres.
+  const hours = (d.hours.length ? d.hours : ['10:00']).slice(0, 3);
+  const pick = Math.min(1, hours.length - 1);
+  const k2 = back((l - 1000) / 800);
+  if (k2 > 0) {
+    tilt(g, W / 2, 560 + floatY(l, 1.4), floatRy(l, 1.4), floatRx(l, 1.4), mix(0.85, 1, k2), () => {
+      g.globalAlpha = clamp((l - 1000) / 250);
+      shadowed(g, 40, 18, 0.4, () => box(g, -290, -120, 580, 240, 30, '#ffffff'));
+      step(2, -246, -66, 1);
+      line(g, d.dateLong, -210, -57, f(600, 28), '#111214', 'left', 470);
+      const cw = 160;
+      const gx = -(hours.length * cw + (hours.length - 1) * 20) / 2;
+      hours.forEach((h, i) => {
+        const p = back((l - 1450 - i * 140) / 500);
+        if (p <= 0) return;
+        const on = i === pick && l >= TAP.heure;
+        const x = gx + i * (cw + 20) + cw / 2;
+        const s = p * (on ? 1 + bump((l - TAP.heure) / 300) * 0.08 : 1);
+        g.save();
+        g.translate(x, 40);
+        g.scale(s, s);
+        box(g, -cw / 2, -42, cw, 84, 20, on ? '#111214' : FILL);
+        line(g, h, 0, 12, f(600, 32), on ? '#ffffff' : '#111214', 'center');
+        g.restore();
+        if (i === pick) finger(g, x, 40, l, TAP.heure);
+      });
+      g.globalAlpha = 1;
+    });
+  }
+  // 3 · Confirmer, qui devient la réservation.
+  const k3 = back((l - (TAP.heure + 500)) / 700);
+  if (k3 <= 0) return;
+  const done = l >= TAP.confirmer + 140;
+  const color = d.confirmed ? GREEN : ORANGE;
+  const press = Math.abs(l - TAP.confirmer) < 150 ? 0.95 : 1;
+  const by = 800;
+  tilt(g, W / 2, by + floatY(l, 2.6), floatRy(l, 2.6), floatRx(l, 2.6), k3 * press, () => {
+    shadowed(g, 40, 18, 0.45, () => box(g, -290, -52, 580, 104, 52, done ? color : '#ffffff'));
+    if (!done) {
+      step(3, -246, 0, 1);
+      line(g, t('Confirmer · {heure}', { heure: hours[pick]! }), 20, 12, f(600, 32), '#111214', 'center', 440);
+    } else {
+      const label = d.confirmed ? t('Rendez-vous confirmé') : t('Demande envoyée');
+      g.globalAlpha = out((l - TAP.confirmer - 140) / 300);
+      g.font = f(600, 32);
+      const lw = Math.min(440, g.measureText(label).width);
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(-lw / 2 - 12, 0, 24, 0, Math.PI * 2);
+      g.fill();
+      check(g, -lw / 2 - 12, 0, 26, out((l - TAP.confirmer - 220) / 360), color, 5);
+      line(g, label, 26, 12, f(600, 32), '#ffffff', 'center', 440);
+      g.globalAlpha = 1;
+    }
+    if (!done) finger(g, 150, 0, l, TAP.confirmer);
+  });
+  burst(g, W / 2, by, l - TAP.confirmer - 140, [color, '#ffffff', d.accent, GOLD]);
 }
 
 /** 6 · La promesse, en deux mots qui tombent. */
@@ -886,8 +897,8 @@ export function bioSoundCues(_d: BioVideoData): BioSoundCues {
     success: S.heure + TAP.confirmer + 140,
     stores: S.fin + 1500,
     impact: S.promesse + 400,
-    riser: S.heure + 1300,
-    zooms: [S.insta + 1850, S.insta + 2300, S.insta + 2680, S.insta + 3050],
+    riser: S.heure + TAP.confirmer - 700,
+    zooms: [S.insta + TAP.lien + 350],
   };
 }
 
@@ -908,7 +919,7 @@ const SCENES: [number, Scene][] = [
   [S.promesse, scenePromesse],
   [S.fin, sceneFin],
 ];
-const WIPE = 420;
+const WIPE = 560;
 
 /** Dessine l'image de la vidéo à l'instant `at` (ms). */
 export function drawBioFrame(g: CanvasRenderingContext2D, at: number, d: BioVideoData) {

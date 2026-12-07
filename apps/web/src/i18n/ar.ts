@@ -2750,4 +2750,5 @@ export const ar: Record<string, string> = {
   "Réserve aussi sur l’application Salon DZ": "احجزي أيضًا على تطبيق Salon DZ",
   "Votre pub est prête": "إعلانك جاهز",
   "Ajouter mon Instagram": "إضافة حساب إنستغرام",
+  "Réserve en 3 étapes": "احجزي في 3 خطوات",
 };
