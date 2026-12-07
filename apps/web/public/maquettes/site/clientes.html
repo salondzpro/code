@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Maquette — salondz.com (clientes)</title>
+<link rel="stylesheet" href="site.css?v=1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5V20h16V9.5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M10 20v-5h4v5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.5 1.3-2.6 0 0-2.5-1-2.5-3.6ZM14.1 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M4.3 2.6c-.2.2-.3.6-.3 1v16.8c0 .4.1.8.3 1l9.4-9.4-9.4-9.4Zm10.5 8.3 2.6-2.6L6.2 2c-.4-.2-.8-.3-1.1-.2l9.7 9.1Zm0 2.2-9.7 9.1c.3.1.7 0 1.1-.2l11.2-6.3-2.6-2.6Zm3.7-3.8-2.9 2.7 2.9 2.7 3.2-1.8c.9-.5.9-1.3 0-1.8l-3.2-1.8Z"/></symbol>
+</svg>
+
+<div class="mq"><div class="wrap"><span>Maquette de la refonte du site</span><nav><a class="on" href="clientes.html">Clientes</a><a href="pro.html">Pro</a></nav></div></div>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#"><img src="logo-nom-noir.svg" alt="Salon DZ"></a>
+    <div class="links"><a href="#salons">Salons</a><a href="#univers">Femmes</a><a href="#univers">Hommes</a><a href="pro.html">Professionnels</a></div>
+    <div class="r">
+      <span class="lang"><i class="fl"></i><span class="t">Français</span></span>
+      <a class="btn ink sm" href="#"><svg class="i"><use href="#i-user"/></svg>Connexion</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Ouverture : la recherche d'abord, des photos de métiers féminins -->
+<header class="hero" id="salons">
+  <div class="wrap">
+    <div>
+      <h1 class="h1" data-r>Votre beauté,<br><em>réservée en 3 taps.</em></h1>
+      <p class="lead" data-r style="--d:80ms">Coiffeuses, esthéticiennes, ongleries et barbiers. Partout en Algérie, sans appeler.</p>
+      <form class="search" data-r style="--d:160ms" onsubmit="return false">
+        <label><svg class="i"><use href="#i-search"/></svg><span><b>Prestation</b>Coupe, ongles, cils…</span></label>
+        <label><svg class="i"><use href="#i-pin"/></svg><span><b>Où</b>Alger</span></label>
+        <button class="btn ink"><svg class="i"><use href="#i-search"/></svg>Rechercher</button>
+      </form>
+      <div class="stores" data-r style="--d:240ms">
+        <a class="store" href="#"><svg><use href="#i-apple"/></svg><span><small>Télécharger dans</small><b>l'App Store</b></span></a>
+        <a class="store" href="#"><svg><use href="#i-play"/></svg><span><small>Disponible sur</small><b>Google Play</b></span></a>
+      </div>
+    </div>
+    <div class="mosaic" data-r style="--d:120ms">
+      <figure><img src="/demo/f-chignon-mariee.webp" alt=""><figcaption>Coiffure</figcaption></figure>
+      <figure><img src="/demo/f-pose-gel.webp" alt=""><figcaption>Ongles</figcaption></figure>
+      <figure><img src="/demo/f-extension-cils.webp" alt=""><figcaption>Cils</figcaption></figure>
+    </div>
+  </div>
+</header>
+
+<!-- Deux univers, celui des femmes en grand -->
+<section class="sec" id="univers" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-hd"><h2 class="h2" data-r>Pour elle, <em>pour lui.</em></h2></div>
+    <div class="portes">
+      <a class="porte" href="#metiers" data-r>
+        <img src="/demo/f-balayage.webp" alt="">
+        <div><div><h3>Femmes</h3><p>Coiffure, ongles, cils, sourcils, soins</p></div><span class="go"><svg class="i"><use href="#i-arrow"/></svg></span></div>
+      </a>
+      <a class="porte" href="#metiers" data-r style="--d:100ms">
+        <img src="/demo/h-coupe-barbe.webp" alt="">
+        <div><div><h3>Hommes</h3><p>Coupe, barbe, soins</p></div><span class="go"><svg class="i"><use href="#i-arrow"/></svg></span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Les métiers, par univers -->
+<section class="sec" id="metiers" style="background:var(--soft)">
+  <div class="wrap">
+    <div class="sec-hd">
+      <h2 class="h2" data-r>Tous les soins,<br><em>au même endroit.</em></h2>
+      <div class="tabs" role="tablist"><button class="on" data-t="f">Femmes</button><button data-t="h">Hommes</button></div>
+    </div>
+    <div class="grid-m" data-g="f">
+      <a class="met" href="#"><img src="/demo/f-coupe.webp" alt="" loading="lazy"><b>Coiffure</b></a>
+      <a class="met" href="#"><img src="/demo/f-coloration.webp" alt="" loading="lazy"><b>Couleur</b></a>
+      <a class="met" href="#"><img src="/demo/f-brushing.webp" alt="" loading="lazy"><b>Brushing</b></a>
+      <a class="met" href="#"><img src="/demo/f-manucure.webp" alt="" loading="lazy"><b>Ongles</b></a>
+      <a class="met" href="#"><img src="/demo/f-rehaussement-cils.webp" alt="" loading="lazy"><b>Cils</b></a>
+      <a class="met" href="#"><img src="/demo/f-sourcils-fil.webp" alt="" loading="lazy"><b>Sourcils</b></a>
+      <a class="met" href="#"><img src="/demo/f-soin-hydratant.webp" alt="" loading="lazy"><b>Soins du visage</b></a>
+      <a class="met" href="#"><img src="/demo/f-nail-art.webp" alt="" loading="lazy"><b>Nail art</b></a>
+    </div>
+    <div class="grid-m" data-g="h" hidden>
+      <a class="met" href="#"><img src="/demo/h-coupe.webp" alt="" loading="lazy"><b>Coupe</b></a>
+      <a class="met" href="#"><img src="/demo/h-barbe.webp" alt="" loading="lazy"><b>Barbe</b></a>
+      <a class="met" href="#"><img src="/demo/h-coupe-barbe.webp" alt="" loading="lazy"><b>Coupe et barbe</b></a>
+      <a class="met" href="#"><img src="/demo/h-tracage.webp" alt="" loading="lazy"><b>Traçage</b></a>
+      <a class="met" href="#"><img src="/demo/h-lissage-keratine.webp" alt="" loading="lazy"><b>Lissage</b></a>
+      <a class="met" href="#"><img src="/demo/h-brushing.webp" alt="" loading="lazy"><b>Brushing</b></a>
+      <a class="met" href="#"><img src="/demo/h-nettoyage-peau.webp" alt="" loading="lazy"><b>Soins du visage</b></a>
+      <a class="met" href="#"><img src="/demo/h-coupe-mariage.webp" alt="" loading="lazy"><b>Mariage</b></a>
+    </div>
+  </div>
+</section>
+
+<!-- Comment ça marche : trois vrais écrans -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-hd"><h2 class="h2" data-r>Trouvez. Réservez.<br><em>C'est fait.</em></h2></div>
+    <div class="steps">
+      <div class="step" data-r><span class="n">01</span><h3 class="h3">Un salon près de vous</h3><p>Les heures libres du jour, autour de vous.</p><span class="phone"><img src="/home/client-accueil.webp" alt="" loading="lazy"></span></div>
+      <div class="step" data-r style="--d:80ms"><span class="n">02</span><h3 class="h3">Une heure, c'est réservé</h3><p>Prix en dinars, sans appeler.</p><span class="phone"><img src="/home/client-quand.webp" alt="" loading="lazy"></span></div>
+      <div class="step" data-r style="--d:160ms"><span class="n">03</span><h3 class="h3">Un rappel avant</h3><p>1 h puis 30 min avant le rendez-vous.</p><span class="phone"><img src="/home/client-rdv.webp" alt="" loading="lazy"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Les professionnels -->
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="band" data-r>
+      <div class="t">
+        <img src="logo-pro-blanc.svg" alt="Salon DZ Pro" style="height:26px;width:auto;align-self:flex-start;margin-bottom:34px">
+        <h2 class="h2">Vous êtes du métier ?</h2>
+        <p class="lead">Votre agenda se remplit, même pendant que vous travaillez.</p>
+        <div class="who"><span>Coiffeuses</span><span>Esthéticiennes</span><span>Ongleries</span><span>Barbiers</span><span>Instituts</span></div>
+        <a class="btn white" href="pro.html"><svg class="i"><use href="#i-store"/></svg>Découvrir Salon DZ Pro</a>
+      </div>
+      <div class="ph"><img src="/demo/cover-femmes.webp" alt="" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Fin en un geste -->
+<section class="sec end" style="padding-top:clamp(40px,6vw,80px)">
+  <div class="wrap">
+    <h2 class="h2" data-r>Votre prochain rendez-vous <em>commence ici.</em></h2>
+    <div class="row" data-r style="--d:80ms">
+      <a class="btn ink" href="#salons"><svg class="i"><use href="#i-search"/></svg>Trouver un salon</a>
+      <a class="store" href="#"><svg><use href="#i-apple"/></svg><span><small>Télécharger dans</small><b>l'App Store</b></span></a>
+      <a class="store" href="#"><svg><use href="#i-play"/></svg><span><small>Disponible sur</small><b>Google Play</b></span></a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div><img src="logo-nom-noir.svg" alt="Salon DZ"><p class="c">© 2026 Salon DZ · Fait en Algérie</p></div>
+    <div><h4>Clientes</h4><ul><li>Trouver un salon</li><li>Femmes</li><li>Hommes</li><li>Application</li></ul></div>
+    <div><h4>Professionnels</h4><ul><li>Salon DZ Pro</li><li>Offres</li><li>Créer mon espace</li></ul></div>
+    <div><h4>Salon DZ</h4><ul><li>Aide</li><li>CGU</li><li>Confidentialité</li><li>Mentions légales</li></ul></div>
+  </div>
+</footer>
+
+<script src="site.js?v=1"></script>
+</body>
+</html>
