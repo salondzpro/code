@@ -2762,4 +2762,6 @@ export const en: Record<string, string> = {
   "24h/24.": "24/7.",
   "Lien dans ma bio": "Link in my bio",
   "Réserve aussi sur l’application Salon DZ": "Also book on the Salon DZ app",
+  "Votre pub est prête": "Your ad is ready",
+  "Ajouter mon Instagram": "Add my Instagram",
 };

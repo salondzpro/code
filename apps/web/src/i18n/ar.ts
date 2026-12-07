@@ -2748,4 +2748,6 @@ export const ar: Record<string, string> = {
   "24h/24.": "24/24.",
   "Lien dans ma bio": "الرابط في البايو",
   "Réserve aussi sur l’application Salon DZ": "احجزي أيضًا على تطبيق Salon DZ",
+  "Votre pub est prête": "إعلانك جاهز",
+  "Ajouter mon Instagram": "إضافة حساب إنستغرام",
 };

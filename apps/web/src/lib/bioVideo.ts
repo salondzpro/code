@@ -29,9 +29,9 @@ import { dessinerNom } from './logo';
 const W = 720;
 const H = 1280;
 export const BIO_VIDEO_SIZE = { width: W, height: H };
-export const BIO_VIDEO_MS = 19000;
+export const BIO_VIDEO_MS = 19800;
 /** Change avec le dessin : les vidéos déjà préparées sont refaites. */
-const DESIGN = 9;
+const DESIGN = 10;
 
 /* Charte (styles/claude.css, tokens.css) + les noirs et couleurs d'état de la vidéo des pros. */
 const CREAM = '#faf9f5';
@@ -100,6 +100,7 @@ export async function loadBioVideo(salon: SalonOwnerView, link: string, date: st
   const jour = (k: string) => capitalize(pretty(k, { weekday: 'long', day: 'numeric', month: 'long' }));
   return {
     salon: salon.name,
+    // Le lien COURT (`useLabelUrl` : salondz.com/<lien du salon>), jamais l'ancien chemin en « /s/ ».
     link,
     handle: (instagram || salon.slug.replace(/-/g, '')).replace(/^@/, ''),
     job: profileJob(proProfile(salon)),
@@ -360,7 +361,7 @@ function finger(g: CanvasRenderingContext2D, x: number, y: number, l: number, ta
     g.stroke();
     g.restore();
   }
-  const leave = clamp((l - tap - 500) / 260);
+  const leave = clamp((l - tap - 260) / 200);
   if (leave >= 1) return;
   g.save();
   g.globalAlpha = arrive * (1 - leave) * 0.92;
@@ -405,7 +406,7 @@ const shortLink = (link: string) => link.replace(/^https?:\/\//, '').replace(/^w
 /* ------------------------------ Les scènes ------------------------------ */
 
 /** Début de chaque scène (ms). Une scène nouvelle remonte par-dessus la précédente. */
-const S = { hook: 0, salon: 2600, insta: 4800, services: 8000, heure: 10600, promesse: 13800, fin: 15200 };
+const S = { hook: 0, salon: 2600, insta: 4800, services: 8800, heure: 11400, promesse: 14600, fin: 16000 };
 const TAP = { lien: 1700, prestation: 1650, heure: 1250, confirmer: 1950 };
 
 /** 1 · Accroche : « Tu cherches » + les vraies prestations du salon qui tombent une à une. */
@@ -476,63 +477,147 @@ function sceneSalon(g: CanvasRenderingContext2D, l: number, d: BioVideoData) {
   }
 }
 
-/** 3 · Son profil Instagram : le lien de la bio, touché du doigt. */
+/** Courbe d'une bosse : 0 → 1 → 0 sur `x` de 0 à 1 (le va-et-vient du boomerang). */
+const bump = (x: number) => Math.sin(Math.PI * clamp(x));
+
+/**
+ * Le zoom de la scène Instagram : après le toucher, un « boom » vers le lien (avec dépassement),
+ * puis un BOOMERANG — recul et retour, deux fois, de plus en plus court — et une dernière poussée
+ * qui plonge dans le lien juste avant la scène suivante. Le geste qui arrête le pouce dans une story.
+ */
+function instaZoom(l: number): number {
+  const boom = 0.8 * back((l - 1850) / 380);
+  const rang = -0.45 * bump((l - 2300) / 330) - 0.22 * bump((l - 2680) / 280);
+  const plonge = 2.2 * Math.pow(clamp((l - 3050) / 900), 2);
+  return 1 + Math.max(0, boom) + (l > 2300 ? rang : 0) + plonge;
+}
+/** Éclairs blancs très courts sur chaque impact du zoom. */
+const INSTA_HITS = [2230, 2630, 2960];
+
+/** 3 · Son profil Instagram : le lien de la bio, touché du doigt, puis le zoom boom / boomerang. */
 function sceneInsta(g: CanvasRenderingContext2D, l: number, d: BioVideoData) {
   bg(g, DARK);
-  words(g, t('Mon lien de réservation'), W / 2, 230, f(600, 52), '#ffffff', l - 60);
-  words(g, t('est dans ma bio'), W / 2, 296, f(600, 52), d.accent, l - 300);
+  const ta = 1 - out((l - 1800) / 260);
+  if (ta > 0) {
+    g.save();
+    g.globalAlpha = ta;
+    words(g, t('Mon lien de réservation'), W / 2, 230, f(600, 52), '#ffffff', l - 60);
+    words(g, t('est dans ma bio'), W / 2, 296, f(600, 52), d.accent, l - 300);
+    g.restore();
+  }
   const cw = 580;
-  const ch = 620;
+  const ch = 600;
   const x0 = -cw / 2;
   const y0 = -ch / 2;
+  const cy = 730;
+  const ly = y0 + 250;
+  const link = shortLink(d.link);
+  g.font = f(600, 24);
+  const lw = Math.min(cw - 120, g.measureText(link).width);
+  const tapped = l >= TAP.lien;
   const k = out(l / 750);
-  const zoom = 1 + out((l - 2300) / 800) * 0.14;
-  tilt(g, W / 2, 720 + (1 - k) * 500, (1 - k) * 0.9 + Math.sin(l / 900) * 0.04, (1 - k) * 0.25, mix(0.9, 1, k) * zoom, () => {
-    shadowed(g, 60, 30, 0.5, () => box(g, x0, y0, cw, ch, 36, '#ffffff'));
+  const card = () =>
+    tilt(g, 0, (1 - k) * 500, (1 - k) * 0.9 + Math.sin(l / 900) * 0.03, (1 - k) * 0.25, mix(0.9, 1, k), () => {
+      shadowed(g, 60, 30, 0.5, () => box(g, x0, y0, cw, ch, 36, '#ffffff'));
+      g.save();
+      g.beginPath();
+      g.roundRect(x0, y0, cw, ch, 36);
+      g.clip();
+      // Rond du profil à l'anneau Instagram : le logo du salon, sinon ses initiales (jamais une photo).
+      const ax = x0 + 92;
+      const ay = y0 + 100;
+      const ring = g.createLinearGradient(ax - 58, ay + 58, ax + 58, ay - 58);
+      IG.forEach((c, i) => ring.addColorStop(i / (IG.length - 1), c));
+      g.fillStyle = ring;
+      g.beginPath();
+      g.arc(ax, ay, 58, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(ax, ay, 53, 0, Math.PI * 2);
+      g.fill();
+      avatar(g, { ...d, cover: null }, ax, ay, 48);
+      line(g, d.handle, x0 + 172, y0 + 92, f(600, 30), '#111214', 'left', cw - 200);
+      line(g, d.salon, x0 + 172, y0 + 130, f(400, 22), IG_MUTED, 'left', cw - 200);
+      line(g, [d.job, d.city].filter(Boolean).join(' · '), x0 + 40, y0 + 205, f(400, 23), '#111214', 'left', cw - 80);
+      // Le lien : il devient une pastille pleine à la couleur du salon dès qu'on le touche.
+      const lk = out((l - TAP.lien) / 220);
+      if (lk > 0) box(g, x0 + 32, ly - 32, (lw + 70) * lk, 46, 23, d.accent);
+      chain(g, x0 + 54, ly - 8, tapped ? '#ffffff' : '#00376b');
+      line(g, link, x0 + 80, ly, f(600, 24), tapped ? '#ffffff' : '#00376b', 'left', cw - 120);
+      box(g, x0 + 30, y0 + 290, (cw - 74) / 2, 54, 12, '#0095f6');
+      line(g, t('Suivre'), x0 + 30 + (cw - 74) / 4, y0 + 326, f(600, 22), '#ffffff', 'center');
+      box(g, x0 + 44 + (cw - 74) / 2, y0 + 290, (cw - 74) / 2, 54, 12, '#efefef');
+      line(g, t('Message'), x0 + 44 + ((cw - 74) * 3) / 4, y0 + 326, f(600, 22), '#111214', 'center');
+      // Les publications : des aplats qui reprennent ses prestations et ses prix — aucune photo.
+      const posts = (d.services.length ? d.services : [d.picked]).slice(0, 3);
+      const fills = [DARK, d.accent, FILL];
+      const gw = (cw - 4) / 3;
+      const gh = ch - 374;
+      for (let i = 0; i < 3; i += 1) {
+        const p = posts[i % posts.length]!;
+        const px = x0 + i * (gw + 2);
+        const py = y0 + 374;
+        g.fillStyle = fills[i]!;
+        g.fillRect(px, py, gw, gh);
+        const ink = i === 2 ? INK : '#ffffff';
+        const nf = fit(g, p.name, 600, 26, gw - 28);
+        line(g, p.name, px + gw / 2, py + gh / 2 - 4, nf, ink, 'center');
+        line(g, p.price, px + gw / 2, py + gh / 2 + 32, f(500, 20), ink, 'center');
+      }
+      g.restore();
+      finger(g, x0 + 80 + lw * 0.82, ly + 12, l, TAP.lien);
+    });
+  // Le point visé : le milieu du lien, ramené vers le centre de l'image à mesure qu'on zoome.
+  const fx = W / 2 + x0 + 80 + lw / 2;
+  const fy = cy + ly - 8;
+  const view = (z: number, alpha: number) => {
+    const pull = clamp((z - 1) / 0.8);
     g.save();
-    g.beginPath();
-    g.roundRect(x0, y0, cw, ch, 36);
-    g.clip();
-    // Rond du profil à l'anneau Instagram.
-    const ax = x0 + 92;
-    const ay = y0 + 100;
-    const ring = g.createLinearGradient(ax - 58, ay + 58, ax + 58, ay - 58);
-    IG.forEach((c, i) => ring.addColorStop(i / (IG.length - 1), c));
-    g.fillStyle = ring;
-    g.beginPath();
-    g.arc(ax, ay, 58, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#ffffff';
-    g.beginPath();
-    g.arc(ax, ay, 53, 0, Math.PI * 2);
-    g.fill();
-    avatar(g, d, ax, ay, 48);
-    line(g, d.handle, x0 + 172, y0 + 92, f(600, 30), '#111214', 'left', cw - 200);
-    line(g, d.salon, x0 + 172, y0 + 130, f(400, 22), IG_MUTED, 'left', cw - 200);
-    line(g, [d.job, d.city].filter(Boolean).join(' · '), x0 + 40, y0 + 205, f(400, 23), '#111214', 'left', cw - 80);
-    // Le lien : surligné au toucher.
-    const ly = y0 + 250;
-    const lk = out((l - TAP.lien) / 300);
-    g.font = f(600, 24);
-    const lw = Math.min(cw - 120, g.measureText(shortLink(d.link)).width);
-    if (lk > 0) {
-      g.globalAlpha = 0.2;
-      box(g, x0 + 30, ly - 30, (lw + 70) * lk, 44, 10, d.accent);
+    g.globalAlpha = alpha;
+    g.translate(mix(fx, W / 2, pull), mix(fy, 640, pull));
+    g.scale(z, z);
+    g.translate(-fx, -fy);
+    g.translate(W / 2, cy);
+    card();
+    g.restore();
+  };
+  const z = instaZoom(l);
+  const speed = Math.abs(z - instaZoom(l - 33));
+  // Flou de vitesse : deux échos un peu plus petits pendant les zooms rapides.
+  if (speed > 0.04) {
+    view(z * 0.9, 0.18);
+    view(z * 0.95, 0.28);
+  }
+  view(z, 1);
+  // Traits de vitesse partant du lien pendant le boom et la plongée.
+  const streak = Math.max(clamp(speed * 6), 0) * (l > 1850 ? 1 : 0);
+  if (streak > 0.05) {
+    g.save();
+    g.strokeStyle = '#ffffff';
+    g.lineCap = 'round';
+    for (let i = 0; i < 26; i += 1) {
+      const a = (i / 26) * Math.PI * 2 + rand(i) * 0.2;
+      const r0 = 260 + rand(i + 7) * 200;
+      const len = 120 + rand(i + 3) * 220 * streak;
+      g.globalAlpha = 0.35 * streak;
+      g.lineWidth = 3 + rand(i + 11) * 4;
+      g.beginPath();
+      g.moveTo(W / 2 + Math.cos(a) * r0, 640 + Math.sin(a) * r0);
+      g.lineTo(W / 2 + Math.cos(a) * (r0 + len), 640 + Math.sin(a) * (r0 + len));
+      g.stroke();
+    }
+    g.restore();
+  }
+  for (const h of INSTA_HITS) {
+    const e = (l - h) / 150;
+    if (e > 0 && e < 1) {
+      g.globalAlpha = (1 - e) * 0.35;
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, W, H);
       g.globalAlpha = 1;
     }
-    chain(g, x0 + 52, ly - 8, '#00376b');
-    line(g, shortLink(d.link), x0 + 78, ly, f(600, 24), '#00376b', 'left', cw - 120);
-    box(g, x0 + 30, y0 + 286, (cw - 74) / 2, 54, 12, '#0095f6');
-    line(g, t('Suivre'), x0 + 30 + (cw - 74) / 4, y0 + 322, f(600, 22), '#ffffff', 'center');
-    box(g, x0 + 44 + (cw - 74) / 2, y0 + 286, (cw - 74) / 2, 54, 12, '#efefef');
-    line(g, t('Message'), x0 + 44 + ((cw - 74) * 3) / 4, y0 + 322, f(600, 22), '#111214', 'center');
-    // Les photos de la grille : les siennes.
-    const photos = d.grid.length ? d.grid : [d.cover];
-    const gw = (cw - 4) / 3;
-    for (let i = 0; i < 3; i += 1) picture(g, photos[i % photos.length] ?? null, x0 + i * (gw + 2), y0 + 370, gw, ch - 370, 0, 1.05);
-    g.restore();
-    finger(g, x0 + 78 + lw * 0.82, ly + 12, l, TAP.lien);
-  });
+  }
 }
 
 /** Petit maillon de chaîne (icône du lien Instagram). */
@@ -662,17 +747,31 @@ function sceneFin(g: CanvasRenderingContext2D, l: number, d: BioVideoData) {
   }
   words(g, d.salon, W / 2, 495, fit(g, d.salon, 600, 58, W - 80), INK, l - 300, 70);
   words(g, `@${d.handle}`, W / 2, 545, f(400, 28), MUTED, l - 480);
-  // Le lien, en noir de la charte, qui respire.
-  const kp = back((l - 650) / 450);
-  if (kp > 0) {
-    const pulse = 1 + Math.sin(Math.max(0, l - 1100) / 260) * 0.015;
+  // Le lien : il TOMBE de très haut (boom), rebondit en boomerang, puis respire.
+  if (l >= 650) {
+    const slamK = out((l - 650) / 360);
+    const rebond = 0.14 * bump((l - 1010) / 260) + 0.06 * bump((l - 1270) / 220);
+    const pulse = l > 1500 ? 1 + Math.sin((l - 1500) / 260) * 0.015 : 1;
+    const s = (mix(3.2, 1, slamK) + rebond) * pulse;
     g.save();
+    g.globalAlpha = clamp((l - 650) / 120);
     g.translate(W / 2, 652);
-    g.scale(kp * pulse, kp * pulse);
+    g.rotate((1 - slamK) * -0.08);
+    g.scale(s, s);
     shadowed(g, 24, 10, 0.25, () => box(g, -290, -52, 580, 104, 52, '#1b1b1e'));
     const lf = fit(g, shortLink(d.link), 600, 30, 470);
     line(g, shortLink(d.link), 0, 11, lf, '#ffffff', 'center');
     g.restore();
+    // Onde d'impact et éclair à l'instant où il touche.
+    const e = (l - 1010) / 420;
+    if (e > 0 && e < 1) {
+      g.save();
+      g.globalAlpha = (1 - e) * 0.6;
+      g.strokeStyle = d.accent;
+      g.lineWidth = 6;
+      box(g, W / 2 - 290 - e * 70, 600 - e * 40, 580 + e * 140, 104 + e * 80, 52 + e * 40, null, d.accent, 6 * (1 - e) + 1);
+      g.restore();
+    }
   }
   // « Lien dans ma bio » avec la flèche qui monte vers le haut de la story.
   const ku = out((l - 1050) / 400);
@@ -788,7 +887,7 @@ export function bioSoundCues(_d: BioVideoData): BioSoundCues {
     stores: S.fin + 1500,
     impact: S.promesse + 400,
     riser: S.heure + 1300,
-    zooms: [S.insta + 2300],
+    zooms: [S.insta + 1850, S.insta + 2300, S.insta + 2680, S.insta + 3050],
   };
 }
 

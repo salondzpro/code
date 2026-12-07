@@ -9,7 +9,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { Check, Download, Play, Share, Volume2, VolumeX, X } from 'lucide-react';
 import { useApi, useLabelSocials } from '@salondz/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { minutesToTime, toLocalDateKey } from '@salondz/constants';
+import { INSTAGRAM_PATH, minutesToTime, toLocalDateKey } from '@salondz/constants';
 import type { SalonOwnerView } from '@salondz/types';
 import { I } from './ui';
 import { usePlan } from './Plans';
@@ -117,7 +117,8 @@ function TipsViewer({ tips, photos, onClose }: { tips: ProTip[]; photos: string[
   );
 }
 
-function VideoViewer({ load, version, file, photo, women, name, onClose }: { load: () => Promise<BioVideoData>; version: string; file: string; photo: string; women: boolean; name: string; onClose: () => void }) {
+function VideoViewer({ load, version, file, handle, link, onClose }: { load: () => Promise<BioVideoData>; version: string; file: string; handle: string | null; link: string; onClose: () => void }) {
+  const navigate = useNavigate();
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const bar = useRef<HTMLElement | null>(null);
   const { blob: video, progress, failed } = useVideoFile();
@@ -294,13 +295,12 @@ function VideoViewer({ load, version, file, photo, women, name, onClose }: { loa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [video, wanted]);
 
+  // Refonte du 7 déc. 2026 (demande du propriétaire : « stylé Apple, modernisé ») : salle noire, la
+  // vidéo en écran d'iPhone au centre, verre foncé pour le son et la fermeture, le compte Instagram et
+  // le lien VRAIMENT utilisés par la vidéo (à corriger d'un toucher s'il manque), une capsule blanche.
+  const pct = Math.round(progress * 100);
   return createPortal(
-    <div className="sv vid" role="dialog" aria-modal="true" aria-label={t('Votre vidéo')}>
-      {/* Refonte du 16 nov. 2026 : fond clair du thème, la vidéo entière au centre (jamais recouverte),
-          les deux gestes dessous. Plus de texte d'explication : la vidéo parle d'elle-même. */}
-      <div className="sv-v">
-        <canvas ref={canvas} {...BIO_VIDEO_SIZE} aria-label={t('Votre vidéo')} />
-      </div>
+    <div className="sv vid vx" role="dialog" aria-modal="true" aria-label={t('Votre vidéo')}>
       <div className="sv-top">
         <div className="sv-b" aria-hidden>
           <i>
@@ -308,31 +308,56 @@ function VideoViewer({ load, version, file, photo, women, name, onClose }: { loa
           </i>
         </div>
         <button type="button" aria-label={muted ? t('Activer le son') : t('Couper le son')} aria-pressed={!muted} onClick={toggleSound}>
-          <I icon={muted ? VolumeX : Volume2} size={22} />
+          <I icon={muted ? VolumeX : Volume2} size={20} />
         </button>
         <button type="button" aria-label={t('Fermer')} onClick={onClose}>
-          <I icon={X} size={24} />
+          <I icon={X} size={22} />
         </button>
       </div>
+      <div className="sv-v">
+        <canvas ref={canvas} {...BIO_VIDEO_SIZE} aria-label={t('Votre vidéo')} />
+      </div>
       <div className="sv-a">
-        <h2 className="sv-tt">{t('Votre pub vidéo, prête à faire réserver')}</h2>
+        <h2 className="sv-tt">{t('Votre pub est prête')}</h2>
+        <div className="vx-id">
+          {handle ? (
+            <span className="vx-ig">
+              <InstagramGlyph />@{handle}
+            </span>
+          ) : (
+            <button type="button" className="vx-ig vx-add" onClick={() => navigate('/pro/qr')}>
+              <InstagramGlyph />
+              {t('Ajouter mon Instagram')}
+            </button>
+          )}
+          <span className="vx-l" dir="ltr">{link}</span>
+        </div>
         {noVideo ? (
           <p>{t('Ce téléphone ne sait pas créer la vidéo.')}</p>
         ) : (
           <div className="sv-c">
             <button type="button" className="p" disabled={busy} aria-busy={busy || undefined} onClick={() => void share()}>
               {busy || wanted === 'share' ? <span className="btn-spin" aria-hidden /> : <I icon={Share} size={20} />}
-              {wanted === 'share' ? `${Math.round(progress * 100)} %` : t('Partager')}
+              {wanted === 'share' ? `${pct} %` : t('Partager')}
             </button>
             <button type="button" onClick={download}>
               {wanted === 'save' ? <span className="btn-spin" aria-hidden /> : <I icon={Download} size={20} />}
-              {wanted === 'save' ? `${Math.round(progress * 100)} %` : t('Télécharger')}
+              {wanted === 'save' ? `${pct} %` : t('Télécharger')}
             </button>
           </div>
         )}
       </div>
     </div>,
     document.body,
+  );
+}
+
+/** Le glyphe officiel d'Instagram (`brandLogos.ts`), d'une couleur. */
+function InstagramGlyph() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={INSTAGRAM_PATH} fill="currentColor" />
+    </svg>
   );
 }
 
@@ -447,7 +472,7 @@ export function ProStoryRail({ salon, short, pending }: { salon: SalonOwnerView;
         </button>
       </div>
       {open === 'tips' && <TipsViewer tips={tips} photos={photos} onClose={close} />}
-      {open === 'video' && <VideoViewer load={loadVideo} version={fileKey} file={`salondz-video-${salon.slug}`} photo={salon.logoUrl ?? photos[0]!} women={salon.genderTarget !== 'men'} name={salon.name} onClose={close} />}
+      {open === 'video' && <VideoViewer load={loadVideo} version={fileKey} file={`salondz-video-${salon.slug}`} handle={instagramHandle?.replace(/^@/, '') ?? null} link={short} onClose={close} />}
     </>
   );
 }
