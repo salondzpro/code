@@ -1,0 +1,66 @@
+/* salondz.com/telecharger — « Vous êtes ? » puis le bon store (pages/Telecharger.tsx). Jetons de tokens.css seulement. */
+.tl { display: flex; flex-direction: column; background: var(--color-bg); color: var(--color-text); }
+.tl-corps {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; max-width: 26rem; margin: 0 auto; padding: 1rem 1.25rem 3rem;
+}
+.tl-logo {
+  width: 76px; height: 76px; border-radius: 18px; box-shadow: var(--shadow-card);
+  animation: tl-logo 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.tl-mot { margin-top: 14px; animation: tl-mont 0.5s 0.12s ease-out both; }
+.tl-q { margin: 2.25rem 0 1rem; font-size: 1.857rem; font-weight: 600; letter-spacing: -0.5px; animation: tl-mont 0.5s 0.16s ease-out both; }
+.tl-choix { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+
+.tl-c {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 16px;
+  width: 100%; min-height: 96px; padding: 18px 18px; border-radius: var(--radius-card);
+  background: var(--color-surface); box-shadow: var(--pro-shadow); color: var(--color-text);
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+  animation: tl-carte 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  -webkit-tap-highlight-color: transparent;
+}
+.tl-c:active { transform: scale(0.98); }
+.tl-ic {
+  flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
+  background: var(--color-fill); color: var(--color-ink);
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+/* Les icônes s'animent une fois à l'arrivée : la personne qui salue, les ciseaux qui coupent. */
+.tl-ic-client svg { animation: tl-salut 0.9s 0.55s ease-in-out both; transform-origin: 50% 90%; }
+.tl-ic-pro svg { animation: tl-coupe 0.9s 0.7s ease-in-out both; }
+.tl-fl { color: var(--color-muted); transition: transform 0.35s ease, color 0.3s ease; }
+.tl-barre {
+  position: absolute; inset-inline-start: 0; bottom: 0; height: 3px; width: 100%;
+  background: currentColor; transform: scaleX(0); transform-origin: left; opacity: 0.9;
+}
+[dir='rtl'] .tl-barre { transform-origin: right; }
+
+.tl-c.is-on { background: var(--color-ink); color: #fff; transform: scale(1.02); }
+.tl-c.is-on .text-muted { color: rgb(255 255 255 / 0.7); }
+.tl-c.is-on .tl-ic { background: #fff; color: var(--color-ink); transform: rotate(-8deg) scale(1.06); }
+.tl-c.is-on .tl-fl { color: #fff; transform: translateX(6px); }
+[dir='rtl'] .tl-c.is-on .tl-fl { transform: translateX(-6px) scaleX(-1); }
+.tl-c.is-on .tl-barre { animation: tl-barre 0.9s linear forwards; }
+.tl-c.is-off { opacity: 0.35; transform: scale(0.96); pointer-events: none; }
+
+.tl-ret {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--color-surface); box-shadow: var(--pro-shadow);
+}
+.tl-stores { margin-top: 1.25rem; animation: tl-mont 0.4s ease-out both; }
+.tl-part {
+  display: flex; align-items: center; gap: 8px; margin-top: 1.25rem; font-size: 0.929rem; color: var(--color-muted);
+  animation: tl-mont 0.4s 0.15s ease-out both;
+}
+
+@keyframes tl-logo { from { opacity: 0; transform: scale(0.6) translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes tl-mont { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes tl-carte { from { opacity: 0; transform: translateY(28px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes tl-salut { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } }
+@keyframes tl-coupe { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-18deg); } 55% { transform: rotate(4deg); } 75% { transform: rotate(-8deg); } }
+@keyframes tl-barre { to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tl *, .tl *::before { animation: none !important; transition: none !important; }
+}

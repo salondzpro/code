@@ -2801,4 +2801,8 @@ export const ar: Record<string, string> = {
   "Votre équipe ne pourra plus s’agrandir. Pro jusqu’au {date}.": "لن يعود بإمكانك إضافة أعضاء إلى فريقك. Pro حتى {date}.",
   "Votre équipe ne pourra plus s’agrandir.": "لن يعود بإمكانك إضافة أعضاء إلى فريقك.",
   "Pour passer à une offre supérieure, payez-la depuis Mon abonnement.": "للترقية إلى عرض أعلى، ادفعه من صفحة اشتراكي.",
+  "Je réserve un rendez-vous": "نحجز موعد",
+  "Je gère mon salon": "نسيّر صالوني",
+  "Ouverture de l’App Store": "جارٍ فتح App Store",
+  "Ouverture de Google Play": "جارٍ فتح Google Play",
 };

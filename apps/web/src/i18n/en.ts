@@ -2815,4 +2815,8 @@ export const en: Record<string, string> = {
   "Votre équipe ne pourra plus s’agrandir. Pro jusqu’au {date}.": "You won't be able to add team members. Pro until {date}.",
   "Votre équipe ne pourra plus s’agrandir.": "You won't be able to add team members.",
   "Pour passer à une offre supérieure, payez-la depuis Mon abonnement.": "To upgrade, pay for the plan from My subscription.",
+  "Je réserve un rendez-vous": "I book an appointment",
+  "Je gère mon salon": "I run my salon",
+  "Ouverture de l’App Store": "Opening the App Store",
+  "Ouverture de Google Play": "Opening Google Play",
 };
