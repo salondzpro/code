@@ -33,7 +33,8 @@ const VAL: Record<string, string> = {
   client: 'Appli Salon DZ',
   pro: 'Appli Salon DZ Pro',
 };
-const nomVal = (dim: string, v: string) => (dim === 'entree' || dim === 'page' ? nomPage(v) : (VAL[v] ?? v.charAt(0).toUpperCase() + v.slice(1)));
+const nomVal = (dim: string, v: string) =>
+  dim === 'entree' || dim === 'page' ? nomPage(v) : dim === 'app' && v === 'site' ? 'Site web' : (VAL[v] ?? v.charAt(0).toUpperCase() + v.slice(1));
 
 const pct = (x: number) => `${(x * 100).toLocaleString('fr-FR', { maximumFractionDigits: x < 0.1 ? 1 : 0 })} %`;
 const nb = (x: number) => x.toLocaleString('fr-FR');
