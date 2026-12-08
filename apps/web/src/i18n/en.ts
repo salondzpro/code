@@ -2888,4 +2888,11 @@ export const en: Record<string, string> = {
   "Dans votre répertoire : {nom}": "In your phone contacts: {nom}",
   "Ouvrir la fiche de {nom}": "Open {nom}’s file",
   "Nom dans Salon DZ": "Name in Salon DZ",
+  "Retrouvez vos contacts": "Find your contacts",
+  "Salon DZ copie les noms et numéros de votre répertoire dans un carnet privé, visible par vous seul, pour retrouver vos clientes et les inviter.": "Salon DZ copies the names and numbers from your phone into a private address book that only you can see, so you can find your clients and invite them.",
+  "Salon DZ copie les noms et numéros de votre répertoire dans un carnet privé, visible par vous seul, pour inviter vos proches.": "Salon DZ copies the names and numbers from your phone into a private address book that only you can see, so you can invite your friends and family.",
+  "Autoriser l'accès": "Allow access",
+  "{a} importés · {b} saisis": "{a} imported · {b} added manually",
+  "Contacts importés": "Imported contacts",
+  "Contacts saisis à la main": "Contacts added manually",
 };

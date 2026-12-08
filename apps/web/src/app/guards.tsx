@@ -1,5 +1,6 @@
 import { ReminderConfirm } from '@/components/ReminderConfirm';
 import { NotificationsGate } from '@/components/NotificationsGate';
+import { ContactsGate } from '@/components/ContactsGate';
 import { useEffect, useRef } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useMe, useProPendingUnseenCount, useProSalon } from '@salondz/api-client';
@@ -181,6 +182,8 @@ export function RequireClient() {
   return (
     <>
       <Outlet />
+      {/* Contacts proposés dès la première ouverture (8 déc. 2026), avant les notifications. */}
+      <ContactsGate />
       <NotificationsGate />
     </>
   );
@@ -232,7 +235,13 @@ export function RequirePro() {
   if (!salon) {
     if (!onboarding || step === null || step > 4)
       return <Navigate to="/pro/onboarding/1" replace />;
-    return <Outlet />;
+    return (
+      <>
+        <Outlet />
+        {/* Dès l'inscription : les contacts sont proposés pendant la création du salon. */}
+        {!acting && <ContactsGate role="pro" />}
+      </>
+    );
   }
   if (onboarding && (step === null || step <= 4) && !path.endsWith('/prestations'))
     return <Navigate to={salon.services.length === 0 ? '/pro/onboarding/prestations' : '/pro'} replace />;
@@ -240,6 +249,7 @@ export function RequirePro() {
     <>
       <Outlet />
       {/* Notifications toujours actives (26 nov. 2026) ; jamais pour l'administrateur qui pilote. */}
+      {!acting && <ContactsGate role="pro" />}
       {!acting && <NotificationsGate role="pro" />}
     </>
   );

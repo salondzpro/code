@@ -2875,4 +2875,11 @@ export const ar: Record<string, string> = {
   "Dans votre répertoire : {nom}": "في دفتر هاتفك: {nom}",
   "Ouvrir la fiche de {nom}": "فتح بطاقة {nom}",
   "Nom dans Salon DZ": "الاسم في Salon DZ",
+  "Retrouvez vos contacts": "استعد جهات اتصالك",
+  "Salon DZ copie les noms et numéros de votre répertoire dans un carnet privé, visible par vous seul, pour retrouver vos clientes et les inviter.": "ينسخ Salon DZ أسماء وأرقام دفتر هاتفك إلى دفتر خاص لا يراه غيرك، لتجد زبوناتك وتدعوهن.",
+  "Salon DZ copie les noms et numéros de votre répertoire dans un carnet privé, visible par vous seul, pour inviter vos proches.": "ينسخ Salon DZ أسماء وأرقام دفتر هاتفك إلى دفتر خاص لا يراه غيرك، لتدعو أقاربك وأصدقاءك.",
+  "Autoriser l'accès": "السماح بالوصول",
+  "{a} importés · {b} saisis": "{a} مستوردة · {b} مضافة يدويًا",
+  "Contacts importés": "جهات الاتصال المستوردة",
+  "Contacts saisis à la main": "جهات الاتصال المضافة يدويًا",
 };

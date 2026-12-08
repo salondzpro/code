@@ -172,3 +172,18 @@ export async function ouvrirReglagesContacts(): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * État de l'autorisation « contacts » de l'appareil, SANS rien demander.
+ * `absent` = pas dans l'application, ou application installée sans le greffon (ancienne version) :
+ * rien à proposer. Sinon `granted` | `denied` | `prompt`.
+ */
+export async function etatContacts(): Promise<'absent' | 'granted' | 'denied' | 'prompt'> {
+  if (!Natif) return 'absent';
+  try {
+    const r = await Natif.etat();
+    return r.state === 'granted' ? 'granted' : r.state === 'denied' ? 'denied' : 'prompt';
+  } catch {
+    return 'absent';
+  }
+}

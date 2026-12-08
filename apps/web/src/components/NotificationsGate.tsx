@@ -24,7 +24,8 @@
  * « Confirmations » : rappels et confirmations sont toujours envoyés.
  */
 import { positionADemander } from '@/lib/useAutoLocate';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { contactsBarriere } from '@/lib/contactsBarriere';
 import { BellRing } from 'lucide-react';
 import { useNotificationStatus } from '@/lib/useNotificationStatus';
 import { ICONE } from '@/lib/actionIcons';
@@ -65,13 +66,15 @@ export function NotificationsGate({ role = 'client' }: { role?: 'client' | 'pro'
   const natif = n.contexte === 'app-android' || n.contexte === 'app-ios';
   // La fenêtre de la position (place de marché) passe d'abord — côté client seulement.
   const position = role === 'client' && positionADemander();
+  // La fenêtre « contacts » passe avant les notifications (8 déc. 2026) : jamais deux questions à la suite.
+  const contacts = useSyncExternalStore(contactsBarriere.subscribe, contactsBarriere.get);
 
   // QUESTION DIRECTE (20 nov. 2026, demande du propriétaire) : plus de fenêtre d'explication — on
   // pose LA question de l'appareil. Dans l'application, tout de suite ; dans un navigateur, au premier
   // toucher (les navigateurs n'affichent leur question qu'après un geste de la personne).
-  const aDemander = !vu && n.pret && n.situation === 'a-demander' && !position;
+  const aDemander = !vu && n.pret && n.situation === 'a-demander' && !position && !contacts;
   useEffect(() => {
-    if (!aDemander) return;
+    if (!aDemander || contactsBarriere.get()) return;
     if (natif) {
       marquerVu();
       void n.activer();
@@ -89,7 +92,7 @@ export function NotificationsGate({ role = 'client' }: { role?: 'client' | 'pro'
   // Rien à montrer : actives, impossibles ici (Safari hors écran d'accueil — on ne l'explique plus),
   // question en cours, ou la position d'abord. Refusées dans un NAVIGATEUR : rien ne peut les rouvrir
   // d'un geste, on n'insiste pas.
-  if (vu || !n.pret || n.situation !== 'bloquees' || !natif || position) return null;
+  if (vu || !n.pret || n.situation !== 'bloquees' || !natif || position || contacts) return null;
 
   // Refusées dans l'APPLICATION : un toucher ouvre directement l'écran Notifications du téléphone.
   const agir = async () => {
