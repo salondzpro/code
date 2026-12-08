@@ -116,7 +116,7 @@ export function AdminSalon() {
       </div>
 
       <span className="h3">{t('Contacter le professionnel')}</span>
-      <ContacterPro salonId={s.id} salonName={s.name} ownerName={owner?.fullName ?? null} ownerEmail={ownerEmail} />
+      <ContacterPro salonId={s.id} salonName={s.name} ownerId={owner?.id ?? null} ownerName={owner?.fullName ?? null} ownerEmail={ownerEmail} />
 
       <span className="h3">{t('Décisions de la plateforme')}</span>
       <div className="crd !gap-3">

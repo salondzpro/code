@@ -224,7 +224,7 @@ export function AdminProfile() {
       {moi.data?.level === 'owner' && (p.role === 'client' || p.role === 'pro') && (
         <>
           <span className="h3">{t('Envoyer une notification')}</span>
-          <NotifierCompte profileId={p.id} role={p.role} />
+          <NotifierCompte profileId={p.id} role={p.role} prenom={p.fullName} salon={salon?.name ?? null} />
         </>
       )}
 

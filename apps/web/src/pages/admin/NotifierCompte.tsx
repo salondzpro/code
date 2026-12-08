@@ -1,11 +1,13 @@
 /**
- * NOTIFICATION PERSONNALISÉE (7 déc. 2026, demande du propriétaire) — fiche d'un compte dans
- * l'administration. Le super admin écrit lui-même le titre et le message, choisit où mène le
- * toucher, et l'envoie au téléphone de CETTE personne (application Salon DZ pour un client,
- * Salon DZ Pro pour un pro). `POST /v1/admin/profiles/:id/notify` (owner). Le résultat dit si un
- * téléphone l'a reçue ou si elle attend dans la liste des notifications de son application.
+ * NOTIFICATION À UNE PERSONNE (7 déc. 2026, puis 8 déc. : modèles prédéfinis ET texte libre, demande
+ * du propriétaire) — fiche d'un compte dans l'administration, et « Personnalisé » de la fiche d'un
+ * salon. Un MODÈLE (`PRO_MODELES` / `CLIENT_MODELES`, `packages/constants/src/notifModels.ts`)
+ * remplit titre, texte et destination, qui restent modifiables ; « Personnalisé » part d'une page
+ * blanche. Envoyé au téléphone de CETTE personne (Salon DZ pour un client, Salon DZ Pro pour un pro) :
+ * `POST /v1/admin/profiles/:id/notify` (owner). Le résultat dit si un téléphone l'a reçue.
  */
 import { useState } from 'react';
+import { CLIENT_MODELES, PRO_MODELES, fillModele, type NotifModele } from '@salondz/constants';
 import { useAdminActions } from '@salondz/api-client';
 import { Button, Field, Input, Textarea } from '@/components/ui';
 import { ErrorMessage } from '@/components/ErrorMessage';
@@ -13,31 +15,65 @@ import { ICONE } from '@/lib/actionIcons';
 import { DEST_CLIENT, DEST_PRO, Destination } from './AdminCampaigns';
 import { t } from '@/i18n';
 
-export function NotifierCompte({ profileId, role }: { profileId: string; role: 'client' | 'pro' }) {
+export const PERSO = '__perso';
+
+/** Puces de modèles, « Personnalisé » en dernier. */
+export function ModelesNotif({ modeles, value, onPick }: { modeles: readonly NotifModele[]; value: string; onPick: (m: NotifModele | null) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('Modèle')}>
+      {modeles.map((m) => (
+        <button key={m.id} type="button" role="radio" aria-checked={m.id === value} className={`cp-chip${m.id === value ? ' on' : ''}`} onClick={() => onPick(m)}>
+          {t(m.label)}
+        </button>
+      ))}
+      <button type="button" role="radio" aria-checked={value === PERSO} className={`cp-chip${value === PERSO ? ' on' : ''}`} onClick={() => onPick(null)}>
+        {t('Personnalisé')}
+      </button>
+    </div>
+  );
+}
+
+export function NotifierCompte({
+  profileId,
+  role,
+  prenom,
+  salon,
+  modeles = true,
+}: {
+  profileId: string;
+  role: 'client' | 'pro';
+  prenom?: string | null;
+  salon?: string | null;
+  /** `false` : texte libre seulement (« Personnalisé » de la fiche d'un salon). */
+  modeles?: boolean;
+}) {
   const { notifyProfile } = useAdminActions();
+  const pro = role === 'pro';
+  const liste = pro ? PRO_MODELES : CLIENT_MODELES;
+  const v = { prenom: (prenom ?? '').trim().split(/\s+/)[0] || null, salon };
+  const [choix, setChoix] = useState(PERSO);
   const [titre, setTitre] = useState('');
   const [texte, setTexte] = useState('');
   const [url, setUrl] = useState('');
-  const pro = role === 'pro';
   const r = notifyProfile.data;
   const pret = titre.trim().length >= 2 && texte.trim().length >= 2;
 
-  const envoyer = () =>
-    notifyProfile.mutate(
-      { id: profileId, title: titre.trim(), body: texte.trim(), url: url.trim() || undefined },
-      {
-        onSuccess: () => {
-          setTitre('');
-          setTexte('');
-        },
-      },
-    );
+  const choisir = (m: NotifModele | null) => {
+    notifyProfile.reset();
+    setChoix(m?.id ?? PERSO);
+    setTitre(m ? fillModele(t(m.title), v).slice(0, 65) : '');
+    setTexte(m ? fillModele(t(m.body), v).slice(0, 240) : '');
+    setUrl(m?.path ?? '');
+  };
+
+  const envoyer = () => notifyProfile.mutate({ id: profileId, title: titre.trim(), body: texte.trim(), url: url.trim() || undefined });
 
   return (
     <div className="crd !gap-3.5">
-      <Field label={t('Titre')} htmlFor="nc-t">
+      {modeles && <ModelesNotif modeles={liste} value={choix} onPick={choisir} />}
+      <Field label={t('Titre')} htmlFor={`nc-t-${profileId}`}>
         <Input
-          id="nc-t"
+          id={`nc-t-${profileId}`}
           maxLength={65}
           value={titre}
           onChange={(e) => {
@@ -47,9 +83,9 @@ export function NotifierCompte({ profileId, role }: { profileId: string; role: '
         />
         <small className="cp-cpt">{titre.length}/65</small>
       </Field>
-      <Field label={t('Message')} htmlFor="nc-b">
+      <Field label={t('Message')} htmlFor={`nc-b-${profileId}`}>
         <Textarea
-          id="nc-b"
+          id={`nc-b-${profileId}`}
           maxLength={240}
           rows={3}
           value={texte}

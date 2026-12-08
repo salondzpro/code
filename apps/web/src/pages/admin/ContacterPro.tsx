@@ -4,6 +4,8 @@
  * prénom du pro et le nom du salon, envoyé par e-mail (expéditeur contact@salondz.com, réponse au même
  * endroit) et/ou par notification sur son téléphone (application Salon DZ Pro). Aperçu exact de ce qui
  * part ; le résultat dit ce qui est réellement arrivé (pas d'adresse, pas d'appareil inscrit).
+ * « Personnalisé » (8 déc. 2026) : titre et texte écrits par le super admin, en notification
+ * (`NotifierCompte`, sur le compte du propriétaire).
  */
 import { useState } from 'react';
 import { PRO_MESSAGES, fillProMessage } from '@salondz/constants';
@@ -12,12 +14,14 @@ import { Button, Checkbox } from '@/components/ui';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { ICONE } from '@/lib/actionIcons';
 import { t } from '@/i18n';
+import { NotifierCompte, PERSO } from './NotifierCompte';
 
-export function ContacterPro({ salonId, salonName, ownerName, ownerEmail }: { salonId: string; salonName: string; ownerName: string | null; ownerEmail: string | null }) {
+export function ContacterPro({ salonId, salonName, ownerId, ownerName, ownerEmail }: { salonId: string; salonName: string; ownerId: string | null; ownerName: string | null; ownerEmail: string | null }) {
   const { messageSalon } = useAdminActions();
   const [id, setId] = useState(PRO_MESSAGES[0]!.id);
   const [email, setEmail] = useState(true);
   const [push, setPush] = useState(true);
+  const perso = id === PERSO;
   const m = PRO_MESSAGES.find((x) => x.id === id) ?? PRO_MESSAGES[0]!;
   const v = { prenom: (ownerName ?? '').trim().split(/\s+/)[0] || null, salon: salonName };
   const r = messageSalon.data;
@@ -42,7 +46,17 @@ export function ContacterPro({ salonId, salonName, ownerName, ownerEmail }: { sa
             {t(x.label)}
           </button>
         ))}
+        {ownerId && (
+          <button type="button" role="radio" aria-checked={perso} className={`cp-chip${perso ? ' on' : ''}`} onClick={() => setId(PERSO)}>
+            {t('Personnalisé')}
+          </button>
+        )}
       </div>
+
+      {perso && ownerId ? (
+        <NotifierCompte profileId={ownerId} role="pro" prenom={ownerName} salon={salonName} modeles={false} />
+      ) : (
+        <>
 
       {/* Aperçu : la notification telle qu'elle s'affiche, puis l'objet de l'e-mail. */}
       <div className="rounded-[var(--radius-card)] bg-fill px-3.5 py-3">
@@ -82,6 +96,8 @@ export function ContacterPro({ salonId, salonName, ownerName, ownerEmail }: { sa
             .filter(Boolean)
             .join(' ')}
         </p>
+      )}
+        </>
       )}
     </div>
   );

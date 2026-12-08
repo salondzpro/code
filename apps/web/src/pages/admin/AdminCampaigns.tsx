@@ -14,6 +14,8 @@ import { useAdminMe, useApi, type AdminCampaign, type CampaignAudience, type Cam
 import { Screen } from '@/components/AppFrame';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { Button, Field, I, Input, PageHead, Segmented, Skeleton, Textarea } from '@/components/ui';
+import { CLIENT_MODELES, PRO_MODELES, TOUS_MODELES, sansVariable, type NotifModele } from '@salondz/constants';
+import { ModelesNotif, PERSO } from './NotifierCompte';
 import { t } from '@/i18n';
 
 const AUDIENCE_DEFAUT: CampaignAudience = { role: 'all', device: 'any', plan: 'any', market: 'any', newSinceDays: null, olderThanDays: null };
@@ -104,6 +106,19 @@ export function AdminCampaigns() {
   const [repeat, setRepeat] = useState<Exclude<CampaignRepeat, 'none'>>('daily');
   const [confirmer, setConfirmer] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  // Modèles prédéfinis (8 déc. 2026) : selon le public, seulement ceux sans {prenom} / {salon}.
+  const [modele, setModele] = useState(PERSO);
+  const modeles = useMemo(
+    () => [...(aud.role === 'client' ? CLIENT_MODELES : aud.role === 'pro' ? PRO_MODELES : []), ...TOUS_MODELES].filter(sansVariable),
+    [aud.role],
+  );
+  const choisirModele = (m: NotifModele | null) => {
+    setModele(m?.id ?? PERSO);
+    setTitre(m ? t(m.title) : '');
+    setTexte(m ? t(m.body) : '');
+    if (m && aud.role !== 'pro') setUrlClient(m.path.startsWith('/pro') ? '' : m.path);
+    if (m && aud.role !== 'client') setUrlPro(m.path.startsWith('/pro') ? m.path : '');
+  };
 
   const audience = useMemo<CampaignAudience>(() => {
     const n = Math.max(1, Math.min(3650, Number(jours) || 1));
@@ -173,6 +188,10 @@ export function AdminCampaigns() {
       {owner && (
         <div className="cp-grid">
           <div className="crd !gap-4">
+            <div className="cp-sec">
+              <span className="cp-h">{t('Modèle')}</span>
+              <ModelesNotif modeles={modeles} value={modele} onPick={choisirModele} />
+            </div>
             <Field label={t('Titre')} htmlFor="cp-t">
               <Input id="cp-t" maxLength={65} value={titre} onChange={(e) => setTitre(e.target.value)} placeholder={t('Une surprise vous attend')} />
               <small className="cp-cpt">{titre.length}/65</small>
