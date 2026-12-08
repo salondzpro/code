@@ -239,7 +239,7 @@ export function RequirePro() {
       <>
         <Outlet />
         {/* Dès l'inscription : les contacts sont proposés pendant la création du salon. */}
-        {!acting && <ContactsGate role="pro" />}
+        {!acting && <ContactsGate />}
       </>
     );
   }
@@ -249,7 +249,7 @@ export function RequirePro() {
     <>
       <Outlet />
       {/* Notifications toujours actives (26 nov. 2026) ; jamais pour l'administrateur qui pilote. */}
-      {!acting && <ContactsGate role="pro" />}
+      {!acting && <ContactsGate />}
       {!acting && <NotificationsGate role="pro" />}
     </>
   );

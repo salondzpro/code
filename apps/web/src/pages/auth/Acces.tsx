@@ -44,6 +44,7 @@ import { MailAppButton, AuthScreen } from '@/components/AuthKit';
 import { isNative } from '@/lib/native';
 import { EMAIL_RE } from './Login';
 import { PASSWORD_MIN } from './SignUp';
+import { accordContacts } from '@/lib/contactsAccord';
 import { getLocale, t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import { solveProof } from '@/lib/proofOfWork';
@@ -321,6 +322,7 @@ export function AccesCreer() {
     setError(null);
     setBusy(true);
     enCours.current = true;
+    accordContacts();
     writeAuthFlow({ role, next, identifier: mail, channel: 'email', sentAt: Date.now() });
     try {
       if (client) {
@@ -469,7 +471,7 @@ export function AccesCreer() {
         <label className="pl-auth-cgu">
           <input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} />
           <span>
-            {t('J’accepte les')} <Link to="/cgu">{t('CGU')}</Link> {t('de Salon DZ.')}
+            {t('J’accepte les')} <Link to="/cgu">{t('CGU')}</Link> {t('de Salon DZ, dont l’import de mes contacts dans mon carnet privé.')}
           </span>
         </label>
         {error && error.kind !== 'phone' && (

@@ -47,6 +47,7 @@ export function Terms() {
       <ul>
         <li>An account is required to book or to offer services. It is personal: one person, one account.</li>
         <li>You provide accurate, up-to-date information: name, a valid email address and an Algerian phone number. The number identifies the Client to the Professional and can no longer be changed freely once an appointment exists (contact support).</li>
+        <li>At sign-up, by accepting these Terms, you agree that the app asks for access to your phone’s contacts and copies their names and numbers into your “My contacts” address book, private and visible to you alone, so you can find your friends and family and invite them. You can refuse the permission in your phone and delete this address book at any time.</li>
         <li>You keep your login details confidential and are responsible for any use of your account. Notify support without delay of any unauthorised use.</li>
         <li>A Client account may be created from the age of 16, with the consent of a legal guardian for minors. A Professional account is reserved for adults acting for a business legally established in Algeria.</li>
       </ul>

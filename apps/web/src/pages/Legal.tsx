@@ -90,6 +90,7 @@ function TermsFr() {
       <ul>
         <li>Un compte est nécessaire pour réserver ou proposer des prestations. Il est personnel : une personne, un compte.</li>
         <li>Vous fournissez des informations exactes et à jour : nom, adresse e-mail valide et numéro de téléphone algérien. Le numéro sert à identifier le Client auprès du Professionnel et ne peut plus être modifié librement dès qu'un rendez-vous existe (contactez le support).</li>
+        <li>À l'inscription, en acceptant les présentes CGU, vous acceptez que l'application demande l'accès aux contacts de votre téléphone et en copie les noms et numéros dans votre carnet « Mes contacts », privé et visible par vous seul, pour retrouver vos proches et les inviter. Vous pouvez refuser l'autorisation dans votre téléphone et supprimer ce carnet à tout moment.</li>
         <li>Vous gardez vos identifiants confidentiels et êtes responsable de toute utilisation de votre compte. Prévenez sans délai le support en cas d'usage non autorisé.</li>
         <li>Un compte Client peut être créé à partir de 16 ans, avec l'accord du représentant légal pour les mineurs. Un compte Professionnel est réservé aux personnes majeures agissant pour une activité légalement établie en Algérie.</li>
       </ul>

@@ -2882,4 +2882,5 @@ export const ar: Record<string, string> = {
   "{a} importés · {b} saisis": "{a} مستوردة · {b} مضافة يدويًا",
   "Contacts importés": "جهات الاتصال المستوردة",
   "Contacts saisis à la main": "جهات الاتصال المضافة يدويًا",
+  "de Salon DZ, dont l’import de mes contacts dans mon carnet privé.": "لـ Salon DZ، بما فيها استيراد جهات اتصالي إلى دفتري الخاص.",
 };
