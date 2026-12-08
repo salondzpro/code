@@ -824,6 +824,8 @@ export function createApiClient(opts: ApiClientOptions) {
       /** Abonnements de tous les salons (20 nov. 2026). */
       plans: () => get<{ items: AdminPlanRow[] }>('/admin/plans'),
       /** Marketing (23 nov. 2026) : inscriptions par provenance, vidéos du propriétaire. */
+      /** Mesure d'audience anonyme (8 déc. 2026) : visites, pages, sorties, parcours, constats. */
+      audience: (days: number) => get<AudienceStats>(`/admin/audience?days=${days}`),
       marketingStats: () => get<{ stats: Record<string, { client: number; pro: number; last: string }> }>('/admin/marketing/stats'),
       marketingVideos: () => get<{ items: { name: string; size: number; createdAt: string | null }[] }>('/admin/marketing/videos'),
       marketingUploadUrl: (name: string) => post<{ path: string; token: string }>('/admin/marketing/videos/upload-url', { name }),
@@ -966,6 +968,18 @@ export interface SalonPlanInfo {
 }
 
 /** Une ligne de la gestion des abonnements (administration). */
+/** Mesure d'audience (8 déc. 2026, `GET /v1/admin/audience`). Taux entre 0 et 1, durées en ms. */
+export interface AudienceStats {
+  days: number;
+  total: { sessions: number; visiteurs: number; vues: number; pagesParSession: number; tauxRebond: number; reservations: number; tauxReservation: number; dureeMoyMs: number };
+  jours: { jour: string; sessions: number; visiteurs: number; reservations: number }[];
+  segments: { dim: string; val: string; sessions: number; reservations: number; rebonds: number }[];
+  pages: { page: string; vues: number; sessions: number; dureeMoy: number; entrees: number; sorties: number; tauxSortie: number }[];
+  tunnelClient: Record<'visite' | 'salon' | 'prestation' | 'quand' | 'confirmer' | 'reserve', number>;
+  tunnelPro: Record<'site' | 'acces' | 'creer' | 'inscrit' | 'salon', number>;
+  constats: { sens: 'plus' | 'moins'; dim: string; val: string; sessions: number; mesure: 'reservation' | 'rebond' | 'sortie'; valeur: number; moyenne: number }[];
+}
+
 export interface AdminPlanRow extends SalonPlanInfo {
   salonId: string;
   name: string;

@@ -50,6 +50,7 @@ import { solveProof } from '@/lib/proofOfWork';
 import { sortEnvoi, useWhatsAppDispo } from '@/lib/whatsappDispo';
 import { ApiError } from '@salondz/api-client';
 import { MARCHE } from '@/lib/flavor';
+import { etape } from '@/lib/audience';
 
 type Err = { kind: AuthErrorKind | 'form' | 'phone'; text: string } | null;
 
@@ -324,6 +325,7 @@ export function AccesCreer() {
     try {
       if (client) {
         const ouverte = await signUpWithPassword(mail, password, 'client', next, { fullName: name.trim(), gender: gender || undefined, phone });
+        etape('inscription');
         if (gender) setGuestMarket(gender === 'female' ? 'women' : 'men');
         if (ouverte) navigate(estCheminPro(next) ? MARCHE : next, { replace: true });
         else navigate(`${base}/envoye?mode=confirm`, { replace: true });
@@ -331,6 +333,7 @@ export function AccesCreer() {
       }
       // Pro : le nom et le numéro saisis ici sont posés sur le compte (« Vos coordonnées » ne les redemande pas).
       const ouverte = await signUpWithPassword(mail, password, role, next, { phone, fullName: name.trim() });
+      etape('inscription_pro');
       if (ouverte) navigate(`/profil/creer?next=${encodeURIComponent(next)}`, { replace: true });
       else navigate(`${base}/envoye?mode=confirm`, { replace: true });
     } catch (err) {

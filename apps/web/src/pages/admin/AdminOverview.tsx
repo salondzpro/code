@@ -5,12 +5,14 @@
  */
 import { Link } from 'react-router';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { useAdminOverview } from '@salondz/api-client';
+import { useAdminOverview, useApi } from '@salondz/api-client';
+import { useQuery } from '@tanstack/react-query';
 import { formatDA, formatDateShortDZ, formatTimeDZ } from '@salondz/constants';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { I, Skeleton } from '@/components/ui';
 import { Screen } from '@/components/AppFrame';
 import { t } from '@/i18n';
+import { nomPage } from './audienceNoms';
 
 function Chiffre({ valeur, libelle, to }: { valeur: string; libelle: string; to?: string }) {
   const contenu = (
@@ -30,6 +32,43 @@ function Chiffre({ valeur, libelle, to }: { valeur: string; libelle: string; to?
 
 /** Un tic de cron de plus de deux heures veut dire que les rappels ne partent plus. */
 const SEUIL_CRON_MS = 2 * 3_600_000;
+
+/** Visites des 7 derniers jours (mesure d'audience, 8 déc. 2026) : le détail est dans Statistiques. */
+function Visites() {
+  const { api } = useApi();
+  const q = useQuery({ queryKey: ['admin', 'audience', 7], queryFn: () => api.admin.audience(7), staleTime: 60_000 });
+  if (!q.data) return null;
+  const s = q.data.total;
+  const pct = (x: number) => `${(x * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`;
+  const pire = [...q.data.pages].filter((p) => p.sessions >= 5).sort((a, b) => b.tauxSortie - a.tauxSortie)[0];
+  return (
+    <>
+      <span className="h3">{t('Visites · 7 jours')}</span>
+      <Link to="/admin/statistiques" className="crd !gap-0 !py-1">
+        <div className="li">
+          <span>{t('Visiteurs')}</span>
+          <b>{s.visiteurs.toLocaleString('fr-FR')}</b>
+        </div>
+        <div className="li">
+          <span>{t('Visites qui réservent')}</span>
+          <b>{pct(s.tauxReservation)}</b>
+        </div>
+        <div className="li">
+          <span>{t('Repartent après une page')}</span>
+          <b>{pct(s.tauxRebond)}</b>
+        </div>
+        {pire && (
+          <div className="li">
+            <span className="min-w-0 truncate">{t('Page où l’on part le plus')}</span>
+            <b className="whitespace-nowrap">
+              {nomPage(pire.page)} · {pct(pire.tauxSortie)}
+            </b>
+          </div>
+        )}
+      </Link>
+    </>
+  );
+}
 
 export function AdminOverview() {
   const vue = useAdminOverview();
@@ -57,6 +96,8 @@ export function AdminOverview() {
         <Chiffre valeur={String(o.today.noShows)} libelle={t('absences')} />
         <Chiffre valeur={String(o.today.signups)} libelle={t('nouveaux comptes')} to="/admin/comptes" />
       </div>
+
+      <Visites />
 
       <span className="h3">{t('Trente derniers jours')}</span>
       <div className="crd !gap-0 !py-1">

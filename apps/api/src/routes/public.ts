@@ -37,6 +37,7 @@ import {
 import { attachNextSlots } from '../lib/availability';
 import { activePrograms } from '../lib/loyalty';
 import { activePromos } from '../lib/promos';
+import { audienceBody, recordAudience } from '../lib/audience';
 
 const CACHE_PUBLIC_LONG = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400';
 const CACHE_PUBLIC_SHORT = 'public, max-age=60, s-maxage=120, stale-while-revalidate=600';
@@ -224,6 +225,25 @@ const publicRoutes: FastifyPluginAsyncZod = async (app) => {
     async (req, reply) => {
       const res = await db.rpc('record_page_view', { p_salon_id: req.params.id, p_source: req.body.source });
       if (res.error) req.log.warn({ err: res.error.message }, 'visite de page non comptée');
+      reply.header('Cache-Control', 'no-store');
+      return reply.code(204).send();
+    },
+  );
+
+  /**
+   * MESURE D'AUDIENCE (8 déc. 2026, migration 0072) : lots d'événements ANONYMES du site et des
+   * applications (`lib/audience.ts`). Aucune adresse IP ni aucun compte n'est enregistré ; le débit
+   * est borné par adresse. Toujours 204 : la mesure ne gêne jamais la navigation.
+   */
+  app.post(
+    '/t',
+    { config: { rateLimit: { max: 120, timeWindow: '10 minutes' } }, schema: { body: audienceBody } },
+    async (req, reply) => {
+      try {
+        await recordAudience(req.body);
+      } catch (err) {
+        req.log.warn({ err }, 'mesure d’audience non enregistrée');
+      }
       reply.header('Cache-Control', 'no-store');
       return reply.code(204).send();
     },

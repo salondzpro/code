@@ -14,7 +14,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
-import { BellRing,
+import { ChartNoAxesColumn, BellRing,
   Activity,
   CalendarSearch,
   ContactRound,
@@ -57,6 +57,7 @@ interface Fonction {
 /** Le catalogue des fonctions de la plateforme. Une entrée = un écran qui existe. */
 export const FONCTIONS: Fonction[] = [
   { titre: 'Vue d’ensemble', texte: 'Chiffres du jour, salons, rendez-vous', to: '/admin', icone: LayoutGrid, mots: 'tableau bord accueil chiffres statistiques kpi' },
+  { titre: 'Statistiques de visite', texte: 'Visiteurs, pages vues, temps passé, où les clients abandonnent, ce qui favorise ou freine la réservation', to: '/admin/statistiques', icone: ChartNoAxesColumn, mots: 'statistiques stats visite visiteur audience trafic analytics page vue abandon sortie rebond parcours tunnel conversion provenance instagram tiktok google appareil mobile flux' },
   { titre: 'Santé de la plateforme', texte: 'Base, site, e-mails, notifications, activité', to: '/admin/sante', icone: Activity, mots: 'santé statut panne service serveur api domaine site notification push email resend cron erreur' },
   { titre: 'Professionnels', texte: 'Tous les salons, publiés ou en brouillon', to: '/admin/salons', icone: Store, mots: 'salon pro professionnel barbier liste publier brouillon' },
   { titre: 'Geler les réservations d’un salon', texte: 'Ouvrez la fiche du salon, puis « Suspendre »', to: '/admin/salons', icone: Snowflake, mots: 'geler suspendre bloquer salon réservation arrêter' },

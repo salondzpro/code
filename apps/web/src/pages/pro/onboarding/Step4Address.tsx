@@ -38,6 +38,7 @@ import { positionPrecise } from '@/lib/position';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { StepBar, StepSheet, StepTitle, stepPath } from './Shared';
 import { t } from '@/i18n';
+import { etape } from '@/lib/audience';
 
 type Errors = Partial<Record<'wilaya' | 'address' | 'pos' | 'phone' | 'form', string>>;
 
@@ -252,6 +253,7 @@ export function Step4Address({ settings }: { settings?: boolean }) {
         // Spécialités choisies à l'étape 1 (au plus 6) ; à défaut la première catégorie du marché.
         categoryIds: (draft.categoryIds?.length ? draft.categoryIds.slice(0, 6) : [categoriesForMarket(market)[0]!.id]) as CategoryId[],
       });
+      etape('salon_cree');
       const files = draftFiles.get();
       const [coverUrl, logoUrl] = await Promise.all([files.cover ? uploadSalonPhoto(created.id, files.cover) : null, files.logo ? uploadSalonPhoto(created.id, files.logo) : null]);
       if (coverUrl) await setPhotos.mutateAsync([{ url: coverUrl }]);

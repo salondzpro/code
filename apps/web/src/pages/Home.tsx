@@ -17,6 +17,7 @@ import { ICONE } from '@/lib/actionIcons';
 import { Phone, SiteFooter, SiteNav, photo } from '@/components/SiteKit';
 import { t } from '@/i18n';
 import { MARCHE } from '@/lib/flavor';
+import { etape } from '@/lib/audience';
 
 /** Lien vers la place de marché, côté femmes ou hommes, avec une recherche. */
 const marche = (market: 'women' | 'men', q?: string) => `${MARCHE}?market=${market}${q ? `&q=${encodeURIComponent(q)}` : ''}`;
@@ -55,6 +56,7 @@ export function Home() {
     e.preventDefault();
     // La recherche comprend le lieu tapé dans la saisie (« ongles oran ») : un seul champ suffit.
     const q = `${quoi} ${ou}`.trim();
+    etape('recherche');
     navigate(q ? `${MARCHE}?q=${encodeURIComponent(q)}` : MARCHE);
   };
   const metiers = univers === 'f' ? FEMMES : HOMMES;

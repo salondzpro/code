@@ -28,6 +28,7 @@ import { enforceFreeLimits, readAllPlans, writePlan, readPlanSettings, writePlan
 import { listRushes, readAcqStats, rushReadUrl, rushUploadUrl } from '../lib/marketing';
 import { cancelAsPlatform, eraseClientAccount } from '../lib/moderation';
 import { sendProMessage } from '../lib/proMessage';
+import { audienceStats } from '../lib/audience';
 import { PRO_MESSAGES } from '@salondz/constants';
 import { issueControlToken } from '../lib/control';
 import { config } from '../config';
@@ -65,6 +66,11 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
 
   /** Qui suis-je ? L'interface s'en sert pour afficher ou non les actions du niveau `owner`. */
   app.get('/me', async (req) => ({ id: req.admin!.id, level: req.admin!.level }));
+
+  /** Mesure d'audience (8 déc. 2026) : visites, pages, sorties, parcours et constats sur N jours. */
+  app.get('/audience', { schema: { querystring: z.object({ days: z.coerce.number().int().min(1).max(180).default(30) }) } }, async (req) =>
+    audienceStats(req.query.days),
+  );
 
   /** Tableau de bord : tout en une requête (voir `admin_overview`). */
   app.get('/overview', async () => {

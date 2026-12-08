@@ -10,6 +10,7 @@ import { runDueCampaigns } from '../lib/campaigns';
 import { runDailyRecaps } from '../lib/dailyRecap';
 import { CLIENT_REMINDER_MINUTES, NOTIFICATION_MAX_AGE_DAYS, NOTIFICATION_READ_TTL_DAYS, PENDING_REMINDER_HOURS, PENDING_REQUEST_TTL_HOURS, PRO_REMINDER_LEAD_MINUTES } from '@salondz/constants';
 import { notifySlotFreed } from '../lib/waitlist';
+import { purgeAudience } from '../lib/audience';
 
 /**
  * Tâches périodiques, appelées par pg_cron → pg_net (toutes les 15 min) ou manuellement :
@@ -241,6 +242,9 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
     // Journal des tentatives de réservation (bouclier, migration 0067) : 30 jours suffisent au moteur de fraude.
     const purgedAttempts = await db.from('booking_attempts').delete().lt('created_at', new Date(Date.now() - 30 * 86_400_000).toISOString());
     if (purgedAttempts.error) req.log.error({ err: purgedAttempts.error }, 'purge booking_attempts');
+
+    // Mesure d'audience (migration 0072) : 180 jours, pas plus.
+    await purgeAudience().catch((err) => req.log.error({ err }, 'purge site_events'));
 
     // Battement de cœur : le tableau de bord d'administration lit cette clé pour dire si la
     // machine tourne. Écriture volontairement non bloquante — un tic réussi ne doit pas échouer

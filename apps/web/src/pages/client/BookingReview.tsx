@@ -25,6 +25,7 @@ import { ErrorMessage } from '@/components/ErrorMessage';
 import { PageLoading } from '@/components/PageLoading';
 import { bookingOrigin } from '@/lib/pageView';
 import { t } from '@/i18n';
+import { etape } from '@/lib/audience';
 
 /** Téléphone algérien : indicatif figé + 9 chiffres groupés. */
 function PhoneField({ label, digits, onDigits, error }: { label: string; digits: string; onDigits: (v: string) => void; error?: string | null }) {
@@ -134,6 +135,7 @@ export function BookingReview() {
       clearDraft(slug);
       // Même entrée d'historique, nouvelle adresse : un rechargement rouvre la confirmation.
       window.history.replaceState(window.history.state, '', `/rendez-vous/${b.id}/confirme`);
+      etape('reserve');
       setDone(b);
     } catch (e) {
       if (e instanceof ApiError && ['SALON_BOOKING_LIMIT', 'ALREADY_BOOKED'].includes(e.code ?? '')) {

@@ -180,6 +180,11 @@ export function Privacy() {
         The Platform uses no advertising cookies or third-party trackers. Your browser only keeps what makes the service work: your session,
         your language and your display preferences.
       </p>
+      <p>
+        To improve the service, the Platform measures its audience anonymously: pages viewed, time spent, where the visit comes from
+        (social network, search engine, direct link), device type and language, linked to a random identifier created on your device. No
+        name, phone number, account or IP address is attached to this measurement, which is deleted after 180 days.
+      </p>
       <h2>Minors</h2>
       <p>
         The service is intended for people aged 16 and over; for a minor, the legal guardian consents to the processing. An account created in

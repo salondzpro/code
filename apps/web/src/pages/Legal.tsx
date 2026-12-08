@@ -236,6 +236,11 @@ function PrivacyFr() {
         La Plateforme n'utilise ni cookies publicitaires ni traceurs tiers. Votre navigateur conserve seulement ce qui fait fonctionner le
         service : votre session, votre langue et vos préférences d'affichage.
       </p>
+      <p>
+        Pour améliorer le service, la Plateforme mesure son audience de façon anonyme : pages consultées, temps passé, provenance de la
+        visite (réseau social, moteur de recherche, lien direct), type d'appareil et langue, rattachés à un identifiant tiré au hasard sur
+        votre appareil. Aucun nom, numéro, compte ni adresse IP n'est associé à cette mesure, qui est effacée au bout de 180 jours.
+      </p>
       <h2>Mineurs</h2>
       <p>
         Le service s'adresse aux personnes de 16 ans et plus ; pour un mineur, le représentant légal consent au traitement. Un compte créé
