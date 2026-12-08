@@ -253,8 +253,8 @@ public class ContactsReaderPlugin: CAPPlugin, CAPBridgedPlugin {
                 CNContactFormatter.descriptorForRequiredKeys(for: .fullName),
                 CNContactOrganizationNameKey as CNKeyDescriptor,
                 CNContactNicknameKey as CNKeyDescriptor,
-                CNContactPhoneNumbersKey,
-                CNContactEmailAddressesKey,
+                CNContactPhoneNumbersKey as CNKeyDescriptor,
+                CNContactEmailAddressesKey as CNKeyDescriptor,
             ] as [CNKeyDescriptor]
             let req = CNContactFetchRequest(keysToFetch: keys)
             req.sortOrder = .userDefault
