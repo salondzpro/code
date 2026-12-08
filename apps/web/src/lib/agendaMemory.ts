@@ -2,7 +2,7 @@
  * Où l'on en était dans l'agenda. L'écran est démonté dès qu'on ouvre un formulaire : sans cette
  * mémoire, revenir ramenait à aujourd'hui, en haut de page. Gardée le temps de la session de travail.
  */
-export type AgendaView = 'day' | 'week' | 'month';
+export type AgendaView = 'day' | 'week' | 'month' | 'list';
 
 interface Memory {
   date: string;

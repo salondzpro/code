@@ -2880,3 +2880,13 @@ html:root .btn:is(.ab-wa, .ab-wa-g) {
     margin-top: auto;
   }
 }
+
+/* Agenda : bouton « Liste » à côté du calendrier du mois (8 déc. 2026). Les deux côtés de la date
+   ont la même largeur, pour qu'elle reste centrée. */
+.pla-top.pla-top-2 {
+  grid-template-columns: 88px minmax(0, 1fr) 88px;
+}
+.pla-ics {
+  display: flex;
+  justify-content: flex-end;
+}

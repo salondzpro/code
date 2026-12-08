@@ -10,7 +10,7 @@
 import { InstagramLogo, SnapchatLogo } from '@/components/BrandIcons';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Bell, CalendarCheck, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Link2, Plus, QrCode } from 'lucide-react';
+import { Bell, CalendarCheck, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Link2, List, Plus, QrCode } from 'lucide-react';
 import { NotificationsSheet } from '@/pages/AccountNotifications';
 import {
   useProBlocks,
@@ -55,7 +55,7 @@ import type { BookingWithStaff } from '@salondz/types';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { t } from '@/i18n';
 
-type View = 'day' | 'week' | 'month';
+type View = 'day' | 'week' | 'month' | 'list';
 const MONTHS = [
   'janvier',
   'février',
@@ -107,6 +107,8 @@ const STRIP_DAYS_AFTER = 26 * 7;
 /** En dessous, un trou n'accueille aucune prestation utile : il n'est pas proposé comme créneau. */
 const MIN_FREE_MINUTES = 30;
 
+/** Vue en liste : sept jours à partir du jour choisi. */
+const listDays = (from: string) => Array.from({ length: 7 }, (_, i) => addDaysToKey(from, i));
 const localKey = (iso: string) => toLocalDateKey(new Date(iso));
 const localMinutes = (iso: string) => timeToMinutes(formatTimeDZ(iso));
 const nowMinutes = () => timeToMinutes(formatTimeDZ(new Date().toISOString()));
@@ -281,7 +283,7 @@ export function AgendaPro() {
    * masquées : la pastille « N annulé(s) » les annonce, et elles n'ont rien à traiter.
    */
   const shownIds = useMemo(() => {
-    const days = new Set(view === 'week' ? week : [date]);
+    const days = new Set(view === 'week' ? week : view === 'list' ? listDays(date) : [date]);
     return (bookings.data?.items ?? [])
       .filter((b) => days.has(localKey(b.startsAt)) && (!staffId || b.staffId === staffId))
       .map((b) => b.id);
@@ -330,7 +332,7 @@ export function AgendaPro() {
     setDate(
       view === 'month'
         ? addDaysToKey(monthStart, n > 0 ? 32 : -1).slice(0, 8) + '01'
-        : addDaysToKey(date, n * (view === 'week' ? 7 : 1)),
+        : addDaysToKey(date, n * (view === 'week' || view === 'list' ? 7 : 1)),
     );
 
   // ---- en-tête : la période, ses flèches, le retour à aujourd'hui ----
@@ -339,13 +341,17 @@ export function AgendaPro() {
       ? `${date === today ? `${t("Aujourd'hui")} · ` : date === addDaysToKey(today, 1) ? `${t('Demain')} · ` : ''}${t(DAY_LABELS_FR[dayOfWeekFromKey(date)])}`
       : view === 'week'
         ? `${t(MONTHS[Number(week[0]!.slice(5, 7)) - 1]!)} ${week[0]!.slice(0, 4)}`
-        : date.slice(0, 4);
+        : view === 'list'
+          ? `${t(MONTHS[Number(date.slice(5, 7)) - 1]!)} ${date.slice(0, 4)}`
+          : date.slice(0, 4);
   const title =
     view === 'day'
       ? `${Number(date.slice(8, 10))} ${t(MONTHS[Number(date.slice(5, 7)) - 1]!)}`
       : view === 'week'
         ? `${Number(week[0]!.slice(8, 10))} – ${Number(week[6]!.slice(8, 10))} ${t(MONTHS[Number(week[6]!.slice(5, 7)) - 1]!)}`
-        : t(MONTHS[Number(date.slice(5, 7)) - 1]!).replace(/^\w/, (c) => c.toUpperCase());
+        : view === 'list'
+          ? `${Number(date.slice(8, 10))} – ${Number(addDaysToKey(date, 6).slice(8, 10))} ${t(MONTHS[Number(addDaysToKey(date, 6).slice(5, 7)) - 1]!)}`
+          : t(MONTHS[Number(date.slice(5, 7)) - 1]!).replace(/^\w/, (c) => c.toUpperCase());
 
   // Sous la date (Planity) : le membre affiché, « Toute l'équipe », ou le seul membre d'un indépendant.
   const actifs = (salon.staff ?? []).filter((m) => m.isActive);
@@ -390,17 +396,17 @@ export function AgendaPro() {
           </div>
         )}
         <div className="ag9-v" role="tablist" aria-label={t('Vue')}>
-          {(['day', 'week', 'month'] as View[]).map((v) => (
+          {(['day', 'week', 'month', 'list'] as View[]).map((v) => (
             <button
               key={v}
               type="button"
               role="tab"
               aria-selected={view === v}
-              aria-label={v === 'day' ? t('Jour') : v === 'week' ? t('Semaine') : t('Mois')}
+              aria-label={v === 'day' ? t('Jour') : v === 'week' ? t('Semaine') : v === 'month' ? t('Mois') : t('Liste')}
               className={view === v ? 'on' : ''}
               onClick={() => setView(v)}
             >
-              {v === 'day' ? t('J') : v === 'week' ? t('S') : t('M')}
+              {v === 'list' ? <I icon={List} size={16} /> : v === 'day' ? t('J') : v === 'week' ? t('S') : t('M')}
             </button>
           ))}
         </div>
@@ -463,7 +469,7 @@ export function AgendaPro() {
           le membre affiché dessous, calendrier du mois à droite. Toucher la date déplie la frise des
           jours, le filtre par membre et Jour / Semaine / Mois. */}
       {planity && (
-        <div className="pla-top">
+        <div className="pla-top pla-top-2">
           <button type="button" className="pla-ic" aria-label={nonLues ? `${t('Notifications')} · ${nonLues}` : t('Notifications')} onClick={() => setBell(true)}>
             <I icon={Bell} size={24} strokeWidth={1.8} />
             {nonLues > 0 && <i aria-hidden />}
@@ -480,9 +486,15 @@ export function AgendaPro() {
             </b>
             <span>{membreAffiche}</span>
           </button>
-          <button type="button" className="pla-ic" aria-label={t('Mois')} onClick={() => setView('month')}>
-            <I icon={CalendarDays} size={24} strokeWidth={1.8} />
-          </button>
+          {/* Vue en liste (8 déc. 2026, demande du propriétaire) : à côté du calendrier du mois. */}
+          <span className="pla-ics">
+            <button type="button" className="pla-ic" aria-label={t('Liste')} onClick={() => setView('list')}>
+              <I icon={List} size={24} strokeWidth={1.8} />
+            </button>
+            <button type="button" className="pla-ic" aria-label={t('Mois')} onClick={() => setView('month')}>
+              <I icon={CalendarDays} size={24} strokeWidth={1.8} />
+            </button>
+          </span>
           {/* Le panneau vit DANS la barre collée : il s'ouvre sous la date même en bas de la journée
               (20 nov. 2026, capture du propriétaire). */}
           {/* Frise des jours TOUJOURS visible, avec le nombre de rendez-vous de chaque jour (20 nov. 2026). */}
@@ -597,6 +609,28 @@ export function AgendaPro() {
               }}
               onOpen={setPeek}
               marks={unseenByDate}
+            />
+          )}
+        />
+      )}
+      {view === 'list' && (
+        <DayCarousel
+          date={date}
+          prev={addDaysToKey(date, -7)}
+          next={addDaysToKey(date, 7)}
+          onChange={setDate}
+          render={(d) => (
+            <ListView
+              days={listDays(d)}
+              byDay={byDay}
+              today={today}
+              toneOf={toneOf}
+              staffNameOf={team.length > 1 && !staffId ? staffNameOf : null}
+              onOpen={setPeek}
+              onOpenDay={(x) => {
+                setDate(x);
+                setView('day');
+              }}
             />
           )}
         />
@@ -1441,6 +1475,86 @@ function MonthGrid({
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * VUE EN LISTE (8 déc. 2026, demande du propriétaire) : les rendez-vous des sept jours à partir du
+ * jour choisi, groupés par jour, dans l'ordre des heures. Un toucher ouvre la fenêtre du rendez-vous ;
+ * l'en-tête d'un jour ouvre ce jour dans la grille. Les jours sans rendez-vous ne prennent pas de place.
+ */
+function ListView({
+  days,
+  byDay,
+  today,
+  toneOf,
+  staffNameOf,
+  onOpen,
+  onOpenDay,
+}: {
+  days: string[];
+  byDay: Map<string, BookingWithStaff[]>;
+  today: string;
+  toneOf: (b: BookingWithStaff) => StatutCle;
+  /** Nom du membre sous la prestation (équipe, toute l'équipe affichée) ; nul sinon. */
+  staffNameOf: ((staffId: string | null) => string) | null;
+  onOpen: (id: string) => void;
+  onOpenDay: (d: string) => void;
+}) {
+  const full = days
+    .map((d) => ({ d, list: [...(byDay.get(d) ?? [])].sort((a, b) => a.startsAt.localeCompare(b.startsAt)) }))
+    .filter((x) => x.list.length > 0);
+  if (!full.length) return <p className="py-10 text-center text-muted">{t('Aucun rendez-vous')}</p>;
+  return (
+    <div className="flex flex-col gap-3">
+      {full.map(({ d, list }) => {
+        const revenue = list
+          .filter((b) => b.status !== 'cancelled' && b.status !== 'no_show')
+          .reduce((a, b) => a + b.priceDa, 0);
+        const rel = d === today ? t("Aujourd'hui") : d === addDaysToKey(today, 1) ? t('Demain') : null;
+        return (
+          <div key={d} className="crd !gap-0 !py-1">
+            <button type="button" className="li w-full text-start" onClick={() => onOpenDay(d)}>
+              <span>
+                <span className="block text-[1.143rem] font-semibold tracking-[-0.3px]">
+                  {rel ? `${rel} · ` : ''}
+                  {t(DAY_LABELS_FR[dayOfWeekFromKey(d)])} {Number(d.slice(8, 10))} {t(MONTHS[Number(d.slice(5, 7)) - 1]!)}
+                </span>
+                <span className="p block text-[0.857rem]">
+                  {t('{n} rendez-vous', { n: list.filter((b) => b.status !== 'cancelled').length })} ·{' '}
+                  <span dir="ltr">{formatDA(revenue)}</span>
+                </span>
+              </span>
+              <I icon={ChevronRight} size={18} className="text-disabled rtl:-scale-x-100" />
+            </button>
+            {list.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                data-bk={b.id}
+                className={`li w-full !py-3 text-start${b.status === 'cancelled' ? ' opacity-60' : ''}`}
+                onClick={() => onOpen(b.id)}
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="mono w-[3.2rem] flex-none text-[1rem] font-semibold" dir="ltr">
+                    {formatTimeDZ(b.startsAt)}
+                  </span>
+                  <span className="h-8 w-[0.1875rem] flex-none rounded-full" style={{ background: DOT[toneOf(b)] }} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[1rem] font-semibold">{b.clientName}</span>
+                    <span className="block truncate text-[0.857rem] text-muted">
+                      {b.serviceName}
+                      {staffNameOf && b.staffId ? ` · ${staffNameOf(b.staffId)}` : ''}
+                    </span>
+                  </span>
+                </span>
+                <StatusBadge status={b.status} cancelledBy={b.cancelledBy} kind={b.cancellationKind} viewer="pro" />
+              </button>
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }
