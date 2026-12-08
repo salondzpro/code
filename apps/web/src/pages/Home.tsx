@@ -114,6 +114,14 @@ export function Home() {
             <div data-reveal style={{ ['--d' as string]: '240ms' }}>
               <StoreBadges />
             </div>
+            {/* Accès pro dès l'ouverture (8 déc. 2026, demande du propriétaire). */}
+            <Link data-reveal style={{ ['--d' as string]: '300ms' }} to="/professionnels" className="sx-pro-lien">
+              <I icon={ICONE.creerEspace} size={18} />
+              <span>
+                {t('Vous êtes professionnel de la beauté ?')} <b>{t('Découvrir Salon DZ Pro')}</b>
+              </span>
+              <I icon={ArrowRight} size={16} className="rtl:-scale-x-100" />
+            </Link>
           </div>
           <div data-reveal style={{ ['--d' as string]: '120ms' }} className="sx-mosaic">
             <figure>

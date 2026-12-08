@@ -2871,4 +2871,5 @@ export const ar: Record<string, string> = {
   "Rappel automatique 1 h et 30 min avant": "تذكير تلقائي قبل ساعة و30 دقيقة",
   "WhatsApp, SMS ou appel en un geste": "واتساب، رسالة أو اتصال بلمسة",
   "Fichier clientes avec l’historique": "ملف الزبونات مع السجل",
+  "Vous êtes professionnel de la beauté ?": "هل أنتِ من محترفي التجميل؟",
 };

@@ -2884,4 +2884,5 @@ export const en: Record<string, string> = {
   "Rappel automatique 1 h et 30 min avant": "Automatic reminder 1 h and 30 min before",
   "WhatsApp, SMS ou appel en un geste": "WhatsApp, SMS or call in one tap",
   "Fichier clientes avec l’historique": "Client file with history",
+  "Vous êtes professionnel de la beauté ?": "Are you a beauty professional?",
 };
