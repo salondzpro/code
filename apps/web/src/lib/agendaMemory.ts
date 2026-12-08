@@ -33,3 +33,28 @@ export function takeAgendaFlash() {
   flash = null;
   return f;
 }
+
+/**
+ * Vue CHOISIE par le pro (8 déc. 2026, demande du propriétaire) : gardée sur l'appareil, sans limite
+ * de temps — qui préfère la liste la retrouve à chaque ouverture. Calendrier du jour par défaut.
+ * Seul un toucher sur Jour / Semaine / Mois / Liste l'enregistre, jamais l'ouverture d'un jour.
+ */
+const VUE_KEY = 'salondz:agenda:vue';
+const VUES: AgendaView[] = ['day', 'week', 'month', 'list'];
+
+export function readAgendaView(): AgendaView {
+  try {
+    const v = localStorage.getItem(VUE_KEY) as AgendaView | null;
+    return v && VUES.includes(v) ? v : 'day';
+  } catch {
+    return 'day';
+  }
+}
+
+export function saveAgendaView(v: AgendaView): void {
+  try {
+    localStorage.setItem(VUE_KEY, v);
+  } catch {
+    /* ignore */
+  }
+}

@@ -35,7 +35,7 @@ import {
   minutesToTime,
 } from '@salondz/constants';
 import { BookingPeekSheet } from '@/components/BookingPeekSheet';
-import { readAgendaMemory, saveAgendaMemory, takeAgendaFlash } from '@/lib/agendaMemory';
+import { readAgendaMemory, readAgendaView, saveAgendaMemory, saveAgendaView, takeAgendaFlash } from '@/lib/agendaMemory';
 import { BlockedSlotSheet, FreeSlotSheet, type BlockedSlot, type FreeSlot } from '@/components/FreeSlotSheet';
 import { useShowCancelled, useStaffFilter } from '@/lib/proPrefs';
 import { StaffFilter } from '@/components/StaffFilter';
@@ -167,8 +167,12 @@ export function AgendaPro() {
   // Retour depuis un formulaire : le jour, la vue et le défilement où l'on en était.
   const [memo] = useState(readAgendaMemory);
   const [added] = useState(takeAgendaFlash);
-  const [view, setView] = useState<View>(added && added.date === memo?.date ? 'day' : (memo?.view ?? 'day'));
+  const [view, setView] = useState<View>(added && added.date === memo?.date ? 'day' : (memo?.view ?? readAgendaView()));
   const [date, setDate] = useState(memo?.date || today);
+  const choisirVue = (v: View) => {
+    setView(v);
+    saveAgendaView(v);
+  };
   const week = useMemo(() => weekKeys(date), [date]);
   const monthStart = `${date.slice(0, 7)}-01`;
   const monthGridStart = addDaysToKey(monthStart, -dayOfWeekFromKey(monthStart));
@@ -404,7 +408,7 @@ export function AgendaPro() {
               aria-selected={view === v}
               aria-label={v === 'day' ? t('Jour') : v === 'week' ? t('Semaine') : v === 'month' ? t('Mois') : t('Liste')}
               className={view === v ? 'on' : ''}
-              onClick={() => setView(v)}
+              onClick={() => choisirVue(v)}
             >
               {v === 'list' ? <I icon={List} size={16} /> : v === 'day' ? t('J') : v === 'week' ? t('S') : t('M')}
             </button>
@@ -488,10 +492,10 @@ export function AgendaPro() {
           </button>
           {/* Vue en liste (8 déc. 2026, demande du propriétaire) : à côté du calendrier du mois. */}
           <span className="pla-ics">
-            <button type="button" className="pla-ic" aria-label={t('Liste')} onClick={() => setView('list')}>
+            <button type="button" className="pla-ic" aria-label={t('Liste')} onClick={() => choisirVue('list')}>
               <I icon={List} size={24} strokeWidth={1.8} />
             </button>
-            <button type="button" className="pla-ic" aria-label={t('Mois')} onClick={() => setView('month')}>
+            <button type="button" className="pla-ic" aria-label={t('Mois')} onClick={() => choisirVue('month')}>
               <I icon={CalendarDays} size={24} strokeWidth={1.8} />
             </button>
           </span>
