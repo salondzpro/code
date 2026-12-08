@@ -9,8 +9,9 @@
   (scripts/render-web.mjs, render.yaml). Fabriquée par scripts/make-telecharger.mjs (logo de lib/logo.ts) :
   modifier scripts/telecharger.modele.html puis relancer ce script.
 
-  1) « Vous êtes » Client / Professionnel  2) l'offre en trois points, UN bouton noir (l'application, vers le
-  bon store) et « Continuer sur le site » (salons sans compte, ou création du compte pro sur le web).
+  1) « Vous êtes » Client / Professionnel  2) l'offre en trois points, UN bouton noir = le SITE
+  (« Créer mon salon gratuitement » / « Voir les salons », sans quitter TikTok, 9 déc. 2026), puis l'application
+  (vers le bon store) en second.
   ?pour=pro ou ?pour=client ouvre directement l'étape 2. Mesure anonyme identique au site (POST /v1/t,
   mêmes identifiants : la session continue sur le site). utm_* transmis à Google Play (referrer).
 -->
@@ -121,9 +122,9 @@ h1{margin:30px 0 16px;font-family:Lora,Georgia,serif;font-size:28px;line-height:
       <h1 id="titre"></h1>
       <div class="badge" id="badge"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><b data-t="offert"></b></span></div>
       <ul class="pts" id="pts"></ul>
-      <a class="btn noir" id="app" href="#"><span id="appIc"></span><span id="appTx"></span></a>
+      <a class="btn noir" id="site" href="/salons"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span id="siteTx"></span></a>
+      <a class="btn bord" id="app" href="#"><span id="appIc"></span><span id="appTx"></span></a>
       <p class="relance cache" id="relance" data-t="relance"></p>
-      <a class="btn bord" id="site" href="/salons"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span id="siteTx"></span></a>
       <div class="stores cache" id="stores">
         <a id="sIos" href="#" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.72-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.59 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.3-.88-2.33-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z"/></svg>App Store</a>
         <a id="sAnd" href="#" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 1.8 13.4 12 3.6 22.2c-.35-.2-.6-.6-.6-1.1V2.9c0-.5.25-.9.6-1.1Z" fill="#00d7fe"/><path d="M16.9 8.5 13.4 12 3.6 1.8c.3-.2.75-.2 1.15.02L16.9 8.5Z" fill="#00f076"/><path d="m16.9 15.5-12.15 6.68c-.4.22-.85.22-1.15.02L13.4 12l3.5 3.5Z" fill="#ff3a44"/><path d="m20.4 10.4-3.5-1.9L13.4 12l3.5 3.5 3.5-1.9c.95-.53.95-1.67 0-2.2Z" fill="#ffd500"/></svg>Google Play</a>
@@ -140,19 +141,19 @@ h1{margin:30px 0 16px;font-family:Lora,Georgia,serif;font-size:28px;line-height:
       t_client: 'Réservez sans appeler', t_pro: 'Vos clientes réservent seules, 24 h/24', offert: '3 mois offerts · sans carte bancaire', relance: 'Pas de place sur le téléphone ? Tout marche aussi sur le site.',
       p_client: ['Coiffeurs, barbiers et instituts près de chez vous', 'Réservation en quelques secondes', 'Rappel avant votre rendez-vous'],
       p_pro: ['Agenda et réservation en ligne', 'Rappels automatiques à vos clientes', 'Votre lien salondz.com/votre-salon'],
-      app: 'Télécharger l’application', site_client: 'Voir les salons sur le site', site_pro: 'Créer mon salon sur le site',
+      app: 'Télécharger l’application', site_client: 'Voir les salons', site_pro: 'Créer mon salon gratuitement',
       gratuit: 'Gratuit sur iPhone et Android', retour: 'Retour', titre: 'Salon DZ — Télécharger l’application' },
     ar: { q: 'أنت', client: 'زبون', client_s: 'أحجز موعدًا', pro: 'محترف', pro_s: 'أدير صالوني',
       t_client: 'احجز دون أن تتصل', t_pro: 'زبوناتك يحجزن وحدهن، 24/24', offert: '3 أشهر مجانًا · بدون بطاقة بنكية', relance: 'لا توجد مساحة في الهاتف؟ كل شيء يعمل أيضًا على الموقع.',
       p_client: ['حلاقون وصالونات تجميل قريبة منك', 'حجز في ثوانٍ', 'تذكير قبل موعدك'],
       p_pro: ['أجندة وحجز عبر الإنترنت', 'تذكيرات تلقائية لزبوناتك', 'رابط خاص بصالونك على salondz.com'],
-      app: 'حمّل التطبيق', site_client: 'شاهد الصالونات على الموقع', site_pro: 'أنشئ صالونك على الموقع',
+      app: 'حمّل التطبيق', site_client: 'شاهد الصالونات', site_pro: 'أنشئ صالونك مجانًا',
       gratuit: 'مجاني على آيفون وأندرويد', retour: 'رجوع', titre: 'Salon DZ — حمّل التطبيق' },
     en: { q: 'You are', client: 'Client', client_s: 'I book an appointment', pro: 'Professional', pro_s: 'I run my salon',
       t_client: 'Book without calling', t_pro: 'Your clients book on their own, 24/7', offert: '3 months free · no bank card', relance: 'No space on your phone? Everything works on the website too.',
       p_client: ['Hairdressers, barbers and beauty salons near you', 'Book in seconds', 'Reminder before your appointment'],
       p_pro: ['Calendar and online booking', 'Automatic reminders to your clients', 'Your link salondz.com/your-salon'],
-      app: 'Download the app', site_client: 'See salons on the website', site_pro: 'Create my salon on the website',
+      app: 'Download the app', site_client: 'See salons', site_pro: 'Create my salon for free',
       gratuit: 'Free on iPhone and Android', retour: 'Back', titre: 'Salon DZ — Download the app' }
   };
   var STORE = {
@@ -250,13 +251,14 @@ h1{margin:30px 0 16px;font-family:Lora,Georgia,serif;font-size:28px;line-height:
     Array.prototype.forEach.call($('pts').querySelectorAll('li > span:last-child'), function (s, i) { s.textContent = L['p_' + pour][i]; });
     $('site').href = STORE[pour].site;
     $('siteTx').textContent = L['site_' + pour];
-    $('relance').classList.add('cache'); $('app').classList.add('noir'); $('app').classList.remove('bord');
+    $('relance').classList.add('cache');
     if (os) {
       $('app').classList.remove('cache');
       $('app').href = lienStore(pour, os);
       $('appIc').innerHTML = os === 'ios' ? APPLE : PLAY;
       $('appTx').textContent = L.app;
-      $('site').classList.add('bord'); $('site').classList.remove('noir');
+      // Téléphone (9 déc. 2026, demande du propriétaire : « ne pas faire quitter les gens ») : le SITE
+      // d'abord, sans quitter TikTok ; l'application en second.
       $('stores').classList.add('cache');
     } else {
       // Ordinateur : on ne télécharge pas d'appli ici — le site d'abord, les stores en dessous.
@@ -295,8 +297,6 @@ h1{margin:30px 0 16px;font-family:Lora,Georgia,serif;font-size:28px;line-height:
     if (document.visibilityState !== 'visible' || !parti || !pour) return;
     parti = false;
     $('relance').classList.remove('cache');
-    $('site').classList.add('noir'); $('site').classList.remove('bord');
-    $('app').classList.add('bord'); $('app').classList.remove('noir');
     etape('tl_retour_' + pour);
   });
   $('site').addEventListener('click', function () { etape('tl_site_' + pour); });
