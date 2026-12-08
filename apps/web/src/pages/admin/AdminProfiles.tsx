@@ -91,6 +91,7 @@ export function AdminProfiles() {
               </span>
               <span className="flex-none text-end text-[0.857rem] text-muted">
                 <span className="block">{t('{n} RDV', { n: p.bookingsCount })}</span>
+                <span className="block">{t('{a} importés · {b} saisis', { a: p.contactsDevice, b: p.contactsManual })}</span>
                 {p.noShowCount > 0 && <span className="block text-danger">{nAbsences(p.noShowCount)}</span>}
               </span>
               <I icon={ChevronRight} size={18} className="shrink-0 text-disabled" />
@@ -135,7 +136,7 @@ export function AdminProfile() {
   if (fiche.isPending)
     return <Screen gap={12}><Skeleton className="h-[8rem] w-full !rounded-[var(--radius-card)]" /></Screen>;
 
-  const { profile: p, email, bookings, reviews, blockedBy, salon } = fiche.data;
+  const { profile: p, email, bookings, reviews, blockedBy, salon, contacts: salonContacts } = fiche.data;
   const suspendu = !!p.suspendedAt;
   const enCours =
     actions.suspendProfile.isPending ||
@@ -240,6 +241,14 @@ export function AdminProfile() {
         <div className="li">
           <span>{t('Langue')}</span>
           <b>{LOCALES.find((l) => l.value === p.locale)?.label ?? p.locale}</b>
+        </div>
+        <div className="li">
+          <span>{t('Contacts importés')}</span>
+          <b>{salonContacts.device}</b>
+        </div>
+        <div className="li">
+          <span>{t('Contacts saisis à la main')}</span>
+          <b>{salonContacts.manual}</b>
         </div>
       </div>
 

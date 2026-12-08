@@ -34,6 +34,21 @@ import { issueControlToken } from '../lib/control';
 import { config } from '../config';
 import { forbidden } from '../lib/errors';
 
+/**
+ * Compteurs du carnet « Mes contacts » par compte (migration 0073) : nombre importé depuis le
+ * téléphone et nombre saisi à la main. La fonction ne renvoie QUE des nombres, jamais un nom ni un
+ * numéro — c'est la règle posée par le propriétaire pour le super administrateur.
+ */
+async function contactCounts(ids: string[]): Promise<Map<string, { device: number; manual: number }>> {
+  if (ids.length === 0) return new Map();
+  const rows = unwrap(await db.rpc('admin_contact_counts', { p_ids: ids })) as {
+    user_id: string;
+    device_count: number | string;
+    manual_count: number | string;
+  }[];
+  return new Map(rows.map((r) => [r.user_id, { device: Number(r.device_count), manual: Number(r.manual_count) }]));
+}
+
 const page = z.object({
   q: z.string().trim().max(120).optional(),
   cursor: z.string().optional(),
@@ -176,7 +191,12 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
         }),
       ) as Record<string, unknown>[];
       const total = rows.length ? Number(rows[0]!.total_count) : 0;
-      const items = rows.map(({ total_count: _t, ...r }) => camelize(r));
+      // Compteur du carnet « Mes contacts » : deux nombres par compte, jamais leur contenu.
+      const compteurs = await contactCounts(rows.map((r) => r.id as string));
+      const items = rows.map(({ total_count: _t, ...r }) => {
+        const c = compteurs.get(r.id as string);
+        return camelize({ ...r, contacts_device: c?.device ?? 0, contacts_manual: c?.manual ?? 0 });
+      });
       return { items, total, nextCursor: items.length === limit ? String(offset + limit) : null };
     },
   );
@@ -205,6 +225,8 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       db.from('salons').select('id, slug, name, is_published').eq('owner_id', id).maybeSingle(),
     ]);
     const compte = await db.auth.admin.getUserById(id).catch(() => null);
+    const compteurs = await contactCounts([id]);
+    const contacts = compteurs.get(id);
     return {
       profile: camelize(profil.data),
       email: compte?.data.user?.email ?? null,
@@ -212,6 +234,7 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       reviews: camelize(reviews.data ?? []),
       blockedBy: camelize(blocked.data ?? []),
       salon: salon.data ? camelize(salon.data) : null,
+      contacts: { device: contacts?.device ?? 0, manual: contacts?.manual ?? 0 },
     };
   });
 

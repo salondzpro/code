@@ -221,6 +221,9 @@ export interface AdminProfileRow {
   lastBookingAt: string | null;
   salonId: string | null;
   salonName: string | null;
+  /** Compteurs du carnet « Mes contacts » : importés depuis le téléphone, saisis à la main. */
+  contactsDevice: number;
+  contactsManual: number;
 }
 
 export interface AdminBookingRow {
@@ -292,6 +295,8 @@ export interface AdminProfileSheet {
   reviews: { id: string; rating: number; comment: string | null; createdAt: string; hiddenAt: string | null; hiddenReason: string | null; salons: { name: string; slug: string } | null }[];
   blockedBy: { salonId: string; reason: string | null; createdAt: string; salons: { name: string; slug: string } | null }[];
   salon: { id: string; slug: string; name: string; isPublished: boolean } | null;
+  /** Nombres seulement : le contenu du carnet n'est jamais montré à l'administration. */
+  contacts: { device: number; manual: number };
 }
 
 /**
