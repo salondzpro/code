@@ -230,9 +230,12 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
      * facilitateur »). Adresse, mot de passe, nom et « femme / homme », et l'on entre — pas de lien
      * à aller cliquer. Choix assumé : l'adresse n'est pas vérifiée (un compte client ne donne accès
      * qu'à ses propres réservations ; « Mot de passe oublié » rend la main au vrai titulaire).
-     * Les professionnels gardent la confirmation par e-mail.
+     * PROFESSIONNEL AUSSI (8 déc. 2026, campagne TikTok : 5 700 visites, 2 comptes pro, 0 salon) :
+     * le lien de confirmation obligeait à quitter le navigateur de TikTok pour la messagerie, et l'on
+     * perdait presque tout le monde. Le pro entre tout de suite et crée son salon dans la foulée ;
+     * même raisonnement que pour la cliente (« Mot de passe oublié » rend la main au vrai titulaire).
      */
-    if (role === 'client' && fullName && !existing) {
+    if (fullName && !existing) {
       const created = await db.auth.admin.createUser({
         email: cible,
         password,
@@ -251,7 +254,7 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
         const upd = await db
           .from('profiles')
           .update({
-            ...(gender ? { gender, market: gender === 'female' ? 'women' : 'men' } : {}),
+            ...(gender && role === 'client' ? { gender, market: gender === 'female' ? 'women' : 'men' } : {}),
             ...(phone ? { phone } : {}),
           })
           .eq('id', created.data.user.id);

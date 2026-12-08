@@ -15,6 +15,14 @@ import { useWhatsAppDispo } from '@/lib/whatsappDispo';
 import { writeAuthFlow } from '@/lib/authFlow';
 import { t } from '@/i18n';
 
+/**
+ * Navigateur INTÉGRÉ d'une application (TikTok, Instagram, Facebook, Snapchat) : Google y refuse la
+ * connexion (« 403 disallowed_useragent »). Le bouton n'y est pas proposé : l'adresse e-mail suffit
+ * (8 déc. 2026, campagne TikTok).
+ */
+const NAVIGATEUR_INTEGRE =
+  typeof navigator !== 'undefined' && /musical_ly|Bytedance|TikTok|FBAN|FBAV|FB_IAB|Instagram|Snapchat/i.test(navigator.userAgent);
+
 export function OAuthButtons({ role, next }: { role: 'client' | 'pro'; next: string }) {
   const { actifs, pret } = useFournisseursEtat(['apple', 'google']);
   // WhatsApp seulement quand le serveur peut VRAIMENT livrer un code (modèle approuvé par Meta).
@@ -43,7 +51,7 @@ export function OAuthButtons({ role, next }: { role: 'client' | 'pro'; next: str
           {t('Continuer avec Apple')}
         </button>
       )}
-      {actifs.includes('google') && (
+      {actifs.includes('google') && !NAVIGATEUR_INTEGRE && (
         <button type="button" className="pl-btn pl-btn-out pl-google" disabled={busy !== null} onClick={() => go('google')}>
           <GoogleLogo size={20} />
           {t('Continuer avec Google')}
