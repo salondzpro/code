@@ -7,21 +7,21 @@ export const CONTACT = 'contact@salondz.com';
 export const PRO_MAIL = 'pro@salondz.com';
 
 /**
- * Identité de l'éditeur (14 nov. 2026) : la même que pour Coligo (`coligo.app`, `lib/config/legal.ts`) —
- * le même exploitant, en auto-entrepreneur. Un auto-entrepreneur est inscrit au Registre national de
- * l'auto-entrepreneur, pas au registre du commerce : pas de numéro RC ni de NIF distinct à afficher.
+ * Identité de l'éditeur : entrepreneur individuel inscrit au Registre national des entreprises (attestation
+ * RNE du 8 déc. 2026). Adresse = siège de l'entreprise (domiciliation). Passeport et date de naissance ne
+ * figurent pas ici.
  */
 export const EDITOR = {
   name: 'Salon DZ',
-  owner: 'GACI Noufel',
-  legal: 'GACI Noufel, auto-entrepreneur (loi n° 22-23 du 18 décembre 2022 portant statut de l’auto-entrepreneur)',
-  legalAr: 'GACI Noufel، مقاول ذاتي (القانون رقم 22-23 المؤرخ في 18 ديسمبر 2022 المتضمن القانون الأساسي للمقاول الذاتي)',
-  legalEn: 'GACI Noufel, self-employed entrepreneur (Law No. 22-23 of 18 December 2022 on the status of the self-employed entrepreneur)',
-  registrationLabel: 'Registre national de l’auto-entrepreneur',
-  registrationNumber: '10981022005702687',
-  address: 'Akbou, Béjaïa 06001, Algérie',
-  addressAr: 'أقبو، بجاية 06001، الجزائر',
-  addressEn: 'Akbou, Béjaïa 06001, Algeria',
+  owner: 'Toufik Ihedadene',
+  legal: 'Toufik Ihedadene, entrepreneur individuel',
+  legalAr: 'Toufik Ihedadene، تاجر فردي (Entrepreneur individuel)',
+  legalEn: 'Toufik Ihedadene, sole trader (entrepreneur individuel)',
+  registrationLabel: 'SIREN (Registre national des entreprises)',
+  registrationNumber: '999 253 453',
+  address: '8 rue de la République, 13001 Marseille, France (bureau 3)',
+  addressAr: '8 شارع الجمهورية، 13001 مرسيليا، فرنسا (المكتب 3)',
+  addressEn: '8 rue de la République, 13001 Marseille, France (office 3)',
 };
 
 export const Mailto = ({ to }: { to: string }) => (

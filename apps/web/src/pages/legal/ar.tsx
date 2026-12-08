@@ -196,7 +196,7 @@ export function LegalNotice() {
     <>
       <h2>الناشر</h2>
       <p>
-        {EDITOR.name} — يستغلّه {EDITOR.legalAr}. السجل الوطني للمقاول الذاتي: <span dir="ltr">{EDITOR.registrationNumber}</span>. المقر:{' '}
+        {EDITOR.name} — يستغلّه {EDITOR.legalAr}. السجل الوطني للمؤسسات (SIREN): <span dir="ltr">{EDITOR.registrationNumber}</span>. المقر:{' '}
         {EDITOR.addressAr}. التواصل: <Mailto to={CONTACT} />.
       </p>
       <h2>مدير النشر</h2>

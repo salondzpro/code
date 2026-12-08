@@ -202,7 +202,7 @@ export function LegalNotice() {
     <>
       <h2>Publisher</h2>
       <p>
-        {EDITOR.name} — operated by {EDITOR.legalEn}. National register of self-employed entrepreneurs: {EDITOR.registrationNumber}. Registered
+        {EDITOR.name} — operated by {EDITOR.legalEn}. National register of companies (SIREN): {EDITOR.registrationNumber}. Registered
         office: {EDITOR.addressEn}. Contact: <Mailto to={CONTACT} />.
       </p>
       <h2>Publication director</h2>
