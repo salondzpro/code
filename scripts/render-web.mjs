@@ -70,6 +70,8 @@ const SITE_ROUTES = [
   { type: 'rewrite', source: '/moi', destination: `${API_URL}/moi` },
   // Pages publiques : chacune son en-tête pour Google (`apps/web/scripts/seo-pages.mjs`).
   ...REECRITURES_SEO.map((r) => ({ type: 'rewrite', source: r.source, destination: r.fichier })),
+  // Page des publicités : fichier autonome, sans le code du site (`apps/web/scripts/make-telecharger.mjs`).
+  { type: 'rewrite', source: '/telecharger', destination: '/telecharger.html' },
   // Le reste est l'application : coquille sans adresse canonique.
   { type: 'rewrite', source: '/*', destination: '/app.html' },
 ];
