@@ -12596,10 +12596,14 @@ html[data-kb] .ad-bas {
   display: flex;
   width: 100%;
   max-height: 86vh;
+  max-height: 86dvh;
   flex-direction: column;
   gap: 14px;
   padding: 10px 16px calc(18px + var(--safe-bottom, 0px));
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   border-radius: 24px 24px 0 0;
   background: var(--color-bg);
   animation: ad-monte 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -12616,6 +12620,10 @@ html[data-kb] .ad-bas {
   height: 5px;
   border-radius: 999px;
   background: #d2d2d7;
+}
+/* Rien ne s'écrase : la feuille défile, ses blocs gardent leur hauteur. */
+.ad-plus > * {
+  flex-shrink: 0;
 }
 .ad-plus-sec {
   display: flex;
