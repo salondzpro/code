@@ -225,7 +225,7 @@
 /* ---------- Téléphone */
 @media (max-width: 640px) {
   .sx-nav .sx-w { height: 56px; gap: 8px; }
-  .sx-nav .sx-w > a .sdz-logo { height: 0.62rem !important; }
+  .sx:not(.sx-dark) .sx-nav .sx-w > a .sdz-logo { height: 0.62rem !important; }
   .sx-nav .sx-btn.sm { padding: 0 12px; }
   .sx-nav .lng-b { padding-inline: 6px; }
   .sx-search { grid-template-columns: 1fr; }
