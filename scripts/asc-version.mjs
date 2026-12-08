@@ -29,8 +29,8 @@ if (!NUMERO) {
 /** Texte des nouveautés, par langue de fiche. Une langue absente d'ici reçoit le texte français. */
 const NOUVEAUTES = {
   'fr-FR': PRO
-    ? 'Nouveau logo Salon DZ Pro : nouvelle icône et nouvel écran d’ouverture.\nConnexion plus rapide et notifications plus fiables.\nCorrections et améliorations.'
-    : 'Nouveau logo Salon DZ : nouvelle icône et nouvel écran d’ouverture.\nRecherche de salons plus rapide et notifications plus fiables.\nCorrections et améliorations.',
+    ? 'Agenda en liste : tous vos rendez-vous de la semaine, jour par jour, d’un coup d’œil.\nVotre vue préférée est retenue.\nCorrections et améliorations.'
+    : 'Recherche de salons plus rapide et notifications plus fiables.\nCorrections et améliorations.',
 };
 
 const lire = async (p) => (await asc('GET', p)).json?.data ?? null;
