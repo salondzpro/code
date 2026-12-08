@@ -56,6 +56,7 @@ export const queryKeys = {
     salon: (id: string) => ['admin', 'salon', id] as const,
     profiles: (q: Record<string, unknown>) => ['admin', 'profiles', q] as const,
     profile: (id: string) => ['admin', 'profile', id] as const,
+    profileContacts: (id: string) => ['admin', 'profile', id, 'contacts'] as const,
     bookings: (q: Record<string, unknown>) => ['admin', 'bookings', q] as const,
     audit: ['admin', 'audit'] as const,
     reports: ['admin', 'reports'] as const,

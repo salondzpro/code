@@ -646,6 +646,11 @@ export const useAdminProfile = (id: string, enabled = true) => {
   return useQuery({ queryKey: queryKeys.admin.profile(id), queryFn: () => api.admin.profile(id), enabled: enabled && !!id });
 };
 
+export const useAdminProfileContacts = (id: string, enabled = true) => {
+  const { api } = useApi();
+  return useQuery({ queryKey: queryKeys.admin.profileContacts(id), queryFn: () => api.admin.profileContacts(id), enabled: enabled && !!id });
+};
+
 export const useAdminBookings = (q: { q?: string; status?: string } = {}, enabled = true) => {
   const { api } = useApi();
   return useInfiniteQuery({

@@ -8,7 +8,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ChevronRight, ExternalLink, Pencil, Play, Search, Trash2, UserX } from 'lucide-react';
-import { pagesItems, useAdminActions, useAdminMe, useAdminProfile, useAdminProfiles } from '@salondz/api-client';
+import { pagesItems, useAdminActions, useAdminMe, useAdminProfile, useAdminProfileContacts, useAdminProfiles } from '@salondz/api-client';
+import { ICONE } from '@/lib/actionIcons';
 import { type BookingStatus, formatDA, formatDZPhone, formatDateShortDZ } from '@salondz/constants';
 import { LoadMore } from '@/components/LoadMore';
 import { ErrorMessage, isNotFound } from '@/components/ErrorMessage';
@@ -121,6 +122,8 @@ export function AdminProfile() {
   const [geste, setGeste] = useState<Geste>(null);
   const [nom, setNom] = useState('');
   const [tel, setTel] = useState('');
+  const [voirContacts, setVoirContacts] = useState(false);
+  const carnet = useAdminProfileContacts(id, voirContacts);
 
   if (isNotFound(fiche.error))
     return (
@@ -251,6 +254,35 @@ export function AdminProfile() {
           <b>{salonContacts.manual}</b>
         </div>
       </div>
+
+      {salonContacts.visible && moi.data?.level === 'owner' && salonContacts.device + salonContacts.manual > 0 && (
+        <>
+          <span className="h3">{t('Carnet de contacts')} · {salonContacts.device + salonContacts.manual}</span>
+          {!voirContacts ? (
+            <Button variant="g" icon={ICONE.contacts} onClick={() => setVoirContacts(true)}>
+              {t('Voir les contacts (mode test)')}
+            </Button>
+          ) : carnet.isError ? (
+            <ErrorMessage error={carnet.error} retry={() => void carnet.refetch()} />
+          ) : carnet.isPending ? (
+            <Skeleton className="h-[4.5rem] w-full !rounded-[var(--radius-card)]" />
+          ) : (
+            <div className="crd !gap-0 !py-1">
+              {carnet.data.items.map((c) => (
+                <div key={c.id} className="li">
+                  <span className="min-w-0">
+                    <span className="block truncate text-[1rem]">{c.customName?.trim() || c.displayName}</span>
+                    <span className="mono block truncate text-[0.857rem] text-muted" dir="ltr">
+                      {[...c.phones, ...c.emails].join(' · ') || '—'}
+                    </span>
+                  </span>
+                  <span className="flex-none text-[0.857rem] text-muted">{c.source === 'manual' ? t('saisi') : t('importé')}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
 
       {blockedBy.length > 0 && (
         <>

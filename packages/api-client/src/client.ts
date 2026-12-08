@@ -288,6 +288,17 @@ export interface AdminSalonSheet {
   audit: AdminAuditRow[];
 }
 
+/** Une ligne du carnet d'un compte (mode test de l'administration). */
+export interface AdminContactRow {
+  id: string;
+  displayName: string;
+  customName: string | null;
+  phones: string[];
+  emails: string[];
+  source: 'device' | 'manual';
+  importedAt: string;
+}
+
 export interface AdminProfileSheet {
   profile: Profile;
   email: string | null;
@@ -296,7 +307,7 @@ export interface AdminProfileSheet {
   blockedBy: { salonId: string; reason: string | null; createdAt: string; salons: { name: string; slug: string } | null }[];
   salon: { id: string; slug: string; name: string; isPublished: boolean } | null;
   /** Nombres seulement : le contenu du carnet n'est jamais montré à l'administration. */
-  contacts: { device: number; manual: number };
+  contacts: { device: number; manual: number; visible: boolean };
 }
 
 /**
@@ -820,6 +831,7 @@ export function createApiClient(opts: ApiClientOptions) {
       profiles: (q: { q?: string; role?: 'client' | 'pro'; cursor?: string; limit?: number } = {}) =>
         get<Paginated<AdminProfileRow> & { total: number }>('/admin/profiles', q as Query),
       profile: (id: string) => get<AdminProfileSheet>(`/admin/profiles/${id}`),
+      profileContacts: (id: string) => get<{ items: AdminContactRow[] }>(`/admin/profiles/${id}/contacts`),
       bookings: (q: { q?: string; status?: string; from?: string; to?: string; cursor?: string; limit?: number } = {}) =>
         get<Paginated<AdminBookingRow> & { total: number }>('/admin/bookings', q as Query),
       audit: (q: { cursor?: string; limit?: number } = {}) => get<Paginated<AdminAuditRow>>('/admin/audit', q as Query),

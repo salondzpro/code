@@ -14,7 +14,7 @@
  */
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { BOOKING_STATUSES, LABEL_TEMPLATE_IDS } from '@salondz/constants';
+import { ADMIN_CAN_VIEW_CONTACTS_TEST, BOOKING_STATUSES, LABEL_TEMPLATE_IDS } from '@salondz/constants';
 import { phoneDZ, uuid } from '@salondz/validation';
 import { db } from '../lib/supabase';
 import { badRequest, notFound, unwrap } from '../lib/errors';
@@ -234,8 +234,27 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       reviews: camelize(reviews.data ?? []),
       blockedBy: camelize(blocked.data ?? []),
       salon: salon.data ? camelize(salon.data) : null,
-      contacts: { device: contacts?.device ?? 0, manual: contacts?.manual ?? 0 },
+      contacts: { device: contacts?.device ?? 0, manual: contacts?.manual ?? 0, visible: ADMIN_CAN_VIEW_CONTACTS_TEST },
     };
+  });
+
+  /**
+   * Contenu du carnet d'un compte — MODE TEST TEMPORAIRE (`ADMIN_CAN_VIEW_CONTACTS_TEST`), niveau
+   * `owner` seulement, chaque ouverture au journal. Drapeau à `false` : 404, comme si la route
+   * n'existait pas.
+   */
+  app.get('/profiles/:id/contacts', { preHandler: app.requireOwner, schema: { params: z.object({ id: uuid }) } }, async (req) => {
+    if (!ADMIN_CAN_VIEW_CONTACTS_TEST) throw notFound('Page');
+    const { id } = req.params;
+    await trace(req, 'view_contacts', 'profile', id);
+    const res = await db
+      .from('user_contacts')
+      .select('id, display_name, custom_name, phones, emails, source, imported_at')
+      .eq('user_id', id)
+      .order('display_name', { ascending: true })
+      .limit(2000);
+    if (res.error) throw res.error;
+    return { items: camelize(res.data ?? []) };
   });
 
   // ------------------------------------------------------------------ rendez-vous

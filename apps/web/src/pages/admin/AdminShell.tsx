@@ -67,6 +67,8 @@ export function actionLabel(action: string): string {
       return t('Message envoyé au professionnel');
     case 'profile_notify':
       return t('Notification personnalisée envoyée');
+    case 'view_contacts':
+      return t('Contacts du carnet consultés');
     case 'view_profile':
       return t('Fiche compte consultée');
     case 'salon_control_start':

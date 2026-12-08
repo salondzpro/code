@@ -19,3 +19,15 @@
  * d'un seul endroit.
  */
 export const SHOW_SALON_CONTACT_TO_CLIENTS = false;
+
+/**
+ * MODE TEST TEMPORAIRE (8 déc. 2026, demande du propriétaire) : le super administrateur (niveau
+ * `owner`) peut OUVRIR le contenu du carnet « Mes contacts » d'un compte depuis sa fiche, pour
+ * vérifier l'import avant l'ouverture au public (aucun vrai utilisateur à ce jour : la table
+ * `user_contacts` était vide). Chaque ouverture est inscrite au journal (`view_contacts`).
+ *
+ * À PASSER À `false` AVANT L'OUVERTURE AU PUBLIC : le serveur refuse alors la route et la fiche
+ * n'affiche plus que les deux compteurs. Règle de fond du propriétaire : le contenu d'un carnet
+ * n'est jamais montré à l'administration en production.
+ */
+export const ADMIN_CAN_VIEW_CONTACTS_TEST = true;

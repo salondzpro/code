@@ -2897,4 +2897,9 @@ export const en: Record<string, string> = {
   "Contacts saisis à la main": "Contacts added manually",
   "de Salon DZ et": "of Salon DZ and the",
   "données collectées": "data collected",
+  "Contacts du carnet consultés": "Address book contacts viewed",
+  "Carnet de contacts": "Address book",
+  "Voir les contacts (mode test)": "View contacts (test mode)",
+  "saisi": "added manually",
+  "importé": "imported",
 };

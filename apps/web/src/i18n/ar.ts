@@ -2884,4 +2884,9 @@ export const ar: Record<string, string> = {
   "Contacts saisis à la main": "جهات الاتصال المضافة يدويًا",
   "de Salon DZ et": "الخاصة بـ Salon DZ و",
   "données collectées": "المعطيات المجمَّعة",
+  "Contacts du carnet consultés": "تمت مشاهدة جهات اتصال الدفتر",
+  "Carnet de contacts": "دفتر جهات الاتصال",
+  "Voir les contacts (mode test)": "عرض جهات الاتصال (وضع تجريبي)",
+  "saisi": "مضافة يدويًا",
+  "importé": "مستوردة",
 };
