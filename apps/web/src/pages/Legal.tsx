@@ -188,13 +188,13 @@ function PrivacyFr() {
       <p>
         {EDITOR.name} ({EDITOR.legal}), {EDITOR.address}. Pour toute question sur vos données : <Mailto to={SUPPORT} />.
       </p>
-      <h2>Données collectées</h2>
+      <h2 id="donnees-collectees">Données collectées</h2>
       <ul>
         <li>Compte : adresse e-mail, nom et prénom, numéro de téléphone, langue, catalogue préféré, photo de profil si vous en ajoutez une.</li>
         <li>Rendez-vous : salon, prestation, membre de l'équipe, date et heure, statut, notes que vous laissez au salon, personne concernée si vous réservez pour quelqu'un d'autre.</li>
         <li>Avis : note et commentaire, publiés sous votre prénom et l'initiale de votre nom.</li>
         <li>Position : uniquement si vous l'autorisez, pour afficher les salons proches ou situer un salon ; elle n'est pas conservée par nos serveurs.</li>
-        <li>Contacts : avec votre autorisation, les contacts que vous choisissez dans votre téléphone, pour constituer votre carnet « Mes contacts », le retrouver sur vos autres appareils et inviter vos proches à utiliser l'application. Ils ne sont visibles que par vous, ne sont jamais vendus ni partagés, et vous pouvez les supprimer à tout moment depuis « Mes contacts ».</li>
+        <li>Contacts : avec votre accord (donné à l'inscription ou depuis « Mes contacts »), les noms, numéros et adresses e-mail de votre répertoire, copiés dans votre carnet « Mes contacts » pour le retrouver sur vos autres appareils et inviter vos proches à utiliser l'application. Ils ne sont visibles que par vous, ne sont jamais vendus ni partagés, et vous pouvez les supprimer à tout moment depuis « Mes contacts ».</li>
         <li>Professionnels : informations de l'établissement (nom, adresse, coordonnées, prestations, prix, horaires, équipe, photos) et données de gestion (clientèle, rendez-vous, chiffre d'affaires calculé à partir des rendez-vous).</li>
         <li>Technique : identifiants de notification de votre appareil, journaux de fonctionnement et rapports d'erreur, sans contenu personnel.</li>
       </ul>

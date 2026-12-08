@@ -2895,5 +2895,6 @@ export const en: Record<string, string> = {
   "{a} importés · {b} saisis": "{a} imported · {b} added manually",
   "Contacts importés": "Imported contacts",
   "Contacts saisis à la main": "Contacts added manually",
-  "de Salon DZ, dont l’import de mes contacts dans mon carnet privé.": "of Salon DZ, including importing my contacts into my private address book.",
+  "de Salon DZ et": "of Salon DZ and the",
+  "données collectées": "data collected",
 };

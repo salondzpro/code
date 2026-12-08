@@ -15,7 +15,7 @@ import { cheminNormalise, vuePage } from '@/lib/audience';
 import { useProTheme } from '@/lib/proTheme';
 
 export function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const type = useNavigationType();
   // Racine de toutes les routes : seul endroit qui voit chaque changement de page.
   useProTheme();
@@ -30,9 +30,14 @@ export function ScrollToTop() {
   const page = cheminNormalise(pathname, params);
   useEffect(() => vuePage(page), [page]);
   useEffect(() => {
+    // Lien vers une section (`/confidentialite#donnees-collectees`) : on y va au lieu de remonter.
+    if (hash) {
+      const h = window.setTimeout(() => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' }), 60);
+      return () => window.clearTimeout(h);
+    }
     if (type === 'POP') return;
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
-  }, [pathname, type]);
+  }, [pathname, hash, type]);
   if (!langue) return <LangChoice photos={PRO_ONLY ? HERO_PRO : HERO_MIXTE} pro={PRO_ONLY} onDone={() => setLangue(true)} />;
   return (
     <>

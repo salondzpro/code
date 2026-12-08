@@ -471,7 +471,7 @@ export function AccesCreer() {
         <label className="pl-auth-cgu">
           <input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} />
           <span>
-            {t('J’accepte les')} <Link to="/cgu">{t('CGU')}</Link> {t('de Salon DZ, dont l’import de mes contacts dans mon carnet privé.')}
+            {t('J’accepte les')} <Link to="/cgu">{t('CGU')}</Link> {t('de Salon DZ et')} <Link to="/confidentialite#donnees-collectees">{t('données collectées')}</Link>.
           </span>
         </label>
         {error && error.kind !== 'phone' && (

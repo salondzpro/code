@@ -132,13 +132,13 @@ export function Privacy() {
       <p>
         {EDITOR.name} ({EDITOR.legalEn}), {EDITOR.addressEn}. For any question about your data: <Mailto to={SUPPORT} />.
       </p>
-      <h2>Data collected</h2>
+      <h2 id="donnees-collectees">Data collected</h2>
       <ul>
         <li>Account: email address, first and last name, phone number, language, preferred catalogue, profile photo if you add one.</li>
         <li>Appointments: salon, service, team member, date and time, status, notes you leave for the salon, the person concerned if you book for someone else.</li>
         <li>Reviews: rating and comment, published under your first name and the initial of your last name.</li>
         <li>Location: only if you allow it, to show nearby salons or locate a salon; it is not stored by our servers.</li>
-        <li>Contacts: with your permission, the contacts you choose from your phone, to build your “My contacts” address book, find it again on your other devices and invite the people close to you to use the app. They are visible to you alone, never sold or shared, and you can delete them at any time from “My contacts”.</li>
+        <li>Contacts: with your agreement (given at sign-up or from “My contacts”), the names, numbers and email addresses in your phone, copied into your “My contacts” address book to find it again on your other devices and invite the people close to you to use the app. They are visible to you alone, never sold or shared, and you can delete them at any time from “My contacts”.</li>
         <li>Professionals: business information (name, address, contact details, services, prices, opening hours, team, photos) and management data (clients, appointments, revenue calculated from appointments).</li>
         <li>Technical: your device’s notification identifiers, operating logs and error reports, without personal content.</li>
       </ul>
