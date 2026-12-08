@@ -2885,4 +2885,7 @@ export const en: Record<string, string> = {
   "WhatsApp, SMS ou appel en un geste": "WhatsApp, SMS or call in one tap",
   "Fichier clientes avec l’historique": "Client file with history",
   "Vous êtes professionnel de la beauté ?": "Are you a beauty professional?",
+  "Dans votre répertoire : {nom}": "In your phone contacts: {nom}",
+  "Ouvrir la fiche de {nom}": "Open {nom}’s file",
+  "Nom dans Salon DZ": "Name in Salon DZ",
 };

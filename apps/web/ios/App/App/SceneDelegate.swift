@@ -247,18 +247,22 @@ public class ContactsReaderPlugin: CAPPlugin, CAPBridgedPlugin {
                 call.reject("REFUSE")
                 return
             }
+            // Nom EXACT du répertoire : le formateur du système (prénom, deuxième prénom, nom, préfixes…),
+            // puis la société ou le surnom pour une fiche sans nom de personne.
             let keys = [
-                CNContactGivenNameKey,
-                CNContactFamilyNameKey,
+                CNContactFormatter.descriptorForRequiredKeys(for: .fullName),
+                CNContactOrganizationNameKey as CNKeyDescriptor,
+                CNContactNicknameKey as CNKeyDescriptor,
                 CNContactPhoneNumbersKey,
                 CNContactEmailAddressesKey,
             ] as [CNKeyDescriptor]
             let req = CNContactFetchRequest(keysToFetch: keys)
-            req.sortOrder = .givenName
+            req.sortOrder = .userDefault
             var out: [[String: Any]] = []
             do {
                 try store.enumerateContacts(with: req) { c, _ in
-                    let nom = [c.givenName, c.familyName].filter { !$0.isEmpty }.joined(separator: " ")
+                    let formate = CNContactFormatter.string(from: c, style: .fullName)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    let nom = !formate.isEmpty ? formate : (!c.organizationName.isEmpty ? c.organizationName : c.nickname)
                     let phones = c.phoneNumbers.map { $0.value.stringValue }.filter { !$0.isEmpty }
                     let emails = c.emailAddresses.map { $0.value as String }.filter { !$0.isEmpty }
                     if nom.isEmpty && phones.isEmpty { return }

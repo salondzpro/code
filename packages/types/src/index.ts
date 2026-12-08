@@ -309,7 +309,10 @@ export interface MeStats {
  */
 export interface UserContact {
   id: string;
+  /** Nom EXACT du répertoire du téléphone (ou saisi à la main). */
   displayName: string;
+  /** Nom choisi dans l'application ; le répertoire du téléphone n'est jamais modifié. */
+  customName: string | null;
   phones: string[];
   emails: string[];
   source: 'device' | 'manual';

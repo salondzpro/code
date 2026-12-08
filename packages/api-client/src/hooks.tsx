@@ -244,6 +244,22 @@ export function useReplaceContacts() {
   });
 }
 
+/** Renommer un contact dans l'application (le répertoire du téléphone n'est jamais modifié). */
+export function useRenameContact() {
+  const { api } = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; customName: string | null }) => api.me.renameContact(v.id, v.customName),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.contacts }),
+  });
+}
+
+/** Rapproche un contact des clients du salon (espace pro) : fiche existante ou rien. */
+export function useMatchContact() {
+  const { api } = useApi();
+  return useMutation({ mutationFn: (phones: string[]) => api.pro.clients.matchContact(phones) });
+}
+
 /** Vider son carnet « Mes contacts ». */
 export function useClearContacts() {
   const { api } = useApi();

@@ -45,6 +45,7 @@ const Natif = isNative() ? registerPlugin<ContactsReaderPlugin>('ContactsReader'
 const nettoyer = (xs: (string | null | undefined)[], max: number): string[] =>
   [...new Set(xs.map((x) => (x ?? '').trim()).filter(Boolean))].slice(0, 20).map((x) => x.slice(0, max));
 
+/** Nom et numéros GARDÉS TELS QUE LE RÉPERTOIRE LES DONNE (blancs de bord retirés, rien d'autre). */
 function normaliser(bruts: ContactNatif[]): PickedContact[] {
   const vus = new Set<string>();
   const out: PickedContact[] = [];
@@ -140,6 +141,8 @@ export function canImportContacts(): boolean {
  */
 export interface ImportResult {
   contacts: PickedContact[];
+  /** Vrai = TOUT le répertoire a été lu (greffon natif) : le carnet peut s'y aligner. Faux = sélection partielle. */
+  complet: boolean;
   refuse: boolean;
   majApp: boolean;
 }
@@ -152,11 +155,11 @@ export interface ImportResult {
  */
 export async function importContacts(): Promise<ImportResult> {
   const natif = await lireNatif();
-  if (natif === 'refuse') return { contacts: [], refuse: true, majApp: false };
-  if (natif !== 'absent') return { contacts: natif.contacts, refuse: false, majApp: false };
+  if (natif === 'refuse') return { contacts: [], complet: false, refuse: true, majApp: false };
+  if (natif !== 'absent') return { contacts: natif.contacts, complet: true, refuse: false, majApp: false };
   // Greffon absent : dans l'application = ancienne version (mise à jour nécessaire) ; sur le web = sélecteur.
-  if (isNative()) return { contacts: [], refuse: false, majApp: true };
-  return { contacts: await pickDeviceContacts(), refuse: false, majApp: false };
+  if (isNative()) return { contacts: [], complet: false, refuse: false, majApp: true };
+  return { contacts: await pickDeviceContacts(), complet: false, refuse: false, majApp: false };
 }
 
 /** Ouvre les réglages du téléphone pour autoriser les contacts à la main. Faux si impossible (web). */

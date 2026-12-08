@@ -52,8 +52,26 @@ export const importContactsSchema = z.object({
       }),
     )
     .max(5000),
+  /**
+   * `replace` (défaut, anciennes versions) : le carnet devient exactement cet ensemble ;
+   * `merge` : on ajoute / met à jour sans rien retirer (sélecteur du navigateur, ajout à la main) ;
+   * `mirror` : reprise COMPLÈTE du répertoire — met à jour, ajoute, et retire les contacts du
+   *   téléphone qui n'y sont plus ; les contacts ajoutés à la main restent.
+   * Dans les trois cas, un nom choisi dans l'application est conservé.
+   */
+  mode: z.enum(['replace', 'merge', 'mirror']).default('replace'),
 });
-export type ImportContactsInput = z.infer<typeof importContactsSchema>;
+export type ImportContactsInput = z.input<typeof importContactsSchema>;
+
+/** Renommer un contact dans l'application (null ou vide = retour au nom du répertoire). */
+export const renameContactSchema = z.object({
+  customName: z.string().trim().max(120).nullable(),
+});
+
+/** Numéros d'un contact du carnet à rapprocher des clients du salon (espace pro). */
+export const matchContactSchema = z.object({
+  phones: z.array(z.string().trim().min(1).max(120)).min(1).max(20),
+});
 
 // ---------- Salon (pro) ----------
 export const createSalonSchema = z.object({

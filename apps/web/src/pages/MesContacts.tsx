@@ -6,42 +6,53 @@
  * d'administration ne lit `user_contacts`, migration 0071). « Importer mes contacts » ouvre la
  * feuille système où la personne choisit (elle peut tout sélectionner) ; là où le téléphone ne sait
  * pas l'ouvrir (iPhone, ordinateur), on ajoute à la main. « Supprimer mon carnet » efface tout.
+ *
+ * REFONTE (8 déc. 2026) — UNE seule logique pour les deux espaces (`pro` ne change que le
+ * rapprochement avec les clients du salon) :
+ *  - le nom et les numéros s'affichent TELS QUE LE RÉPERTOIRE LES DONNE ; on peut renommer un contact
+ *    ici (`customName`) sans toucher au téléphone, et une nouvelle synchronisation garde ce nom ;
+ *  - les numéros se comparent par leur CLÉ internationale (`phoneKey`, +33 / +213 / +1… respectés,
+ *    jamais +213 imposé) : pas de doublon quand un numéro est écrit autrement ;
+ *  - côté pro, toucher un contact cherche son numéro parmi les clients du salon et propose sa fiche.
+ *    Côté client on ne cherche PAS les numéros parmi les comptes de la plateforme : cela révélerait
+ *    qui est inscrit sans son accord.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ICONE } from '@/lib/actionIcons';
 import { Contact } from 'lucide-react';
-import { useMyContacts, useReplaceContacts, useClearContacts } from '@salondz/api-client';
+import {
+  useClearContacts,
+  useMatchContact,
+  useMe,
+  useMyContacts,
+  useRenameContact,
+  useReplaceContacts,
+} from '@salondz/api-client';
 import type { UserContact } from '@salondz/types';
+import { callingCodeOf, phoneKey, whatsappDigits } from '@salondz/constants';
 import { canImportContacts, importContacts, ouvrirReglagesContacts } from '@/lib/contacts';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
-import { BottomSheet, Button, Dim, Field, I, IconButton, Input, SearchBox, TopBar } from '@/components/ui';
+import { BottomSheet, Button, Dim, Field, I, IconButton, Input, LinkButton, SearchBox, TopBar } from '@/components/ui';
 import { PageLoading } from '@/components/PageLoading';
 import { errorText } from '@/components/ErrorMessage';
 import { env } from '@/lib/env';
 import { t } from '@/i18n';
 
 /** Message d'invitation prêt à envoyer (lien universel de l'application). */
-function messageInvitation(): { texte: string; lien: string } {
+function messageInvitation(): string {
   const lien = `${env.siteUrl}/app`;
-  return { lien, texte: t('Bonjour, je prends mes rendez-vous sur Salon DZ. Téléchargez l’application : {lien}', { lien }) };
+  return t('Bonjour, je prends mes rendez-vous sur Salon DZ. Téléchargez l’application : {lien}', { lien });
 }
 
-/** Numéro en format international pour WhatsApp (best effort, Algérie par défaut). */
-function waNumero(tel: string): string {
-  let d = tel.replace(/\D/g, '');
-  if (d.startsWith('00')) d = d.slice(2);
-  else if (d.startsWith('0') && d.length === 10) d = '213' + d.slice(1);
-  return d;
-}
+/** Nom affiché : celui choisi dans l'application, sinon EXACTEMENT celui du répertoire. */
+const nomAffiche = (c: Pick<UserContact, 'displayName' | 'customName'>) => c.customName?.trim() || c.displayName;
 
-/** Clé de dédoublonnage : même nom + mêmes numéros = même personne. */
-const cle = (name: string, phones: string[]) => `${name.trim().toLowerCase()}|${[...phones].sort().join(',')}`;
-
-type Ligne = { name: string; phones: string[]; emails: string[]; source: 'device' | 'manual' };
-
-export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
+export function MesContacts({ backTo = '/profil', pro = false }: { backTo?: string; pro?: boolean }) {
   const liste = useMyContacts();
+  const me = useMe();
   const remplacer = useReplaceContacts();
+  const renommer = useRenameContact();
+  const rapprocher = useMatchContact();
   const vider = useClearContacts();
   const [q, setQ] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -50,26 +61,47 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
   const [saisie, setSaisie] = useState<{ nom: string; tel: string } | null>(null);
   const [refus, setRefus] = useState(false);
   const [maj, setMaj] = useState(false);
+  // Contact ouvert (fenêtre du bas) + nom en cours de saisie + client du salon retrouvé (pro).
+  const [ouvert, setOuvert] = useState<string | null>(null);
+  const [nomSaisi, setNomSaisi] = useState('');
+  const [fiche, setFiche] = useState<{ clientKey: string; name: string } | null>(null);
 
   const items = liste.data?.items ?? [];
+  // Indicatif de repli pour un numéro sans indicatif : celui du numéro du compte (jamais +213 d'office).
+  const cc = callingCodeOf(me.data?.profile?.phone) ?? '213';
+  const courant = items.find((c) => c.id === ouvert) ?? null;
+
   const filtres = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (!s) return items;
+    const chiffres = s.replace(/\D/g, '');
     return items.filter(
-      (c) => c.displayName.toLowerCase().includes(s) || c.phones.some((p) => p.includes(s)),
+      (c) =>
+        c.displayName.toLowerCase().includes(s) ||
+        (c.customName ?? '').toLowerCase().includes(s) ||
+        c.phones.some((p) => p.includes(s) || (chiffres.length >= 3 && p.replace(/\D/g, '').includes(chiffres))),
     );
   }, [items, q]);
 
-  if (liste.isPending) return <PageLoading />;
+  // Ouverture d'un contact : préremplir le nom et, côté pro, chercher la fiche client par numéro.
+  const matchPhones = courant ? courant.phones.join('|') : '';
+  useEffect(() => {
+    setFiche(null);
+    if (!courant) return;
+    setNomSaisi(nomAffiche(courant));
+    if (!pro || courant.phones.length === 0 || courant.phones.every((p) => phoneKey(p, cc) === null)) return;
+    let vivant = true;
+    rapprocher
+      .mutateAsync(courant.phones)
+      .then((r) => vivant && setFiche(r.client))
+      .catch(() => undefined); // un rapprochement raté ne bloque rien : le contact s'ouvre quand même
+    return () => {
+      vivant = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courant?.id, matchPhones, pro]);
 
-  const enregistrer = async (ajouts: Ligne[]) => {
-    // On FUSIONNE avec l'existant (l'API remplace tout le carnet) : réimporter enrichit, n'efface pas.
-    const map = new Map<string, Ligne>();
-    for (const c of items as UserContact[])
-      map.set(cle(c.displayName, c.phones), { name: c.displayName, phones: c.phones, emails: c.emails, source: c.source });
-    for (const a of ajouts) map.set(cle(a.name, a.phones), a);
-    await remplacer.mutateAsync({ contacts: [...map.values()] });
-  };
+  if (liste.isPending) return <PageLoading />;
 
   const importer = async () => {
     setError(null);
@@ -78,7 +110,10 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
     setOccupe(true);
     try {
       const res = await importContacts();
-      if (res.contacts.length > 0) await enregistrer(res.contacts);
+      // Reprise complète du répertoire : le carnet s'y aligne (mise à jour, ajouts, retraits). Sélecteur
+      // du navigateur : on ajoute seulement. Le serveur retrouve les contacts par leur numéro et garde
+      // le nom choisi ici.
+      if (res.contacts.length > 0) await remplacer.mutateAsync({ contacts: res.contacts, mode: res.complet ? 'mirror' : 'merge' });
       // Refusé : on le dit et on propose d'ouvrir les réglages (relance possible à tout moment).
       else if (res.refuse) setRefus(true);
       // Application installée sans le greffon (ancienne version) : inviter à mettre à jour.
@@ -97,8 +132,24 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
     if (!name && !tel) return setSaisie(null);
     setError(null);
     try {
-      await enregistrer([{ name: name || tel, phones: tel ? [tel] : [], emails: [], source: 'manual' }]);
+      await remplacer.mutateAsync({
+        contacts: [{ name: name || tel, phones: tel ? [tel] : [], emails: [], source: 'manual' }],
+        mode: 'merge',
+      });
       setSaisie(null);
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+
+  const enregistrerNom = async () => {
+    if (!courant) return;
+    setError(null);
+    const v = nomSaisi.trim();
+    try {
+      // Même nom que le répertoire (ou vide) = retour au nom du répertoire.
+      await renommer.mutateAsync({ id: courant.id, customName: !v || v === courant.displayName ? null : v });
+      setOuvert(null);
     } catch (e) {
       setError(errorText(e));
     }
@@ -112,6 +163,11 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
     } catch (e) {
       setError(errorText(e));
     }
+  };
+
+  const lienInvitation = (tel: string): string | null => {
+    const n = whatsappDigits(tel, cc);
+    return n ? `https://wa.me/${n}?text=${encodeURIComponent(messageInvitation())}` : null;
   };
 
   const peutImporter = canImportContacts();
@@ -130,17 +186,11 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
         }
       />
 
-      {!vide && (
-        <SearchBox value={q} onChange={setQ} placeholder={t('Rechercher un contact')} />
-      )}
+      {!vide && <SearchBox value={q} onChange={setQ} placeholder={t('Rechercher un contact')} />}
 
       {/* PRIORITÉ DE LA PAGE : importer son répertoire. Un seul bouton, en évidence (plein noir). */}
       {peutImporter && (
-        <Button
-          icon={ICONE.importerContacts}
-          loading={occupe || remplacer.isPending}
-          onClick={() => void importer()}
-        >
+        <Button icon={ICONE.importerContacts} loading={occupe || remplacer.isPending} onClick={() => void importer()}>
           {vide ? t('Importer mes contacts') : t('Synchroniser mes contacts')}
         </Button>
       )}
@@ -152,8 +202,7 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
         </p>
       )}
 
-      {/* Autorisation refusée : on explique en une ligne et on ouvre les réglages du téléphone, comme
-          les grandes applications. L'import reste proposé au-dessus : un nouveau toucher redemande. */}
+      {/* Autorisation refusée : on explique en une ligne et on ouvre les réglages du téléphone. */}
       {refus && (
         <div className="crd !gap-2.5">
           <p className="text-[1rem]">{t('Autorisez l’accès à vos contacts pour les importer.')}</p>
@@ -164,11 +213,7 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
       )}
 
       {/* Application installée sans le greffon (ancienne version) : l'import n'est pas encore dans ce binaire. */}
-      {maj && (
-        <p className="text-[1rem]">
-          {t('Mettez à jour l’application Salon DZ pour importer vos contacts.')}
-        </p>
-      )}
+      {maj && <p className="text-[1rem]">{t('Mettez à jour l’application Salon DZ pour importer vos contacts.')}</p>}
 
       {error && (
         <p className="text-[1rem] text-danger" role="alert">
@@ -187,30 +232,34 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
       ) : (
         <>
           <div className="crd !gap-0 !py-1">
-            {filtres.map((c) => (
-              <div key={c.id} className="li">
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <b className="min-w-0 truncate text-[1rem] font-semibold">{c.displayName}</b>
-                  {c.phones[0] && (
-                    <small className="truncate text-[0.929rem] text-muted" dir="ltr">
-                      {c.phones.join(' · ')}
-                    </small>
-                  )}
-                </span>
-                {/* Inviter ce contact à télécharger l'application (WhatsApp pré-rempli). */}
-                {c.phones[0] && (
-                  <a
-                    className="btn g sm flex-none"
-                    href={`https://wa.me/${waNumero(c.phones[0])}?text=${encodeURIComponent(messageInvitation().texte)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+            {filtres.map((c) => {
+              const wa = c.phones[0] ? lienInvitation(c.phones[0]) : null;
+              return (
+                <div key={c.id} className="li">
+                  {/* Toucher la ligne ouvre le contact (renommer, fiche client côté pro). */}
+                  <button
+                    type="button"
+                    className="flex min-w-0 flex-1 flex-col items-start text-start"
+                    onClick={() => setOuvert(c.id)}
                   >
-                    <I icon={ICONE.codeWhatsApp} size={16} />
-                    {t('Inviter')}
-                  </a>
-                )}
-              </div>
-            ))}
+                    <b className="min-w-0 max-w-full truncate text-[1rem] font-semibold">{nomAffiche(c)}</b>
+                    {c.phones[0] && (
+                      <small className="max-w-full truncate text-[0.929rem] text-muted" dir="ltr">
+                        {c.phones.join(' · ')}
+                      </small>
+                    )}
+                  </button>
+                  {/* Inviter ce contact à télécharger l'application (WhatsApp pré-rempli). `auto` : sans lui,
+                      le bouton prend toute la largeur de la ligne et le nom disparaît. */}
+                  {wa && (
+                    <a className="btn g sm auto flex-none" href={wa} target="_blank" rel="noopener noreferrer">
+                      <I icon={ICONE.codeWhatsApp} size={16} />
+                      {t('Inviter')}
+                    </a>
+                  )}
+                </div>
+              );
+            })}
             {filtres.length === 0 && (
               <div className="li">
                 <span className="text-[1rem] text-muted">{t('Aucun contact ne correspond.')}</span>
@@ -225,6 +274,41 @@ export function MesContacts({ backTo = '/profil' }: { backTo?: string }) {
           >
             {t('Supprimer mon carnet')}
           </button>
+        </>
+      )}
+
+      {/* Un contact : nom (modifiable ici seulement), numéros tels quels, fiche client côté pro */}
+      {courant && (
+        <>
+          <Dim onClose={() => setOuvert(null)} />
+          <BottomSheet modal>
+            <div className="h1 !text-[1.429rem]">{nomAffiche(courant)}</div>
+            {courant.customName && (
+              <p className="p">{t('Dans votre répertoire : {nom}', { nom: courant.displayName })}</p>
+            )}
+            {courant.phones.map((p) => (
+              <div key={p} className="text-[1rem]" dir="ltr">
+                {p}
+              </div>
+            ))}
+
+            {/* Pro : ce numéro est déjà celui d'un client du salon → sa fiche. */}
+            {pro && fiche && (
+              <LinkButton to={`/pro/clients/${encodeURIComponent(fiche.clientKey)}`} icon={ICONE.fiche}>
+                {t('Ouvrir la fiche de {nom}', { nom: fiche.name })}
+              </LinkButton>
+            )}
+
+            <Field label={t('Nom dans Salon DZ')} htmlFor="c-renom">
+              <Input id="c-renom" value={nomSaisi} onChange={(e) => setNomSaisi(e.target.value)} autoComplete="off" />
+            </Field>
+            <Button icon={ICONE.enregistrer} loading={renommer.isPending} onClick={() => void enregistrerNom()}>
+              {t('Enregistrer')}
+            </Button>
+            <Button variant="g" icon={ICONE.fermerFenetre} onClick={() => setOuvert(null)}>
+              {t('Fermer')}
+            </Button>
+          </BottomSheet>
         </>
       )}
 

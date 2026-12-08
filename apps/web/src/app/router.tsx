@@ -372,7 +372,7 @@ export const router = createBrowserRouter([
               { path: 'specialites', element: <ProSpecialties /> },
               { path: 'compte', element: <ProAccount /> },
               { path: 'compte/informations', element: <AccountInfo backTo="/pro/compte" /> },
-              { path: 'contacts', element: <MesContacts backTo="/pro/parametres" /> },
+              { path: 'contacts', element: <MesContacts backTo="/pro/parametres" pro /> },
               { path: 'notifications', element: <AccountNotifications /> },
             ],
           },

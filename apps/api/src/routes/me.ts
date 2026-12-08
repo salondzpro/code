@@ -4,6 +4,7 @@ import { z } from 'zod';
 import {
   chooseRoleSchema,
   importContactsSchema,
+  renameContactSchema,
   registerPushTokenSchema,
   updateProfileSchema,
   uuid,
@@ -11,11 +12,12 @@ import {
 import type { BookingStanding, MeStats, Notification, Profile, SalonSummary, UserContact } from '@salondz/types';
 import { checkPromo, clientCards, clientProgress } from '../lib/loyalty';
 import { clientCredits } from '../lib/promos';
+import { planSync, type ExistingContact } from '../lib/contactsSync';
 import { db } from '../lib/supabase';
 import { CLIENT_APP_ID, PRO_APP_ID, appMatchesRole, sendTestPush } from '../lib/push';
 import { readLabelSettings } from '../lib/labelSettings';
 import { camelize, snakeize } from '../lib/mappers';
-import { badRequest, unwrap, conflict } from '../lib/errors';
+import { badRequest, unwrap, conflict, notFound } from '../lib/errors';
 import { loadOwnedSalon, noAccount } from '../plugins/auth';
 import { attachNextSlots } from '../lib/availability';
 import { eraseClientAccount, eraseProAccount } from '../lib/moderation';
@@ -24,7 +26,7 @@ import {
   CANCEL_ABUSE_WINDOW_DAYS,
   NO_SHOW_ABUSE_MAX,
   NO_SHOW_ABUSE_WINDOW_DAYS,
-  SHOW_SALON_CONTACT_TO_CLIENTS, SLOT_ALERT_MAX_PER_CLIENT } from '@salondz/constants';
+  SHOW_SALON_CONTACT_TO_CLIENTS, SLOT_ALERT_MAX_PER_CLIENT, callingCodeOf } from '@salondz/constants';
 
 const PROFILE_COLS =
   'id, role, full_name, phone, avatar_url, gender, locale, market, reminders_enabled, notify_confirmations, created_at, suspended_at, suspended_reason';
@@ -447,7 +449,7 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get('/me/contacts', async (req, reply) => {
     const res = await db
       .from('user_contacts')
-      .select('id, display_name, phones, emails, source, imported_at, created_at')
+      .select('id, display_name, custom_name, phones, emails, source, imported_at, created_at')
       .eq('user_id', req.user!.id)
       .order('display_name', { ascending: true });
     reply.header('Cache-Control', 'private, no-store');
@@ -455,29 +457,66 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
   });
 
   /**
-   * REMPLACE tout le carnet par ce qui est envoyé (re-synchronisation depuis le répertoire actuel) :
-   * on vide les lignes du compte puis on insère les nouvelles. Un carnet vidé est un envoi légitime.
+   * SYNCHRONISE le carnet avec le répertoire (`mode`, voir `importContactsSchema`). Le nom et les numéros
+   * du téléphone sont gardés TELS QUELS ; les contacts déjà connus sont retrouvés par leur numéro (clé
+   * de comparaison internationale, `lib/contactsSync.ts`) : ils gardent leur identifiant et le nom choisi
+   * dans l'application, et un numéro écrit autrement ne crée pas de doublon. L'indicatif de repli pour
+   * un numéro sans indicatif est celui du numéro du compte, jamais +213 d'office.
    */
   app.put('/me/contacts', { schema: { body: importContactsSchema } }, async (req, reply) => {
     const uid = req.user!.id;
     const now = new Date().toISOString();
-    const rows = req.body.contacts.map((c) => ({
-      user_id: uid,
-      display_name: c.name,
-      phones: c.phones,
-      emails: c.emails,
-      source: c.source,
-      imported_at: now,
-    }));
-    const del = await db.from('user_contacts').delete().eq('user_id', uid);
-    if (del.error) throw del.error;
-    if (rows.length > 0) {
-      const ins = await db.from('user_contacts').insert(rows);
+    const prof = await db.from('profiles').select('phone').eq('id', uid).maybeSingle();
+    const cc = callingCodeOf(prof.data?.phone as string | null | undefined) ?? '213';
+    const cur = await db.from('user_contacts').select('id, display_name, phones, source').eq('user_id', uid);
+    if (cur.error) throw cur.error;
+    const plan = planSync((cur.data ?? []) as ExistingContact[], req.body.contacts, req.body.mode, cc);
+
+    const chunks = <T>(xs: T[], n: number): T[][] => {
+      const out: T[][] = [];
+      for (let i = 0; i < xs.length; i += n) out.push(xs.slice(i, i + n));
+      return out;
+    };
+    // Ajouts et mises à jour d'abord, retraits ensuite : une panne en route laisse un carnet trop plein, jamais vidé.
+    for (const part of chunks(plan.insert, 500)) {
+      const ins = await db.from('user_contacts').insert(
+        part.map((c) => ({ user_id: uid, display_name: c.name, phones: c.phones, emails: c.emails, source: c.source, imported_at: now })),
+      );
       if (ins.error) throw ins.error;
     }
+    for (const part of chunks(plan.update, 500)) {
+      const up = await db.from('user_contacts').upsert(
+        part.map((c) => ({ id: c.id, user_id: uid, display_name: c.display_name, phones: c.phones, emails: c.emails, source: c.source, imported_at: now })),
+        { onConflict: 'id' },
+      );
+      if (up.error) throw up.error;
+    }
+    for (const part of chunks(plan.remove, 100)) {
+      const del = await db.from('user_contacts').delete().eq('user_id', uid).in('id', part);
+      if (del.error) throw del.error;
+    }
     reply.header('Cache-Control', 'private, no-store');
-    return { count: rows.length };
+    return { count: plan.insert.length + plan.update.length, added: plan.insert.length, removed: plan.remove.length };
   });
+
+  /** Renomme un contact DANS Salon DZ (le répertoire du téléphone n'est jamais modifié). */
+  app.patch(
+    '/me/contacts/:id',
+    { schema: { params: z.object({ id: uuid }), body: renameContactSchema } },
+    async (req, reply) => {
+      const name = req.body.customName?.trim() || null;
+      const up = await db
+        .from('user_contacts')
+        .update({ custom_name: name })
+        .eq('user_id', req.user!.id)
+        .eq('id', req.params.id)
+        .select('id');
+      if (up.error) throw up.error;
+      if (!up.data?.length) throw notFound('Contact');
+      reply.status(204);
+      return null;
+    },
+  );
 
   /** Vider son carnet (« Supprimer mon carnet »). */
   app.delete('/me/contacts', async (req, reply) => {
@@ -499,7 +538,7 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
       // cet export répondait 500 depuis toujours — aucun test ne le couvrait, il en a un désormais.
       db.from('favorites').select('salon_id, created_at').eq('user_id', uid),
       // Carnet « Mes contacts » (migration 0071) : donnée du compte, donc dans l'export.
-      db.from('user_contacts').select('display_name, phones, emails, source, imported_at').eq('user_id', uid),
+      db.from('user_contacts').select('display_name, custom_name, phones, emails, source, imported_at').eq('user_id', uid),
     ]);
     if (bookings.error) throw bookings.error;
     if (reviews.error) throw reviews.error;

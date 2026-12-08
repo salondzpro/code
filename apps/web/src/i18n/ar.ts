@@ -2872,4 +2872,7 @@ export const ar: Record<string, string> = {
   "WhatsApp, SMS ou appel en un geste": "واتساب، رسالة أو اتصال بلمسة",
   "Fichier clientes avec l’historique": "ملف الزبونات مع السجل",
   "Vous êtes professionnel de la beauté ?": "هل أنتِ من محترفي التجميل؟",
+  "Dans votre répertoire : {nom}": "في دفتر هاتفك: {nom}",
+  "Ouvrir la fiche de {nom}": "فتح بطاقة {nom}",
+  "Nom dans Salon DZ": "الاسم في Salon DZ",
 };

@@ -618,6 +618,8 @@ export function createApiClient(opts: ApiClientOptions) {
       contacts: () => get<{ items: UserContact[] }>('/me/contacts'),
       /** Remplace tout le carnet par cet ensemble (re-synchronisation depuis le répertoire). */
       replaceContacts: (body: ImportContactsInput) => put<{ count: number }>('/me/contacts', body),
+      /** Renommer un contact dans l'application (null = nom du répertoire) ; le téléphone n'est pas touché. */
+      renameContact: (id: string, customName: string | null) => patch<void>(`/me/contacts/${id}`, { customName }),
       /** Vider son carnet. */
       clearContacts: () => del<void>('/me/contacts'),
     },
@@ -753,6 +755,9 @@ export function createApiClient(opts: ApiClientOptions) {
             q as Query,
           ),
         one: (key: string) => get<ProClient>(`/pro/clients/${encodeURIComponent(key)}`),
+        /** Ce contact du carnet est-il déjà un client du salon ? (comparaison de numéros de tous pays) */
+        matchContact: (phones: string[]) =>
+          post<{ client: { clientKey: string; name: string; phone: string | null } | null }>('/pro/contacts/match', { phones }),
         block: (body: BlockClientInput) => post<void>('/pro/clients/block', body),
         unblock: (body: BlockClientInput) => post<void>('/pro/clients/unblock', body),
         history: (key: string, cursor?: string, limit = 50, status?: ClientHistoryStatus) =>

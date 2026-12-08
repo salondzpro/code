@@ -2,7 +2,8 @@
 import { requirePlan } from '../../lib/plans';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { blockClientSchema, clientHistoryQuerySchema, clientNotesSchema, proClientsQuerySchema } from '@salondz/validation';
+import { blockClientSchema, clientHistoryQuerySchema, clientNotesSchema, matchContactSchema, proClientsQuerySchema } from '@salondz/validation';
+import { callingCodeOf, phoneKey } from '@salondz/constants';
 import type { ProClient, ProClientHistoryItem } from '@salondz/types';
 import { db } from '../../lib/supabase';
 import { badRequest, unwrap, notFound } from '../../lib/errors';
@@ -78,6 +79,26 @@ const proClientRoutes: FastifyPluginAsyncZod = async (app) => {
   app.delete('/clients/:key/credit/:entryId', { schema: { params: keyParam.extend({ entryId: z.string().min(1).max(60) }) } }, async (req) => {
     const c = await loadClient(req.salon!.id, req.params.key);
     return removeCreditEntry(req.salon!.id, { clientKey: req.params.key, clientId: c.clientId, name: c.name, phone: c.phone }, req.params.entryId);
+  });
+
+  /**
+   * RAPPROCHE un contact du carnet d'un client du salon (toucher un contact dans « Mes contacts »).
+   * La comparaison se fait sur la CLÉ internationale du numéro (`phoneKey` : +33, +213, +1… respectés,
+   * jamais +213 imposé), pas sur le texte : « 0661 23 45 67 » et « +213 661 23 45 67 » sont la même
+   * personne, « +33 6 61 23 45 67 » non. Rend la clé de sa fiche (`/pro/clients/:key`) ou null.
+   */
+  app.post('/contacts/match', { schema: { body: matchContactSchema } }, async (req, reply) => {
+    const prof = await db.from('profiles').select('phone').eq('id', req.user!.id).maybeSingle();
+    const cc = callingCodeOf(prof.data?.phone as string | null | undefined) ?? '213';
+    const wanted = new Set(req.body.phones.map((p) => phoneKey(p, cc)).filter((k): k is string => k !== null));
+    reply.header('Cache-Control', 'private, no-store');
+    for (const key of wanted) {
+      // Pré-sélection par la fin du numéro (les 8 derniers chiffres), puis confirmation par la clé complète.
+      const res = await db.rpc('salon_clients_page', { p_salon_id: req.salon!.id, p_q: key.slice(-8), p_key: null, p_limit: 20, p_offset: 0 });
+      const hit = (unwrap(res) as Record<string, unknown>[]).map(mapProClient).find((c) => phoneKey(c.phone, cc) === key);
+      if (hit) return { client: { clientKey: hit.clientKey, name: hit.name, phone: hit.phone } };
+    }
+    return { client: null };
   });
 
   /** Une seule fiche client (sans charger toute la liste). */

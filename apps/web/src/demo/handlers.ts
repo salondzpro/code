@@ -23,6 +23,7 @@ import {
   NO_SHOW_ABUSE_WINDOW_DAYS,
   SLOT_ALERT_MAX_PER_CLIENT,
   WILAYAS,
+  phoneKey,
   addDaysToKey,
   categoryLabel,
   dayOfWeekFromKey,
@@ -453,7 +454,8 @@ on('DELETE', '/me/favorites/:salonId', (c, p) => {
   return none();
 });
 // Carnet « Mes contacts » (démonstration : en mémoire, par appareil et par compte).
-const demoContacts = new Map<string, Array<{ id: string; displayName: string; phones: string[]; emails: string[]; source: 'device' | 'manual'; importedAt: string; createdAt: string }>>();
+type DemoContact = { id: string; displayName: string; customName: string | null; phones: string[]; emails: string[]; source: 'device' | 'manual'; importedAt: string; createdAt: string };
+const demoContacts = new Map<string, DemoContact[]>();
 on('GET', '/me/contacts', (c) => {
   const u = requireUser(c);
   return ok({ items: demoContacts.get(u.id) ?? [] });
@@ -461,18 +463,42 @@ on('GET', '/me/contacts', (c) => {
 on('PUT', '/me/contacts', (c) => {
   const u = requireUser(c);
   const src = Array.isArray(c.body.contacts) ? (c.body.contacts as Array<Record<string, unknown>>) : [];
+  const mode = c.body.mode === 'merge' || c.body.mode === 'mirror' ? c.body.mode : 'replace';
   const now = new Date().toISOString();
-  const items = src.map((x, i) => ({
-    id: `dc-${i}`,
-    displayName: String(x.name ?? ''),
-    phones: Array.isArray(x.phones) ? (x.phones as string[]) : [],
-    emails: Array.isArray(x.emails) ? (x.emails as string[]) : [],
-    source: x.source === 'manual' ? ('manual' as const) : ('device' as const),
-    importedAt: now,
-    createdAt: now,
-  }));
-  demoContacts.set(u.id, items);
-  return ok({ count: items.length });
+  const cur = demoContacts.get(u.id) ?? [];
+  const keys = (ps: string[]) => ps.map((p) => phoneKey(p)).filter((k): k is string => k !== null);
+  const used = new Set<string>();
+  const next: DemoContact[] = [...cur];
+  for (const x of src) {
+    const phones = Array.isArray(x.phones) ? (x.phones as string[]) : [];
+    const k = keys(phones);
+    const hit = next.find((e) => !used.has(e.id) && (k.length ? keys(e.phones).some((y) => k.includes(y)) : !e.phones.length && e.displayName.toLowerCase() === String(x.name ?? '').toLowerCase()));
+    if (hit) {
+      used.add(hit.id);
+      if (x.source !== 'manual') Object.assign(hit, { displayName: String(x.name ?? ''), phones, emails: Array.isArray(x.emails) ? (x.emails as string[]) : [], source: 'device' as const, importedAt: now });
+    } else {
+      const id = `dc-${uid()}`;
+      used.add(id);
+      next.push({ id, displayName: String(x.name ?? ''), customName: null, phones, emails: Array.isArray(x.emails) ? (x.emails as string[]) : [], source: x.source === 'manual' ? 'manual' : 'device', importedAt: now, createdAt: now });
+    }
+  }
+  const kept = mode === 'merge' ? next : next.filter((e) => used.has(e.id) || (mode === 'mirror' && e.source === 'manual'));
+  demoContacts.set(u.id, kept);
+  return ok({ count: src.length });
+});
+on('PATCH', '/me/contacts/:id', (c, p) => {
+  const u = requireUser(c);
+  const one = (demoContacts.get(u.id) ?? []).find((x) => x.id === p.id);
+  if (!one) throw notFound('Contact');
+  const v = typeof c.body.customName === 'string' ? c.body.customName.trim() : '';
+  one.customName = v || null;
+  return none();
+});
+on('POST', '/pro/contacts/match', (c) => {
+  const s = ownedSalon(c);
+  const wanted = new Set((Array.isArray(c.body.phones) ? (c.body.phones as string[]) : []).map((p) => phoneKey(p)).filter((k): k is string => k !== null));
+  const hit = proClients(c.w, s.id, c.now).find((x) => { const k = phoneKey(x.phone); return k !== null && wanted.has(k); });
+  return ok({ client: hit ? { clientKey: hit.clientKey, name: hit.name, phone: hit.phone } : null });
 });
 on('DELETE', '/me/contacts', (c) => {
   const u = requireUser(c);
