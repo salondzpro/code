@@ -1051,3 +1051,11 @@
 .pc-ecran:not(.pc-fin) { justify-content: center; }
 .pc-ecran:not(.pc-fin) .pc-txt { margin-top: 0; padding-top: 40px; }
 .pc-ic .marque-bm { border-radius: 12px !important; }
+
+/* pas de grand vide en haut (10 déc. 2026, retour du propriétaire sur iPhone) : le titre suit la barre */
+@media (max-width: 640px) {
+  .lp-app-t { min-height: 0; padding: 28px 0 8px; }
+  .lp-grand { margin-top: 0; font-size: 38px; }
+  .lp-app-b { margin-top: 28px; }
+}
+.pc-ecran:not(.pc-fin) { justify-content: flex-start; padding-top: 4vh; }
