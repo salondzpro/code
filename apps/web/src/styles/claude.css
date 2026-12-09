@@ -2890,3 +2890,52 @@ html:root .btn:is(.ab-wa, .ab-wa-g) {
   display: flex;
   justify-content: flex-end;
 }
+
+/* Commune de l'inscription pro (9 déc. 2026) : même cadre que le sélecteur de wilaya (`.wlp`). */
+.ob-sel {
+  width: 100%;
+  height: 3.286rem;
+  padding: 0 2.5rem 0 0.875rem;
+  border-radius: var(--radius-input);
+  background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236a675f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.875rem center;
+  border: 1.5px solid var(--color-line);
+  font-size: 1.143rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  appearance: none;
+  -webkit-appearance: none;
+}
+.ob-sel:disabled {
+  color: var(--color-subtle);
+  font-weight: 400;
+}
+[dir='rtl'] .ob-sel {
+  padding: 0 0.875rem 0 2.5rem;
+  background-position: left 0.875rem center;
+}
+
+/* Fin d'inscription pro façon Uber Eats (9 déc. 2026, `pages/pro/onboarding/EnLigne.tsx`). */
+.enl { display: flex; flex-direction: column; gap: 14px; min-height: 100%; padding: calc(16px + var(--sat, 0px)) 20px calc(20px + var(--sab, 0px)); background: var(--color-surface); }
+.enl-mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.enl-ok { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: var(--color-success); color: #fff; animation: enl-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes enl-pop { from { transform: scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
+.enl-t { font-family: var(--font-display); font-size: calc(26px * var(--fz, 1)); line-height: 1.2; font-weight: 600; color: var(--color-ink); }
+.enl-t.c { text-align: center; }
+.enl-lien { display: inline-flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: var(--radius-input); border: 1px solid var(--color-line); font-size: calc(17px * var(--fz, 1)); font-weight: 600; color: var(--color-ink); }
+.enl-note { font-size: calc(14px * var(--fz, 1)); color: var(--color-muted); max-width: 22rem; }
+.enl-soc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.enl-soc button { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 14px; border-radius: 999px; font-size: calc(14px * var(--fz, 1)); font-weight: 600; color: #fff; }
+.enl-soc .wa { background: #25d366; }
+.enl-soc .ig { background: #d62976; }
+.enl-soc .tt { background: #111; }
+.enl-soc svg { filter: brightness(0) invert(1); }
+.enl-lock { margin: calc(-16px - var(--sat, 0px)) -20px 4px; height: 250px; padding-top: calc(30px + var(--sat, 0px)); display: flex; flex-direction: column; align-items: center; gap: 18px; background: url(/site/pro-french-flou.webp) center / cover; }
+.enl-h { font-size: 46px; font-weight: 500; color: #fff; }
+.enl-notif { display: flex; gap: 10px; align-items: center; width: calc(100% - 32px); max-width: 24rem; padding: 12px 14px; border-radius: 18px; background: rgb(255 255 255 / 0.88); font-size: calc(13px * var(--fz, 1)); line-height: 1.4; color: var(--color-ink); animation: enl-pop 0.5s 0.2s both; }
+.enl-notif img { border-radius: 8px; flex: none; }
+.enl-pts { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 4px 0; }
+.enl-pts li { display: flex; align-items: center; gap: 12px; font-size: calc(16px * var(--fz, 1)); font-weight: 500; color: var(--color-ink); }
+.enl-pts span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--color-line); flex: none; }
+.enl-bas { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.enl-tard { padding: 10px; font-size: calc(15px * var(--fz, 1)); color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .enl-ok, .enl-notif { animation: none; } }

@@ -96,6 +96,7 @@ const AdminAudience = lazyNamed(() => import('@/pages/admin/AdminAudience'), 'Ad
 const ProPromos = lazyNamed(() => import('@/pages/pro/ProPromos'), 'ProPromos');
 const ProCredits = lazyNamed(() => import('@/pages/pro/ProCredits'), 'ProCredits');
 const StepServices = lazyNamed(() => import('@/pages/pro/onboarding/StepServices'), 'StepServices');
+const EnLigne = lazyNamed(() => import('@/pages/pro/onboarding/EnLigne'), 'EnLigne');
 const Step10Availability = lazyNamed(() => import('@/pages/pro/onboarding/Step10Availability'), 'Step10Availability');
 const ProPhotos = lazyNamed(() => import('@/pages/pro/Photos'), 'ProPhotos');
 const ProQr = lazyNamed(() => import('@/pages/pro/Link'), 'ProQr');
@@ -311,6 +312,8 @@ export const router = createBrowserRouter([
               { path: 'onboarding/2', element: <Navigate to="/pro/onboarding/1" replace /> },
               { path: 'onboarding/3', element: <Navigate to="/pro/onboarding/4" replace /> },
               { path: 'onboarding/prestations', element: <StepServices /> },
+              // Fin d'inscription façon Uber Eats (9 déc. 2026) : salon en ligne, puis l'application.
+              { path: 'en-ligne', element: <EnLigne /> },
               { path: 'onboarding/4', element: <Step4Address /> },
               { path: 'onboarding/5', element: <Navigate to="/pro/onboarding/6" replace /> },
               { path: 'onboarding/6', element: <Step6Service /> },

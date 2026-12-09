@@ -86,7 +86,8 @@ export function StepServices() {
       );
       if (!salon.isPublished) await updateSalon.mutateAsync({ isPublished: true });
       clearProDraft();
-      navigate('/pro', { replace: true });
+      // Puis « Votre salon est en ligne » et l'application (9 déc. 2026, façon Uber Eats).
+      navigate('/pro/en-ligne', { replace: true });
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -96,7 +97,7 @@ export function StepServices() {
 
   return (
     <Screen bottom={SHEET_PAD} gap={14}>
-      <StepBar step={3} backTo={undefined} />
+      <StepBar step={2} backTo={undefined} />
       <StepTitle icon={Scissors}>
         {t('Vos prestations')}
       </StepTitle>

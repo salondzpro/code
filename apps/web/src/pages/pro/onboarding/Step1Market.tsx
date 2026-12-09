@@ -1,27 +1,38 @@
 /**
- * INSCRIPTION PRO EN 3 ÉCRANS (15 nov. 2026, demande du propriétaire : « droit au but, pré-remplis le
- * reste »). Écran 1 sur 3 : « Votre salon » — pour qui (Hommes / Femmes, deux tuiles) ET le nom, avec
- * le lien de réservation vérifié en direct. Plus de question « spécialités » : toutes celles du marché
- * sont prises d'office (au plus 6), modifiables ensuite dans Mon salon. Suite : l'adresse (écran 2),
- * puis les prestations pré-remplies (écran 3) et la mise en ligne.
+ * LE SALON EN UN SEUL ÉCRAN (9 déc. 2026, planche « parcours pro » validée par le propriétaire, façon
+ * Uber Eats / Planity) : pour qui (Hommes / Femmes), le nom avec le lien vérifié en direct, la WILAYA
+ * et la COMMUNE — puis le salon est créé tout de suite et l'on passe aux prestations pré-remplies.
+ *
+ * Plus de carte à régler pendant l'inscription : c'était l'écran où l'on perdait les pros (trois
+ * sous-étapes et une épingle à glisser, au téléphone, dans le navigateur de TikTok). Le salon est
+ * placé au centre de sa commune (communes embarquées, `lib/places.ts`) ; l'adresse exacte et
+ * l'épingle se règlent ensuite dans Mon salon (`/pro/salon`), et un conseil le rappelle. Les
+ * spécialités du marché sont prises d'office (au plus 6), modifiables dans Mon salon.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Check, Store } from 'lucide-react';
-import { useApi } from '@salondz/api-client';
-import { MARKET_LABELS_FR, SERVICE_TEMPLATES, categoriesForMarket, type Market } from '@salondz/constants';
+import { useQueryClient } from '@tanstack/react-query';
+import { queryKeys, useApi, useProSalonMutations } from '@salondz/api-client';
+import { MARKET_LABELS_FR, SERVICE_TEMPLATES, categoriesForMarket, wilayaName, type CategoryId, type Market } from '@salondz/constants';
 import { DESIGN_IMAGES } from '@/lib/authFlow';
-import { readProDraft, writeProDraft } from '@/lib/proDraft';
+import { clearProDraft, readProDraft, writeProDraft } from '@/lib/proDraft';
+import { chargerCommunes } from '@/lib/places';
 import { Badge, Field, I, Input } from '@/components/ui';
+import { WilayaPicker } from '@/components/WilayaPicker';
+import { errorText } from '@/components/ErrorMessage';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
-import { StepBar, StepSheet, StepTitle, stepPath } from './Shared';
+import { StepBar, StepSheet, StepTitle } from './Shared';
 import { env } from '@/lib/env';
-import { t } from '@/i18n';
+import { etape } from '@/lib/audience';
+import { getLocale, t } from '@/i18n';
 
 const CARDS: { id: Market; img: string }[] = [
   { id: 'men', img: DESIGN_IMAGES.marketMen.src },
   { id: 'women', img: DESIGN_IMAGES.marketWomen.src },
 ];
+
+type CommuneDZ = { nom: string; ar: string; lat: number; lng: number };
 
 /** Spécialités prises d'office : celles du marché qui ont des prestations types, au plus 6. */
 export function defaultSpecialties(market: Market): string[] {
@@ -32,13 +43,21 @@ export function defaultSpecialties(market: Market): string[] {
 
 export function Step1Market() {
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const { api } = useApi();
+  const { createSalon } = useProSalonMutations();
   const draft = readProDraft();
   const [market, setMarket] = useState<Market | undefined>(draft.market);
   const [name, setName] = useState(draft.name ?? '');
+  const [wilaya, setWilaya] = useState<number | null>(draft.wilayaCode ?? null);
+  const [commune, setCommune] = useState(draft.city ?? '');
+  const [communes, setCommunes] = useState<CommuneDZ[]>([]);
   const [check, setCheck] = useState<{ slug: string; available: boolean } | null>(null);
   const [checking, setChecking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
   const host = env.siteUrl.replace(/^https?:\/\/(www\.)?/, '');
+  const ar = getLocale() === 'ar';
 
   useEffect(() => {
     const v = name.trim();
@@ -54,15 +73,58 @@ export function Step1Market() {
     return () => clearTimeout(timer);
   }, [name, api]);
 
+  // Communes de la wilaya choisie : table embarquée, sans réseau.
+  useEffect(() => {
+    if (!wilaya) return setCommunes([]);
+    let vivant = true;
+    void chargerCommunes().then((tous) => {
+      if (!vivant) return;
+      const liste = tous.filter((c) => c.wilaya === wilaya).map((c) => ({ nom: c.nom, ar: c.ar, lat: c.lat, lng: c.lng }));
+      liste.sort((a, b) => (ar ? (a.ar || a.nom).localeCompare(b.ar || b.nom, 'ar') : a.nom.localeCompare(b.nom, 'fr')));
+      setCommunes(liste);
+    });
+    return () => {
+      vivant = false;
+    };
+  }, [wilaya, ar]);
+
+  const choisie = useMemo(() => communes.find((c) => c.nom === commune), [communes, commune]);
   const taken = !!check && !check.available && !checking;
-  const ready = !!market && name.trim().length >= 2 && !taken;
+  const ready = !!market && name.trim().length >= 2 && !taken && !!wilaya && !!choisie;
+
+  const creer = async () => {
+    if (!ready || !market || !wilaya || !choisie) return;
+    setBusy(true);
+    setErreur(null);
+    writeProDraft({ market, name: name.trim(), wilayaCode: wilaya, city: choisie.nom });
+    try {
+      await createSalon.mutateAsync({
+        name: name.trim(),
+        wilayaCode: wilaya,
+        city: choisie.nom,
+        zone: choisie.nom,
+        // Adresse = la commune tant que la pro ne l'a pas précisée (le conseil « Placez votre salon » le sait).
+        address: choisie.nom,
+        lat: choisie.lat,
+        lng: choisie.lng,
+        genderTarget: market,
+        categoryIds: defaultSpecialties(market) as CategoryId[],
+      });
+      etape('salon_cree');
+      clearProDraft();
+      qc.invalidateQueries({ queryKey: queryKeys.pro.all });
+      navigate('/pro/onboarding/prestations', { replace: true });
+    } catch (err) {
+      setErreur(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <Screen bottom={SHEET_PAD} gap={14}>
       <StepBar step={1} noBack />
-      <StepTitle icon={Store}>
-        {t('Votre salon')}
-      </StepTitle>
+      <StepTitle icon={Store}>{t('Votre salon')}</StepTitle>
 
       <div className="obm" role="radiogroup" aria-label={t('Pour qui travaillez-vous ?')}>
         {CARDS.map((c) => {
@@ -96,13 +158,34 @@ export function Step1Market() {
         </div>
       )}
 
-      <StepSheet
-        disabled={!ready}
-        onClick={() => {
-          writeProDraft({ market, name: name.trim(), categoryIds: defaultSpecialties(market!) });
-          navigate(stepPath(4));
-        }}
-      />
+      <Field label={t('Wilaya')} htmlFor="ob-wilaya">
+        <WilayaPicker
+          id="ob-wilaya"
+          value={wilaya}
+          onChange={(code) => {
+            setWilaya(code);
+            setCommune('');
+          }}
+        />
+      </Field>
+      <Field label={t('Commune')} htmlFor="ob-commune">
+        <select id="ob-commune" className="ob-sel" value={commune} disabled={!wilaya || !communes.length} onChange={(e) => setCommune(e.target.value)}>
+          <option value="">{wilaya ? t('Choisir la commune') : t('Choisissez d’abord la wilaya.')}</option>
+          {communes.map((c) => (
+            <option key={c.nom} value={c.nom}>
+              {ar && c.ar ? c.ar : c.nom}
+            </option>
+          ))}
+        </select>
+      </Field>
+      {choisie && wilaya && (
+        <p className="px-1 text-[0.929rem] text-muted">
+          {t('Vos clientes vous trouvent à {lieu}', { lieu: `${ar && choisie.ar ? choisie.ar : choisie.nom}, ${wilayaName(wilaya)}` })}
+        </p>
+      )}
+      {erreur && <p className="px-1 text-[0.929rem] text-danger">{erreur}</p>}
+
+      <StepSheet disabled={!ready} busy={busy} onClick={() => void creer()} />
     </Screen>
   );
 }

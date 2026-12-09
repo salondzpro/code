@@ -79,6 +79,8 @@ h1{margin:30px 0 16px;font-family:Lora,Georgia,serif;font-size:28px;line-height:
 .stores a{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:500}
 .relance{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:15px;font-weight:500;text-align:center}
 .gratuit{margin-top:12px;text-align:center;font-size:14px;color:var(--muted)}
+.cliente{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;padding:12px;border-top:1px solid var(--line);font-size:15px;font-weight:500;color:var(--ink)}
+.cliente u{text-underline-offset:3px}
 .cache{display:none!important}
 @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes mont{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -130,6 +132,7 @@ h1{margin:30px 0 16px;font-family:Lora,Georgia,serif;font-size:28px;line-height:
         <a id="sAnd" href="#" rel="noopener">{{PLAY}}Google Play</a>
       </div>
       <p class="gratuit" data-t="gratuit"></p>
+      <a class="cliente cache" id="cliente" href="/salons"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span data-t="cliente_q"></span> <u data-t="cliente_l"></u></a>
     </section>
   </main>
 </div>
@@ -142,19 +145,19 @@ h1{margin:30px 0 16px;font-family:Lora,Georgia,serif;font-size:28px;line-height:
       p_client: ['Coiffeurs, barbiers et instituts près de chez vous', 'Réservation en quelques secondes', 'Rappel avant votre rendez-vous'],
       p_pro: ['Agenda et réservation en ligne', 'Rappels automatiques à vos clientes', 'Votre lien salondz.com/votre-salon'],
       app: 'Télécharger l’application', site_client: 'Voir les salons', site_pro: 'Créer mon salon gratuitement',
-      gratuit: 'Gratuit sur iPhone et Android', retour: 'Retour', titre: 'Salon DZ — Télécharger l’application' },
+      gratuit: 'Gratuit sur iPhone et Android', cliente_q: 'Vous êtes cliente ?', cliente_l: 'Trouver un salon', retour: 'Retour', titre: 'Salon DZ — Télécharger l’application' },
     ar: { q: 'أنت', client: 'زبون', client_s: 'أحجز موعدًا', pro: 'محترف', pro_s: 'أدير صالوني',
       t_client: 'احجز دون أن تتصل', t_pro: 'زبوناتك يحجزن وحدهن، 24/24', offert: '3 أشهر مجانًا · بدون بطاقة بنكية', relance: 'لا توجد مساحة في الهاتف؟ كل شيء يعمل أيضًا على الموقع.',
       p_client: ['حلاقون وصالونات تجميل قريبة منك', 'حجز في ثوانٍ', 'تذكير قبل موعدك'],
       p_pro: ['أجندة وحجز عبر الإنترنت', 'تذكيرات تلقائية لزبوناتك', 'رابط خاص بصالونك على salondz.com'],
       app: 'حمّل التطبيق', site_client: 'شاهد الصالونات', site_pro: 'أنشئ صالونك مجانًا',
-      gratuit: 'مجاني على آيفون وأندرويد', retour: 'رجوع', titre: 'Salon DZ — حمّل التطبيق' },
+      gratuit: 'مجاني على آيفون وأندرويد', cliente_q: 'أنتِ زبونة؟', cliente_l: 'ابحثي عن صالون', retour: 'رجوع', titre: 'Salon DZ — حمّل التطبيق' },
     en: { q: 'You are', client: 'Client', client_s: 'I book an appointment', pro: 'Professional', pro_s: 'I run my salon',
       t_client: 'Book without calling', t_pro: 'Your clients book on their own, 24/7', offert: '3 months free · no bank card', relance: 'No space on your phone? Everything works on the website too.',
       p_client: ['Hairdressers, barbers and beauty salons near you', 'Book in seconds', 'Reminder before your appointment'],
       p_pro: ['Calendar and online booking', 'Automatic reminders to your clients', 'Your link salondz.com/your-salon'],
       app: 'Download the app', site_client: 'See salons', site_pro: 'Create my salon for free',
-      gratuit: 'Free on iPhone and Android', retour: 'Back', titre: 'Salon DZ — Download the app' }
+      gratuit: 'Free on iPhone and Android', cliente_q: 'Looking for a salon?', cliente_l: 'Find one', retour: 'Back', titre: 'Salon DZ — Download the app' }
   };
   var STORE = {
     client: { ios: 'https://apps.apple.com/app/id6817317513', and: 'https://play.google.com/store/apps/details?id=dz.salondz.app', site: '/salons' },
@@ -259,6 +262,8 @@ h1{margin:30px 0 16px;font-family:Lora,Georgia,serif;font-size:28px;line-height:
     }).join('');
     Array.prototype.forEach.call($('pts').querySelectorAll('li > span:last-child'), function (s, i) { s.textContent = L['p_' + pour][i]; });
     $('site').href = STORE[pour].site;
+    // ACCÈS CLIENTES (9 déc. 2026, demande du propriétaire) : sur l'offre pro, une cliente trouve aussi sa porte.
+    $('cliente').classList.toggle('cache', pour !== 'pro');
     $('siteTx').textContent = L['site_' + pour];
     $('relance').classList.add('cache');
     if (os) {
@@ -309,6 +314,7 @@ h1{margin:30px 0 16px;font-family:Lora,Georgia,serif;font-size:28px;line-height:
     etape('tl_retour_' + pour);
   });
   $('site').addEventListener('click', function () { etape('tl_site_' + pour); });
+  $('cliente').addEventListener('click', function () { etape('tl_cliente'); });
   $('sIos').addEventListener('click', function () { etape('tl_store_' + pour); });
   $('sAnd').addEventListener('click', function () { etape('tl_store_' + pour); });
 

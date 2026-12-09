@@ -11,7 +11,7 @@
  * lien. Un titre de quelques mots, une phrase, un bouton. Un conseil réglé n'apparaît jamais ;
  * aucun chiffre de résultat promis.
  */
-import { BadgePercent, CalendarClock, Camera, CircleAlert, Gift, Link2, MessageSquareReply, Images, ListPlus, PenLine, Phone, Crown, Video, Wallet, type LucideIcon } from 'lucide-react';
+import { BadgePercent, CalendarClock, Camera, CircleAlert, Gift, Link2, MapPin, MessageSquareReply, Images, ListPlus, PenLine, Phone, Crown, Video, Wallet, type LucideIcon } from 'lucide-react';
 import { PLANS, planPromoActive, formatDA, toLocalDateKey } from '@salondz/constants';
 import type { SalonOwnerView } from '@salondz/types';
 import { t } from '@/i18n';
@@ -138,6 +138,19 @@ export function proTips(c: ProTipsContext): ProTip[] {
       body: t('Plus de choix, plus de réservations possibles.'),
       to: '/pro/catalogue',
       action: t('Ajouter'),
+    },
+  );
+  // Salon placé au centre de sa commune à l'inscription (9 déc. 2026, plus de carte à régler) : l'adresse
+  // vaut encore le nom de la commune tant que la pro ne l'a pas précisée.
+  add(
+    !!salon.address && salon.address.trim() === salon.city.trim() && {
+      id: 'carte',
+      icon: MapPin,
+      tag: t('Votre page'),
+      title: t('Placez votre salon sur la carte'),
+      body: t('Vos clientes trouvent l’entrée sans appeler.'),
+      to: '/pro/salon',
+      action: t('Placer'),
     },
   );
   add(!salon.coverUrl && { id: 'cover', icon: Camera, tag: t('Votre page'), title: t('Ajoutez une photo'), body: t('C’est la première chose qu’on voit.'), to: '/pro/photos', action: t('Ajouter une photo') });

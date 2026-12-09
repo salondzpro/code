@@ -31,6 +31,53 @@ const telephone = (): 'ios' | 'android' | null => {
   return null;
 };
 
+/** Oublie la proposition (montrée, refusée, ou remplacée par l'écran « Puis l'application »). */
+export function oublierContinuerAppli(): void {
+  try {
+    sessionStorage.removeItem(CLE);
+  } catch {
+    /* rien */
+  }
+}
+
+/**
+ * OUVRE L'APPLICATION CONNECTÉE sur `chemin` (UNE fonction, pour la fenêtre ci-dessous et l'écran
+ * « Recevez chaque réservation » de fin d'inscription, 9 déc. 2026). Application absente : le store.
+ * Rend `false` hors téléphone (rien à ouvrir).
+ */
+export async function ouvrirAppliConnecte(portail: 'client' | 'pro', chemin: string): Promise<boolean> {
+  const os = telephone();
+  if (!os) return false;
+  const pro = portail === 'pro';
+  const store = pro ? (os === 'ios' ? APP_STORE_PRO_URL : PLAY_STORE_PRO_URL) : os === 'ios' ? APP_STORE_URL : PLAY_STORE_URL;
+  const { data } = await supabase.auth.getSession();
+  const s = data.session;
+  // Avec la session : l'application s'ouvre CONNECTÉE, sur la même page.
+  const dest = s
+    ? `/connexion/retour?next=${encodeURIComponent(chemin)}&portail=${portail}#access_token=${encodeURIComponent(s.access_token)}&refresh_token=${encodeURIComponent(s.refresh_token)}&token_type=bearer&type=handoff`
+    : chemin;
+  oublierContinuerAppli();
+  const oublier = () => {
+    if (document.visibilityState !== 'hidden') return;
+    document.removeEventListener('visibilitychange', oublier);
+    // L'application a pris la main : le navigateur oublie sa copie (sans appel au serveur, qui fermerait aussi celle de l'application).
+    try {
+      localStorage.removeItem('salondz-auth');
+    } catch {
+      /* rien */
+    }
+  };
+  document.addEventListener('visibilitychange', oublier);
+  const t0 = Date.now();
+  window.location.href = handoffUrl(navigator.userAgent, dest, store);
+  // iPhone : rien ne s'est ouvert au bout de 1,6 s → l'application n'est pas installée → App Store.
+  if (os === 'ios')
+    window.setTimeout(() => {
+      if (document.visibilityState !== 'hidden' && Date.now() - t0 < 4000) window.location.href = store;
+    }, 1600);
+  return true;
+}
+
 /** À appeler juste après une connexion réussie SUR LE SITE (retour de Google, mot de passe, lien). */
 export function demanderContinuerAppli(portail: 'client' | 'pro'): void {
   if (isNative() || !telephone()) return;
@@ -78,11 +125,7 @@ export function ContinuerAppli() {
   }, [pathname]);
 
   const fermer = () => {
-    try {
-      sessionStorage.removeItem(CLE);
-    } catch {
-      /* rien */
-    }
+    oublierContinuerAppli();
     setPortail(null);
   };
 
@@ -90,37 +133,12 @@ export function ContinuerAppli() {
   const os = telephone();
   if (!os) return null;
   const pro = portail === 'pro';
-  const store = pro ? (os === 'ios' ? APP_STORE_PRO_URL : PLAY_STORE_PRO_URL) : os === 'ios' ? APP_STORE_URL : PLAY_STORE_URL;
 
   const ouvrir = async () => {
     setOuverture(true);
-    const { data } = await supabase.auth.getSession();
-    const s = data.session;
-    const ici = `${pathname}${search}`;
-    // Avec la session : l'application s'ouvre CONNECTÉE, sur la même page.
-    const dest = s
-      ? `/connexion/retour?next=${encodeURIComponent(ici)}&portail=${portail}#access_token=${encodeURIComponent(s.access_token)}&refresh_token=${encodeURIComponent(s.refresh_token)}&token_type=bearer&type=handoff`
-      : ici;
-    fermer();
-    const oublier = () => {
-      if (document.visibilityState !== 'hidden') return;
-      document.removeEventListener('visibilitychange', oublier);
-      // L'application a pris la main : le navigateur oublie sa copie (sans appel au serveur, qui fermerait aussi celle de l'application).
-      try {
-        localStorage.removeItem('salondz-auth');
-      } catch {
-        /* rien */
-      }
-    };
-    document.addEventListener('visibilitychange', oublier);
-    const t0 = Date.now();
-    window.location.href = handoffUrl(navigator.userAgent, dest, store);
-    // iPhone : rien ne s'est ouvert au bout de 1,6 s → l'application n'est pas installée → App Store.
-    if (os === 'ios')
-      window.setTimeout(() => {
-        if (document.visibilityState !== 'hidden' && Date.now() - t0 < 4000) window.location.href = store;
-        setOuverture(false);
-      }, 1600);
+    await ouvrirAppliConnecte(portail, `${pathname}${search}`);
+    setPortail(null);
+    window.setTimeout(() => setOuverture(false), 1600);
   };
 
   return (
