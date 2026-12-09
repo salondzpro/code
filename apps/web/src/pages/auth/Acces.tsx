@@ -377,6 +377,8 @@ export function AccesCreer() {
             <I icon={Gift} size={15} />
             {t('{n} mois de Max offerts à l’inscription', { n: PLAN_TRIAL_MONTHS })}
           </span>
+          {/* GOOGLE D'ABORD (9 déc. 2026) : deux touchers, ni mot de passe ni saisie ; le formulaire ensuite. */}
+          <OAuthButtons role={role} next={next} separateur />
           <PhoneDZField
             id="pa-creer-tel"
             digits={digits}
@@ -389,8 +391,6 @@ export function AccesCreer() {
           <button type="submit" className="pl-btn pl-btn-ink">
             {t('Continuer')}
           </button>
-          <span className="pl-ou">{t('OU')}</span>
-          <OAuthButtons role={role} next={next} />
           <Link to={`${base}${q()}`} className="pl-btn pl-btn-out">
             {t('Se connecter')}
           </Link>
@@ -401,6 +401,7 @@ export function AccesCreer() {
   return (
     <AuthScreen back={etape2 ? `${base}/creer${q()}` : `${base}${q()}`} titre={role === 'pro' ? t('Créer mon espace professionnel') : t('Créer mon compte')}>
       <form onSubmit={creer} noValidate className="pa-form pl-auth">
+        {client && <OAuthButtons role={role} next={next} separateur />}
         {role === 'pro' && (
             <span className="plan-gift">
               <I icon={Gift} size={15} />
@@ -513,13 +514,9 @@ export function AccesCreer() {
           {busy ? t('Création…') : t('Créer mon compte')}
         </button>
         {client && (
-          <>
-            <span className="pl-ou">{t('OU')}</span>
-            <OAuthButtons role={role} next={next} />
-            <Link to={`${base}${q(email.trim() ? { email: email.trim().toLowerCase() } : {})}`} className="pl-btn pl-btn-out">
-              {t('Se connecter')}
-            </Link>
-          </>
+          <Link to={`${base}${q(email.trim() ? { email: email.trim().toLowerCase() } : {})}`} className="pl-btn pl-btn-out">
+            {t('Se connecter')}
+          </Link>
         )}
       </form>
     </AuthScreen>

@@ -14,6 +14,7 @@ import { connexionOAuth, useFournisseursEtat, type Fournisseur } from '@/lib/oau
 import { useWhatsAppDispo } from '@/lib/whatsappDispo';
 import { writeAuthFlow } from '@/lib/authFlow';
 import { t } from '@/i18n';
+import { etape } from '@/lib/audience';
 
 /**
  * Navigateur INTÉGRÉ d'une application (TikTok, Instagram, Facebook, Snapchat) : Google y refuse la
@@ -23,7 +24,12 @@ import { t } from '@/i18n';
 const NAVIGATEUR_INTEGRE =
   typeof navigator !== 'undefined' && /musical_ly|Bytedance|TikTok|FBAN|FBAV|FB_IAB|Instagram|Snapchat/i.test(navigator.userAgent);
 
-export function OAuthButtons({ role, next }: { role: 'client' | 'pro'; next: string }) {
+/**
+ * `separateur` (9 déc. 2026) : boutons placés EN TÊTE d'un formulaire d'inscription, suivis de « OU ».
+ * Le séparateur n'existe que si au moins un bouton s'affiche — dans TikTok, où Google est impossible,
+ * le formulaire vient directement, sans « OU » orphelin.
+ */
+export function OAuthButtons({ role, next, separateur }: { role: 'client' | 'pro'; next: string; separateur?: boolean }) {
   const { actifs, pret } = useFournisseursEtat(['apple', 'google']);
   // WhatsApp seulement quand le serveur peut VRAIMENT livrer un code (modèle approuvé par Meta).
   const wa = useWhatsAppDispo();
@@ -33,6 +39,8 @@ export function OAuthButtons({ role, next }: { role: 'client' | 'pro'; next: str
   const go = (f: Fournisseur) => {
     setErr(null);
     setBusy(f);
+    // Mesure : quelle connexion rapide est choisie, et par quel portail (comparée aux comptes créés).
+    etape(`oauth_${f}_${role}`);
     writeAuthFlow({ role, next, identifier: '', channel: 'email' });
     connexionOAuth(f, role, next)
       .catch(() =>
@@ -42,7 +50,16 @@ export function OAuthButtons({ role, next }: { role: 'client' | 'pro'; next: str
   };
   // Réponse pas encore connue (toute première visite) : un squelette À LA PLACE du bouton, pour que
   // rien ne saute quand il arrive (25 nov. 2026).
-  if (!pret) return <span className="pl-btn pl-btn-sk sk" aria-hidden />;
+  // Dans un navigateur intégré, Google ne s'affichera pas : pas de squelette qui ferait sauter l'écran.
+  if (!pret)
+    return NAVIGATEUR_INTEGRE ? null : (
+      <>
+        <span className="pl-btn pl-btn-sk sk" aria-hidden />
+        {separateur && <span className="pl-ou">{t('OU')}</span>}
+      </>
+    );
+  const google = actifs.includes('google') && !NAVIGATEUR_INTEGRE;
+  if (!actifs.includes('apple') && !google && !whatsapp) return null;
   return (
     <>
       {actifs.includes('apple') && (
@@ -51,7 +68,7 @@ export function OAuthButtons({ role, next }: { role: 'client' | 'pro'; next: str
           {t('Continuer avec Apple')}
         </button>
       )}
-      {actifs.includes('google') && !NAVIGATEUR_INTEGRE && (
+      {google && (
         <button type="button" className="pl-btn pl-btn-out pl-google" disabled={busy !== null} onClick={() => go('google')}>
           <GoogleLogo size={20} />
           {t('Continuer avec Google')}
@@ -64,6 +81,7 @@ export function OAuthButtons({ role, next }: { role: 'client' | 'pro'; next: str
         </Link>
       )}
       {err && <AuthError texte={err} />}
+      {separateur && <span className="pl-ou">{t('OU')}</span>}
     </>
   );
 }
