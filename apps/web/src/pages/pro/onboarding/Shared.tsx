@@ -34,20 +34,32 @@ export function StepBar({
         title={title}
         right={settings ? right : <span className="text-[0.857rem] text-muted">{t('Étape {n} sur {total}', { n: shown, total: ONBOARDING_STEPS })}</span>}
       />
-      {!settings && (
-        <div
-          className="flex gap-1"
-          role="progressbar"
-          aria-valuemin={1}
-          aria-valuemax={ONBOARDING_STEPS}
-          aria-valuenow={shown}
-          aria-label={t('Progression de l’inscription')}
-        >
-          {Array.from({ length: ONBOARDING_STEPS }, (_, i) => (
-            <span key={i} className={`h-1 flex-1 rounded-full ${i < shown ? 'bg-ink' : 'bg-line'}`} />
-          ))}
-        </div>
-      )}
+      {!settings && <Progression step={shown} />}
+    </div>
+  );
+}
+
+/**
+ * Barre de progression de l'inscription pro (Compte → Salon → Prestations), UNE pour tous les écrans —
+ * aussi en tête du formulaire de création du compte (`AccesCreer`), avec `libelle`.
+ */
+export function Progression({ step, libelle }: { step: number; libelle?: boolean }) {
+  const shown = Math.min(ONBOARDING_STEPS, step);
+  return (
+    <div className="flex flex-col gap-1.5">
+      {libelle && <span className="text-[0.857rem] text-muted">{t('Étape {n} sur {total}', { n: shown, total: ONBOARDING_STEPS })}</span>}
+      <div
+        className="flex gap-1"
+        role="progressbar"
+        aria-valuemin={1}
+        aria-valuemax={ONBOARDING_STEPS}
+        aria-valuenow={shown}
+        aria-label={t('Progression de l’inscription')}
+      >
+        {Array.from({ length: ONBOARDING_STEPS }, (_, i) => (
+          <span key={i} className={`h-1 flex-1 rounded-full ${i < shown ? 'bg-ink' : 'bg-line'}`} />
+        ))}
+      </div>
     </div>
   );
 }

@@ -95,6 +95,20 @@ export function ProWelcome() {
           <I icon={ICONE.continuer} size={18} className="rtl:-scale-x-100" />
           {session ? t('Ouvrir mon espace') : t('Commencer')}
         </button>
+        {/* INSCRIT SUR LE SITE PUIS APPLICATION INSTALLÉE (9 déc. 2026) : il retrouve SON compte, il ne
+            recommence pas l'inscription. */}
+        {!session && (
+          <button
+            type="button"
+            className="pa-lien"
+            onClick={() => {
+              writeAuthFlow({ role: 'pro', next, identifier: '', channel: 'email' });
+              navigate(`/pro/acces?next=${encodeURIComponent(next)}`);
+            }}
+          >
+            {t('J’ai déjà un compte')}
+          </button>
+        )}
         {!session &&
           (demo ? (
             <div className="pwo-demos">

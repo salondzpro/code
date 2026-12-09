@@ -71,6 +71,11 @@ export function ProfileSetup() {
   // Seulement ce qui MANQUE au compte (18 nov. 2026) : un compte qui a déjà son nom ne le retape pas.
   const avaitNom = !!me.data?.profile.fullName;
   const avaitTel = !!me.data?.profile.phone;
+  // RIEN ne manque (9 déc. 2026) : jamais d'écran vide avec un seul « Terminer » — on continue.
+  if (me.data && avaitNom && avaitTel && !update.isPending) {
+    if (isPro) return <Navigate to={estCheminPro(next) ? next : '/pro'} replace />;
+    if (me.data.profile.market) return <Navigate to={next} replace />;
+  }
   const titre = avaitNom && !avaitTel ? t('Votre numéro') : !avaitNom && avaitTel ? t('Votre nom') : t('Vos coordonnées');
   return (
     <AuthScreen

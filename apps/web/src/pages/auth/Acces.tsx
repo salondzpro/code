@@ -19,6 +19,7 @@
  * qui décide. Les anciennes portes pro (`/connexion?role=pro`, `/inscription?role=pro`) mènent ici.
  * Le serveur refait tous les contrôles : l'écran oriente, il ne protège pas.
  */
+import { Progression } from '@/pages/pro/onboarding/Shared';
 import { estCheminPro } from '@/lib/portail';
 import { OAuthButtons } from '@/components/GoogleButton';
 import { ICONE } from '@/lib/actionIcons';
@@ -305,6 +306,7 @@ export function AccesCreer() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Err>(null);
   const enCours = useRef(false);
+  const fini = useRef(false);
   /**
    * COMPTE DÉJÀ EXISTANT, VU DÈS L'ADRESSE (9 déc. 2026) : en quittant le champ e-mail, on demande au
    * serveur si un compte DE CE PORTAIL existe (`/auth/email-check`, preuve anti-robots) ; si oui, la
@@ -335,7 +337,9 @@ export function AccesCreer() {
    * Remplace les deux écrans du 26 nov. (le numéro seul, puis le reste).
    */
 
-  if (session && !enCours.current) return <Navigate to={retour(next)} replace />;
+  // `fini` : compte créé, on est déjà parti vers l'espace — sans lui, le dernier rendu (fin du `finally`)
+  // repartait par `/connexion/retour`, qui comptait une fausse « connexion » de pro (9 déc. 2026).
+  if (session && !enCours.current && !fini.current) return <Navigate to={retour(next)} replace />;
 
   const creer = async (e: FormEvent) => {
     e.preventDefault();
@@ -357,6 +361,7 @@ export function AccesCreer() {
         const ouverte = await signUpWithPassword(mail, password, 'client', next, { fullName: name.trim(), gender: gender || undefined, phone });
         etape('inscription');
         oublierBrouillon();
+        fini.current = ouverte;
         if (gender) setGuestMarket(gender === 'female' ? 'women' : 'men');
         if (ouverte) navigate(estCheminPro(next) ? MARCHE : next, { replace: true });
         else navigate(`${base}/envoye?mode=confirm`, { replace: true });
@@ -366,7 +371,10 @@ export function AccesCreer() {
       const ouverte = await signUpWithPassword(mail, password, role, next, { phone, fullName: name.trim() });
       etape('inscription_pro');
       oublierBrouillon();
-      if (ouverte) navigate(`/profil/creer?next=${encodeURIComponent(next)}`, { replace: true });
+      fini.current = ouverte;
+      // Nom et numéro sont DÉJÀ au compte : droit à la création du salon (9 déc. 2026). Avant, on passait
+      // par « Vos coordonnées », qui s'affichait VIDE avec un seul bouton « Terminer ».
+      if (ouverte) navigate(estCheminPro(next) ? next : '/pro', { replace: true });
       else navigate(`${base}/envoye?mode=confirm`, { replace: true });
     } catch (err) {
       setError(describeAuthError(err));
@@ -384,6 +392,7 @@ export function AccesCreer() {
   return (
     <AuthScreen back={`${base}${q()}`} titre={role === 'pro' ? t('Créer mon espace professionnel') : t('Créer mon compte')}>
       <form onSubmit={creer} noValidate className="pa-form pl-auth">
+        {role === 'pro' && <Progression step={1} libelle />}
         {role === 'pro' && (
             <span className="plan-gift">
               <I icon={Gift} size={15} />
@@ -495,8 +504,9 @@ export function AccesCreer() {
         <button type="submit" className="pl-btn pl-btn-ink" disabled={busy}>
           {busy ? t('Création…') : t('Créer mon compte')}
         </button>
-        <Link to={`${base}${q(email.trim() ? { email: email.trim().toLowerCase() } : {})}`} className="pl-btn pl-btn-out">
-          {t('Se connecter')}
+        {/* UNE action par écran (9 déc. 2026) : la connexion n'est plus un second gros bouton, un lien suffit. */}
+        <Link to={`${base}${q(email.trim() ? { email: email.trim().toLowerCase() } : {})}`} className="pa-lien centre">
+          {role === 'pro' ? t('Déjà inscrit ? Se connecter') : t('Se connecter')}
         </Link>
       </form>
     </AuthScreen>

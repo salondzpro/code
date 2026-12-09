@@ -32,6 +32,14 @@ export function mobileOS(): 'ios' | 'android' | null {
   return null;
 }
 
+/**
+ * Navigateur INTÉGRÉ d'une application (TikTok, Instagram, Facebook, Snapchat) — UNE définition pour tout
+ * le site. Google y refuse la connexion (« 403 disallowed_useragent ») et les adresses `intent://` ou
+ * `salondzpro://` y restent souvent sans effet : on y va droit au store.
+ */
+export const navigateurIntegre = (ua: string = typeof navigator !== 'undefined' ? navigator.userAgent : ''): boolean =>
+  /musical_ly|Bytedance|TikTok|FBAN|FBAV|FB_IAB|Instagram|Snapchat/i.test(ua);
+
 export const storeUrl = (os: 'ios' | 'android') => (os === 'ios' ? APP_STORE_URL : PLAY_STORE_URL);
 
 const intent = (path: string, repli: string) =>

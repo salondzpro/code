@@ -333,6 +333,7 @@ const API_KINDS: Record<string, AuthErrorKind> = {
   LOGIN_LOCKED: 'rate',
   EMAIL_EXISTS: 'exists',
   PRO_EMAIL_EXISTS: 'exists',
+  PRO_PHONE_EXISTS: 'exists',
   ALREADY_CONFIRMED: 'exists',
   EMAIL_INVALID: 'email',
   EMAIL_QUOTA: 'rate',
@@ -347,6 +348,7 @@ export function describeAuthError(err: unknown): { kind: AuthErrorKind; text: st
     if (err.status === 429 && ['LOGIN_LOCKED', 'OTP_WAIT', 'OTP_LIMIT'].includes(err.code)) return { kind: 'rate', text: t(err.message) };
     if (err.status === 429) return { kind: 'rate', text: t("Trop de tentatives. Réessayez dans quelques minutes.") };
     if (err.code === 'PRO_EMAIL_EXISTS') return { kind: 'exists', text: t(PRO_EMAIL_EXISTS_TEXT) };
+    if (err.code === 'PRO_PHONE_EXISTS') return { kind: 'exists', text: t('Ce numéro a déjà un compte professionnel Salon DZ. Connectez-vous avec l’adresse de ce compte.') };
     return { kind: API_KINDS[err.code] ?? 'other', text: err.message || 'Une erreur est survenue. Réessayez.' };
   }
   const e = err as { code?: string; message?: string; status?: number } | null;

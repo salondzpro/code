@@ -2919,4 +2919,5 @@ export const en: Record<string, string> = {
   "Vos clientes trouvent l’entrée sans appeler.": "Clients find your door without calling.",
   "Placer": "Place it",
   "Ajouter mes prestations": "Add my services",
+  "Ce numéro a déjà un compte professionnel Salon DZ. Connectez-vous avec l’adresse de ce compte.": "This number already has a Salon DZ professional account. Sign in with that account’s email.",
 };

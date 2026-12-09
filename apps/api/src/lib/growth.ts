@@ -82,6 +82,28 @@ const PALIERS = {
   },
 } as const;
 
+/** Salon créé mais PAS EN LIGNE (sans prestation) : invisible aux clientes — même relance, autre texte. */
+const PALIERS_EN_LIGNE = {
+  p1: {
+    titre: 'Votre salon n’est pas encore visible',
+    corps: 'Un toucher sur vos prestations et vos clientes peuvent réserver.',
+    sujet: 'Votre salon n’est pas encore visible sur Salon DZ',
+    paragraphes: [
+      'Votre salon est créé, mais vos clientes ne le voient pas encore : il lui manque ses prestations.',
+      'Elles sont déjà remplies aux prix courants : vérifiez-les et touchez « Mettre mon salon en ligne ».',
+    ],
+  },
+  p2: {
+    titre: 'Plus qu’une étape',
+    corps: 'Vos prestations sont prêtes : mettez votre salon en ligne.',
+    sujet: 'Plus qu’une étape pour votre salon',
+    paragraphes: [
+      'Votre salon n’est toujours pas visible. Vos prestations sont déjà remplies : un toucher suffit.',
+      'Besoin d’aide ? Répondez à cet e-mail ou écrivez-nous sur WhatsApp, on le met en ligne avec vous.',
+    ],
+  },
+} as const;
+
 export async function nudgeProsWithoutSalon(log: FastifyBaseLogger): Promise<number> {
   // Jamais la nuit : une notification à 1 h du matin est une mauvaise première impression.
   const { heure } = alger();
@@ -98,16 +120,18 @@ export async function nudgeProsWithoutSalon(log: FastifyBaseLogger): Promise<num
   const liste = (comptes.data ?? []).filter((c) => !c.suspended_at);
   if (!liste.length) return 0;
   const [salons, admins] = await Promise.all([
-    db.from('salons').select('owner_id').in('owner_id', liste.map((c) => c.id as string)),
+    db.from('salons').select('owner_id, is_published').in('owner_id', liste.map((c) => c.id as string)),
     adminIds(),
   ]);
   if (salons.error) throw salons.error;
-  const avecSalon = new Set((salons.data ?? []).map((s) => s.owner_id as string));
+  // Activé = salon EN LIGNE ; un salon créé mais non publié est relancé lui aussi (9 déc. 2026).
+  const enLigne = new Set((salons.data ?? []).filter((s) => s.is_published).map((s) => s.owner_id as string));
+  const horsLigne = new Set((salons.data ?? []).filter((s) => !s.is_published).map((s) => s.owner_id as string));
 
   let envoyees = 0;
   for (const c of liste) {
     const id = c.id as string;
-    if (avecSalon.has(id) || admins.has(id)) continue;
+    if (enLigne.has(id) || admins.has(id)) continue;
     try {
       const age = now - new Date(c.created_at as string).getTime();
       const lu = await lireReglage<{ p1?: string; p2?: string } | string>(`onboarding_nudge:${id}`);
@@ -120,7 +144,7 @@ export async function nudgeProsWithoutSalon(log: FastifyBaseLogger): Promise<num
       if (adresse?.toLowerCase().endsWith(TEST_DOMAIN)) continue;
       // Trace d'abord : une erreur d'envoi ne doit jamais faire relancer deux fois la même personne.
       await ecrireReglage(`onboarding_nudge:${id}`, { ...deja, [palier]: new Date().toISOString() });
-      const m = PALIERS[palier];
+      const m = (horsLigne.has(id) ? PALIERS_EN_LIGNE : PALIERS)[palier];
       const ins = await db.from('notifications').insert({
         user_id: id,
         type: 'booking_completed',
@@ -137,7 +161,7 @@ export async function nudgeProsWithoutSalon(log: FastifyBaseLogger): Promise<num
             prenom: prenomDe(c.full_name as string | null),
             subject: m.sujet,
             paragraphs: [...m.paragraphes],
-            cta: 'Créer mon salon',
+            cta: horsLigne.has(id) ? 'Mettre mon salon en ligne' : 'Créer mon salon',
             url: lien('/pro/onboarding/1'),
             whatsapp: supportWhatsAppUrl(),
           }),

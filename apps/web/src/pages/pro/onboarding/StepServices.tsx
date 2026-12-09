@@ -100,7 +100,8 @@ export function StepServices() {
 
   return (
     <Screen bottom={SHEET_PAD} gap={14}>
-      <StepBar step={2} backTo={undefined} />
+      {/* Pas de retour : l'étape d'avant (le salon) est faite, la flèche y renvoyait et le garde ramenait ici. */}
+      <StepBar step={3} noBack />
       <StepTitle icon={Scissors}>
         {t('Vos prestations')}
       </StepTitle>

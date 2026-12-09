@@ -991,6 +991,16 @@ export interface SalonPlanInfo {
 
 /** Une ligne de la gestion des abonnements (administration). */
 /** Mesure d'audience (8 déc. 2026, `GET /v1/admin/audience`). Taux entre 0 et 1, durées en ms. */
+/** Tunnel des professionnels, par VISITEUR (migration 0075) : de la page /app au salon en ligne. */
+export type TunnelPro = Record<'site' | 'acces' | 'creer' | 'inscrit' | 'salon', number> & {
+  connexions?: number;
+  landing?: number;
+  cta?: number;
+  store?: number;
+  actif?: number;
+  appli?: number;
+};
+
 export interface AudienceStats {
   days: number;
   total: { sessions: number; visiteurs: number; vues: number; pagesParSession: number; tauxRebond: number; reservations: number; tauxReservation: number; dureeMoyMs: number };
@@ -998,7 +1008,9 @@ export interface AudienceStats {
   segments: { dim: string; val: string; sessions: number; reservations: number; rebonds: number }[];
   pages: { page: string; vues: number; sessions: number; dureeMoy: number; entrees: number; sorties: number; tauxSortie: number }[];
   tunnelClient: Record<'visite' | 'salon' | 'prestation' | 'quand' | 'confirmer' | 'reserve', number>;
-  tunnelPro: Record<'site' | 'acces' | 'creer' | 'inscrit' | 'salon', number> & { connexions?: number; landing?: number; cta?: number; store?: number; actif?: number };
+  tunnelPro: TunnelPro;
+  /** Le même tunnel par source (migration 0075), absent avant elle. */
+  tunnelProSrc?: (TunnelPro & { src: string })[];
   constats: { sens: 'plus' | 'moins'; dim: string; val: string; sessions: number; mesure: 'reservation' | 'rebond' | 'sortie'; valeur: number; moyenne: number }[];
 }
 

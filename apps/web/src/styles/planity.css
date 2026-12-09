@@ -2370,6 +2370,29 @@ html.pro-theme .agenda .ag9-lg:not(:has(button)) {
 .obs-r .obs-x {
   order: 4;
 }
+/* 9 déc. 2026 (essai à 390 px) : le prix restait sur la ligne du nom et le coupait (« Coupe … »,
+   « Dégra… ») — le pro ne savait plus ce qu'il cochait. Le NOM prend toute la ligne, durée et prix
+   dessous, le prix calé à droite. */
+.obs-r .obs-t {
+  flex: 1 1 100%;
+}
+.obs-r .obs-t b {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.obs-r .obs-p {
+  order: 6;
+  height: 32px;
+  margin: 0 0 10px auto;
+}
+[dir='rtl'] .obs-r .obs-p {
+  margin: 0 auto 10px 0;
+}
+.obs-r .obs-x {
+  order: 7;
+  margin-bottom: 10px;
+}
 
 /* ============================================================================================
    ESSAI DU VERRE SUR L'AGENDA (23 nov. 2026, demande du propriétaire : « fais un test sur

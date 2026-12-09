@@ -113,9 +113,11 @@ export function Step1Market() {
       etape('salon_cree');
       clearProDraft();
       qc.invalidateQueries({ queryKey: queryKeys.pro.all });
-      // PRESTATIONS PLUS TARD (9 déc. 2026, demande du propriétaire) : l'inscription d'abord, puis
-      // l'application ; les prestations s'ajoutent depuis l'accueil pro (« Ajouter mes prestations »).
-      navigate('/pro/en-ligne', { replace: true });
+      // ACTIVATION D'ABORD (9 déc. 2026, phase « conversion ») : un salon sans prestation est INVISIBLE
+      // aux clientes — et les 2 pros inscrits les 3 derniers jours étaient restés là. On enchaîne donc
+      // sur les prestations déjà remplies (un toucher met le salon en ligne), puis « Votre salon est en
+      // ligne » et l'application. L'accueil garde « Ajouter mes prestations » pour qui quitte avant.
+      navigate('/pro/onboarding/prestations', { replace: true });
     } catch (err) {
       setErreur(errorText(err));
     } finally {
@@ -125,7 +127,7 @@ export function Step1Market() {
 
   return (
     <Screen bottom={SHEET_PAD} gap={14}>
-      <StepBar step={1} noBack />
+      <StepBar step={2} noBack />
       <StepTitle icon={Store}>{t('Votre salon')}</StepTitle>
 
       <div className="obm" role="radiogroup" aria-label={t('Pour qui travaillez-vous ?')}>

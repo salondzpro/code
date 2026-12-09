@@ -7,6 +7,8 @@
 --   signup_completed             = inscription_pro
 --   professional_profile_completed = salon_cree
 --   professional_activated       = salon_en_ligne (prestations créées, page publiée)
+-- Comptage PAR VISITEUR (vid) et non plus par session, une fois par étape ; tunnel par source
+-- (`tunnelProSrc`). Fonction en lecture seule : `create or replace`, privilèges conservés et re-révoqués.
 
 create or replace function public.site_stats(p_from timestamptz, p_to timestamptz)
 returns jsonb
@@ -78,19 +80,32 @@ etapes as (
     bool_or(e.kind = 'view' and e.page in ('/s/:slug/reserver', '/s/:slug/prestations')) as prestation,
     bool_or(e.kind = 'view' and e.page = '/s/:slug/reserver/quand') as quand,
     bool_or(e.kind = 'view' and e.page = '/s/:slug/reserver/recap') as confirmer,
-    bool_or(e.kind = 'step' and e.step = 'reserve') as reserve,
-    bool_or(e.kind = 'view' and e.page in ('/app', '/telecharger')) as pro_landing,
-    bool_or(e.kind = 'step' and e.step in ('professional_cta_click', 'tl_site_pro')) as pro_cta,
-    bool_or(e.kind = 'step' and e.step in ('app_store_redirect', 'tl_store_pro')) as pro_store,
-    bool_or(e.kind = 'view' and e.page = '/professionnels') as pro_site,
-    bool_or(e.kind = 'view' and e.page like '/pro/acces%') as pro_acces,
-    bool_or((e.kind = 'view' and e.page in ('/pro/acces/creer', '/pro/acces/whatsapp'))
-            or (e.kind = 'step' and e.step like 'oauth\_%\_pro')) as pro_creer,
-    bool_or(e.kind = 'step' and e.step = 'connexion_pro') as pro_connexion,
-    bool_or(e.kind = 'step' and e.step = 'inscription_pro') as pro_inscrit,
-    bool_or(e.kind = 'step' and e.step = 'salon_cree') as pro_salon,
-    bool_or(e.kind = 'step' and e.step = 'salon_en_ligne') as pro_actif
+    bool_or(e.kind = 'step' and e.step = 'reserve') as reserve
   from ev e group by e.sid
+),
+-- Tunnel des PROFESSIONNELS par VISITEUR (même appareil, `vid`), pas par session : un pro qui revient
+-- plus de 30 min après la pub (inscription finie le soir) cassait le tunnel en deux. Chaque étape est
+-- comptée UNE fois par visiteur ; la provenance est celle de sa PREMIÈRE visite de la période.
+pro_vis as (
+  select e.vid,
+    (array_agg(e.src order by e.at))[1] as src,
+    bool_or(e.kind = 'view' and e.page in ('/app', '/telecharger')) as landing,
+    bool_or(e.kind = 'step' and e.step in ('professional_cta_click', 'tl_site_pro')) as cta,
+    bool_or(e.kind = 'step' and e.step in ('app_store_redirect', 'tl_store_pro')) as store,
+    bool_or(e.kind = 'view' and e.page = '/professionnels') as site,
+    bool_or(e.kind = 'view' and e.page like '/pro/acces%') as acces,
+    bool_or((e.kind = 'view' and e.page in ('/pro/acces/creer', '/pro/acces/whatsapp'))
+            or (e.kind = 'step' and e.step like 'oauth\_%\_pro')) as creer,
+    bool_or(e.kind = 'step' and e.step = 'connexion_pro') as connexion,
+    bool_or(e.kind = 'step' and e.step = 'inscription_pro') as inscrit,
+    bool_or(e.kind = 'step' and e.step = 'salon_cree') as salon,
+    bool_or(e.kind = 'step' and e.step = 'salon_en_ligne') as actif,
+    bool_or(e.kind = 'step' and e.step in ('enligne_appli', 'app_store_redirect_apres')) as appli
+  from ev e group by e.vid
+),
+pro_nouveaux as (
+  -- Un pro DÉJÀ inscrit qui se connecte sort du tunnel (compté à part).
+  select * from pro_vis where not (connexion and not inscrit)
 )
 select jsonb_build_object(
   'total', (select to_jsonb(tot) from tot),
@@ -109,16 +124,34 @@ select jsonb_build_object(
       'quand', count(*) filter (where quand), 'confirmer', count(*) filter (where confirmer), 'reserve', count(*) filter (where reserve))
     from etapes),
   'tunnelPro', (select jsonb_build_object(
-      'landing', count(*) filter (where pro_landing),
-      'cta', count(*) filter (where pro_cta),
-      'store', count(*) filter (where pro_store),
-      'actif', count(*) filter (where pro_actif),
-      'site', count(*) filter (where pro_site),
-      'acces', count(*) filter (where pro_acces and not (pro_connexion and not pro_inscrit)),
-      'creer', count(*) filter (where pro_creer and not (pro_connexion and not pro_inscrit)),
-      'inscrit', count(*) filter (where pro_inscrit), 'salon', count(*) filter (where pro_salon),
-      'connexions', count(*) filter (where pro_connexion and not pro_inscrit))
-    from etapes)
+      'landing', count(*) filter (where landing),
+      'cta', count(*) filter (where cta),
+      'store', count(*) filter (where store),
+      'site', count(*) filter (where site),
+      'acces', count(*) filter (where acces),
+      'creer', count(*) filter (where creer),
+      'inscrit', count(*) filter (where inscrit),
+      'salon', count(*) filter (where salon),
+      'actif', count(*) filter (where actif),
+      'appli', count(*) filter (where appli),
+      'connexions', (select count(*) from pro_vis where connexion and not inscrit))
+    from pro_nouveaux),
+  -- Le même tunnel PAR SOURCE (filtre de l'administration) : les 10 sources qui amènent le plus.
+  'tunnelProSrc', coalesce((
+    select jsonb_agg(x order by (x->>'landing')::int + (x->>'creer')::int desc) from (
+      select jsonb_build_object('src', src,
+        'landing', count(*) filter (where landing), 'cta', count(*) filter (where cta),
+        'store', count(*) filter (where store), 'site', count(*) filter (where site),
+        'acces', count(*) filter (where acces), 'creer', count(*) filter (where creer),
+        'inscrit', count(*) filter (where inscrit), 'salon', count(*) filter (where salon),
+        'actif', count(*) filter (where actif), 'appli', count(*) filter (where appli), 'connexions', 0) as x
+      from pro_nouveaux
+      where landing or site or acces or creer
+      group by src
+      order by count(*) desc
+      limit 10
+    ) t
+  ), '[]'::jsonb)
 );
 $$;
 

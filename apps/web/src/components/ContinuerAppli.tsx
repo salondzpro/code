@@ -17,7 +17,7 @@ import { Smartphone } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { handoffUrl } from '@/lib/appHandoff';
 import { estCheminPro } from '@/lib/portail';
-import { APP_STORE_PRO_URL, APP_STORE_URL, PLAY_STORE_PRO_URL, PLAY_STORE_URL } from '@/lib/appLinks';
+import { APP_STORE_PRO_URL, APP_STORE_URL, PLAY_STORE_PRO_URL, PLAY_STORE_URL, navigateurIntegre } from '@/lib/appLinks';
 import { isNative } from '@/lib/native';
 import { BottomSheet, Button, Dim } from './ui';
 import { t } from '@/i18n';
@@ -50,6 +50,14 @@ export async function ouvrirAppliConnecte(portail: 'client' | 'pro', chemin: str
   if (!os) return false;
   const pro = portail === 'pro';
   const store = pro ? (os === 'ios' ? APP_STORE_PRO_URL : PLAY_STORE_PRO_URL) : os === 'ios' ? APP_STORE_URL : PLAY_STORE_URL;
+  // TikTok, Instagram… (9 déc. 2026) : `intent://` et `salondzpro://` y restent souvent muets — le bouton
+  // ne faisait rien. Droit au store ; la session du site est GARDÉE (l'application ne l'a pas reçue) :
+  // dans l'application, « J'ai déjà un compte » rouvre ce même compte.
+  if (navigateurIntegre()) {
+    oublierContinuerAppli();
+    window.location.href = store;
+    return true;
+  }
   const { data } = await supabase.auth.getSession();
   const s = data.session;
   // Avec la session : l'application s'ouvre CONNECTÉE, sur la même page.

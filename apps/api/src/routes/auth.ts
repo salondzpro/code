@@ -191,6 +191,7 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
   /** Portail d'une demande : celui annoncé, sinon celui de la destination. */
   const portailOf = (role: string | undefined, next: string): Portail => (role === 'pro' || role === 'client' ? role : next.startsWith('/pro') ? 'pro' : 'client');
   const EXISTS_TEXT = 'Un compte existe déjà avec cette adresse. Connectez-vous, ou réinitialisez votre mot de passe.';
+  const PRO_PHONE_EXISTS_TEXT = 'Ce numéro a déjà un compte professionnel Salon DZ. Connectez-vous avec l’adresse de ce compte.';
 
   /**
    * VÉRIFICATION DE L'ADRESSE DÈS LA PREMIÈRE ÉTAPE (28 oct. 2026) — PAR PORTAIL depuis le 16 nov. :
@@ -236,6 +237,17 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
      * même raisonnement que pour la cliente (« Mot de passe oublié » rend la main au vrai titulaire).
      */
     if (fullName && !existing) {
+      /**
+       * UN PRO, UN COMPTE (9 déc. 2026) : la même personne qui revient d'une pub avec une autre adresse
+       * créait un second compte pro — puis un second salon. Le numéro est la vraie identité d'un pro en
+       * Algérie : déjà porté par un compte pro → connexion proposée. (Même niveau de révélation que
+       * `/auth/email-check`, derrière la preuve anti-robots de l'inscription.)
+       */
+      if (role === 'pro' && phone) {
+        const dup = await db.from('profiles').select('id').eq('phone', phone).eq('role', 'pro').limit(1);
+        if (dup.error) req.log.error({ err: dup.error }, 'signup pro : contrôle du numéro');
+        else if (dup.data.length) throw conflict('PRO_PHONE_EXISTS', PRO_PHONE_EXISTS_TEXT);
+      }
       const created = await db.auth.admin.createUser({
         email: cible,
         password,

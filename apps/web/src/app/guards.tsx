@@ -244,9 +244,10 @@ export function RequirePro() {
     );
   }
   if (onboarding && (step === null || step <= 4) && !path.endsWith('/prestations'))
-    // PRESTATIONS APRÈS L'INSCRIPTION (9 déc. 2026, demande du propriétaire) : salon tout juste créé →
-    // l'écran de l'application (`/pro/en-ligne`), puis l'accueil, qui propose « Ajouter mes prestations ».
-    return <Navigate to={salon.isPublished ? '/pro' : '/pro/en-ligne'} replace />;
+    // ACTIVATION D'ABORD (9 déc. 2026, phase « conversion ») : salon tout juste créé mais pas en ligne →
+    // les prestations déjà remplies (un toucher le publie), puis « Votre salon est en ligne » et
+    // l'application. Avant, ce garde envoyait à l'application et le salon restait invisible.
+    return <Navigate to={salon.isPublished ? '/pro' : '/pro/onboarding/prestations'} replace />;
   return (
     <>
       <Outlet />

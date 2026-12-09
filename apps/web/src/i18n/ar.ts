@@ -2906,4 +2906,5 @@ export const ar: Record<string, string> = {
   "Vos clientes trouvent l’entrée sans appeler.": "تجد زبوناتك المدخل دون اتصال.",
   "Placer": "حدّد",
   "Ajouter mes prestations": "أضف خدماتك",
+  "Ce numéro a déjà un compte professionnel Salon DZ. Connectez-vous avec l’adresse de ce compte.": "هذا الرقم مرتبط بحساب مهني في Salon DZ. سجّل الدخول بعنوان هذا الحساب.",
 };

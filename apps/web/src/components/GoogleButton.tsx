@@ -6,6 +6,7 @@
  * WhatsApp (23 nov. 2026) : en dernier, SEULEMENT si le serveur peut livrer un code (modèle approuvé
  * par Meta, `useWhatsAppDispo`, 24 nov. 2026) — code à 6 chiffres reçu sur WhatsApp (`AccesWhatsApp`).
  */
+import { navigateurIntegre } from '@/lib/appLinks';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { AppleLogo, GoogleLogo, WhatsAppLogo } from './BrandIcons';
@@ -21,8 +22,7 @@ import { etape } from '@/lib/audience';
  * connexion (« 403 disallowed_useragent »). Le bouton n'y est pas proposé : l'adresse e-mail suffit
  * (8 déc. 2026, campagne TikTok).
  */
-const NAVIGATEUR_INTEGRE =
-  typeof navigator !== 'undefined' && /musical_ly|Bytedance|TikTok|FBAN|FBAV|FB_IAB|Instagram|Snapchat/i.test(navigator.userAgent);
+const NAVIGATEUR_INTEGRE = navigateurIntegre();
 
 /**
  * `separateur` (9 déc. 2026) : boutons placés EN TÊTE d'un formulaire d'inscription, suivis de « OU ».

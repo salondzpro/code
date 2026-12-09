@@ -83,13 +83,25 @@ interface PageStat {
   entrees: number;
   sorties: number;
 }
+/** Tunnel des professionnels, par VISITEUR (migration 0075) : de la page /app au salon en ligne. */
+export type TunnelPro = Record<'site' | 'acces' | 'creer' | 'inscrit' | 'salon', number> & {
+  connexions?: number;
+  landing?: number;
+  cta?: number;
+  store?: number;
+  actif?: number;
+  appli?: number;
+};
+
 interface Raw {
   total: { sessions: number; visiteurs: number; vues: number; rebonds: number; reservations: number; duree_moy: number };
   jours: { jour: string; sessions: number; visiteurs: number; reservations: number }[];
   segments: Segment[];
   pages: PageStat[];
   tunnelClient: Record<'visite' | 'salon' | 'prestation' | 'quand' | 'confirmer' | 'reserve', number>;
-  tunnelPro: Record<'site' | 'acces' | 'creer' | 'inscrit' | 'salon', number> & { connexions?: number; landing?: number; cta?: number; store?: number; actif?: number };
+  tunnelPro: TunnelPro;
+  /** Le même tunnel par source (migration 0075), absent avant elle. */
+  tunnelProSrc?: (TunnelPro & { src: string })[];
 }
 
 const taux = (a: number, b: number) => (b > 0 ? a / b : 0);
@@ -160,6 +172,7 @@ export async function audienceStats(days: number) {
     pages,
     tunnelClient: raw.tunnelClient,
     tunnelPro: raw.tunnelPro,
+    tunnelProSrc: raw.tunnelProSrc ?? [],
     constats,
   };
 }

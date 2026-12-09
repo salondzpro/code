@@ -86,7 +86,9 @@ function Parcours({ etapes }: { etapes: { nom: string; n: number }[] }) {
             </div>
             {i > 0 && prec > 0 && (
               <p className={`mt-1 text-[0.857rem] ${i === pire ? 'font-semibold text-danger' : 'text-muted'}`}>
-                {i === pire ? t('Plus grosse perte : {p} partent ici', { p: pct(perte) }) : t('{p} perdus depuis l’étape d’avant', { p: pct(perte) })}
+                {i === pire
+                  ? t('Plus grosse perte : {p} partent ici', { p: pct(perte) })
+                  : t('{p} passent depuis l’étape d’avant', { p: pct(1 - perte) })}
               </p>
             )}
           </div>
@@ -255,25 +257,7 @@ function Contenu({ s }: { s: AudienceStats }) {
         ]}
       />
 
-      <span className="h3">{t('Parcours des professionnels')}</span>
-      <Parcours
-        etapes={[
-          // Adresse officielle salondz.com/app (9 déc. 2026, migration 0075) : de la pub au salon EN LIGNE.
-          { nom: 'Page salondz.com/app', n: s.tunnelPro.landing ?? 0 },
-          { nom: '« Rejoindre » touché', n: s.tunnelPro.cta ?? 0 },
-          { nom: 'Inscription commencée', n: s.tunnelPro.creer },
-          { nom: 'Compte créé', n: s.tunnelPro.inscrit },
-          { nom: 'Salon créé', n: s.tunnelPro.salon },
-          { nom: 'Salon en ligne (activé)', n: s.tunnelPro.actif ?? 0 },
-        ]}
-      />
-      <p className="p text-muted">
-        {t('{n} passages vers les stores (pas des pros acquis) · {m} visites du site professionnel', {
-          n: nb(s.tunnelPro.store ?? 0),
-          m: nb(s.tunnelPro.site),
-        })}
-        {!!s.tunnelPro.connexions && ` · ${t('{n} connexions de pros déjà inscrits, hors parcours', { n: nb(s.tunnelPro.connexions) })}`}
-      </p>
+      <TunnelPros s={s} />
 
       <span className="h3">{t('Où ils partent')}</span>
       <div className="crd !gap-0 !py-1">
@@ -311,3 +295,55 @@ function Contenu({ s }: { s: AudienceStats }) {
     </>
   );
 }
+
+/**
+ * TUNNEL DES PROFESSIONNELS (migration 0075) : par VISITEUR, de la page salondz.com/app au salon en
+ * ligne, filtrable par source (TikTok, Instagram…). Un passage vers le store n'est jamais un pro acquis.
+ */
+function TunnelPros({ s }: { s: AudienceStats }) {
+  const [src, setSrc] = useState('');
+  const sources = s.tunnelProSrc ?? [];
+  const tp = (src && sources.find((x) => x.src === src)) || s.tunnelPro;
+  return (
+    <>
+      <span className="h3">{t('Parcours des professionnels')}</span>
+      {sources.length > 1 && (
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('Source')}>
+          {[{ src: '', landing: s.tunnelPro.landing ?? 0 }, ...sources].map((x) => (
+            <button
+              key={x.src || 'tout'}
+              type="button"
+              role="radio"
+              aria-checked={src === x.src}
+              className={`chip${src === x.src ? ' chip-active' : ''}`}
+              onClick={() => setSrc(x.src)}
+            >
+              {x.src ? nomSource(x.src) : t('Toutes')}
+            </button>
+          ))}
+        </div>
+      )}
+      <Parcours
+        etapes={[
+          { nom: 'Page salondz.com/app', n: tp.landing ?? 0 },
+          { nom: '« Rejoindre » touché', n: tp.cta ?? 0 },
+          { nom: 'Inscription commencée', n: tp.creer },
+          { nom: 'Compte créé', n: tp.inscrit },
+          { nom: 'Salon créé', n: tp.salon },
+          { nom: 'Salon en ligne (activé)', n: tp.actif ?? 0 },
+        ]}
+      />
+      <p className="p text-muted">
+        {t('Visiteurs uniques, chaque étape comptée une fois.')}{' '}
+        {t('{n} passages vers les stores (pas des pros acquis) · {m} visites du site professionnel', {
+          n: nb(tp.store ?? 0),
+          m: nb(tp.site),
+        })}
+        {!!tp.appli && ` · ${t('{n} ont ouvert l’application après l’inscription', { n: nb(tp.appli) })}`}
+        {!src && !!s.tunnelPro.connexions && ` · ${t('{n} connexions de pros déjà inscrits, hors parcours', { n: nb(s.tunnelPro.connexions) })}`}
+      </p>
+    </>
+  );
+}
+
+const nomSource = (v: string) => ({ direct: 'Direct', site: 'Autres sites', appli: 'Application', qr: 'QR code' })[v] ?? v[0]!.toUpperCase() + v.slice(1);
