@@ -17,6 +17,10 @@ import { CompteRefuse, estRefusCompte } from '@/components/CompteRefuse';
 import { demanderContinuerAppli } from '@/components/ContinuerAppli';
 import { finConnexionExterne } from '@/lib/connexionExterne';
 import { provenance } from '@/lib/acquisition';
+import { etape } from '@/lib/audience';
+
+/** Une seule mesure « connexion_pro » par chargement (le rendu peut se répéter). */
+let connexionMesuree = false;
 
 /**
  * Jetons arrivés par une PASSATION depuis le navigateur (`lib/appHandoff.ts`). Supabase ne lit le
@@ -109,6 +113,11 @@ export function WelcomeBack() {
   }
   // Connexion sur le SITE d'un téléphone : l'espace s'ouvre, puis « Continuer dans l'application ».
   if (!next.startsWith('/admin')) demanderContinuerAppli(attendu);
+  // Pro déjà inscrit qui se connecte : sorti de l'entonnoir d'inscription (site_stats, migration 0074).
+  if (attendu === 'pro' && profile?.role === 'pro' && !connexionMesuree) {
+    connexionMesuree = true;
+    etape('connexion_pro');
+  }
   return <Navigate to={next} replace />;
 }
 

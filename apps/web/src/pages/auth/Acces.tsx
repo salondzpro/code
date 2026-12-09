@@ -151,10 +151,14 @@ export function AccesEmail() {
           return estRefusCompte(err) === null;
         }
       };
+      const entre = () => {
+        if (role === 'pro') etape('connexion_pro');
+        navigate(destination(), { replace: true });
+      };
       let premiere: unknown = null;
       try {
         await signInWithPassword(mail, password);
-        if (await bonCote()) return navigate(destination(), { replace: true });
+        if (await bonCote()) return entre();
         await signOut({ voile: false }).catch(() => undefined);
       } catch (err) {
         premiere = err;
@@ -162,7 +166,7 @@ export function AccesEmail() {
       // Second essai : le compte de CE portail sous l'adresse interne (même adresse, autre côté).
       try {
         await signInWithPassword(await aliasEmail(mail, role), password, mail);
-        if (await bonCote()) return navigate(destination(), { replace: true });
+        if (await bonCote()) return entre();
         await signOut({ voile: false }).catch(() => undefined);
       } catch {
         /* pas de compte interne : on garde la première réponse */
@@ -776,6 +780,7 @@ export function AccesWhatsApp() {
       const { error: e } = await supabase.auth.setSession({ access_token: res.accessToken, refresh_token: res.refreshToken });
       if (e) throw e;
       writeAuthFlow({ role, next, identifier: phone, channel: 'whatsapp' });
+      if (!res.isNew && role === 'pro') etape('connexion_pro');
       navigate(res.isNew ? `/profil/creer?next=${encodeURIComponent(next)}` : retour(next), { replace: true });
     } catch (err) {
       setError({ kind: 'form', text: describeAuthError(err).text });

@@ -17,6 +17,7 @@ import { Button, Field, Input } from '@/components/ui';
 import { AuthScreen } from '@/components/AuthKit';
 import { PhoneDZField } from '@/components/PhoneDZField';
 import { t } from '@/i18n';
+import { etape } from '@/lib/audience';
 
 export function ProfileSetup() {
   const navigate = useNavigate();
@@ -57,6 +58,8 @@ export function ProfileSetup() {
       // aurait éteint.
       const market = !isPro && !me.data?.profile.market ? guestMarket() : null;
       await update.mutateAsync({ fullName: name.trim(), ...(parsed?.success ? { phone: parsed.data } : {}), ...(market ? { market } : {}) });
+      // Compte pro né par Google, Apple ou WhatsApp : il passe ici, jamais par le formulaire d'inscription.
+      if (isPro) etape('inscription_pro');
       if (isPro) navigate(estCheminPro(next) ? next : '/pro', { replace: true });
       else if (!me.data?.profile.market && !market) navigate(`/marche?next=${encodeURIComponent(next)}`, { replace: true });
       else navigate(next, { replace: true });

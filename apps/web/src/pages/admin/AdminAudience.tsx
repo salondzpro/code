@@ -259,12 +259,15 @@ function Contenu({ s }: { s: AudienceStats }) {
       <Parcours
         etapes={[
           { nom: 'Site professionnel', n: s.tunnelPro.site },
-          { nom: 'Connexion ou inscription', n: s.tunnelPro.acces },
-          { nom: 'Formulaire d’inscription', n: s.tunnelPro.creer },
+          { nom: 'Écran d’accès', n: s.tunnelPro.acces },
+          { nom: 'Inscription commencée', n: s.tunnelPro.creer },
           { nom: 'Compte créé', n: s.tunnelPro.inscrit },
           { nom: 'Salon créé', n: s.tunnelPro.salon },
         ]}
       />
+      {!!s.tunnelPro.connexions && (
+        <p className="p text-muted">{t('{n} connexions de pros déjà inscrits, hors parcours', { n: nb(s.tunnelPro.connexions) })}</p>
+      )}
 
       <span className="h3">{t('Où ils partent')}</span>
       <div className="crd !gap-0 !py-1">
