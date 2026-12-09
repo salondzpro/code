@@ -1,6 +1,7 @@
 import './styles/index.css';
 import './styles/planity.css';
 import './styles/claude.css';
+import './styles/portes.css';
 import { env } from './lib/env';
 import { startUpdateCheck } from './lib/updateCheck';
 import { getLocale, loadDictionary } from './i18n';

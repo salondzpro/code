@@ -76,12 +76,12 @@ export function ClientWelcome() {
         {!session && (
           <button type="button" className="pa-btn pwo-cta" onClick={accesPro}>
             <I icon={ICONE.creerEspace} size={18} />
-            {t('Accès professionnels')}
+            {t('Je suis professionnel')}
           </button>
         )}
         <button type="button" className={`pa-btn${session ? ' pwo-cta' : ' g pwo-sec'}`} onClick={commencer}>
           <I icon={session ? ICONE.continuer : ICONE.explorer} size={18} className={session ? 'rtl:-scale-x-100' : undefined} />
-          {session ? t('Ouvrir mon espace') : t('Accès clients')}
+          {session ? t('Ouvrir mon espace') : t('Je suis client')}
         </button>
         {!session && (
           <Link to={MARCHE} className="pa-lien centre">

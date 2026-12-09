@@ -1,15 +1,18 @@
 /**
- * `salondz.com` (10 déc. 2026, demande du propriétaire) — ADRESSE UNIQUE des publicités, minimaliste :
- * le logo, une phrase, DEUX portes. Les professionnels d'abord (bouton noir) : c'est la cible. Les
- * clientes en second (gris) vers la présentation clientes (`/home`).
+ * `salondz.com` (10 déc. 2026, demande du propriétaire) — ADRESSE UNIQUE des publicités : professionnels
+ * d'abord (bouton noir « Je suis professionnel »), clientes en second (« Je suis client », vers la
+ * présentation clientes `/home`).
  *
- * Aucune mention de l'essai offert, aucun paragraphe : droit au but, l'inscription. Les paramètres de
- * campagne (`?source=`, `&c=`) restent dans l'adresse et sont retenus par `lib/acquisition.ts`.
- * `/app` renvoie ici (page autonome `public/app-page.html`).
+ * Entre les deux, la vitrine des avantages (`components/BenefitsStage.tsx`) : lien Instagram, versement
+ * sur le CCP, carte de fidélité, promotions, clientes et contacts, rappels — dits comme un bon commercial
+ * du métier à des professionnelles méfiantes et attachées à leurs habitudes : gratuit, sans carte
+ * bancaire, rien à abandonner. Aucune mention de l'essai offert. Les paramètres de campagne (`?source=`,
+ * `&c=`) restent dans l'adresse et sont retenus par `lib/acquisition.ts`. `/app` renvoie ici.
  */
 import { useEffect } from 'react';
 import { Link } from 'react-router';
-import { CalendarCheck, Eye, Scissors, Sparkles } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { BenefitsStage } from '@/components/BenefitsStage';
 import { LangSwitch } from '@/components/LangSwitch';
 import { Wordmark } from '@/components/Wordmark';
 import { I } from '@/components/ui';
@@ -29,33 +32,28 @@ export function Portes() {
       </div>
 
       <main className="pt-haut">
-        <div className="pt-tuiles" aria-hidden>
-          <span className="pt-c-rose">
-            <I icon={Scissors} size={26} />
-          </span>
-          <span className="pt-c-bleu">
-            <I icon={CalendarCheck} size={26} />
-          </span>
-          <span className="pt-c-orange">
-            <I icon={Sparkles} size={26} />
-          </span>
-          <span className="pt-c-vert">
-            <I icon={Eye} size={26} />
-          </span>
-        </div>
         <h1 className="pt-grand">
           {t('Vos clientes')} <em>{t('réservent seules.')}</em>
         </h1>
+        <BenefitsStage />
+        <ul className="pt-gar">
+          {['Gratuit pour commencer', 'Sans carte bancaire', 'Vous gardez vos habitudes'].map((g) => (
+            <li key={g}>
+              <I icon={Check} size={14} strokeWidth={2.4} />
+              {t(g)}
+            </li>
+          ))}
+        </ul>
       </main>
 
       <footer className="pt-bas">
         <Link to="/pro/commencer" className="pa-btn" onClick={() => etape('professional_cta_click')}>
           <I icon={ICONE.creerEspace} size={18} />
-          {t('Accès professionnels')}
+          {t('Je suis professionnel')}
         </Link>
         <Link to="/home" className="pa-btn g pt-clientes" onClick={() => etape('client_cta_click')}>
           <I icon={ICONE.explorer} size={18} />
-          {t('Accès clients')}
+          {t('Je suis client')}
         </Link>
         <p className="pa-note centre">
           <Link to="/cgu">{t('Conditions d’utilisation')}</Link> · <Link to="/confidentialite">{t('Confidentialité')}</Link>
