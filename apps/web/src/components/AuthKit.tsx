@@ -18,6 +18,7 @@ export function AuthScreen({
   haut,
   children,
   actions,
+  enTete = false,
 }: {
   back?: string;
   titre: string;
@@ -27,13 +28,18 @@ export function AuthScreen({
   children?: ReactNode;
   /** Boutons du bas de l'écran. */
   actions?: ReactNode;
+  /** Titre sur LA MÊME LIGNE que la flèche de retour (10 déc. 2026 : gagner de la place sur téléphone). */
+  enTete?: boolean;
 }) {
   return (
     <div className="pa rd h-app">
-      <div className="pa-top">{back && <BackButton to={back} />}</div>
+      <div className={`pa-top${enTete ? ' pa-top-ligne' : ''}`}>
+        {back && <BackButton to={back} />}
+        {enTete && <h1 className="pa-t pa-t-ligne">{titre}</h1>}
+      </div>
       <main className="pa-main">
         {haut}
-        <h1 className="pa-t">{titre}</h1>
+        {!enTete && <h1 className="pa-t">{titre}</h1>}
         {sous && <p className="pa-s">{sous}</p>}
         <div className="pa-corps">{children}</div>
         {actions && <div className="pa-actions">{actions}</div>}

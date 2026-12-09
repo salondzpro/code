@@ -359,7 +359,7 @@ export function AccesCreer() {
   const parMail = params.get('mail') === '1' || !!(brouillon.name || brouillon.email || brouillon.digits) || !!initial || (fournisseurs.pret && !rapide);
   if (!parMail)
     return (
-      <AuthScreen back={`${base}${q()}`} titre={role === 'pro' ? t('Créer mon espace professionnel') : t('Créer mon compte')}>
+      <AuthScreen enTete back={`${base}${q()}`} titre={role === 'pro' ? t('Créer mon espace professionnel') : t('Créer mon compte')}>
         <div className="pa-form pl-auth">
           {role === 'pro' && <Progression step={1} libelle />}
           <OAuthButtons role={role} next={next} />
@@ -427,7 +427,7 @@ export function AccesCreer() {
   ];
 
   return (
-    <AuthScreen back={rapide ? `${base}/creer${q()}` : `${base}${q()}`} titre={role === 'pro' ? t('Créer mon espace professionnel') : t('Créer mon compte')}>
+    <AuthScreen enTete back={rapide ? `${base}/creer${q()}` : `${base}${q()}`} titre={role === 'pro' ? t('Créer mon espace professionnel') : t('Créer mon compte')}>
       <form onSubmit={creer} noValidate className="pa-form pl-auth">
         {role === 'pro' && <Progression step={1} libelle />}
         <Field label={`${t('Prénom et nom')} *`} htmlFor="pa-creer-nom">

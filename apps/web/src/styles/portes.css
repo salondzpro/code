@@ -1059,3 +1059,6 @@
   .lp-app-b { margin-top: 28px; }
 }
 .pc-ecran:not(.pc-fin) { justify-content: flex-start; padding-top: 4vh; }
+/* titre d'écran sur la ligne de la flèche de retour (10 déc. 2026) */
+.pa-top-ligne { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.pa-t-ligne { margin: 0; min-width: 0; font-size: calc(21px * var(--fz, 1)); line-height: 1.2; }
