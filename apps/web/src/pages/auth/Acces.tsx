@@ -25,7 +25,9 @@ import { OAuthButtons } from '@/components/GoogleButton';
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { MailCheck } from 'lucide-react';
+import { Mail, MailCheck } from 'lucide-react';
+import { useFournisseursEtat } from '@/lib/oauth';
+import { navigateurIntegre } from '@/lib/appLinks';
 import { VisageFemme, VisageHomme } from '@/components/GenderFaces';
 import { PhoneDZField, afficherNumero, numeroConnexion, numeroDZ, type PaysTel } from '@/components/PhoneDZField';
 import { demoAccountForCredentials } from '@salondz/constants';
@@ -267,6 +269,8 @@ export function AccesCreer() {
   const { session, signUpWithPassword } = useAuth();
   const navigate = useNavigate();
   const { next, email: initial, q, role, base } = useParcours();
+  const [params] = useSearchParams();
+  const fournisseurs = useFournisseursEtat(['apple', 'google']);
   /**
    * REPRISE D'UNE INSCRIPTION INTERROMPUE (9 déc. 2026) : nom, adresse et numéro déjà tapés sont gardés
    * sur l'appareil (jamais le mot de passe) — revenue de WhatsApp ou d'un appel, la personne retrouve
@@ -345,6 +349,35 @@ export function AccesCreer() {
   const autreCompte = !!session && portailSession(session) !== null && portailSession(session) !== role;
   if (session && !enCours.current && !fini.current && !autreCompte) return <Navigate to={retour(next)} replace />;
 
+  /**
+   * D'ABORD LE CHOIX (10 déc. 2026, demande du propriétaire) : « Continuer avec Google » ou « S'inscrire
+   * par e-mail », rien d'autre. Choisir l'e-mail n'affiche QUE le formulaire (`?mail=1` : le retour du
+   * téléphone revient au choix). Directement le formulaire quand aucune connexion rapide n'est possible
+   * (fournisseur coupé, navigateur intégré de TikTok/Instagram) ou qu'une inscription était commencée.
+   */
+  const rapide = !navigateurIntegre() && fournisseurs.actifs.length > 0;
+  const parMail = params.get('mail') === '1' || !!(brouillon.name || brouillon.email || brouillon.digits) || !!initial || (fournisseurs.pret && !rapide);
+  if (!parMail)
+    return (
+      <AuthScreen back={`${base}${q()}`} titre={role === 'pro' ? t('Créer mon espace professionnel') : t('Créer mon compte')}>
+        <div className="pa-form pl-auth">
+          {role === 'pro' && <Progression step={1} libelle />}
+          <OAuthButtons role={role} next={next} />
+          <button type="button" className="pl-btn pl-btn-out pl-google" onClick={() => navigate(`${base}/creer${q({ mail: '1' })}`)}>
+            <I icon={Mail} size={20} />
+            {t('S’inscrire par e-mail')}
+          </button>
+          <p className="pa-note centre">
+            {t('En continuant, vous acceptez les')} <Link to="/cgu">{t('conditions d’utilisation')}</Link> {t('et la')}{' '}
+            <Link to="/confidentialite">{t('politique de confidentialité')}</Link>.
+          </p>
+          <Link to={`${base}${q()}`} className="pa-lien centre">
+            {role === 'pro' ? t('Déjà inscrit ? Se connecter') : t('Se connecter')}
+          </Link>
+        </div>
+      </AuthScreen>
+    );
+
   const creer = async (e: FormEvent) => {
     e.preventDefault();
     const mail = email.trim().toLowerCase();
@@ -394,11 +427,9 @@ export function AccesCreer() {
   ];
 
   return (
-    <AuthScreen back={`${base}${q()}`} titre={role === 'pro' ? t('Créer mon espace professionnel') : t('Créer mon compte')}>
+    <AuthScreen back={rapide ? `${base}/creer${q()}` : `${base}${q()}`} titre={role === 'pro' ? t('Créer mon espace professionnel') : t('Créer mon compte')}>
       <form onSubmit={creer} noValidate className="pa-form pl-auth">
         {role === 'pro' && <Progression step={1} libelle />}
-        {/* GOOGLE D'ABORD (9 déc. 2026) : deux touchers, ni mot de passe ni saisie ; le formulaire ensuite. */}
-        <OAuthButtons role={role} next={next} separateur />
         <Field label={`${t('Prénom et nom')} *`} htmlFor="pa-creer-nom">
           <Input
             id="pa-creer-nom"
