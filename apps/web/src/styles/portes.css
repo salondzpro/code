@@ -48,7 +48,7 @@
 }
 .bs-vis {
   display: flex;
-  height: 232px;
+  height: 300px;
   align-items: center;
   justify-content: center;
   background: var(--pt-f);
@@ -588,4 +588,59 @@
   .bs-toast {
     animation: none !important;
   }
+}
+/* scènes reprenant les vrais composants (fin de vitrine) */
+.bs-w {
+  display: flex;
+  width: min(84%, 300px);
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+.bs-w .crd {
+  margin: 0;
+}
+.bs-dep {
+  padding: 12px;
+}
+.bs-moyen {
+  align-self: center;
+  animation: bs-up 0.4s 0.6s ease both;
+}
+.bs-pr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+}
+.bs-cl {
+  gap: 8px;
+}
+.bs-cl-l {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  animation: bs-up 0.45s calc(0.15s + var(--n) * 0.18s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* réglages de cadre pour les vrais composants */
+.bs-w {
+  transform: scale(0.9);
+  transform-origin: center;
+}
+.bs-cl-l {
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: start;
+}
+.bs-cl .rp-a {
+  flex-direction: row;
+  gap: 6px;
+}
+.bs-cl .rp-i {
+  width: 34px;
+  height: 34px;
+}
+.bs-dep .dpx-steps {
+  margin: 0;
 }

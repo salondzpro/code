@@ -15,6 +15,8 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { Banknote, Bell, CalendarCheck, Check, Gift, Instagram, Link2, Lock, Percent, Phone, Users, type LucideIcon } from 'lucide-react';
 import { I } from '@/components/ui';
+import { WhatsAppLogo } from '@/components/BrandIcons';
+import { LoyaltyCardView } from '@/components/Loyalty';
 import { t } from '@/i18n';
 
 type Couleur = 'rose' | 'bleu' | 'vert' | 'orange';
@@ -93,7 +95,11 @@ export function BenefitsStage() {
   );
 }
 
-/** Les petits écrans. Chacun rejoue son animation à chaque affichage (la `key` de la scène). */
+/**
+ * Les petits écrans. Les scènes CCP, fidélité, promotions et contacts REPRENNENT les vrais composants de
+ * l'application (`dpx` du versement, `LoyaltyCardView`, `badge b-cn` / `promo-old`, `rp-a` / `rp-i`) : même
+ * classes, même mise en forme. Les données sont fictives et ne sortent jamais d'ici.
+ */
 function Scene({ cle }: { cle: string }) {
   if (cle === 'instagram')
     return (
@@ -132,82 +138,88 @@ function Scene({ cle }: { cle: string }) {
 
   if (cle === 'ccp')
     return (
-      <div className="bs-m bs-ccp">
-        <div className="bs-lg">
-          <b>{t('Acompte')}</b>
-          <span dir="ltr">30 %</span>
+      <div className="bs-w">
+        <div className="crd bs-dep">
+          <section className="dpx">
+            <div className="dpx-hd">
+              <span>{t('Pour confirmer, versez')}</span>
+              <strong dir="ltr">2 400 DA</strong>
+              <small>{t('avant {quand}', { quand: t('demain 12:00') })}</small>
+            </div>
+            <ol className="dpx-steps">
+              <li>
+                <span className="dpx-n" aria-hidden>
+                  1
+                </span>
+                <div className="min-w-0 flex-1">
+                  <b>{t('Versez sur ce CCP')}</b>
+                  <div className="dpx-acc">
+                    <span className="min-w-0">
+                      <b className="mono" dir="ltr">
+                        •••• •••• 4821
+                      </b>
+                      <small dir="auto">{t('Salon Amine')}</small>
+                    </span>
+                    <span className="dp-copy">{t('Copier')}</span>
+                  </div>
+                </div>
+              </li>
+            </ol>
+          </section>
         </div>
-        <div className="bs-lg">
-          <b>CCP</b>
-          <span dir="ltr">•••• •••• 4821</span>
-        </div>
-        <div className="bs-etats">
-          <span className="bs-et e1">{t('Versement attendu')}</span>
-          <span className="bs-et e2">{t('Reçu à vérifier')}</span>
-          <span className="bs-et e3">
-            <I icon={Check} size={15} strokeWidth={2.4} />
-            {t('Versement validé')}
-          </span>
-        </div>
+        {/* Logo officiel en attente : on n'affiche que le nom du moyen, écrit comme dans l'application. */}
+        <span className="badge bs-moyen">{t('CCP · BaridiMob')}</span>
       </div>
     );
 
   if (cle === 'fidelite')
     return (
-      <div className="bs-m bs-fid">
-        <div className="bs-lg">
-          <b>{t('Ma carte')}</b>
-          <span>{t('5 passages')}</span>
-        </div>
-        <div className="bs-tampons">
-          {[0, 1, 2, 3, 4].map((n) => (
-            <span key={n} className="bs-st" style={{ ['--n' as string]: n } as CSSProperties}>
-              <I icon={Check} size={15} strokeWidth={2.6} />
-            </span>
-          ))}
-          <span className="bs-cadeau">
-            <I icon={Gift} size={18} />
-          </span>
-        </div>
-        <div className="bs-fid-pied">{t('Cadeau gagné')}</div>
+      <div className="bs-w">
+        <LoyaltyCardView
+          program={{ mode: 'visits', threshold: 5, rewardKind: 'percent', rewardValue: 10, minSpend: 0 }}
+          progress={4}
+          title={t('Salon Amine')}
+        />
       </div>
     );
 
   if (cle === 'promo')
     return (
-      <div className="bs-m bs-pr">
-        <div className="bs-pr-l">
-          <div>
+      <div className="bs-w">
+        <div className="crd bs-pr-card">
+          <div className="flex items-center justify-between gap-2.5">
             <b>{t('Pose gel')}</b>
-            <small>{t('Promo une semaine')}</small>
+            <span className="badge b-cn">−20 %</span>
           </div>
-          <div className="bs-pr-p" dir="ltr">
-            <s>3 000 DA</s>
-            <strong>2 400 DA</strong>
+          <div className="text-[1.07rem] font-semibold" dir="ltr">
+            2 400 DA <span className="promo-old">3 000 DA</span>
           </div>
+          <small>{t('Promo une semaine')}</small>
         </div>
-        <span className="bs-tag" dir="ltr">
-          −20 %
-        </span>
       </div>
     );
 
   if (cle === 'clientes')
     return (
-      <div className="bs-m bs-cl">
+      <div className="bs-w bs-cl">
         {[
-          ['A', 'Amina', 'Pose gel', 'rose'],
-          ['Y', 'Yasmine', 'Brushing', 'bleu'],
-          ['L', 'Lynda', 'Cils', 'orange'],
-        ].map(([ini, nom, sous, c], n) => (
-          <div key={nom} className="bs-cl-l" style={{ ['--n' as string]: n } as CSSProperties}>
-            <span className={`bs-av pt-c-${c}`}>{ini}</span>
-            <div>
+          ['A', 'Amina', 'Pose gel'],
+          ['Y', 'Yasmine', 'Brushing'],
+          ['L', 'Lynda', 'Cils'],
+        ].map(([ini, nom, sous], n) => (
+          <div key={nom} className="crd bs-cl-l" style={{ ['--n' as string]: n } as CSSProperties}>
+            <span className="bs-av">{ini}</span>
+            <div className="min-w-0 flex-1">
               <b>{nom}</b>
               <small>{t(sous!)}</small>
             </div>
-            <span className="bs-tel">
-              <I icon={Phone} size={15} />
+            <span className="rp-a">
+              <span className="rp-i" aria-hidden>
+                <WhatsAppLogo size={18} />
+              </span>
+              <span className="rp-i" aria-hidden>
+                <I icon={Phone} size={17} />
+              </span>
             </span>
           </div>
         ))}
