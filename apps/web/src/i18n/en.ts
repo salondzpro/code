@@ -364,7 +364,7 @@ export const en: Record<string, string> = {
   'Itinéraire': 'Directions',
   'j': 'd',
   'Je réserve': 'I book appointments',
-  'Je suis professionnel': 'I am a professional',
+  'Je suis professionnel': 'I’m a professional',
   'Je valide chaque demande': 'I confirm each request myself',
   'Jour': 'Day',
   'JPG ou PNG · 2 Mo max': 'JPG or PNG · 2 MB max',
@@ -3018,4 +3018,8 @@ export const en: Record<string, string> = {
   "Gratuit pour commencer": "Free to start",
   "Sans carte bancaire": "No bank card",
   "Vous gardez vos habitudes": "Keep your habits",
+  "Réservez votre salon en quelques secondes, 24h/24.": "Book your salon in seconds, 24/7.",
+  "Trouver un salon et réserver": "Find a salon and book",
+  "Gérer mon salon et mes réservations": "Manage my salon and bookings",
+  "Vous êtes…": "You are…",
 };

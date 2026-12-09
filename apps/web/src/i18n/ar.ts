@@ -3006,4 +3006,8 @@ export const ar: Record<string, string> = {
   "Gratuit pour commencer": "مجاني للبدء",
   "Sans carte bancaire": "بدون بطاقة بنكية",
   "Vous gardez vos habitudes": "تحافظين على عاداتكِ",
+  "Réservez votre salon en quelques secondes, 24h/24.": "احجز صالونك في ثوانٍ، 24/24.",
+  "Trouver un salon et réserver": "ابحث عن صالون واحجز",
+  "Gérer mon salon et mes réservations": "إدارة صالوني وحجوزاتي",
+  "Vous êtes…": "أنت…",
 };

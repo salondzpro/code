@@ -24,7 +24,8 @@ import {
   type CategoryId,
 } from '@salondz/constants';
 import { useLocationPrefs } from '@/lib/clientPrefs';
-import { useClientMarket } from '@/lib/useClientMarket';
+import { guestMarket, useClientMarket } from '@/lib/useClientMarket';
+import { useAuth } from '@/lib/auth';
 import { I, Pill, Skeleton } from '@/components/ui';
 import { SearchTools } from '@/components/SearchTools';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
@@ -37,6 +38,7 @@ export function Marketplace() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { market, setMarket, ready } = useClientMarket();
+  const { session } = useAuth();
   const [prefs, setPrefs] = useLocationPrefs();
   const category = params.get('category') ?? '';
   const q = params.get('q') ?? '';
@@ -89,15 +91,15 @@ export function Marketplace() {
 
 
 
-  // PREMIÈRE PAGE DE RECHERCHE (2 déc. 2026) : à l'entrée de la place de marché, une fois par
-  // session, la page façon Planity à un seul champ ; elle revient ici avec la recherche.
+  // ENTRÉE (9 déc. 2026) : un VISITEUR qui n'a pas encore choisi son côté passe d'abord par
+  // « Je suis client / professionnel » puis Femme / Homme (`SearchLanding`), une fois par session.
   let vue = true;
   try {
     vue = sessionStorage.getItem(RECHERCHE_VUE) === '1';
   } catch {
     /* rien */
   }
-  if (!vue && !params.toString()) return <Navigate to="/recherche" replace />;
+  if (!session && !guestMarket() && !vue && !params.toString()) return <Navigate to="/recherche" replace />;
 
   return (
     <Screen bottom={NAV_PAD} gap={12} width="page" className="h12 cl-home">

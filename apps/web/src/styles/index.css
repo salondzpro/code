@@ -12756,7 +12756,7 @@ body::before {
   -webkit-backdrop-filter: saturate(1.8) blur(18px);
   backdrop-filter: saturate(1.8) blur(18px);
 }
-body:has(.pwo, .map-page)::before {
+body:has(.pwo, .map-page, .ch)::before {
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
