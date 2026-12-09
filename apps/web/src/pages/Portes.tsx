@@ -1,26 +1,27 @@
 /**
- * `salondz.com` — PAGE PRINCIPALE (10 déc. 2026, demande du propriétaire : « l'organisation du site
- * principal de mew3id, sans surcharger, avec l'ergonomie et le design de Salon DZ, en expert commercial »).
+ * `salondz.com` — PAGE PRINCIPALE (10 déc. 2026, demande du propriétaire, d'après ses captures de
+ * référence : écran d'application minimaliste, grand titre aux pastilles, deux boutons ; offres en cartes
+ * empilées). Une seule cible : le PROFESSIONNEL. Différente des concurrents : on vend, on rassure, on
+ * montre les logos que tout le monde connaît ici (Instagram, WhatsApp, BaridiMob).
  *
- * Une seule cible : le PROFESSIONNEL. Ordre des sections (repris de mew3id, organisation seulement) :
- *   1. accroche + « Créer mon espace gratuit » (+ « Je suis client » en second) + trois garanties ;
- *   2. « 01 · votre lien » : Instagram, WhatsApp, QR code en vitrine ;
- *   3. « les demandes arrivent, même la nuit » (vrai écran des Demandes) ;
- *   4. « 02 · pour qui » : les métiers ;
- *   5. « 03 · votre espace » : la vitrine animée des avantages (`BenefitsStage`) ;
- *   6. questions fréquentes (réponses VRAIES, aucune promesse inventée, aucun avis inventé) ;
- *   7. dernier appel, puis le pied de page en colonnes.
- * Sur téléphone, une barre « Créer mon espace gratuit » reste en bas dès que le bouton de l'accroche
- * sort de l'écran (le pouce n'a jamais à remonter). Les sites vitrines restent : `/home` (clientes) et
- * `/professionnels` (offres détaillées). Mesure : `landing_page_view`, `professional_cta_click`,
- * `client_cta_click`. Les paramètres de campagne restent dans l'adresse (`lib/acquisition.ts`).
- * Styles : `styles/site.css` (`.sx-*`) + `styles/portes.css` (`.lp-*`).
+ *   1. premier écran : grand titre avec les logos dans la phrase, « Créer mon espace gratuit »,
+ *      « J'ai déjà un compte », « Je suis client » en lien ;
+ *   2. « Tout votre salon » : la vitrine animée (`BenefitsStage`) ;
+ *   3. « Les demandes arrivent, même la nuit » ;
+ *   4. les offres, en cartes (prix DU SERVEUR, « Populaire » sur Pro, aucun essai affiché) ;
+ *   5. questions fréquentes (réponses VRAIES), dernier appel, pied de page.
+ * Téléphone : barre « Créer mon espace gratuit » sous le pouce dès que le bouton du haut sort de l'écran.
+ * Sites vitrines conservés : `/home` (clientes), `/professionnels`. Mesure : `landing_page_view`,
+ * `professional_cta_click`, `client_cta_click`. Styles : `site.css` (`.sx-*`) + `portes.css` (`.lp-*`).
  */
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, Check, Instagram, Link2, Plus, QrCode, X } from 'lucide-react';
+import { ArrowRight, Check, Link2, Plus, X } from 'lucide-react';
+import { formatDA, supportWhatsAppUrl } from '@salondz/constants';
 import { BenefitsStage } from '@/components/BenefitsStage';
-import { WhatsAppLogo } from '@/components/BrandIcons';
+import { InstagramLogo, WhatsAppLogo } from '@/components/BrandIcons';
+import { BaridiMobLogo } from '@/components/LogosDZ';
+import { useOffres } from '@/components/Plans';
 import { Phone, SiteFooter, SiteNav } from '@/components/SiteKit';
 import { I } from '@/components/ui';
 import { ICONE } from '@/lib/actionIcons';
@@ -29,8 +30,6 @@ import { useReveal } from '@/lib/reveal';
 import { t } from '@/i18n';
 
 const CREER = '/pro/commencer';
-
-const METIERS = ['Onglerie', 'Coiffure', 'Cils et sourcils', 'Esthétique', 'Maquillage', 'Barbier'];
 
 const QUESTIONS: { q: string; r: string }[] = [
   {
@@ -61,10 +60,10 @@ const QUESTIONS: { q: string; r: string }[] = [
 
 export function Portes() {
   useReveal();
-  // Vue de l'adresse officielle : la même étape qu'avait `/app`, l'entonnoir de /admin/statistiques suit.
   useEffect(() => etape('landing_page_view'), []);
+  const { plans, promo } = useOffres();
 
-  // Barre du bas sur téléphone : visible quand le bouton de l'accroche ET le dernier appel sont hors écran.
+  // Barre du bas sur téléphone : visible quand le bouton du haut ET le dernier appel sont hors écran.
   const ctaHaut = useRef<HTMLAnchorElement>(null);
   const fin = useRef<HTMLElement>(null);
   const [barre, setBarre] = useState(false);
@@ -80,6 +79,7 @@ export function Portes() {
   }, []);
 
   const pro = () => etape('professional_cta_click');
+  const client = () => etape('client_cta_click');
 
   return (
     <div className="sx lp">
@@ -87,10 +87,10 @@ export function Portes() {
         home="/"
         links={
           <>
-            <a href="#lien">{t('Comment ça marche')}</a>
-            <a href="#metiers">{t('Métiers')}</a>
+            <a href="#gains">{t('Ce que vous gagnez')}</a>
+            <a href="#offres">{t('Offres')}</a>
             <a href="#faq">{t('Questions')}</a>
-            <Link to="/home" onClick={() => etape('client_cta_click')}>
+            <Link to="/home" onClick={client}>
               {t('Je suis client')}
             </Link>
           </>
@@ -103,38 +103,57 @@ export function Portes() {
         }
       />
 
-      {/* ------------------------------------------------------------------ 1. Accroche */}
-      <header className="lp-hero">
-        <div className="sx-w lp-hero-g">
-          <div className="lp-hero-t">
-            <p data-reveal className="lp-k">
-              {t('Ongleries · Coiffeuses · Esthéticiennes · Barbiers')}
-            </p>
-            <h1 data-reveal style={{ ['--d' as string]: '60ms' }} className="sx-h1">
-              {t('Vos clientes réservent seules.')} <em>{t('Même la nuit.')}</em>
+      {/* ------------------------------------------------------------------ 1. Premier écran */}
+      <header className="lp-app">
+        <div className="sx-w lp-app-g">
+          <div className="lp-app-t">
+            <h1 data-reveal className="lp-grand">
+              <span className="lp-nw">
+                {t('Un lien')}{' '}
+                <span className="lp-puce">
+                  <InstagramLogo size={34} />
+                </span>
+              </span>{' '}
+              <em>{t('et vos clientes')}</em>{' '}
+              <span className="lp-nw">
+                {t('réservent')}{' '}
+                <span className="lp-puce">
+                  <WhatsAppLogo size={34} />
+                </span>
+              </span>{' '}
+              {t('seules.')}
             </h1>
-            <p data-reveal style={{ ['--d' as string]: '120ms' }} className="sx-lead">
-              {t('Un lien dans votre bio : elles choisissent l’heure, vous recevez la demande. Sans appels, sans messages.')}
+            <p data-reveal style={{ ['--d' as string]: '80ms' }} className="lp-marques">
+              <span>
+                <BaridiMobLogo size={28} />
+                {t('Acompte BaridiMob')}
+              </span>
+              <span>
+                <WhatsAppLogo size={18} />
+                {t('Rappels WhatsApp')}
+              </span>
+              <span>
+                <InstagramLogo size={18} />
+                {t('Lien Instagram')}
+              </span>
             </p>
-            <div data-reveal style={{ ['--d' as string]: '180ms' }} className="lp-cta">
-              <Link ref={ctaHaut} to={CREER} className="sx-btn ink lp-big" onClick={pro}>
+
+            <div className="lp-app-b">
+              <Link data-reveal style={{ ['--d' as string]: '120ms' }} ref={ctaHaut} to={CREER} className="lp-pill" onClick={pro}>
                 <I icon={ICONE.creerEspace} size={18} />
                 {t('Créer mon espace gratuit')}
-                <I icon={ArrowRight} size={18} className="rtl:-scale-x-100" />
               </Link>
-              <Link to="/home" className="sx-btn soft lp-big" onClick={() => etape('client_cta_click')}>
-                <I icon={ICONE.explorer} size={18} />
+              <Link data-reveal style={{ ['--d' as string]: '180ms' }} to="/pro/acces" className="lp-pill g">
+                {t('J’ai déjà un compte')}
+              </Link>
+              <p data-reveal style={{ ['--d' as string]: '240ms' }} className="lp-app-n">
+                {t('Gratuit pour commencer · Sans carte bancaire')}
+              </p>
+              <Link data-reveal style={{ ['--d' as string]: '280ms' }} to="/home" className="lp-client" onClick={client}>
                 {t('Je suis client')}
+                <I icon={ArrowRight} size={15} className="rtl:-scale-x-100" />
               </Link>
             </div>
-            <ul data-reveal style={{ ['--d' as string]: '240ms' }} className="lp-gar">
-              {['Gratuit pour commencer', 'Sans carte bancaire', 'Vous gardez vos habitudes'].map((g) => (
-                <li key={g}>
-                  <I icon={Check} size={15} strokeWidth={2.4} />
-                  {t(g)}
-                </li>
-              ))}
-            </ul>
           </div>
 
           <div data-reveal style={{ ['--d' as string]: '120ms' }} className="lp-hero-v" aria-hidden>
@@ -156,30 +175,24 @@ export function Portes() {
         </div>
       </header>
 
-      {/* ------------------------------------------------------------------ 2. Votre lien */}
-      <section id="lien" className="sx-sec lp-sec">
-        <div className="sx-w">
-          <p data-reveal className="lp-n">
-            01 · {t('Votre lien')}
-          </p>
-          <h2 data-reveal className="sx-h2">
-            {t('Un lien,')} <em>{t('partout où sont vos clientes.')}</em>
-          </h2>
-          <div className="lp-3">
-            {[
-              { ic: <I icon={Instagram} size={22} />, c: 'rose', titre: 'Dans votre bio Instagram', texte: 'Elles touchent le lien et choisissent l’heure. Vous n’avez rien à répondre.' },
-              { ic: <WhatsAppLogo size={22} />, c: 'vert', titre: 'Sur WhatsApp', texte: 'Envoyez votre lien au lieu de répondre à chaque « c’est libre quand ? ».' },
-              { ic: <I icon={QrCode} size={22} />, c: 'bleu', titre: 'En vitrine', texte: 'Une affiche avec votre QR code, prête à imprimer. Elles scannent, elles réservent.' },
-            ].map((x, i) => (
-              <article key={x.titre} data-reveal style={{ ['--d' as string]: `${i * 80}ms` }} className={`lp-carte pt-c-${x.c}`}>
-                <span className="lp-carte-n" dir="ltr">
-                  0{i + 1}
-                </span>
-                <span className="lp-carte-i">{x.ic}</span>
-                <h3 className="sx-h3">{t(x.titre)}</h3>
-                <p>{t(x.texte)}</p>
-              </article>
-            ))}
+      {/* ------------------------------------------------------------------ 2. Tout votre salon */}
+      <section id="gains" className="sx-sec soft lp-sec">
+        <div className="sx-w lp-esp">
+          <div>
+            <h2 data-reveal className="sx-h2">
+              {t('Tout votre salon,')} <em>{t('dans votre poche.')}</em>
+            </h2>
+            <ul data-reveal style={{ ['--d' as string]: '80ms' }} className="lp-liste">
+              {['Votre agenda du jour, de la semaine, du mois', 'Les demandes à accepter d’un geste', 'Vos clientes, leur numéro et leur historique', 'Un agenda par personne si vous êtes plusieurs'].map((p) => (
+                <li key={p}>
+                  <I icon={Check} size={17} strokeWidth={2.2} />
+                  {t(p)}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div data-reveal style={{ ['--d' as string]: '100ms' }} className="lp-esp-v">
+            <BenefitsStage />
           </div>
         </div>
       </section>
@@ -188,9 +201,6 @@ export function Portes() {
       <section className="lp-nuit">
         <div className="sx-w lp-nuit-g">
           <div>
-            <p data-reveal className="lp-n clair" dir="auto">
-              {t('Vendredi · 02:07')}
-            </p>
             <h2 data-reveal className="sx-h2">
               {t('Les demandes arrivent,')} <em>{t('même la nuit.')}</em>
             </h2>
@@ -224,56 +234,53 @@ export function Portes() {
         </div>
       </section>
 
-      {/* ------------------------------------------------------------------ 4. Pour qui */}
-      <section id="metiers" className="sx-sec lp-sec">
-        <div className="sx-w">
-          <p data-reveal className="lp-n">
-            02 · {t('Pour qui ?')}
-          </p>
+      {/* ------------------------------------------------------------------ 4. Offres (prix du serveur) */}
+      <section id="offres" className="sx-sec lp-sec">
+        <div className="sx-w lp-of-w">
           <h2 data-reveal className="sx-h2">
-            {t('Fait pour votre métier,')} <em>{t('seule ou en équipe.')}</em>
+            {t('Choisissez')} <em>{t('votre offre.')}</em>
           </h2>
-          <div data-reveal style={{ ['--d' as string]: '80ms' }} className="lp-chips">
-            {METIERS.map((m) => (
-              <Link key={m} to={CREER} onClick={pro}>
-                {t(m)}
-                <I icon={ArrowRight} size={15} className="rtl:-scale-x-100" />
-              </Link>
-            ))}
+          <div className="lp-of">
+            {plans.map((p, i) => {
+              const prix = promo ? p.promo : p.price;
+              const pop = p.id === 'pro';
+              return (
+                <article key={p.id} data-reveal style={{ ['--d' as string]: `${i * 70}ms` }} className={`lp-of-c${pop ? ' on' : ''}`}>
+                  <div className="lp-of-h">
+                    <b>{t(p.name)}</b>
+                    {pop && <span className="lp-of-pop">{t('Populaire')}</span>}
+                  </div>
+                  <p className="lp-of-p">
+                    {p.price === 0 ? (
+                      t('Gratuit')
+                    ) : (
+                      <>
+                        <span dir="ltr">{formatDA(prix)}</span> <small>{t('/ mois')}</small>
+                        {promo && prix !== p.price && (
+                          <s dir="ltr" className="lp-of-s">
+                            {formatDA(p.price)}
+                          </s>
+                        )}
+                      </>
+                    )}
+                  </p>
+                  <p className="lp-of-d">{t(p.tagline)}</p>
+                </article>
+              );
+            })}
           </div>
+          <Link data-reveal to={CREER} className="lp-pill lp-of-b" onClick={pro}>
+            {t('Commencer gratuitement')}
+          </Link>
+          <p data-reveal className="lp-of-pay">
+            <BaridiMobLogo size={22} />
+            {t('Paiement par BaridiMob ou CCP. Les clientes ne paient jamais.')}
+          </p>
         </div>
       </section>
 
-      {/* ------------------------------------------------------------------ 5. Votre espace */}
-      <section className="sx-sec soft lp-sec">
-        <div className="sx-w lp-esp">
-          <div>
-            <p data-reveal className="lp-n">
-              03 · {t('Votre espace')}
-            </p>
-            <h2 data-reveal className="sx-h2">
-              {t('Tout votre salon,')} <em>{t('dans votre poche.')}</em>
-            </h2>
-            <ul data-reveal style={{ ['--d' as string]: '80ms' }} className="lp-liste">
-              {['Votre agenda du jour, de la semaine, du mois', 'Les demandes à accepter d’un geste', 'Vos clientes, leur numéro et leur historique', 'Un agenda par personne si vous êtes plusieurs'].map((p) => (
-                <li key={p}>
-                  <I icon={Check} size={17} strokeWidth={2.2} />
-                  {t(p)}
-                </li>
-              ))}
-            </ul>
-            <p data-reveal style={{ ['--d' as string]: '120ms' }} className="lp-offres">
-              {t('Gratuit pour commencer. Pro et Max quand vous voulez.')} <Link to="/professionnels#offres">{t('Voir les offres')}</Link>
-            </p>
-          </div>
-          <div data-reveal style={{ ['--d' as string]: '100ms' }} className="lp-esp-v">
-            <BenefitsStage />
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------------ 6. Questions */}
-      <section id="faq" className="sx-sec lp-sec">
+      {/* ------------------------------------------------------------------ 5. Questions */}
+      <section id="faq" className="sx-sec soft lp-sec">
         <div className="sx-w lp-faq-w">
           <h2 data-reveal className="sx-h2">
             {t('Questions')} <em>{t('fréquentes.')}</em>
@@ -292,7 +299,7 @@ export function Portes() {
         </div>
       </section>
 
-      {/* ------------------------------------------------------------------ 7. Dernier appel */}
+      {/* ------------------------------------------------------------------ Dernier appel */}
       <section ref={fin} className="lp-fin">
         <div className="sx-w">
           <h2 data-reveal className="sx-h2">
@@ -302,15 +309,14 @@ export function Portes() {
             {t('Quelques minutes, gratuit, sans carte bancaire.')}
           </p>
           <div data-reveal style={{ ['--d' as string]: '120ms' }} className="lp-cta">
-            <Link to={CREER} className="sx-btn white lp-big" onClick={pro}>
+            <Link to={CREER} className="lp-pill w" onClick={pro}>
               <I icon={ICONE.creerEspace} size={18} />
               {t('Créer mon espace gratuit')}
-              <I icon={ArrowRight} size={18} className="rtl:-scale-x-100" />
             </Link>
-            <Link to={CREER} className="sx-btn line lp-big">
-              <I icon={ICONE.apercu} size={18} />
-              {t('Démonstration Test')}
-            </Link>
+            <a href={supportWhatsAppUrl(t('Bonjour, j’ai une question sur Salon DZ Pro.'))} target="_blank" rel="noopener noreferrer" className="lp-pill line">
+              <WhatsAppLogo size={20} />
+              {t('Une question ? WhatsApp')}
+            </a>
           </div>
         </div>
       </section>
@@ -323,7 +329,7 @@ export function Portes() {
               <>
                 <Link to={CREER}>{t('Créer mon espace')}</Link>
                 <Link to="/pro/acces">{t('Se connecter')}</Link>
-                <Link to="/professionnels#offres">{t('Offres')}</Link>
+                <a href="#offres">{t('Offres')}</a>
                 <Link to="/professionnels">{t('Salon DZ Pro')}</Link>
               </>
             ),
@@ -351,9 +357,8 @@ export function Portes() {
         ]}
       />
 
-      {/* Téléphone : le bouton reste sous le pouce. */}
       <div className={`lp-barre${barre ? ' on' : ''}`} aria-hidden={!barre}>
-        <Link to={CREER} className="sx-btn ink lp-big" onClick={pro} tabIndex={barre ? 0 : -1}>
+        <Link to={CREER} className="lp-pill" onClick={pro} tabIndex={barre ? 0 : -1}>
           <I icon={ICONE.creerEspace} size={18} />
           {t('Créer mon espace gratuit')}
         </Link>
