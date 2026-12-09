@@ -9,9 +9,9 @@
  * bancaire, rien à abandonner. Aucune mention de l'essai offert. Les paramètres de campagne (`?source=`,
  * `&c=`) restent dans l'adresse et sont retenus par `lib/acquisition.ts`. `/app` renvoie ici.
  */
-import { useEffect } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { Check } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { BenefitsStage } from '@/components/BenefitsStage';
 import { LangSwitch } from '@/components/LangSwitch';
 import { Wordmark } from '@/components/Wordmark';
@@ -26,17 +26,24 @@ export function Portes() {
 
   return (
     <div className="pa rd h-app pt pt-accueil">
-      <div className="pa-top pt-bar">
+      <div className="pa-top pt-bar pt-e" style={{ ['--d' as string]: '0ms' } as CSSProperties}>
         <Wordmark size={1.15} />
         <LangSwitch tone="light" />
       </div>
 
       <main className="pt-haut">
         <h1 className="pt-grand">
-          {t('Vos clientes')} <em>{t('réservent seules.')}</em>
+          <span className="pt-e" style={{ ['--d' as string]: '80ms' } as CSSProperties}>
+            {t('Vos clientes')}
+          </span>{' '}
+          <em className="pt-e" style={{ ['--d' as string]: '220ms' } as CSSProperties}>
+            {t('réservent seules.')}
+          </em>
         </h1>
-        <BenefitsStage />
-        <ul className="pt-gar">
+        <div className="pt-e pt-stage" style={{ ['--d' as string]: '360ms' } as CSSProperties}>
+          <BenefitsStage />
+        </div>
+        <ul className="pt-gar pt-e" style={{ ['--d' as string]: '520ms' } as CSSProperties}>
           {['Gratuit pour commencer', 'Sans carte bancaire', 'Vous gardez vos habitudes'].map((g) => (
             <li key={g}>
               <I icon={Check} size={14} strokeWidth={2.4} />
@@ -46,10 +53,11 @@ export function Portes() {
         </ul>
       </main>
 
-      <footer className="pt-bas">
+      <footer className="pt-bas pt-e" style={{ ['--d' as string]: '620ms' } as CSSProperties}>
         <Link to="/pro/commencer" className="pa-btn" onClick={() => etape('professional_cta_click')}>
           <I icon={ICONE.creerEspace} size={18} />
           {t('Je suis professionnel')}
+          <I icon={ArrowRight} size={18} className="pt-fl rtl:-scale-x-100" />
         </Link>
         <Link to="/home" className="pa-btn g pt-clientes" onClick={() => etape('client_cta_click')}>
           <I icon={ICONE.explorer} size={18} />

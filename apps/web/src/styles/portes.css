@@ -461,3 +461,134 @@
     display: none;
   }
 }
+
+/* ------------------------------------------------------------------ retouche modernité (10 déc. 2026) */
+.pt-e {
+  animation: bs-in 0.7s var(--d, 0ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.pt-grand span.pt-e,
+.pt-grand em.pt-e {
+  display: inline-block;
+}
+.pt-fl {
+  margin-inline-start: auto;
+  opacity: 0.7;
+  transition: transform 0.2s ease;
+}
+.pt-accueil .pa-btn {
+  justify-content: flex-start;
+}
+.pt-accueil .pa-btn > svg:first-child {
+  margin-inline-end: 2px;
+}
+.pt-accueil .pa-btn:hover .pt-fl {
+  transform: translateX(3px);
+}
+.pt-accueil .pa-btn:active {
+  transform: scale(0.985);
+}
+.pt-accueil .pa-btn.g {
+  justify-content: center;
+}
+.pt-accueil .pa-btn:not(.g) {
+  height: 58px;
+  padding-inline: 24px;
+}
+/* cartes empilées derrière la vitrine : aplats, aucun reflet */
+.pt-stage {
+  padding-bottom: 14px;
+}
+.pt-stage .bs {
+  box-shadow: 0 8px 0 -3px #f1f0ec, 0 15px 0 -6px #f7f6f2;
+}
+/* notification qui tombe dans la scène Instagram */
+.bs-ig {
+  position: relative;
+}
+.bs-toast {
+  position: absolute;
+  top: -22px;
+  inset-inline: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--color-ink);
+  color: #fff;
+  box-shadow: 0 12px 24px -14px rgb(0 0 0 / 0.55);
+  animation: bs-toast 0.6s 2.1s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.bs-toast span {
+  display: flex;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #34c759;
+  color: #fff;
+}
+.bs-toast b {
+  display: block;
+  font-size: calc(12.5px * var(--fz, 1));
+}
+.bs-toast small {
+  color: rgb(255 255 255 / 0.7);
+}
+@keyframes bs-toast {
+  from { opacity: 0; transform: translateY(-14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ordinateur : deux colonnes, titre et boutons à gauche, vitrine à droite */
+@media (min-width: 980px) {
+  .pt-accueil {
+    display: grid;
+    max-width: 66rem;
+    grid-template-columns: 1fr 30rem;
+    grid-template-rows: auto 1fr auto;
+    column-gap: 72px;
+    align-content: center;
+    padding-block: 28px;
+  }
+  .pt-accueil .pt-bar {
+    grid-column: 1 / -1;
+  }
+  .pt-accueil .pt-haut {
+    display: contents;
+  }
+  .pt-accueil .pt-grand {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+    font-size: calc(58px * var(--fz, 1));
+  }
+  .pt-accueil .pt-stage {
+    grid-column: 2;
+    grid-row: 2 / 4;
+    align-self: center;
+  }
+  .pt-accueil .bs-vis {
+    height: 300px;
+  }
+  .pt-accueil .pt-gar {
+    grid-column: 1;
+    grid-row: 3;
+    justify-content: flex-start;
+    align-self: start;
+    margin-top: 12px;
+  }
+  .pt-accueil .pt-bas {
+    grid-column: 1;
+    grid-row: 4;
+    max-width: 26rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-e,
+  .bs-toast {
+    animation: none !important;
+  }
+}

@@ -98,6 +98,15 @@ function Scene({ cle }: { cle: string }) {
   if (cle === 'instagram')
     return (
       <div className="bs-m bs-ig">
+        <div className="bs-toast">
+          <span>
+            <I icon={Bell} size={14} />
+          </span>
+          <div>
+            <b>{t('Nouvelle réservation')}</b>
+            <small>{t('Amina · Pose gel')}</small>
+          </div>
+        </div>
         <div className="bs-ig-top">
           <span className="bs-av">S</span>
           <div>
