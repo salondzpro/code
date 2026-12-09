@@ -47,6 +47,7 @@ import {
 import { useAuth } from '@/lib/auth';
 import { autoOpenApp } from '@/lib/appLinks';
 import { LoyaltyCardView } from '@/components/Loyalty';
+import { OAuthButtons } from '@/components/GoogleButton';
 import { formatRating } from '@/lib/clientPrefs';
 import { formatDuration } from '@/lib/format';
 import {
@@ -317,6 +318,12 @@ export function Salon() {
                     </a>
                   )}
                 </span>
+              </div>
+            )}
+            {/* Google dès la page du salon (10 déc. 2026) : un toucher, puis retour sur ce même salon. */}
+            {!session && !cannotBook && (
+              <div className="mx-4 flex flex-col gap-2">
+                <OAuthButtons role="client" next={`/s/${s.slug}`} seulementGoogle />
               </div>
             )}
             <h2 className="pl-h2">{t("Choix de la prestation")}</h2>

@@ -29,11 +29,25 @@ const NAVIGATEUR_INTEGRE = navigateurIntegre();
  * Le séparateur n'existe que si au moins un bouton s'affiche — dans TikTok, où Google est impossible,
  * le formulaire vient directement, sans « OU » orphelin.
  */
-export function OAuthButtons({ role, next, separateur }: { role: 'client' | 'pro'; next: string; separateur?: boolean }) {
+/**
+ * `seulementGoogle` (10 déc. 2026) : page d'un salon, avant le choix du créneau — un seul bouton
+ * « Continuer avec Google » (pas d'Apple ni de WhatsApp), la connexion ramène sur le même salon.
+ */
+export function OAuthButtons({
+  role,
+  next,
+  separateur,
+  seulementGoogle,
+}: {
+  role: 'client' | 'pro';
+  next: string;
+  separateur?: boolean;
+  seulementGoogle?: boolean;
+}) {
   const { actifs, pret } = useFournisseursEtat(['apple', 'google']);
   // WhatsApp seulement quand le serveur peut VRAIMENT livrer un code (modèle approuvé par Meta).
   const wa = useWhatsAppDispo();
-  const whatsapp = wa.data?.available === true;
+  const whatsapp = !seulementGoogle && wa.data?.available === true;
   const [busy, setBusy] = useState<Fournisseur | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const go = (f: Fournisseur) => {
@@ -59,10 +73,11 @@ export function OAuthButtons({ role, next, separateur }: { role: 'client' | 'pro
       </>
     );
   const google = actifs.includes('google') && !NAVIGATEUR_INTEGRE;
-  if (!actifs.includes('apple') && !google && !whatsapp) return null;
+  const apple = !seulementGoogle && actifs.includes('apple');
+  if (!apple && !google && !whatsapp) return null;
   return (
     <>
-      {actifs.includes('apple') && (
+      {apple && (
         <button type="button" className="pl-btn pl-btn-ink pl-google pl-apple" disabled={busy !== null} onClick={() => go('apple')}>
           <AppleLogo size={20} />
           {t('Continuer avec Apple')}
