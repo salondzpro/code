@@ -849,6 +849,9 @@ export function createApiClient(opts: ApiClientOptions) {
       /** Mesure d'audience anonyme (8 déc. 2026) : visites, pages, sorties, parcours, constats. */
       audience: (days: number) => get<AudienceStats>(`/admin/audience?days=${days}`),
       marketingStats: () => get<{ stats: Record<string, { client: number; pro: number; last: string }> }>('/admin/marketing/stats'),
+      /** Acquisition des pros par réseau × métier : coûts, délai clic → publication, abandons (9 déc. 2026). */
+      marketingAcquisition: (days = 30) => get<AcquisitionProStats>('/admin/marketing/acquisition', { days }),
+      setAdSpend: (cle: string, eur: number | null) => put<{ ok: true }>('/admin/marketing/spend', { cle, eur }),
       marketingVideos: () => get<{ items: { name: string; size: number; createdAt: string | null }[] }>('/admin/marketing/videos'),
       marketingUploadUrl: (name: string) => post<{ path: string; token: string }>('/admin/marketing/videos/upload-url', { name }),
       marketingVideoUrl: (name: string) => get<{ url: string }>(`/admin/marketing/videos/${encodeURIComponent(name)}/url`),
@@ -992,6 +995,30 @@ export interface SalonPlanInfo {
 /** Une ligne de la gestion des abonnements (administration). */
 /** Mesure d'audience (8 déc. 2026, `GET /v1/admin/audience`). Taux entre 0 et 1, durées en ms. */
 /** Tunnel des professionnels, par VISITEUR (migration 0075) : de la page /app au salon en ligne. */
+/** Une campagne pro (`réseau|campagne`) : de la visite au salon publié, et ce qu'elle a coûté. */
+export interface LigneAcquisitionPro {
+  cle: string;
+  src: string;
+  c: string;
+  metier: string | null;
+  metierNom: string | null;
+  visiteurs: number;
+  rejoindre: number;
+  formulaire: number;
+  inscriptions: number;
+  salons: number;
+  publies: number;
+  delaiMedianMin: number | null;
+  depenseEur: number | null;
+  coutInscription: number | null;
+  coutSalon: number | null;
+  coutPublie: number | null;
+}
+export interface AcquisitionProStats {
+  days: number;
+  lignes: LigneAcquisitionPro[];
+}
+
 export type TunnelPro = Record<'site' | 'acces' | 'creer' | 'inscrit' | 'salon', number> & {
   connexions?: number;
   landing?: number;

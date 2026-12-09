@@ -239,6 +239,9 @@ h1{margin:14px 0 8px;font-family:Lora,Georgia,serif;font-size:28px;line-height:1
   var etape = function (s) { mesure([{ k: 'step', p: '/app', s: s }]); };
   // landing_page_view = la vue de /app.
   mesure([{ k: 'view', p: '/app' }]);
+  // CAMPAGNE (9 déc. 2026) : `camp_<c>` relie ce visiteur à sa campagne (réseau × métier) pour mesurer
+  // l'abandon à chaque étape (`apps/api/src/lib/acquisitionPro.ts`).
+  if (CAMP) etape('camp_' + CAMP.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 35));
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') { var d = Date.now() - t0; if (d >= 500) mesure([{ k: 'leave', p: '/app', d: Math.min(d, 3600000) }]); }
     else t0 = Date.now();

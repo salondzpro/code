@@ -10,8 +10,8 @@ import { t } from '@/i18n';
 import { useRef, useState } from 'react';
 import { Copy, Film, Upload } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useAdminMe, useApi } from '@salondz/api-client';
-import { STORAGE_BUCKETS } from '@salondz/constants';
+import { useAdminMe, useApi, type LigneAcquisitionPro } from '@salondz/api-client';
+import { METIERS_CAMPAGNE, METIER_CAMPAGNE_NOM, RESEAUX_PRO, STORAGE_BUCKETS, lienCampagnePro, type MetierCampagne } from '@salondz/constants';
 import { Screen } from '@/components/AppFrame';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { I, PageHead, Segmented, Skeleton } from '@/components/ui';
@@ -73,6 +73,9 @@ export function AdminMarketing() {
     <Screen gap={18} width="page">
       <PageHead title="Marketing" />
 
+      {/* 0. Acquisition des PROS (9 déc. 2026) : du clic au salon publié, par réseau et par métier. */}
+      <AcquisitionPros owner={owner} />
+
       {/* 1. Résultats */}
       <section className="mk-bloc">
         <h2>Inscriptions par réseau</h2>
@@ -110,7 +113,8 @@ export function AdminMarketing() {
       />
 
       {/* 2. Liens */}
-      <section className="mk-bloc">
+      {cible === 'pros' && <LiensPros copie={copie} setCopie={setCopie} />}
+      <section className="mk-bloc" hidden={cible === 'pros'}>
         <h2>Liens à mettre en bio et dans les publicités</h2>
         <div className="lst">
           {RESEAUX.map((r) => {
@@ -221,5 +225,147 @@ export function AdminMarketing() {
         </section>
       )}
     </Screen>
+  );
+}
+
+const RESEAU_NOM: Record<string, string> = { tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', snapchat: 'Snapchat', whatsapp: 'WhatsApp', youtube: 'YouTube', qr: 'QR code', flyer: 'Affiche', direct: 'Direct', autre: 'Autre' };
+const pctDe = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)} %` : '—');
+const eur = (v: number | null) => (v === null ? '—' : `${v.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} €`);
+const delai = (m: number | null) => (m === null ? '—' : m < 60 ? `${m} min` : m < 2880 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} j`);
+
+/**
+ * ACQUISITION DES PROS (9 déc. 2026, demande du propriétaire) : une carte par campagne (réseau × métier),
+ * l'abandon à chaque étape, puis inscriptions, salons créés, salons PUBLIÉS (l'indicateur qui compte), délai
+ * médian clic → publication et coûts d'après la dépense saisie ici (euros, telle que facturée par la régie).
+ */
+function AcquisitionPros({ owner }: { owner: boolean }) {
+  const { api } = useApi();
+  const qc = useQueryClient();
+  const [jours, setJours] = useState(30);
+  const q = useQuery({ queryKey: ['admin', 'acq-pros', jours], queryFn: () => api.admin.marketingAcquisition(jours) });
+  const depense = useMutation({
+    mutationFn: ({ cle, eur: v }: { cle: string; eur: number | null }) => api.admin.setAdSpend(cle, v),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin', 'acq-pros'] }),
+  });
+  const lignes = q.data?.lignes ?? [];
+  const tot = lignes.reduce(
+    (a, l) => ({ dep: a.dep + (l.depenseEur ?? 0), ins: a.ins + l.inscriptions, sal: a.sal + l.salons, pub: a.pub + l.publies }),
+    { dep: 0, ins: 0, sal: 0, pub: 0 },
+  );
+  return (
+    <section className="mk-bloc">
+      <h2>Acquisition des professionnels</h2>
+      <Segmented
+        label="Période"
+        value={String(jours)}
+        onChange={(v) => setJours(Number(v))}
+        options={[
+          { value: '7', label: '7 jours' },
+          { value: '30', label: '30 jours' },
+          { value: '90', label: '90 jours' },
+        ]}
+      />
+      {q.isPending && <Skeleton className="h-[6rem] w-full" />}
+      {q.isError && <ErrorMessage error={q.error} retry={() => void q.refetch()} />}
+      {q.data && (
+        <div className="mk-acq-tot">
+          <span>Dépense <b>{eur(tot.dep)}</b></span>
+          <span>Inscrits <b>{tot.ins}</b> · {eur(tot.ins ? tot.dep / tot.ins : null)}</span>
+          <span>Salons <b>{tot.sal}</b> · {eur(tot.sal ? tot.dep / tot.sal : null)}</span>
+          <span>Publiés <b>{tot.pub}</b> · {eur(tot.pub ? tot.dep / tot.pub : null)}</span>
+        </div>
+      )}
+      {q.data && !lignes.length && <p className="p">Aucune campagne mesurée sur la période.</p>}
+      <div className="mk-acq">
+        {lignes.map((l) => (
+          <CarteCampagne key={l.cle} l={l} owner={owner} enregistrer={(v) => depense.mutate({ cle: l.cle, eur: v })} />
+        ))}
+      </div>
+      <p className="mk-note">Visiteurs, « Rejoindre » et formulaire : appareils venus d’un lien de campagne. Inscrits, salons et publiés : comptes qui portent cette provenance (premier clic, 30 jours). Un téléchargement n’est jamais compté comme un pro.</p>
+    </section>
+  );
+}
+
+function CarteCampagne({ l, owner, enregistrer }: { l: LigneAcquisitionPro; owner: boolean; enregistrer: (v: number | null) => void }) {
+  const [saisie, setSaisie] = useState(l.depenseEur === null ? '' : String(l.depenseEur));
+  const etapes: [string, number, number][] = [
+    ['Visiteurs', l.visiteurs, 0],
+    ['Rejoindre', l.rejoindre, l.visiteurs],
+    ['Formulaire', l.formulaire, l.rejoindre],
+    ['Inscrits', l.inscriptions, l.formulaire],
+    ['Salons', l.salons, l.inscriptions],
+    ['Publiés', l.publies, l.salons],
+  ];
+  return (
+    <div className="mk-acq-c">
+      <div className="mk-acq-h">
+        <b>{RESEAU_NOM[l.src] ?? l.src}</b>
+        <span>{l.metierNom ?? 'Sans métier'}</span>
+        {l.c && <small dir="ltr">{l.c}</small>}
+      </div>
+      <div className="mk-acq-f">
+        {etapes.map(([nom, n, avant]) => (
+          <div key={nom}>
+            <b>{n}</b>
+            <span>{nom}</span>
+            {avant > 0 && <small>{pctDe(n, avant)}</small>}
+          </div>
+        ))}
+      </div>
+      <div className="mk-acq-k">
+        <span>€ / inscrit <b>{eur(l.coutInscription)}</b></span>
+        <span>€ / salon <b>{eur(l.coutSalon)}</b></span>
+        <span>€ / publié <b>{eur(l.coutPublie)}</b></span>
+        <span>Clic → publié <b>{delai(l.delaiMedianMin)}</b></span>
+      </div>
+      {owner && (
+        <label className="mk-acq-d">
+          <span>Dépense (€)</span>
+          <input
+            inputMode="decimal"
+            value={saisie}
+            placeholder="0"
+            onChange={(e) => setSaisie(e.target.value.replace(/[^0-9.,]/g, ''))}
+            onBlur={() => {
+              const v = saisie.trim() === '' ? null : Number(saisie.replace(',', '.'));
+              if (v === l.depenseEur || (v !== null && Number.isNaN(v))) return;
+              enregistrer(v);
+            }}
+          />
+        </label>
+      )}
+    </div>
+  );
+}
+
+/** Liens officiels des campagnes pros : réseau × métier (convention `lienCampagnePro`). */
+function LiensPros({ copie, setCopie }: { copie: string; setCopie: (v: string) => void }) {
+  const [metier, setMetier] = useState<MetierCampagne>('onglerie');
+  return (
+    <section className="mk-bloc">
+      <h2>Liens des campagnes pros</h2>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Métier ciblé">
+        {METIERS_CAMPAGNE.map((m) => (
+          <button key={m} type="button" role="radio" aria-checked={metier === m} className={`chip${metier === m ? ' chip-active' : ''}`} onClick={() => setMetier(m)}>
+            {METIER_CAMPAGNE_NOM[m]}
+          </button>
+        ))}
+      </div>
+      <div className="lst">
+        {RESEAUX_PRO.map((r) => {
+          const lien = lienCampagnePro(r, metier);
+          return (
+            <button key={r} type="button" className="lst-r w-full text-start" onClick={() => copier(lien, setCopie, lien)}>
+              <span className="lst-t min-w-0 flex-1">
+                {RESEAU_NOM[r]}
+                <small dir="ltr" className="block truncate">{lien}</small>
+              </span>
+              <span className="mk-copie">{copie === lien ? t('Copié') : <I icon={Copy} size={16} />}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="mk-note">Une vidéo différente ? Ajoute une variante : <code>&amp;c={metier}-v2</code>. TikTok : emplacement « TikTok » seul, jamais Pangle.</p>
+    </section>
   );
 }

@@ -21,3 +21,38 @@ export function normaliserSource(v: string | null | undefined): AcqSource | null
   if (s.includes('flyer') || s.includes('affiche')) return 'flyer';
   return 'autre';
 }
+
+/**
+ * CAMPAGNES PROFESSIONNELLES (9 déc. 2026, demande du propriétaire) — UNE convention pour toutes les pubs :
+ *   https://salondz.com/app?source=<réseau>&c=<métier>[-<variante>]
+ * réseau ∈ RESEAUX_PRO, métier ∈ METIERS_CAMPAGNE (ex. `?source=tiktok&c=onglerie-v2`). La page /app retient
+ * la provenance (premier contact, 30 jours), l'inscription la garde sur le COMPTE (`user_metadata.acq`), d'où
+ * coût par inscription / salon créé / salon publié et délai clic → publication, par réseau et par métier.
+ * PANGLE EXCLU (9 déc. 2026) : 33 % de clics accidentels, 0 action sur 6 438 sessions — toute campagne TikTok
+ * pro se crée avec l'emplacement « TikTok » SEUL.
+ */
+export const RESEAUX_PRO = ['tiktok', 'instagram', 'facebook', 'snapchat'] as const;
+export const METIERS_CAMPAGNE = ['onglerie', 'coiffure', 'cils', 'esthetique', 'barbier', 'maquillage', 'autres'] as const;
+export type MetierCampagne = (typeof METIERS_CAMPAGNE)[number];
+export const METIER_CAMPAGNE_NOM: Record<MetierCampagne, string> = {
+  onglerie: 'Onglerie',
+  coiffure: 'Coiffure',
+  cils: 'Cils et sourcils',
+  esthetique: 'Esthétique',
+  barbier: 'Barbier',
+  maquillage: 'Maquillage',
+  autres: 'Autres métiers',
+};
+
+/** Le métier visé par une campagne (`onglerie-v2`, `pros-barbier`…), sinon `null`. */
+export function metierDeCampagne(c: string | null | undefined): MetierCampagne | null {
+  const mots = (c ?? '').toLowerCase().split(/[^a-z]+/);
+  return METIERS_CAMPAGNE.find((m) => mots.includes(m)) ?? (mots.includes('barbiers') ? 'barbier' : null);
+}
+
+/** Lien officiel d'une campagne pro. */
+export const lienCampagnePro = (reseau: string, metier: string, variante = '') =>
+  `https://salondz.com/app?source=${encodeURIComponent(reseau)}&c=${encodeURIComponent(metier + (variante ? `-${variante}` : ''))}`;
+
+/** Campagne nettoyée telle qu'elle est enregistrée (minuscules, chiffres, tirets ; 40 caractères). */
+export const campagnePropre = (c: string | null | undefined) => (c ?? '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);

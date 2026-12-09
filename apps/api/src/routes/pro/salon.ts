@@ -364,6 +364,14 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
         const { error } = await db.from('salons').update(snakeize(rest)).eq('id', salon.id);
         if (error) throw error;
       }
+      // PREMIÈRE MISE EN LIGNE (9 déc. 2026) : l'heure est gardée une fois pour toutes — délai clic → salon
+      // publié et coût par salon publié (`lib/acquisitionPro.ts`). Jamais bloquant ; jamais en pilotage admin.
+      if (rest.isPublished === true && !salon.isPublished && !req.actingAs) {
+        await db
+          .from('app_settings')
+          .upsert({ key: `salon_published:${salon.id}`, value: JSON.stringify(new Date().toISOString()), updated_at: new Date().toISOString() }, { onConflict: 'key', ignoreDuplicates: true })
+          .then(({ error }) => error && req.log.warn({ err: error }, 'heure de mise en ligne'));
+      }
       if (categoryIds) {
         const del = await db.from('salon_categories').delete().eq('salon_id', salon.id);
         if (del.error) throw del.error;

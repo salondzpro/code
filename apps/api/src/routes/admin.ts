@@ -12,6 +12,7 @@
  *   • rien ne se supprime : on suspend, on masque, on rétablit. La seule exception est la
  *     suppression d'un compte à la demande de son titulaire, réservée au niveau `owner`.
  */
+import { acquisitionPro, ecrireDepense } from '../lib/acquisitionPro';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { ADMIN_CAN_VIEW_CONTACTS_TEST, BOOKING_STATUSES, LABEL_TEMPLATE_IDS } from '@salondz/constants';
@@ -806,6 +807,27 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     reply.header('Cache-Control', 'private, no-store');
     return { stats: await readAcqStats() };
   });
+  // Acquisition des PROS par réseau et par métier (9 déc. 2026) : coûts, délai clic → publication, abandons.
+  app.get(
+    '/marketing/acquisition',
+    { schema: { querystring: z.object({ days: z.coerce.number().int().min(1).max(180).default(30) }) } },
+    async (req, reply) => {
+      reply.header('Cache-Control', 'private, no-store');
+      return acquisitionPro(req.query.days);
+    },
+  );
+  app.put(
+    '/marketing/spend',
+    {
+      preHandler: app.requireOwner,
+      schema: { body: z.object({ cle: z.string().trim().min(2).max(80).regex(/^[a-z]+\|[a-z0-9-]*$/), eur: z.number().min(0).max(1_000_000).nullable() }) },
+    },
+    async (req) => {
+      await ecrireDepense(req.body.cle, req.body.eur);
+      await trace(req, 'ad_spend_set', 'platform', null, `${req.body.cle} = ${req.body.eur ?? 'retirée'}`);
+      return { ok: true };
+    },
+  );
   app.get('/marketing/videos', { preHandler: app.requireOwner }, async (_req, reply) => {
     reply.header('Cache-Control', 'private, no-store');
     return { items: await listRushes() };

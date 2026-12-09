@@ -3,7 +3,7 @@
  *   - `acq_stats` (app_settings) : { "<src>|<campagne>": { client, pro, last } } ; jamais d'identité.
  *   - Seau PRIVÉ `marketing` : rushes envoyés depuis `/admin/marketing` (montage des vidéos UGC).
  */
-import { STORAGE_BUCKETS, normaliserSource } from '@salondz/constants';
+import { STORAGE_BUCKETS, campagnePropre, normaliserSource } from '@salondz/constants';
 import type { FastifyBaseLogger } from 'fastify';
 import { db } from './supabase';
 
@@ -18,6 +18,18 @@ export async function readAcqStats(): Promise<Stats> {
   } catch {
     return {};
   }
+}
+
+/**
+ * Provenance gardée SUR LE COMPTE (`user_metadata.acq`, 9 déc. 2026) : réseau, campagne et heure du premier
+ * contact. Seul moyen de relier une dépense publicitaire à des salons créés et publiés. Rien d'autre sur
+ * la personne ; `at` n'est gardé que s'il est plausible (30 derniers jours, pas dans le futur).
+ */
+export function acqPourCompte(acq: { src?: string; c?: string; at?: number } | undefined): { src: string; c: string; at: string | null } | null {
+  const src = normaliserSource(acq?.src);
+  if (!src) return null;
+  const at = typeof acq?.at === 'number' && acq.at <= Date.now() + 60_000 && acq.at > Date.now() - 31 * 86_400_000 ? new Date(acq.at).toISOString() : null;
+  return { src, c: campagnePropre(acq?.c), at };
 }
 
 /** +1 inscription pour cette provenance. Jamais bloquant pour l'inscription. */

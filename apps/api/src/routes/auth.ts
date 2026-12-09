@@ -1,4 +1,4 @@
-import { recordSignupSource } from '../lib/marketing';
+import { acqPourCompte, recordSignupSource } from '../lib/marketing';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import type { FastifyRequest } from 'fastify';
@@ -225,7 +225,13 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
     // Adresse prise par un compte de l'AUTRE côté : le nouveau compte vit sous l'adresse interne.
     const autre = existing ? null : await findUser(email);
     const cible = autre ? aliasOf(email, role) : email;
-    const meta = { role, ...(autre ? { contact_email: email } : {}), ...(fullName?.trim() ? { full_name: fullName.trim() } : {}) };
+    const provenanceCompte = acqPourCompte(acq);
+    const meta = {
+      role,
+      ...(autre ? { contact_email: email } : {}),
+      ...(fullName?.trim() ? { full_name: fullName.trim() } : {}),
+      ...(provenanceCompte ? { acq: provenanceCompte } : {}),
+    };
     /**
      * CLIENTE : COMPTE OUVERT TOUT DE SUITE (14 nov. 2026, demande du propriétaire : « être
      * facilitateur »). Adresse, mot de passe, nom et « femme / homme », et l'on entre — pas de lien
@@ -345,10 +351,16 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
     // Provenance de l'inscription (réseau, campagne), comme pour l'inscription par e-mail (27 nov. 2026) :
     // comptée UNE fois, et seulement pour un compte qui vient de naître par Google / Apple.
     const brut = (req.body as { acq?: { src?: unknown; c?: unknown } } | null)?.acq;
-    const acq = brut && typeof brut.src === 'string' ? { src: brut.src.slice(0, 40), ...(typeof brut.c === 'string' ? { c: brut.c.slice(0, 40) } : {}) } : undefined;
+    const acq =
+      brut && typeof brut.src === 'string'
+        ? { src: brut.src.slice(0, 40), ...(typeof brut.c === 'string' ? { c: brut.c.slice(0, 40) } : {}), ...(typeof (brut as { at?: unknown }).at === 'number' ? { at: (brut as { at: number }).at } : {}) }
+        : undefined;
     const compter = async (id: string, meta: Record<string, unknown> | undefined, createdAt: string | undefined, role: Portail) => {
       if (!acq || meta?.acq_counted || !createdAt || Date.now() - new Date(createdAt).getTime() > 30 * 60_000) return;
-      await db.auth.admin.updateUserById(id, { user_metadata: { ...(meta ?? {}), acq_counted: true } }).catch(() => undefined);
+      const provenanceCompte = acqPourCompte(acq);
+      await db.auth.admin
+        .updateUserById(id, { user_metadata: { ...(meta ?? {}), acq_counted: true, ...(provenanceCompte ? { acq: provenanceCompte } : {}) } })
+        .catch(() => undefined);
       void recordSignupSource(req.log, role, acq);
     };
     const refus = () => new AppError(403, portail === 'pro' ? 'NO_PRO_ACCOUNT' : 'NO_CLIENT_ACCOUNT', portail === 'pro' ? 'Aucun compte professionnel associé à ces identifiants.' : 'Aucun compte client associé à ces identifiants.');

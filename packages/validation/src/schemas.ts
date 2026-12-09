@@ -491,7 +491,7 @@ export const emailSignupSchema = z.object({
   /** Numéro algérien, avec ou sans le 0 du début (17 nov. 2026) : obligatoire à l'écran, contrôlé ici. */
   phone: p.phoneDZ.optional(),
   /** Provenance de campagne retenue sur l'appareil (23 nov. 2026) : compteur seulement, rien sur la personne. */
-  acq: z.object({ src: z.string().trim().max(30), c: z.string().trim().max(40).optional() }).optional(),
+  acq: z.object({ src: z.string().trim().max(30), c: z.string().trim().max(40).optional(), at: z.number().int().positive().optional() }).optional(),
   /** Preuve anti-robots (`GET /auth/challenge`, `apps/api/src/lib/antibot.ts`). */
   challenge: z.string().max(200).optional(),
   nonce: z.string().max(32).optional(),

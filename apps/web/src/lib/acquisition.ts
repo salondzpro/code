@@ -18,11 +18,12 @@ export function retenirProvenance(): void {
   }
 }
 
-export function provenance(): { src: string; c?: string } | undefined {
+/** `at` : heure du PREMIER contact (clic sur la pub), pour mesurer le délai clic → salon en ligne. */
+export function provenance(): { src: string; c?: string; at?: number } | undefined {
   try {
     const v = JSON.parse(localStorage.getItem(CLE) ?? 'null') as { src?: string; c?: string; at?: number } | null;
     if (!v?.src || !v.at || Date.now() - v.at > DUREE) return undefined;
-    return { src: v.src, ...(v.c ? { c: v.c } : {}) };
+    return { src: v.src, ...(v.c ? { c: v.c } : {}), at: v.at };
   } catch {
     return undefined;
   }
