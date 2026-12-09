@@ -198,7 +198,7 @@ export function AccesEmail() {
   };
 
   return (
-    <AuthScreen back={ouverture} titre={role === 'pro' ? t('Connexion professionnelle') : t('Se connecter')}>
+    <AuthScreen enTete back={ouverture} titre={role === 'pro' ? t('Connexion professionnelle') : t('Se connecter')}>
       <form onSubmit={connecter} noValidate className="pa-form pl-auth">
         <Field label={`${t('Email')} *`} htmlFor="pa-email-i">
           <Input
