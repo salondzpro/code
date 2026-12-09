@@ -102,7 +102,8 @@ export async function connexionOAuth(fournisseur: Fournisseur, role: 'client' | 
   const natif = isNative();
   // Demandé PAR L'APPLICATION : la page de retour sait qu'elle doit rendre la session à l'application
   // et ne pas l'ouvrir pour son propre compte (`lib/appHandoff.ts`).
-  if (natif) retour.searchParams.set('app', APPLI ?? 'client');
+  // 1 = application Salon DZ (les deux portails) : la passation y revient, même pour un compte pro.
+  if (natif) retour.searchParams.set('app', APPLI ?? '1');
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: fournisseur,
     options: {

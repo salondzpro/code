@@ -41,7 +41,8 @@ export const PRO_APP_ID = 'pro.salondz.app';
  */
 export function appMatchesRole(appId: string | null | undefined, role: string | null | undefined): boolean {
   if (appId === PRO_APP_ID) return role === 'pro';
-  if (appId === CLIENT_APP_ID) return role !== 'pro';
+  // Salon DZ (dz.salondz.app) sert aussi les professionnels depuis le 10 déc. 2026 ; Salon DZ Pro reste pro seulement.
+  if (appId === CLIENT_APP_ID) return true;
   return true;
 }
 

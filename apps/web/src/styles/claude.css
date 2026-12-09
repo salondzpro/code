@@ -3115,3 +3115,50 @@ html:root .btn:is(.ab-wa, .ab-wa-g) {
     transition: none;
   }
 }
+/* Couleurs des portes (10 déc. 2026, demande du propriétaire : « plus de couleurs ») : les couleurs de
+   SENS de la charte en fonds pâles et aplats, jamais de dégradé. Rose = femmes (`--color-women`). */
+.pt-c-rose { --pt-f: #fde4ee; --pt-i: #d4447c; }
+.pt-c-bleu { --pt-f: #e5f1ff; --pt-i: #007aff; }
+.pt-c-vert { --pt-f: #e3f7e8; --pt-i: #1d8a3c; }
+.pt-c-orange { --pt-f: #fff1dc; --pt-i: #a35f00; }
+.pt-tuiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 28px;
+}
+.pt-tuiles span {
+  display: flex;
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: var(--pt-f);
+  color: var(--pt-i);
+}
+.pt-tuiles span:nth-child(even) {
+  transform: translateY(14px);
+}
+.pt-carte.pt-c-rose,
+.pt-carte.pt-c-bleu,
+.pt-carte.pt-c-vert,
+.pt-carte.pt-c-orange {
+  border-color: transparent;
+  background: var(--pt-f);
+}
+.pt-carte .pt-pic {
+  background: var(--color-surface);
+  color: var(--pt-i);
+}
+.pt-carte small {
+  color: var(--pt-i);
+  opacity: 0.85;
+}
+.pt .pa-btn.pt-clientes {
+  border-color: transparent;
+  background: #fde4ee;
+  color: #8f1f4d;
+}
+.pt-points button[aria-selected='true'] {
+  background: var(--color-ink);
+}

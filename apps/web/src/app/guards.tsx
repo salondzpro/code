@@ -20,7 +20,7 @@ import { useActingAs } from '@/lib/actingAs';
 import { useAutoLocate } from '@/lib/useAutoLocate';
 import { ActingAsBanner } from '@/components/ActingAsBanner';
 import { CompteRefuse, estRefusCompte } from '@/components/CompteRefuse';
-import { APPLI } from '@/lib/flavor';
+import { APPLI, NATIF } from '@/lib/flavor';
 import { AccountSuspendedNotice, SalonSuspendedNotice } from '@/components/SuspensionNotice';
 
 /** Colonne app + barre d'onglets client (Marketplace · Rendez-vous · Profil). */
@@ -170,6 +170,8 @@ export function RequireClient() {
   // identifiants. ». Seule exception, sur le SITE : les pages en libre accès (place de marché, carte)
   // restent consultables comme par un visiteur.
   if (p.role === 'pro') {
+    // Application Salon DZ (les deux portails) : un pro ouvre SON espace.
+    if (NATIF) return <Navigate to="/pro" replace />;
     if (APPLI === null && LIBRE_ACCES.test(location.pathname)) return <Outlet />;
     return <CompteRefuse cote="client" />;
   }

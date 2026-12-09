@@ -272,13 +272,14 @@ export async function wireNativePushTaps(navigate: (path: string) => void): Prom
       // le serveur dit à quelle application elle appartient (`data.app`). Si ce n'est pas celle-ci, on
       // ouvre la BONNE application, directement sur le bon écran, au lieu d'afficher nos écrans.
       const cible = d.app === 'pro' || d.app === 'client' ? d.app : null;
-      if (cible && (cible === 'pro') !== PRO_ONLY && ouvrirAutreAppli(cible, cheminNotif(d.url, rdv, cible === 'pro'))) return;
+      if (cible && PRO_ONLY && cible !== 'pro' && ouvrirAutreAppli(cible, cheminNotif(d.url, rdv, false))) return;
       // Toujours dans l'espace de CETTE application (pro ou client), jamais « Page introuvable ».
-      navigate(cheminNotif(d.url, rdv, PRO_ONLY));
+      // Salon DZ sert aussi les pros (10 déc. 2026) : une notification pro s'ouvre dans l'espace pro.
+      navigate(cheminNotif(d.url, rdv, PRO_ONLY || cible === 'pro'));
     });
     await Push.addListener('pushNotificationReceived', (notification) => {
       const data = (notification.data ?? {}) as Record<string, unknown>;
-      const url = cheminNotif(data.url, typeof data.bookingId === 'string' ? data.bookingId : null, PRO_ONLY);
+      const url = cheminNotif(data.url, typeof data.bookingId === 'string' ? data.bookingId : null, PRO_ONLY || data.app === 'pro');
       const detail: ForegroundPush = {
         title: notification.title ?? (typeof data.title === 'string' ? data.title : 'Salon DZ'),
         body: notification.body ?? (typeof data.body === 'string' ? data.body : ''),

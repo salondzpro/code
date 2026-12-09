@@ -14,8 +14,6 @@ import { useAuth } from '@/lib/auth';
 import { writeAuthFlow } from '@/lib/authFlow';
 import { HOME, PRO_ONLY, MARCHE } from '@/lib/flavor';
 import { isNative } from '@/lib/native';
-import { APP_STORE_PRO_URL, PLAY_STORE_PRO_URL, mobileOS } from '@/lib/appLinks';
-import { openExternal } from '@/lib/openExternal';
 import { HERO_MIXTE, HeroSlides } from '@/components/HeroSlides';
 import { LangSwitch } from '@/components/LangSwitch';
 import { Wordmark } from '@/components/Wordmark';
@@ -36,10 +34,8 @@ export function ClientWelcome() {
   // Dans l'application, l'ouverture reste telle quelle, sans redirection.
   if (!isNative()) return <Navigate to={params.get('next') ? `/acces?next=${encodeURIComponent(next)}` : session ? next : '/'} replace />;
 
-  // Accès professionnels (10 déc. 2026, demande du propriétaire) : l'application Salon DZ Pro, ouverte
-  // dans sa fiche de boutique (« Ouvrir » si elle est installée). Les deux applications restent séparées
-  // (règle n° 4) : le serveur refuse toujours un compte de l'autre type.
-  const accesPro = () => void openExternal(mobileOS() === 'ios' ? APP_STORE_PRO_URL : PLAY_STORE_PRO_URL);
+  // Salon DZ sert les deux portails (10 déc. 2026) : « Accès professionnels » ouvre la porte pro DANS l'application.
+  const accesPro = () => navigate('/pro/commencer');
 
   const commencer = () => {
     if (session) return navigate(next);

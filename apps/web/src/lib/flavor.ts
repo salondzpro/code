@@ -33,11 +33,12 @@ export const NATIF = (() => {
 /**
  * QUELLE APPLICATION (16 nov. 2026, séparation stricte demandée par le propriétaire) :
  *   `pro`    — Salon DZ Pro (variante compilée), réservée aux comptes professionnels ;
- *   `client` — Salon DZ (application grand public, Android en ligne ou iPhone embarqué), réservée
- *              aux comptes clients : l'espace pro n'y est pas monté ;
- *   `null`   — le SITE salondz.com, qui garde les deux portails (chacun refuse l'autre type de compte).
+ *   `null`   — le SITE salondz.com ET, depuis le 10 déc. 2026 (demande du propriétaire : « client et
+ *              professionnel peuvent se connecter avec l'application Salon DZ »), l'application Salon DZ :
+ *              les deux portails, chacun refuse l'autre type de compte. Salon DZ Pro reste l'application
+ *              des seuls professionnels. (`'client'` n'est plus produit, gardé pour les anciens usages.)
  */
-export const APPLI: 'client' | 'pro' | null = PRO_ONLY ? 'pro' : NATIF ? 'client' : null;
+export const APPLI: 'client' | 'pro' | null = PRO_ONLY ? 'pro' : null;
 
 /**
  * LA PLACE DE MARCHÉ (14 nov. 2026, demande du propriétaire). Sur le SITE, salondz.com affiche la page

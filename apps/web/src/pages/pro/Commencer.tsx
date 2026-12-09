@@ -15,6 +15,7 @@ import { writeAuthFlow } from '@/lib/authFlow';
 import { etape } from '@/lib/audience';
 import { BackButton, I } from '@/components/ui';
 import { DemoPro } from '@/components/DemoPro';
+import { OAuthButtons } from '@/components/GoogleButton';
 import { LangSwitch } from '@/components/LangSwitch';
 import { Wordmark } from '@/components/Wordmark';
 import { ICONE } from '@/lib/actionIcons';
@@ -26,9 +27,9 @@ const ECRANS = [
     titre: 'Créez votre salon',
     texte: 'Une minute, gratuit.',
     lignes: [
-      { icone: Scissors, titre: 'Vos prestations', sous: 'Déjà remplies' },
-      { icone: Link2, titre: 'Votre lien', sous: 'salondz.com/votre-salon' },
-      { icone: CalendarCheck, titre: 'Vos réservations', sous: '24 h sur 24' },
+      { icone: Scissors, couleur: 'rose', titre: 'Vos prestations', sous: 'Déjà remplies' },
+      { icone: Link2, couleur: 'bleu', titre: 'Votre lien', sous: 'salondz.com/votre-salon' },
+      { icone: CalendarCheck, couleur: 'vert', titre: 'Vos réservations', sous: '24 h sur 24' },
     ],
   },
   {
@@ -36,9 +37,9 @@ const ECRANS = [
     titre: 'Retrouvez votre agenda',
     texte: 'Connectez-vous à votre espace.',
     lignes: [
-      { icone: CalendarDays, titre: 'Votre agenda', sous: 'Les rendez-vous du jour' },
-      { icone: Bell, titre: 'Vos demandes', sous: 'À accepter en un geste' },
-      { icone: Users, titre: 'Vos clientes', sous: 'Leur historique' },
+      { icone: CalendarDays, couleur: 'bleu', titre: 'Votre agenda', sous: 'Les rendez-vous du jour' },
+      { icone: Bell, couleur: 'orange', titre: 'Vos demandes', sous: 'À accepter en un geste' },
+      { icone: Users, couleur: 'rose', titre: 'Vos clientes', sous: 'Leur historique' },
     ],
   },
 ] as const;
@@ -94,7 +95,7 @@ export function ProCommencer() {
             <section key={e.cle} className="pt-ecran" aria-label={t(e.titre)}>
               <div className="pt-cartes">
                 {e.lignes.map((l) => (
-                  <div key={l.titre} className="pt-carte">
+                  <div key={l.titre} className={`pt-carte pt-c-${l.couleur}`}>
                     <span className="pt-pic">
                       <I icon={l.icone} size={20} />
                     </span>
@@ -122,6 +123,8 @@ export function ProCommencer() {
           <I icon={i === 0 ? ICONE.creerEspace : ICONE.seConnecter} size={18} />
           {i === 0 ? t('Créer mon espace') : t('Me connecter')}
         </button>
+        {/* Google : seulement si le fournisseur est activé (même règle que les écrans d'accès). */}
+        <OAuthButtons role="pro" next={next} />
         <DemoPro />
         <p className="pa-note centre">
           <Link to="/cgu">{t('Conditions d’utilisation')}</Link> · <Link to="/confidentialite">{t('Confidentialité')}</Link>

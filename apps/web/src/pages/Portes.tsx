@@ -9,6 +9,7 @@
  */
 import { useEffect } from 'react';
 import { Link } from 'react-router';
+import { CalendarCheck, Eye, Scissors, Sparkles } from 'lucide-react';
 import { LangSwitch } from '@/components/LangSwitch';
 import { Wordmark } from '@/components/Wordmark';
 import { I } from '@/components/ui';
@@ -28,6 +29,20 @@ export function Portes() {
       </div>
 
       <main className="pt-haut">
+        <div className="pt-tuiles" aria-hidden>
+          <span className="pt-c-rose">
+            <I icon={Scissors} size={26} />
+          </span>
+          <span className="pt-c-bleu">
+            <I icon={CalendarCheck} size={26} />
+          </span>
+          <span className="pt-c-orange">
+            <I icon={Sparkles} size={26} />
+          </span>
+          <span className="pt-c-vert">
+            <I icon={Eye} size={26} />
+          </span>
+        </div>
         <h1 className="pt-grand">
           {t('Vos clientes')} <em>{t('réservent seules.')}</em>
         </h1>
@@ -38,7 +53,7 @@ export function Portes() {
           <I icon={ICONE.creerEspace} size={18} />
           {t('Accès professionnels')}
         </Link>
-        <Link to="/home" className="pa-btn g" onClick={() => etape('client_cta_click')}>
+        <Link to="/home" className="pa-btn g pt-clientes" onClick={() => etape('client_cta_click')}>
           <I icon={ICONE.explorer} size={18} />
           {t('Accès clients')}
         </Link>
