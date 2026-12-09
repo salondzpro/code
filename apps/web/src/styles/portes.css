@@ -471,12 +471,9 @@
   display: inline-block;
 }
 .pt-fl {
-  margin-inline-start: auto;
+  margin-inline-start: 2px;
   opacity: 0.7;
   transition: transform 0.2s ease;
-}
-.pt-accueil .pa-btn {
-  justify-content: flex-start;
 }
 .pt-accueil .pa-btn > svg:first-child {
   margin-inline-end: 2px;
