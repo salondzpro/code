@@ -5,6 +5,7 @@
  * dit et on l'affiche tel quel.
  */
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { EyeOff } from 'lucide-react';
 import { ApiError, useProSalonMutations } from '@salondz/api-client';
 import type { SalonOwnerView } from '@salondz/types';
@@ -15,8 +16,12 @@ import { t } from '@/i18n';
 
 export function PageHorsLigne({ salon }: { salon: SalonOwnerView }) {
   const { updateSalon } = useProSalonMutations();
+  const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   if (salon.isPublished) return null;
+  // PRESTATIONS APRÈS L'INSCRIPTION (9 déc. 2026, demande du propriétaire) : sans prestation, la mise en
+  // ligne passe par la liste pré-remplie (`/pro/onboarding/prestations`), qui publie puis dit « en ligne ».
+  const sansPrestation = salon.services.filter((s) => s.isActive).length === 0;
   const publish = async () => {
     setError(null);
     try {
@@ -33,9 +38,15 @@ export function PageHorsLigne({ salon }: { salon: SalonOwnerView }) {
         </span>
         <b className="min-w-0 flex-1 self-center">{t('Votre page n’est pas en ligne')}</b>
       </div>
-      <Button icon={ICONE.publier} loading={updateSalon.isPending} onClick={() => void publish()}>
-        {t('Mettre ma page en ligne')}
-      </Button>
+      {sansPrestation ? (
+        <Button icon={ICONE.ajouter} onClick={() => navigate('/pro/onboarding/prestations')}>
+          {t('Ajouter mes prestations')}
+        </Button>
+      ) : (
+        <Button icon={ICONE.publier} loading={updateSalon.isPending} onClick={() => void publish()}>
+          {t('Mettre ma page en ligne')}
+        </Button>
+      )}
       {error && (
         <p className="text-[0.929rem] text-danger" role="alert">
           {error}

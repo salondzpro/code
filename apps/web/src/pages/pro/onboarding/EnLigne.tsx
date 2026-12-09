@@ -28,13 +28,18 @@ const telephone = () => /android|iphone|ipad|ipod/i.test(navigator.userAgent);
 export function EnLigne() {
   const navigate = useNavigate();
   const q = useProSalon(true);
-  const [phase, setPhase] = useState<'ligne' | 'appli'>('ligne');
+  const [phase, setPhase] = useState<'ligne' | 'appli' | null>(null);
   const [copie, setCopie] = useState(false);
   const [ouverture, setOuverture] = useState(false);
 
   if (q.isPending) return <PageLoading />;
   const salon = q.data?.salon;
   if (!salon) return <Navigate to="/pro/onboarding/1" replace />;
+  // Juste après l'inscription, le salon n'est pas encore en ligne (prestations à ajouter depuis
+  // l'accueil) : on passe directement à l'application. Dans l'application elle-même : l'accueil.
+  const enLigne = salon.isPublished;
+  if (!enLigne && NATIF) return <Navigate to="/pro" replace />;
+  const etapeVue = phase ?? (enLigne ? 'ligne' : 'appli');
 
   const hote = env.siteUrl.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
   const court = `${hote}${shortSalonPath(salon.slug)}`;
@@ -60,7 +65,7 @@ export function EnLigne() {
   };
   const suite = () => (NATIF ? fin() : setPhase('appli'));
 
-  if (phase === 'ligne')
+  if (etapeVue === 'ligne')
     return (
       <div className="enl h-app">
         <div className="enl-mid">

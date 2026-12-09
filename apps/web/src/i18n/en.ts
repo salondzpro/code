@@ -2918,4 +2918,5 @@ export const en: Record<string, string> = {
   "Placez votre salon sur la carte": "Place your salon on the map",
   "Vos clientes trouvent l’entrée sans appeler.": "Clients find your door without calling.",
   "Placer": "Place it",
+  "Ajouter mes prestations": "Add my services",
 };

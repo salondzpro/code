@@ -113,7 +113,9 @@ export function Step1Market() {
       etape('salon_cree');
       clearProDraft();
       qc.invalidateQueries({ queryKey: queryKeys.pro.all });
-      navigate('/pro/onboarding/prestations', { replace: true });
+      // PRESTATIONS PLUS TARD (9 déc. 2026, demande du propriétaire) : l'inscription d'abord, puis
+      // l'application ; les prestations s'ajoutent depuis l'accueil pro (« Ajouter mes prestations »).
+      navigate('/pro/en-ligne', { replace: true });
     } catch (err) {
       setErreur(errorText(err));
     } finally {

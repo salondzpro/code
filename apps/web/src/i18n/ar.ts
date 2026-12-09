@@ -2905,4 +2905,5 @@ export const ar: Record<string, string> = {
   "Placez votre salon sur la carte": "ضع صالونك على الخريطة",
   "Vos clientes trouvent l’entrée sans appeler.": "تجد زبوناتك المدخل دون اتصال.",
   "Placer": "حدّد",
+  "Ajouter mes prestations": "أضف خدماتك",
 };
