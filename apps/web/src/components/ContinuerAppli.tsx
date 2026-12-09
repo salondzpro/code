@@ -47,8 +47,20 @@ export function ContinuerAppli() {
   const [ouverture, setOuverture] = useState(false);
 
   // On attend d'être ARRIVÉ dans l'espace (pas sur l'écran de retour ni sur un écran de connexion).
+  // Ni pendant la CRÉATION DU SALON, ni pendant une RÉSERVATION (9 déc. 2026) : la fenêtre couvrait
+  // l'étape 1 du salon d'un pro tout juste inscrit (dans TikTok, elle l'envoyait au store) ; elle
+  // attend la page suivante, salon créé ou réservation faite.
   useEffect(() => {
-    if (isNative() || pathname.startsWith('/connexion') || pathname.startsWith('/professionnels/connexion') || pathname.includes('/acces')) return;
+    if (
+      isNative() ||
+      pathname.startsWith('/connexion') ||
+      pathname.startsWith('/professionnels/connexion') ||
+      pathname.includes('/acces') ||
+      pathname.startsWith('/pro/onboarding') ||
+      pathname.startsWith('/profil/creer') ||
+      pathname.includes('/reserver')
+    )
+      return;
     let v: string | null = null;
     try {
       v = sessionStorage.getItem(CLE);

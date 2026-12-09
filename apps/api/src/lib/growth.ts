@@ -36,14 +36,20 @@ async function adminIds(): Promise<Set<string>> {
   return new Set((r.data ?? []).map((x) => x.user_id as string));
 }
 
+/** `app_settings.value` est du TEXTE : JSON écrit par `JSON.stringify`, relu par `JSON.parse` (comme `plans.ts`). */
 async function lireReglage<T>(key: string): Promise<T | null> {
   const r = await db.from('app_settings').select('value').eq('key', key).maybeSingle();
   if (r.error) throw r.error;
-  return (r.data?.value as T | undefined) ?? null;
+  if (r.data?.value == null) return null;
+  try {
+    return JSON.parse(String(r.data.value)) as T;
+  } catch {
+    return String(r.data.value) as T;
+  }
 }
 
 async function ecrireReglage(key: string, value: unknown): Promise<void> {
-  const r = await db.from('app_settings').upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  const r = await db.from('app_settings').upsert({ key, value: JSON.stringify(value), updated_at: new Date().toISOString() }, { onConflict: 'key' });
   if (r.error) throw r.error;
 }
 
@@ -104,7 +110,10 @@ export async function nudgeProsWithoutSalon(log: FastifyBaseLogger): Promise<num
     if (avecSalon.has(id) || admins.has(id)) continue;
     try {
       const age = now - new Date(c.created_at as string).getTime();
-      const deja = (await lireReglage<{ p1?: string; p2?: string }>(`onboarding_nudge:${id}`)) ?? {};
+      const lu = await lireReglage<{ p1?: string; p2?: string } | string>(`onboarding_nudge:${id}`);
+      // Une trace présente mais illisible vaut « déjà relancé » : jamais deux fois la même personne.
+      if (lu !== null && typeof lu !== 'object') continue;
+      const deja = lu ?? {};
       const palier: 'p1' | 'p2' | null = age < 24 * H ? (deja.p1 ? null : 'p1') : deja.p2 ? null : 'p2';
       if (!palier) continue;
       const adresse = await adresseDe(id);
