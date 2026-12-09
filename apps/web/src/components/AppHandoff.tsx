@@ -21,7 +21,8 @@ import { BottomSheet, Button, Dim, SettingRow } from './ui';
 import { t } from '@/i18n';
 
 const natif = (): boolean => Boolean((window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
-export const APP_LINK = 'https://salondz.com/app';
+/** QR de la passation cliente : la page /app côté clientes, qui envoie droit au store du téléphone. */
+export const APP_LINK = 'https://salondz.com/app?audience=client&ouvrir=1&src=qr';
 
 function Contenu({ onStore }: { onStore?: () => void }) {
   const os = mobileOS();

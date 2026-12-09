@@ -21,6 +21,15 @@
             "exclude": true
           },
           {
+            "/": "/app",
+            "exclude": true,
+            "comment": "Adresse officielle des campagnes (9 déc. 2026), d'abord pour les PROS : elle s'ouvre toujours sur le site, jamais dans l'application cliente"
+          },
+          {
+            "/": "/telecharger",
+            "exclude": true
+          },
+          {
             "/": "/admin",
             "exclude": true
           },

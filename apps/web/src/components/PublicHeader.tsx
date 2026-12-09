@@ -132,12 +132,12 @@ export function PublicHeader() {
         ))}
 
         {!NATIF && (
-          <Link to="/app" className="pl-drw-app">
+          <a href="/app?audience=client" className="pl-drw-app">
             <span className="pl-drw-logo" aria-hidden>
               S
             </span>
             <span className="underline underline-offset-2">{t('Plus de fonctionnalités dans l’application.')}</span>
-          </Link>
+          </a>
         )}
       </nav>
     </>

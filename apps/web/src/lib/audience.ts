@@ -75,7 +75,7 @@ function provenance(): string {
   if (NATIF) return 'appli';
   try {
     const q = new URLSearchParams(location.search);
-    const src = (q.get('src') ?? q.get('utm_source') ?? '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
+    const src = (q.get('source') ?? q.get('src') ?? q.get('utm_source') ?? '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
     if (src) return src === 'ig' ? 'instagram' : src;
     const ua = navigator.userAgent;
     const ref = document.referrer;

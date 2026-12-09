@@ -998,7 +998,7 @@ export interface AudienceStats {
   segments: { dim: string; val: string; sessions: number; reservations: number; rebonds: number }[];
   pages: { page: string; vues: number; sessions: number; dureeMoy: number; entrees: number; sorties: number; tauxSortie: number }[];
   tunnelClient: Record<'visite' | 'salon' | 'prestation' | 'quand' | 'confirmer' | 'reserve', number>;
-  tunnelPro: Record<'site' | 'acces' | 'creer' | 'inscrit' | 'salon', number> & { connexions?: number };
+  tunnelPro: Record<'site' | 'acces' | 'creer' | 'inscrit' | 'salon', number> & { connexions?: number; landing?: number; cta?: number; store?: number; actif?: number };
   constats: { sens: 'plus' | 'moins'; dim: string; val: string; sessions: number; mesure: 'reservation' | 'rebond' | 'sortie'; valeur: number; moyenne: number }[];
 }
 

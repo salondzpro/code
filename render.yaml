@@ -145,10 +145,14 @@ services:
       - type: rewrite
         source: /home
         destination: /index.html
-      # Page des publicités : fichier autonome, sans le code du site (apps/web/scripts/make-telecharger.mjs).
-      - type: rewrite
+      # ADRESSE OFFICIELLE UNIQUE des campagnes : salondz.com/app, fichier autonome sans le code du site
+      # (apps/web/scripts/make-app-page.mjs). L'ancienne adresse /telecharger y renvoie en 301.
+      - type: redirect
         source: /telecharger
-        destination: /telecharger.html
+        destination: /app
+      - type: rewrite
+        source: /app
+        destination: /app-page.html
       # Le reste est l'application : coquille sans adresse canonique.
       - type: rewrite
         source: /*

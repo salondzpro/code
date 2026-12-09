@@ -89,7 +89,7 @@ interface Raw {
   segments: Segment[];
   pages: PageStat[];
   tunnelClient: Record<'visite' | 'salon' | 'prestation' | 'quand' | 'confirmer' | 'reserve', number>;
-  tunnelPro: Record<'site' | 'acces' | 'creer' | 'inscrit' | 'salon', number> & { connexions?: number };
+  tunnelPro: Record<'site' | 'acces' | 'creer' | 'inscrit' | 'salon', number> & { connexions?: number; landing?: number; cta?: number; store?: number; actif?: number };
 }
 
 const taux = (a: number, b: number) => (b > 0 ? a / b : 0);

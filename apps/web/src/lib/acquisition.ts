@@ -8,7 +8,7 @@ const DUREE = 30 * 86_400_000;
 export function retenirProvenance(): void {
   try {
     const q = new URLSearchParams(location.search);
-    const src = q.get('src') ?? q.get('utm_source');
+    const src = q.get('source') ?? q.get('src') ?? q.get('utm_source');
     if (!src) return;
     const deja = JSON.parse(localStorage.getItem(CLE) ?? 'null') as { at?: number } | null;
     if (deja?.at && Date.now() - deja.at < DUREE) return;

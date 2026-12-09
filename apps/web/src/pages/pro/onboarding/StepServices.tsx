@@ -18,6 +18,7 @@ import { ICONE } from '@/lib/actionIcons';
 import { PageLoading } from '@/components/PageLoading';
 import { errorText } from '@/components/ErrorMessage';
 import { clearProDraft } from '@/lib/proDraft';
+import { etape } from '@/lib/audience';
 import { StepBar, StepSheet, StepTitle } from './Shared';
 import { t } from '@/i18n';
 
@@ -85,6 +86,8 @@ export function StepServices() {
         ),
       );
       if (!salon.isPublished) await updateSalon.mutateAsync({ isPublished: true });
+      // professional_activated : salon EN LIGNE avec ses prestations (l'indicateur qui compte).
+      etape('salon_en_ligne');
       clearProDraft();
       // Puis « Votre salon est en ligne » et l'application (9 déc. 2026, façon Uber Eats).
       navigate('/pro/en-ligne', { replace: true });

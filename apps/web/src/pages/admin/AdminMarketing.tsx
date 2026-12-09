@@ -66,7 +66,8 @@ export function AdminMarketing() {
     .map(([k, v]) => ({ src: k.split('|')[0]!, c: k.split('|')[1] || '—', ...v }))
     .sort((a, b) => b.client + b.pro - (a.client + a.pro));
   const scripts = SCRIPTS.filter((s) => (cible === 'pros' ? s.cible === 'pros' : s.cible !== 'pros'));
-  const base = cible === 'pros' ? 'https://salondz.com/professionnels' : 'https://salondz.com/salons';
+  // ADRESSE OFFICIELLE UNIQUE des campagnes (9 déc. 2026) : salondz.com/app, côté pros d'office.
+  const base = cible === 'pros' ? 'https://salondz.com/app?source=' : 'https://salondz.com/app?audience=client&source=';
 
   return (
     <Screen gap={18} width="page">
@@ -113,7 +114,7 @@ export function AdminMarketing() {
         <h2>Liens à mettre en bio et dans les publicités</h2>
         <div className="lst">
           {RESEAUX.map((r) => {
-            const lien = `${base}?src=${r}`;
+            const lien = `${base}${r}`;
             return (
               <button key={r} type="button" className="lst-r w-full text-start" onClick={() => copier(lien, setCopie, lien)}>
                 <span className="lst-t min-w-0 flex-1">

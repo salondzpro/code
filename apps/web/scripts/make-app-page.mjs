@@ -1,12 +1,13 @@
 /**
- * Fabrique `public/telecharger.html` (page autonome des publicités, salondz.com/telecharger) à partir de
- * `scripts/telecharger.modele.html` : y incruste le logo de `src/lib/logo.ts` (source unique) et les
- * logos des stores, pour que la page n'ait AUCUN fichier à charger en plus d'elle-même.
- * Usage : node scripts/make-telecharger.mjs
+ * Fabrique `public/app-page.html` (page autonome de l'adresse officielle salondz.com/app) à partir de
+ * `scripts/app.modele.html` : y incruste le logo de `src/lib/logo.ts` (source unique), les logos des
+ * stores et les QR codes (ordinateur), pour que la page n'ait AUCUN fichier à charger en plus d'elle-même.
+ * Usage : node scripts/make-app-page.mjs
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { iconeSvg, logoSvg, LOGO_INK } from '../src/lib/logo.ts';
+import QRCode from 'qrcode';
+import { iconeSvg } from '../src/lib/logo.ts';
 
 const ici = (p) => fileURLToPath(new URL(p, import.meta.url));
 const APPLE =
@@ -16,18 +17,21 @@ const PLAY =
 const sansXmlns = (s) => s.replace(' xmlns="http://www.w3.org/2000/svg"', '');
 const ic = sansXmlns(iconeSvg({ taille: 96 })).replace(/ width="96" height="96"/, '');
 const icPro = sansXmlns(iconeSvg({ taille: 96, pro: true })).replace(/ width="96" height="96"/, '');
-const nom = sansXmlns(logoSvg({ forme: 'nom', couleur: LOGO_INK }).svg);
+const qr = (url) => QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#1d1d20', light: '#ffffff' } }).then((x) => x.replace(/\s*\n\s*/g, ''));
+const QRPRO = await qr('https://salondz.com/app?src=qr');
+const QRCLIENT = await qr('https://salondz.com/app?audience=client&src=qr');
 const js = (s) => s.replace(/'/g, "\'");
 
-const html = readFileSync(ici('./telecharger.modele.html'), 'utf8')
+const html = readFileSync(ici('./app.modele.html'), 'utf8')
   .replaceAll("'{{APPLE}}'", `'${js(APPLE)}'`)
   .replaceAll("'{{PLAY}}'", `'${js(PLAY)}'`)
   .replaceAll("'{{IC_JS}}'", `'${js(ic)}'`)
   .replaceAll("'{{ICPRO_JS}}'", `'${js(icPro)}'`)
+  .replaceAll("'{{QRPRO_JS}}'", `'${js(QRPRO)}'`)
+  .replaceAll("'{{QRCLIENT_JS}}'", `'${js(QRCLIENT)}'`)
   .replaceAll('{{APPLE}}', APPLE)
   .replaceAll('{{PLAY}}', PLAY)
-  .replaceAll('{{IC}}', ic)
-  .replaceAll('{{NOM}}', nom);
-if (/\{\{\w+\}\}/.test(html)) throw new Error('telecharger : un repère {{…}} n’a pas été remplacé');
-writeFileSync(ici('../public/telecharger.html'), html);
-console.log(`[telecharger] public/telecharger.html — ${(Buffer.byteLength(html) / 1024).toFixed(1)} Ko`);
+  .replaceAll('{{ICPRO}}', icPro);
+if (/\{\{\w+\}\}/.test(html)) throw new Error('app : un repère {{…}} n’a pas été remplacé');
+writeFileSync(ici('../public/app-page.html'), html);
+console.log(`[app] public/app-page.html — ${(Buffer.byteLength(html) / 1024).toFixed(1)} Ko`);

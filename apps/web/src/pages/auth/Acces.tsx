@@ -266,9 +266,36 @@ export function AccesCreer() {
   const { session, signUpWithPassword } = useAuth();
   const navigate = useNavigate();
   const { next, email: initial, q, role, base } = useParcours();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState(initial);
-  const [digits, setDigits] = useState('');
+  /**
+   * REPRISE D'UNE INSCRIPTION INTERROMPUE (9 déc. 2026) : nom, adresse et numéro déjà tapés sont gardés
+   * sur l'appareil (jamais le mot de passe) — revenue de WhatsApp ou d'un appel, la personne retrouve
+   * son formulaire rempli. Effacé dès que le compte est créé.
+   */
+  const cleBrouillon = `salondz:inscription:${role}`;
+  const [brouillon] = useState<{ name?: string; email?: string; digits?: string }>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(cleBrouillon) ?? '{}') as { name?: string; email?: string; digits?: string };
+    } catch {
+      return {};
+    }
+  });
+  const [name, setName] = useState(brouillon.name ?? '');
+  const [email, setEmail] = useState(initial || brouillon.email || '');
+  const [digits, setDigits] = useState(brouillon.digits ?? '');
+  useEffect(() => {
+    try {
+      if (name || email || digits) localStorage.setItem(cleBrouillon, JSON.stringify({ name, email, digits }));
+    } catch {
+      /* navigation privée */
+    }
+  }, [cleBrouillon, name, email, digits]);
+  const oublierBrouillon = () => {
+    try {
+      localStorage.removeItem(cleBrouillon);
+    } catch {
+      /* rien */
+    }
+  };
   const [password, setPassword] = useState('');
   const [gender, setGender] = useState<'female' | 'male' | ''>(() => {
     const m = guestMarket();
@@ -329,6 +356,7 @@ export function AccesCreer() {
       if (client) {
         const ouverte = await signUpWithPassword(mail, password, 'client', next, { fullName: name.trim(), gender: gender || undefined, phone });
         etape('inscription');
+        oublierBrouillon();
         if (gender) setGuestMarket(gender === 'female' ? 'women' : 'men');
         if (ouverte) navigate(estCheminPro(next) ? MARCHE : next, { replace: true });
         else navigate(`${base}/envoye?mode=confirm`, { replace: true });
@@ -337,6 +365,7 @@ export function AccesCreer() {
       // Pro : le nom et le numéro saisis ici sont posés sur le compte (« Vos coordonnées » ne les redemande pas).
       const ouverte = await signUpWithPassword(mail, password, role, next, { phone, fullName: name.trim() });
       etape('inscription_pro');
+      oublierBrouillon();
       if (ouverte) navigate(`/profil/creer?next=${encodeURIComponent(next)}`, { replace: true });
       else navigate(`${base}/envoye?mode=confirm`, { replace: true });
     } catch (err) {

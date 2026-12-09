@@ -258,16 +258,22 @@ function Contenu({ s }: { s: AudienceStats }) {
       <span className="h3">{t('Parcours des professionnels')}</span>
       <Parcours
         etapes={[
-          { nom: 'Site professionnel', n: s.tunnelPro.site },
-          { nom: 'Écran d’accès', n: s.tunnelPro.acces },
+          // Adresse officielle salondz.com/app (9 déc. 2026, migration 0075) : de la pub au salon EN LIGNE.
+          { nom: 'Page salondz.com/app', n: s.tunnelPro.landing ?? 0 },
+          { nom: '« Rejoindre » touché', n: s.tunnelPro.cta ?? 0 },
           { nom: 'Inscription commencée', n: s.tunnelPro.creer },
           { nom: 'Compte créé', n: s.tunnelPro.inscrit },
           { nom: 'Salon créé', n: s.tunnelPro.salon },
+          { nom: 'Salon en ligne (activé)', n: s.tunnelPro.actif ?? 0 },
         ]}
       />
-      {!!s.tunnelPro.connexions && (
-        <p className="p text-muted">{t('{n} connexions de pros déjà inscrits, hors parcours', { n: nb(s.tunnelPro.connexions) })}</p>
-      )}
+      <p className="p text-muted">
+        {t('{n} passages vers les stores (pas des pros acquis) · {m} visites du site professionnel', {
+          n: nb(s.tunnelPro.store ?? 0),
+          m: nb(s.tunnelPro.site),
+        })}
+        {!!s.tunnelPro.connexions && ` · ${t('{n} connexions de pros déjà inscrits, hors parcours', { n: nb(s.tunnelPro.connexions) })}`}
+      </p>
 
       <span className="h3">{t('Où ils partent')}</span>
       <div className="crd !gap-0 !py-1">

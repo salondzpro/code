@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<!--
+  salondz.com/app (9 déc. 2026) — L'ADRESSE OFFICIELLE UNIQUE de toutes les publicités, publications,
+  campagnes d'influence et supports commerciaux. salondz.com/telecharger y renvoie en 301 (paramètres gardés).
+  PAGE AUTONOME : tout est dans ce fichier (styles, logo, QR, textes fr/ar/en, script), sans le code du site,
+  pour s'afficher tout de suite sur un téléphone en 4G. Réécriture Render /app → /app-page.html
+  (render.yaml, scripts/render-web.mjs). Fabriquée par scripts/make-app-page.mjs (logo de lib/logo.ts, QR) :
+  modifier scripts/app.modele.html puis relancer ce script.
+
+  PROFESSIONNELS D'ABORD : l'offre pro s'affiche d'office, UN bouton noir « Rejoindre Salon DZ gratuitement »
+  → création du compte pro sur le site (/pro/acces/creer : jamais la connexion ; sans quitter TikTok/Instagram) ;
+  pro déjà connecté → « Ouvrir mon espace pro » (/pro). L'application en second, vers le BON store (Android :
+  ouvre Salon DZ Pro s'il est installé, sinon Google Play ; iPhone : App Store, qui affiche « Ouvrir » si elle
+  est installée) ; sur ordinateur : QR + les deux stores. « Je suis un client » en lien discret.
+  Paramètres : ?audience=client|professional (ou ?pour=), ?source= / ?src= / utm_*. ?ouvrir=1 (QR de la
+  passation cliente) envoie directement au store sur téléphone.
+  Mesure anonyme identique au site (POST /v1/t, mêmes identifiants : la session continue sur le site).
+  Étapes : professional_cta_click, app_store_redirect, client_cta_click, app_store_redirect_client, store_retour.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<title>Salon DZ Pro — Développez votre activité</title>
+<meta name="description" content="Coiffeurs, barbiers, onglerie, cils, esthétique : attirez de nouveaux clients et gérez vos rendez-vous avec Salon DZ. Inscription gratuite, 3 mois offerts." />
+<link rel="canonical" href="https://salondz.com/app" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://salondz.com/app" />
+<meta property="og:site_name" content="Salon DZ" />
+<meta property="og:title" content="Développez votre activité avec Salon DZ" />
+<meta property="og:description" content="Attirez de nouveaux clients, gérez vos rendez-vous et développez votre visibilité grâce à une seule application." />
+<meta property="og:image" content="https://salondz.com/og/pro.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="preconnect" href="https://api.salondz.com" crossorigin />
+<link rel="preload" href="/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(/fonts/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(/fonts/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:400 600;font-display:swap;src:url(/fonts/lora-400-600.woff2) format("woff2")}
+@font-face{font-family:Cairo;font-display:swap;src:url(/fonts/cairo-arabic.woff2) format("woff2")}
+:root{--ink:#1d1d20;--text:#2f2c28;--muted:#6a675f;--line:#e0e0e4;--soft:#f4f4f6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Poppins,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:#fff;color:var(--text);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+[dir=rtl] body,[dir=rtl] h1{font-family:Cairo,Poppins,system-ui,sans-serif}
+button,a{font:inherit;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer}
+.page{min-height:100%;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+.haut{display:flex;align-items:center;justify-content:space-between;height:44px}
+.rond{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff}
+.rond[hidden]{display:grid;visibility:hidden}
+[dir=rtl] .rond svg{transform:scaleX(-1)}
+.lng{position:relative;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:500}
+.lng select{position:absolute;inset:0;opacity:0;width:100%;font-size:16px;cursor:pointer}
+.lng svg.f{width:22px;height:15px;border-radius:2px}
+.corps{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:26rem;margin:0 auto;padding:4px 0 8px;animation:mont .4s ease-out both}
+.ic{width:64px;height:64px;border-radius:16px;overflow:hidden}
+.ic svg{width:100%;height:100%;display:block}
+.badge{display:flex;justify-content:center;margin-top:18px}
+.badge span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#eaf7ef;color:#146c3b;font-size:14px;font-weight:600}
+h1{margin:14px 0 8px;font-family:Lora,Georgia,serif;font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.4px;text-align:center}
+.sous{font-size:15px;line-height:1.5;color:var(--muted);text-align:center}
+.pts{list-style:none;margin:20px 0 22px;display:flex;flex-direction:column;gap:12px;width:100%}
+.pts li{display:flex;align-items:center;gap:14px;font-size:16px;font-weight:500;color:var(--text)}
+.pts .r{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--ink)}
+.btn svg{display:block;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:0 20px;border-radius:14px;font-size:17px;font-weight:600}
+.noir{background:var(--ink);color:#fff}
+.noir:active{opacity:.9}
+.bord{margin-top:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.relance{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:15px;font-weight:500;text-align:center}
+.bureau{display:flex;align-items:center;gap:16px;width:100%;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:16px}
+.bureau .qr{flex:none;width:112px;height:112px}
+.bureau .qr svg{width:100%;height:100%;display:block}
+.bureau .st{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.bureau .st b{font-size:14px;font-weight:600}
+.bureau a{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:500}
+.liens{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-top:18px;font-size:15px;font-weight:500;color:var(--muted)}
+.liens a{padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+.cache{display:none!important}
+@keyframes mont{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="haut">
+    <button type="button" class="rond" id="retour" hidden aria-label="Retour">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </button>
+    <label class="lng"><span id="drapeau"></span><span id="lngnom">Français</span>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      <select id="langue" aria-label="Langue"><option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option></select>
+    </label>
+  </div>
+
+  <main class="corps" id="corps">
+    <div class="ic" id="icone"><svg viewBox="0 0 96 96"><rect width="96" height="96" fill="#111214"/><path fill="#ffffff" transform="translate(26.99 25.84) scale(0.1420)" d="M231 0H79A55 48.4 0 0 0 24 48.4A55 48.4 0 0 0 79 96.8H220A44.8 44.5 0 0 1 264.8 141.3A44.8 44.5 0 0 1 220 185.8H0L25.2 211H220A76 67.9 0 0 0 296 143.1A76 67.9 0 0 0 220 75.2H79A29.8 28 0 0 1 49.2 47.2A29.8 28 0 0 1 79 19.2H240.5L243 12Z"/><g fill="#ffffff"><path transform="translate(29.86 63.58) scale(0.0659)" d="M14.7 100V-0.1H87.2Q96.9 -0.1 104 4Q111.1 8.2 115 15.4Q119 22.7 119 32.1Q119 41.4 115 48.7Q111 56.1 103.8 60.2Q96.6 64.4 86.8 64.4H34.5V100ZM34.5 47.8H81.5Q89.8 47.8 94.3 43.6Q98.8 39.4 98.8 32.2Q98.8 27.4 96.7 23.8Q94.7 20.3 90.9 18.4Q87 16.5 81.5 16.5H34.5Z"/><path transform="translate(42.51 63.58) scale(0.0659)" d="M14.7 100V-0.1H92.5Q102.9 -0.1 109.6 4.1Q116.4 8.3 119.8 15.2Q123.1 22.2 123.1 30.7Q123.1 39.8 118.4 47.5Q113.8 55.3 104.2 59.3L125.6 100H103.3L84.4 63H34.5V100ZM34.5 46.5H87.3Q94.7 46.5 98.8 42.2Q102.8 37.9 102.8 31.1Q102.8 26.5 101 23.3Q99.3 20 95.8 18.2Q92.3 16.5 87.3 16.5H34.5Z"/><path transform="translate(55.77 63.58) scale(0.0659)" d="M74.3 101.7Q54.6 101.7 40.2 95.7Q25.8 89.7 18.1 78.1Q10.4 66.6 10.4 49.9Q10.4 33.2 18.1 21.7Q25.8 10.2 40.2 4.1Q54.6 -1.9 74.3 -1.9Q94.2 -1.9 108.6 4.1Q122.9 10.2 130.6 21.7Q138.4 33.2 138.4 49.9Q138.4 66.6 130.6 78.1Q122.9 89.7 108.6 95.7Q94.2 101.7 74.3 101.7ZM74.4 85.1Q83.8 85.1 91.7 83Q99.6 80.9 105.5 76.8Q111.4 72.7 114.7 66.3Q118 60 118 51.5V48.1Q118 39.7 114.7 33.4Q111.4 27.1 105.5 22.9Q99.6 18.8 91.7 16.8Q83.8 14.8 74.4 14.8Q65 14.8 57 16.8Q49.1 18.8 43.2 22.9Q37.3 27.1 34.1 33.4Q30.8 39.7 30.8 48.1V51.5Q30.8 60 34.1 66.3Q37.3 72.7 43.2 76.8Q49.1 80.9 57 83Q65 85.1 74.4 85.1Z"/></g></svg></div>
+    <div class="badge" id="badge"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><b data-t="offert"></b></span></div>
+    <h1 id="titre"></h1>
+    <p class="sous" id="sous"></p>
+    <ul class="pts" id="pts"></ul>
+    <a class="btn noir" id="cta" href="/pro/acces/creer"><svg id="ctaIc" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg><span id="ctaTx"></span></a>
+    <a class="btn bord cache" id="app" href="#"><span id="appIc"></span><span id="appTx"></span></a>
+    <p class="relance cache" id="relance" data-t="relance"></p>
+    <div class="bureau cache" id="bureau">
+      <div class="qr" id="qr"></div>
+      <div class="st">
+        <b data-t="scanner"></b>
+        <a id="sIos" href="#" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.72-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.59 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.3-.88-2.33-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z"/></svg>App Store</a>
+        <a id="sAnd" href="#" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 1.8 13.4 12 3.6 22.2c-.35-.2-.6-.6-.6-1.1V2.9c0-.5.25-.9.6-1.1Z" fill="#00d7fe"/><path d="M16.9 8.5 13.4 12 3.6 1.8c.3-.2.75-.2 1.15.02L16.9 8.5Z" fill="#00f076"/><path d="m16.9 15.5-12.15 6.68c-.4.22-.85.22-1.15.02L13.4 12l3.5 3.5Z" fill="#ff3a44"/><path d="m20.4 10.4-3.5-1.9L13.4 12l3.5 3.5 3.5-1.9c.95-.53.95-1.67 0-2.2Z" fill="#ffd500"/></svg>Google Play</a>
+      </div>
+    </div>
+    <p class="liens">
+      <a id="dejaInscrit" href="/pro/acces" data-t="deja"></a>
+      <a id="client" href="?audience=client" data-t="client"></a>
+    </p>
+  </main>
+</div>
+
+<script>
+(function () {
+  var T = {
+    fr: { t_pro: 'Développez votre activité avec Salon DZ', s_pro: 'Attirez de nouveaux clients, gérez vos rendez-vous et développez votre visibilité grâce à une seule application.',
+      t_client: 'Réservez sans appeler', s_client: 'Coiffeurs, barbiers, onglerie et instituts près de chez vous.',
+      offert: '3 mois offerts · sans carte bancaire', relance: 'Pas de place sur le téléphone ? Tout marche aussi sur le site.',
+      p_pro: ['Vos clients réservent seuls, 24 h/24', 'Agenda et rappels automatiques', 'Votre page salondz.com/votre-salon'],
+      p_client: ['Les salons près de chez vous', 'Réservation en quelques secondes', 'Rappel avant votre rendez-vous'],
+      cta_pro: 'Rejoindre Salon DZ gratuitement', cta_espace: 'Ouvrir mon espace pro', cta_client: 'Voir les salons',
+      app: 'Télécharger l’application', scanner: 'Scannez avec votre téléphone',
+      deja: 'Déjà inscrit ? Se connecter', client: 'Je suis un client', pro: 'Je suis un professionnel', retour: 'Retour',
+      titre_pro: 'Salon DZ Pro — Développez votre activité', titre_client: 'Salon DZ — Réservez sans appeler' },
+    ar: { t_pro: 'طوّر نشاطك مع Salon DZ', s_pro: 'استقطب زبائن جددًا، نظّم مواعيدك وزِد ظهورك بتطبيق واحد.',
+      t_client: 'احجز دون أن تتصل', s_client: 'حلاقون، أظافر وصالونات تجميل قريبة منك.',
+      offert: '3 أشهر مجانًا · بدون بطاقة بنكية', relance: 'لا توجد مساحة في الهاتف؟ كل شيء يعمل أيضًا على الموقع.',
+      p_pro: ['زبائنك يحجزون وحدهم، 24/24', 'أجندة وتذكيرات تلقائية', 'صفحتك على salondz.com'],
+      p_client: ['الصالونات القريبة منك', 'حجز في ثوانٍ', 'تذكير قبل موعدك'],
+      cta_pro: 'انضم إلى Salon DZ مجانًا', cta_espace: 'افتح فضائي المهني', cta_client: 'شاهد الصالونات',
+      app: 'حمّل التطبيق', scanner: 'امسح الرمز بهاتفك',
+      deja: 'لديك حساب؟ سجّل الدخول', client: 'أنا زبون', pro: 'أنا محترف', retour: 'رجوع',
+      titre_pro: 'Salon DZ Pro — طوّر نشاطك', titre_client: 'Salon DZ — احجز دون أن تتصل' },
+    en: { t_pro: 'Grow your business with Salon DZ', s_pro: 'Attract new clients, manage your appointments and grow your visibility with a single app.',
+      t_client: 'Book without calling', s_client: 'Hairdressers, barbers, nail and beauty salons near you.',
+      offert: '3 months free · no bank card', relance: 'No space on your phone? Everything works on the website too.',
+      p_pro: ['Clients book on their own, 24/7', 'Calendar and automatic reminders', 'Your page salondz.com/your-salon'],
+      p_client: ['Salons near you', 'Book in seconds', 'Reminder before your appointment'],
+      cta_pro: 'Join Salon DZ for free', cta_espace: 'Open my pro space', cta_client: 'See salons',
+      app: 'Download the app', scanner: 'Scan with your phone',
+      deja: 'Already registered? Sign in', client: 'I’m a client', pro: 'I’m a professional', retour: 'Back',
+      titre_pro: 'Salon DZ Pro — Grow your business', titre_client: 'Salon DZ — Book without calling' }
+  };
+  var STORE = {
+    client: { ios: 'https://apps.apple.com/app/id6817317513', and: 'https://play.google.com/store/apps/details?id=dz.salondz.app', paquet: 'dz.salondz.app', site: '/salons', d: '/' },
+    pro: { ios: 'https://apps.apple.com/app/id6821947874', and: 'https://play.google.com/store/apps/details?id=pro.salondz.app', paquet: 'pro.salondz.app', site: '/pro/acces/creer', d: '/pro' }
+  };
+  var DRAPEAU = {
+    fr: '<svg class="f" viewBox="0 0 30 20"><rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/></svg>',
+    ar: '<svg class="f" viewBox="0 0 30 20"><rect width="15" height="20" fill="#006233"/><rect x="15" width="15" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.2" fill="#D21034"/><circle cx="16.6" cy="10" r="4.2" fill="#fff"/><path d="M18.2 7.6l.62 1.9h2l-1.62 1.18.62 1.9-1.62-1.18-1.62 1.18.62-1.9-1.62-1.18h2z" fill="#D21034"/></svg>',
+    en: '<svg class="f" viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="3.4"/></svg>'
+  };
+  var ICONES = {
+    pro: ['<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>', '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'],
+    client: ['<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>']
+  };
+  // Icônes des boutons (une action = une icône) : rejoindre = personne +, espace = porte d'entrée, salons = loupe.
+  var IC_CTA = {
+    rejoindre: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+    espace: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5M15 12H3"/>',
+    salons: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'
+  };
+  var APPLE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.72-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.59 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.3-.88-2.33-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z"/></svg>', PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 1.8 13.4 12 3.6 22.2c-.35-.2-.6-.6-.6-1.1V2.9c0-.5.25-.9.6-1.1Z" fill="#00d7fe"/><path d="M16.9 8.5 13.4 12 3.6 1.8c.3-.2.75-.2 1.15.02L16.9 8.5Z" fill="#00f076"/><path d="m16.9 15.5-12.15 6.68c-.4.22-.85.22-1.15.02L13.4 12l3.5 3.5Z" fill="#ff3a44"/><path d="m20.4 10.4-3.5-1.9L13.4 12l3.5 3.5 3.5-1.9c.95-.53.95-1.67 0-2.2Z" fill="#ffd500"/></svg>', IC_CLIENT = '<svg viewBox="0 0 96 96"><rect width="96" height="96" fill="#111214"/><path fill="#ffffff" transform="translate(20.53 28.42) scale(0.1856)" d="M231 0H79A55 48.4 0 0 0 24 48.4A55 48.4 0 0 0 79 96.8H220A44.8 44.5 0 0 1 264.8 141.3A44.8 44.5 0 0 1 220 185.8H0L25.2 211H220A76 67.9 0 0 0 296 143.1A76 67.9 0 0 0 220 75.2H79A29.8 28 0 0 1 49.2 47.2A29.8 28 0 0 1 79 19.2H240.5L243 12Z"/></svg>', IC_PRO = '<svg viewBox="0 0 96 96"><rect width="96" height="96" fill="#111214"/><path fill="#ffffff" transform="translate(26.99 25.84) scale(0.1420)" d="M231 0H79A55 48.4 0 0 0 24 48.4A55 48.4 0 0 0 79 96.8H220A44.8 44.5 0 0 1 264.8 141.3A44.8 44.5 0 0 1 220 185.8H0L25.2 211H220A76 67.9 0 0 0 296 143.1A76 67.9 0 0 0 220 75.2H79A29.8 28 0 0 1 49.2 47.2A29.8 28 0 0 1 79 19.2H240.5L243 12Z"/><g fill="#ffffff"><path transform="translate(29.86 63.58) scale(0.0659)" d="M14.7 100V-0.1H87.2Q96.9 -0.1 104 4Q111.1 8.2 115 15.4Q119 22.7 119 32.1Q119 41.4 115 48.7Q111 56.1 103.8 60.2Q96.6 64.4 86.8 64.4H34.5V100ZM34.5 47.8H81.5Q89.8 47.8 94.3 43.6Q98.8 39.4 98.8 32.2Q98.8 27.4 96.7 23.8Q94.7 20.3 90.9 18.4Q87 16.5 81.5 16.5H34.5Z"/><path transform="translate(42.51 63.58) scale(0.0659)" d="M14.7 100V-0.1H92.5Q102.9 -0.1 109.6 4.1Q116.4 8.3 119.8 15.2Q123.1 22.2 123.1 30.7Q123.1 39.8 118.4 47.5Q113.8 55.3 104.2 59.3L125.6 100H103.3L84.4 63H34.5V100ZM34.5 46.5H87.3Q94.7 46.5 98.8 42.2Q102.8 37.9 102.8 31.1Q102.8 26.5 101 23.3Q99.3 20 95.8 18.2Q92.3 16.5 87.3 16.5H34.5Z"/><path transform="translate(55.77 63.58) scale(0.0659)" d="M74.3 101.7Q54.6 101.7 40.2 95.7Q25.8 89.7 18.1 78.1Q10.4 66.6 10.4 49.9Q10.4 33.2 18.1 21.7Q25.8 10.2 40.2 4.1Q54.6 -1.9 74.3 -1.9Q94.2 -1.9 108.6 4.1Q122.9 10.2 130.6 21.7Q138.4 33.2 138.4 49.9Q138.4 66.6 130.6 78.1Q122.9 89.7 108.6 95.7Q94.2 101.7 74.3 101.7ZM74.4 85.1Q83.8 85.1 91.7 83Q99.6 80.9 105.5 76.8Q111.4 72.7 114.7 66.3Q118 60 118 51.5V48.1Q118 39.7 114.7 33.4Q111.4 27.1 105.5 22.9Q99.6 18.8 91.7 16.8Q83.8 14.8 74.4 14.8Q65 14.8 57 16.8Q49.1 18.8 43.2 22.9Q37.3 27.1 34.1 33.4Q30.8 39.7 30.8 48.1V51.5Q30.8 60 34.1 66.3Q37.3 72.7 43.2 76.8Q49.1 80.9 57 83Q65 85.1 74.4 85.1Z"/></g></svg>', QR_PRO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#1d1d20" d="M1 1.5h7m2 0h3m1 0h3m3 0h2m1 0h7M1 2.5h1m5 0h1m2 0h1m1 0h6m1 0h1m3 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h1m2 0h1m3 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h2m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h2m1 0h2m2 0h3m1 0h2m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m1 0h1m6 0h1m2 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m5 0h1m1 0h1M1 9.5h1m1 0h5m3 0h1m5 0h2m4 0h5M1 10.5h3m1 0h2m1 0h2m1 0h2m1 0h3m3 0h6m3 0h1M3 11.5h2m2 0h1m2 0h1m1 0h1m1 0h6m1 0h1m1 0h2M3 12.5h1m2 0h1m1 0h2m4 0h1m1 0h1m3 0h5m1 0h1m1 0h1M1 13.5h1m3 0h6m1 0h2m1 0h2m1 0h1m1 0h1m5 0h2M1 14.5h1m1 0h4m1 0h5m3 0h2m2 0h1m1 0h4m3 0h1M2 15.5h1m1 0h1m2 0h2m9 0h2m1 0h1m3 0h3M1 16.5h4m1 0h1m1 0h2m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m3 0h1M1 17.5h1m1 0h2m2 0h1m2 0h2m1 0h1m3 0h2m1 0h1m5 0h2M1 18.5h4m4 0h2m1 0h5m2 0h3m1 0h3m1 0h1m1 0h1M1 19.5h1m2 0h1m1 0h3m1 0h10m1 0h5m1 0h1M1 20.5h1m1 0h2m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m3 0h4m1 0h1m2 0h1M1 21.5h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h2m1 0h8m1 0h3M9 22.5h3m1 0h1m2 0h3m2 0h1m3 0h5M1 23.5h7m2 0h4m6 0h2m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h1m2 0h2m1 0h1m1 0h1m2 0h2m3 0h1m2 0h2M1 25.5h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m2 0h5m1 0h1m1 0h1M1 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m3 0h3m3 0h2M1 27.5h1m1 0h3m1 0h1m1 0h3m3 0h2m2 0h1m2 0h7M1 28.5h1m5 0h1m4 0h2m7 0h1m1 0h2m1 0h1m1 0h1M1 29.5h7m1 0h4m1 0h5m1 0h1m1 0h2m1 0h3"/></svg>', QR_CLIENT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h35v35H0z"/><path stroke="#1d1d20" d="M1 1.5h7m4 0h3m2 0h2m1 0h3m1 0h1m2 0h7M1 2.5h1m5 0h1m2 0h1m1 0h1m1 0h5m2 0h2m2 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m3 0h2m1 0h4m2 0h3m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h3m3 0h1m1 0h2m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h1m2 0h3m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h3m1 0h5m1 0h1m1 0h3m3 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m2 0h2m2 0h1m2 0h1m2 0h1M1 9.5h1m1 0h5m2 0h7m1 0h1m4 0h3m1 0h5M2 10.5h1m5 0h1m1 0h1m1 0h1m4 0h1m2 0h5m2 0h2m1 0h2m1 0h1M3 11.5h7m1 0h1m4 0h2m1 0h1m1 0h1m4 0h1m2 0h1m1 0h2M1 12.5h1m3 0h1m2 0h1m1 0h3m2 0h2m3 0h3m1 0h1m4 0h4M1 13.5h1m2 0h4m3 0h3m5 0h2m1 0h1m1 0h1m4 0h2m1 0h2M2 14.5h1m1 0h2m4 0h1m2 0h1m1 0h3m3 0h1m2 0h2m1 0h1m3 0h3M1 15.5h2m1 0h1m2 0h4m1 0h2m5 0h2m5 0h5m1 0h1M4 16.5h2m2 0h2m1 0h1m1 0h2m2 0h1m1 0h4m1 0h4m1 0h3M1 17.5h2m1 0h2m1 0h2m1 0h1m2 0h1m1 0h1m2 0h3m4 0h2m1 0h2m3 0h1M1 18.5h4m3 0h1m1 0h1m3 0h2m1 0h2m1 0h1m3 0h1m1 0h3m1 0h4M1 19.5h1m1 0h1m1 0h4m3 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h1M1 20.5h1m1 0h1m1 0h1m2 0h4m2 0h1m1 0h4m1 0h1m5 0h6M3 21.5h1m2 0h2m1 0h3m2 0h4m2 0h7m1 0h3m1 0h1M1 22.5h1m3 0h1m4 0h1m5 0h1m1 0h2m4 0h1m1 0h2m2 0h1m2 0h1M1 23.5h1m1 0h1m1 0h10m1 0h3m2 0h1m1 0h1m1 0h1m5 0h2M1 24.5h1m1 0h4m1 0h1m1 0h1m2 0h4m5 0h1m1 0h4m2 0h2m1 0h1M1 25.5h1m2 0h2m1 0h3m1 0h1m2 0h3m1 0h1m4 0h1m1 0h5m2 0h2M9 26.5h2m2 0h3m1 0h1m1 0h4m2 0h1m3 0h1m1 0h1m1 0h1M1 27.5h7m2 0h1m1 0h2m1 0h3m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2M1 28.5h1m5 0h1m1 0h1m2 0h2m2 0h2m2 0h6m3 0h5M1 29.5h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h1m2 0h2m1 0h1m2 0h6M1 30.5h1m1 0h3m1 0h1m1 0h1m1 0h3m2 0h2m3 0h6m2 0h1m3 0h1M1 31.5h1m1 0h3m1 0h1m1 0h2m8 0h2m4 0h1m1 0h2m1 0h2M1 32.5h1m5 0h1m2 0h1m6 0h1m2 0h5m4 0h3M1 33.5h7m1 0h1m1 0h1m5 0h2m1 0h1m2 0h6m3 0h1"/></svg>';
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent;
+  var os = /android/i.test(ua) ? 'and' : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : null;
+  // Navigateurs intégrés (TikTok, Instagram, Facebook, Snapchat) : une adresse intent:// y est souvent ignorée.
+  var integre = /musical_ly|bytedance|tiktok|instagram|FBAN|FBAV|snapchat/i.test(ua);
+  var q = new URLSearchParams(location.search);
+  // Paramètres de campagne : `source` (adresse officielle des campagnes) vaut `src` / `utm_source`.
+  var SRC = q.get('source') || q.get('src') || q.get('utm_source') || '';
+  var CAMP = q.get('c') || q.get('utm_campaign') || '';
+  // PROVENANCE DE L'INSCRIPTION : même clé et même règle que `src/lib/acquisition.ts` (premier contact, 30 jours).
+  try {
+    var aDeja = JSON.parse(localStorage.getItem('salondz:acq') || 'null');
+    if (SRC && !(aDeja && aDeja.at && Date.now() - aDeja.at < 2592000000))
+      localStorage.setItem('salondz:acq', JSON.stringify({ src: SRC.slice(0, 30), c: CAMP.slice(0, 40), at: Date.now() }));
+  } catch (e) {}
+  var lang = 'fr', pour = 'pro';
+
+  try { var sv = localStorage.getItem('salondz:locale'); if (sv === 'ar' || sv === 'en' || sv === 'fr') lang = sv; else throw 0; }
+  catch (e) { var n = (navigator.language || 'fr').toLowerCase(); lang = n.indexOf('ar') === 0 ? 'ar' : n.indexOf('en') === 0 ? 'en' : 'fr'; }
+
+  // Pro DÉJÀ CONNECTÉ sur ce navigateur (session du site, `storageKey: 'salondz-auth'`) : le jeton porte
+  // `portail` (hook Supabase, migration 0062). On lit sans vérifier : ce n'est qu'un choix de bouton.
+  var proConnecte = false;
+  try {
+    var sess = JSON.parse(localStorage.getItem('salondz-auth') || 'null');
+    var jeton = sess && (sess.access_token || (sess.currentSession && sess.currentSession.access_token));
+    if (jeton) {
+      var charge = JSON.parse(atob(jeton.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      proConnecte = charge.portail === 'pro' && (!sess.expires_at || sess.expires_at * 1000 > Date.now() - 30 * 86400000);
+    }
+  } catch (e) {}
+
+  /* ---------- Mesure anonyme : mêmes clés que lib/audience.ts du site ---------- */
+  var hasard = function () { var a = new Uint8Array(12); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (x) { return x.toString(36).padStart(2, '0'); }).join('').slice(0, 20); };
+  function lire(k, s) { try { return s.getItem(k); } catch (e) { return null; } }
+  function ecrire(k, v, s) { try { s.setItem(k, v); } catch (e) {} }
+  function provenance() {
+    var src = SRC.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
+    if (src) return src === 'ig' ? 'instagram' : src;
+    var h = ''; try { h = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+    if (/tiktok/i.test(ua) || /tiktok\./.test(h)) return 'tiktok';
+    if (/instagram/i.test(ua) || /instagram\./.test(h)) return 'instagram';
+    if (/FBAN|FBAV/i.test(ua) || /facebook\.|fb\.com/.test(h)) return 'facebook';
+    if (/snapchat/i.test(ua) || /snapchat\./.test(h)) return 'snapchat';
+    if (/whatsapp/i.test(ua + h)) return 'whatsapp';
+    if (/google\./.test(h)) return 'google';
+    if (h && !/salondz\.com$/.test(h)) return 'site';
+    return 'direct';
+  }
+  var vid = lire('salondz:a:v', localStorage) || hasard(); ecrire('salondz:a:v', vid, localStorage);
+  var ses = null; try { ses = JSON.parse(lire('salondz:a:s', sessionStorage) || 'null'); } catch (e) {}
+  if (!ses || Date.now() - ses.vu > 1800000) ses = { id: hasard(), src: provenance(), vu: Date.now() };
+  ses.vu = Date.now(); ecrire('salondz:a:s', JSON.stringify(ses), sessionStorage);
+  var w = Math.min((screen && screen.width) || innerWidth, innerWidth);
+  var device = /iPad|Tablet/i.test(ua) || (w >= 700 && 'ontouchstart' in window && w < 1100) ? 'tablette' : w < 700 ? 'mobile' : 'ordinateur';
+  var t0 = Date.now();
+  function mesure(evs) {
+    try {
+      fetch('https://api.salondz.com/v1/t', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, credentials: 'omit',
+        body: JSON.stringify({ vid: vid, sid: ses.id, app: 'site', lang: lang, device: device, src: ses.src, events: evs }) }).catch(function () {});
+    } catch (e) {}
+  }
+  var etape = function (s) { mesure([{ k: 'step', p: '/app', s: s }]); };
+  // landing_page_view = la vue de /app.
+  mesure([{ k: 'view', p: '/app' }]);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { var d = Date.now() - t0; if (d >= 500) mesure([{ k: 'leave', p: '/app', d: Math.min(d, 3600000) }]); }
+    else t0 = Date.now();
+  });
+
+  /* ---------- Liens ---------- */
+  function referrerPlay() {
+    var u = new URLSearchParams();
+    q.forEach(function (v, k) { if (k.indexOf('utm_') === 0) u.set(k, v); });
+    if (!u.has('utm_source')) u.set('utm_source', SRC || 'salondz.com');
+    if (!u.has('utm_campaign') && CAMP) u.set('utm_campaign', CAMP);
+    return STORE[pour].and + '&referrer=' + encodeURIComponent(u.toString());
+  }
+  /** Téléphone : Android ouvre l'application si elle est installée (intent://, repli Google Play), iPhone l'App Store. */
+  function lienApp() {
+    if (os === 'ios') return STORE[pour].ios;
+    var play = referrerPlay();
+    if (integre) return play;
+    return 'intent://reprise?d=' + encodeURIComponent(STORE[pour].d) + '#Intent;scheme=salondz;package=' + STORE[pour].paquet + ';S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+  }
+  /** Rejoindre : le site garde la campagne (`acquisition.ts` la relit aussi dans l'adresse). */
+  function lienSite() {
+    if (pour === 'pro' && proConnecte) return '/pro';
+    var u = new URLSearchParams();
+    if (SRC) u.set('src', SRC);
+    if (CAMP) u.set('c', CAMP);
+    var s = u.toString();
+    return STORE[pour].site + (s ? '?' + s : '');
+  }
+
+  /* ---------- Affichage ---------- */
+  function afficher() {
+    var L = T[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = L['titre_' + pour];
+    $('langue').value = lang;
+    $('lngnom').textContent = { fr: 'Français', ar: 'العربية', en: 'English' }[lang];
+    $('drapeau').innerHTML = DRAPEAU[lang];
+    $('retour').setAttribute('aria-label', L.retour);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = L[el.getAttribute('data-t')]; });
+
+    var pro = pour === 'pro';
+    $('retour').hidden = pro;
+    $('icone').innerHTML = pro ? IC_PRO : IC_CLIENT;
+    $('badge').classList.toggle('cache', !pro || proConnecte);
+    $('titre').textContent = L['t_' + pour];
+    $('sous').textContent = L['s_' + pour];
+    $('pts').innerHTML = ICONES[pour].map(function (ic) {
+      return '<li><span class="r"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ic + '</svg></span><span></span></li>';
+    }).join('');
+    Array.prototype.forEach.call($('pts').querySelectorAll('li > span:last-child'), function (s, i) { s.textContent = L['p_' + pour][i]; });
+
+    var cle = pro ? (proConnecte ? 'espace' : 'rejoindre') : 'salons';
+    $('ctaIc').innerHTML = IC_CTA[cle];
+    $('ctaTx').textContent = pro ? (proConnecte ? L.cta_espace : L.cta_pro) : L.cta_client;
+    $('cta').href = lienSite();
+
+    $('dejaInscrit').classList.toggle('cache', !pro || proConnecte);
+    $('client').textContent = pro ? L.client : L.pro;
+    $('client').href = pro ? '?audience=client' : '?';
+    $('relance').classList.add('cache');
+    if (os) {
+      $('app').classList.remove('cache');
+      $('app').href = lienApp();
+      $('appIc').innerHTML = os === 'ios' ? APPLE : PLAY;
+      $('appTx').textContent = L.app;
+      $('bureau').classList.add('cache');
+    } else {
+      // Ordinateur : QR (vers cette même page, côté choisi) + les deux stores.
+      $('app').classList.add('cache');
+      $('bureau').classList.remove('cache');
+      $('qr').innerHTML = pro ? QR_PRO : QR_CLIENT;
+      $('sIos').href = STORE[pour].ios;
+      $('sAnd').href = referrerPlay();
+    }
+  }
+  function changer(p, pousser) {
+    if (p === pour) return;
+    pour = p;
+    etape(p === 'client' ? 'tl_client' : 'tl_pro');
+    if (pousser) { try { history.pushState({ pour: p }, '', p === 'client' ? '?audience=client' : location.pathname); } catch (e) {} }
+    $('corps').style.animation = 'none'; void $('corps').offsetWidth; $('corps').style.animation = '';
+    afficher();
+    scrollTo(0, 0);
+  }
+
+  $('client').addEventListener('click', function (e) { e.preventDefault(); changer(pour === 'pro' ? 'client' : 'pro', true); });
+  $('retour').addEventListener('click', function () { if (history.state && history.state.pour) history.back(); else changer('pro', false); });
+  window.addEventListener('popstate', function () { changer(new URLSearchParams(location.search).get('audience') === 'client' ? 'client' : 'pro', false); });
+  $('langue').addEventListener('change', function () { lang = this.value; ecrire('salondz:locale', lang, localStorage); afficher(); });
+  var parti = false;
+  function versStore() { etape(pour === 'pro' ? 'app_store_redirect' : 'app_store_redirect_client'); parti = true; }
+  $('app').addEventListener('click', versStore);
+  $('sIos').addEventListener('click', versStore);
+  $('sAnd').addEventListener('click', versStore);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || !parti) return;
+    parti = false;
+    $('relance').classList.remove('cache');
+    etape('store_retour');
+  });
+  $('cta').addEventListener('click', function () { etape(pour === 'pro' ? (proConnecte ? 'pro_espace_click' : 'professional_cta_click') : 'client_cta_click'); });
+  $('dejaInscrit').addEventListener('click', function () { etape('pro_connexion_click'); });
+
+  var a = (q.get('audience') || q.get('pour') || '').toLowerCase();
+  if (a === 'client' || a === 'customer' || a === 'cliente') pour = 'client';
+  afficher();
+  // QR de la passation cliente (après une réservation sur ordinateur) : sur téléphone, droit au store.
+  if (pour === 'client' && os && q.get('ouvrir') === '1') { versStore(); location.replace(lienApp()); }
+  // Pendant qu'il lit : le code du site se charge en arrière-plan (bouton « Rejoindre » instantané).
+  setTimeout(function () {
+    fetch('/app.html').then(function (r) { return r.text(); }).then(function (h) {
+      (h.match(/(src|href)="\/assets\/[^"]+\.(js|css)"/g) || []).forEach(function (m) {
+        var l = document.createElement('link'); l.rel = 'prefetch'; l.href = m.split('"')[1]; document.head.appendChild(l);
+      });
+    }).catch(function () {});
+  }, 1200);
+})();
+</script>
+</body>
+</html>

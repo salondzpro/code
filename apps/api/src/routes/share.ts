@@ -81,7 +81,7 @@ const shareRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get('/sitemap.xml', async (_req, reply) => {
     const res = await db.from('salons').select('slug, updated_at').eq('is_visible', true).order('updated_at', { ascending: false }).limit(5000);
     if (res.error) throw res.error;
-    const fixed = ['/', '/professionnels', '/salons', '/aide', '/cgu', '/confidentialite', '/mentions-legales'];
+    const fixed = ['/', '/app', '/professionnels', '/salons', '/aide', '/cgu', '/confidentialite', '/mentions-legales'];
     const urls = [
       ...fixed.map((p) => `  <url><loc>${esc(config.webUrl + p)}</loc></url>`),
       ...(res.data ?? []).map((s) => `  <url><loc>${esc(`${config.webUrl}/s/${s.slug}`)}</loc><lastmod>${String(s.updated_at).slice(0, 10)}</lastmod></url>`),

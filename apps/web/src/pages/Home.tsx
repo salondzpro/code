@@ -285,7 +285,7 @@ export function Home() {
                 <Link to={MARCHE}>{t('Trouver un salon')}</Link>
                 <Link to={marche('women')}>{t('Femmes')}</Link>
                 <Link to={marche('men')}>{t('Hommes')}</Link>
-                <Link to="/app">{t('Application')}</Link>
+                <a href="/app?audience=client">{t('Application')}</a>
               </>
             ),
           },
