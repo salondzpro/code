@@ -250,6 +250,13 @@ export function AccesEmail() {
         <Link to={`${base}/creer${q(adresse() ? { email: adresse() } : {})}`} className="pl-btn pl-btn-out">
           {t('Créer mon compte')}
         </Link>
+        {/* UNE APPLICATION POUR LES DEUX (10 déc. 2026) : un professionnel ouvre Salon DZ et choisit son espace ici. */}
+        {role === 'client' && isNative() && (
+          <Link to="/pro/commencer" className="pl-btn pl-btn-out">
+            <I icon={ICONE.creerEspace} size={18} />
+            {t('Je suis professionnel')}
+          </Link>
+        )}
       </form>
     </AuthScreen>
   );
