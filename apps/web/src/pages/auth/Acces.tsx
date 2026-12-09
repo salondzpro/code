@@ -25,10 +25,10 @@ import { OAuthButtons } from '@/components/GoogleButton';
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { Gift, MailCheck } from 'lucide-react';
+import { MailCheck } from 'lucide-react';
 import { VisageFemme, VisageHomme } from '@/components/GenderFaces';
 import { PhoneDZField, afficherNumero, numeroConnexion, numeroDZ, type PaysTel } from '@/components/PhoneDZField';
-import { PLAN_TRIAL_MONTHS, demoAccountForCredentials } from '@salondz/constants';
+import { demoAccountForCredentials } from '@salondz/constants';
 import { describeAuthError, useAuth, type AuthErrorKind } from '@/lib/auth';
 import { readAuthFlow, writeAuthFlow } from '@/lib/authFlow';
 import { api } from '@/lib/api';
@@ -397,12 +397,6 @@ export function AccesCreer() {
     <AuthScreen back={`${base}${q()}`} titre={role === 'pro' ? t('Créer mon espace professionnel') : t('Créer mon compte')}>
       <form onSubmit={creer} noValidate className="pa-form pl-auth">
         {role === 'pro' && <Progression step={1} libelle />}
-        {role === 'pro' && (
-            <span className="plan-gift">
-              <I icon={Gift} size={15} />
-              {t('{n} mois de Max offerts à l’inscription', { n: PLAN_TRIAL_MONTHS })}
-            </span>
-        )}
         {/* GOOGLE D'ABORD (9 déc. 2026) : deux touchers, ni mot de passe ni saisie ; le formulaire ensuite. */}
         <OAuthButtons role={role} next={next} separateur />
         <Field label={`${t('Prénom et nom')} *`} htmlFor="pa-creer-nom">

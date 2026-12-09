@@ -14,6 +14,8 @@ import { useAuth } from '@/lib/auth';
 import { writeAuthFlow } from '@/lib/authFlow';
 import { HOME, PRO_ONLY, MARCHE } from '@/lib/flavor';
 import { isNative } from '@/lib/native';
+import { APP_STORE_PRO_URL, PLAY_STORE_PRO_URL, mobileOS } from '@/lib/appLinks';
+import { openExternal } from '@/lib/openExternal';
 import { HERO_MIXTE, HeroSlides } from '@/components/HeroSlides';
 import { LangSwitch } from '@/components/LangSwitch';
 import { Wordmark } from '@/components/Wordmark';
@@ -33,6 +35,11 @@ export function ClientWelcome() {
   // Une destination à atteindre → directement l'adresse e-mail ; sinon → le site clients (`/home`).
   // Dans l'application, l'ouverture reste telle quelle, sans redirection.
   if (!isNative()) return <Navigate to={params.get('next') ? `/acces?next=${encodeURIComponent(next)}` : session ? next : '/'} replace />;
+
+  // Accès professionnels (10 déc. 2026, demande du propriétaire) : l'application Salon DZ Pro, ouverte
+  // dans sa fiche de boutique (« Ouvrir » si elle est installée). Les deux applications restent séparées
+  // (règle n° 4) : le serveur refuse toujours un compte de l'autre type.
+  const accesPro = () => void openExternal(mobileOS() === 'ios' ? APP_STORE_PRO_URL : PLAY_STORE_PRO_URL);
 
   const commencer = () => {
     if (session) return navigate(next);
@@ -70,13 +77,18 @@ export function ClientWelcome() {
       </main>
 
       <footer className="pwo-bas">
-        <button type="button" className="pa-btn pwo-cta" onClick={commencer}>
-          <I icon={ICONE.continuer} size={18} className="rtl:-scale-x-100" />
-          {session ? t('Ouvrir mon espace') : t('Commencer')}
+        {!session && (
+          <button type="button" className="pa-btn pwo-cta" onClick={accesPro}>
+            <I icon={ICONE.creerEspace} size={18} />
+            {t('Accès professionnels')}
+          </button>
+        )}
+        <button type="button" className={`pa-btn${session ? ' pwo-cta' : ' g pwo-sec'}`} onClick={commencer}>
+          <I icon={session ? ICONE.continuer : ICONE.explorer} size={18} className={session ? 'rtl:-scale-x-100' : undefined} />
+          {session ? t('Ouvrir mon espace') : t('Accès clients')}
         </button>
         {!session && (
-          <Link to={MARCHE} className="pa-btn g pwo-sec">
-            <I icon={ICONE.apercu} size={18} />
+          <Link to={MARCHE} className="pa-lien centre">
             {t('Découvrir les salons')}
           </Link>
         )}

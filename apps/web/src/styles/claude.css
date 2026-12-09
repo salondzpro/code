@@ -2939,3 +2939,179 @@ html:root .btn:is(.ab-wa, .ab-wa-g) {
 .enl-bas { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
 .enl-tard { padding: 10px; font-size: calc(15px * var(--fz, 1)); color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .enl-ok, .enl-notif { animation: none; } }
+
+/* ------------------------------------------------------------------ PORTES (10 déc. 2026)
+   salondz.com (`pages/Portes.tsx`) et la porte pro (`pages/pro/Commencer.tsx`) : minimalistes, le logo,
+   une phrase ou un carrousel, les boutons en bas à portée de pouce. Boutons et notes = `.pa-*`. */
+.pt {
+  min-height: 100dvh;
+  padding-top: max(12px, var(--sat, 0px));
+}
+.pt-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pt-haut {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px 4px 32px;
+}
+.pt-grand {
+  margin: 0;
+  text-wrap: balance;
+  font-family: var(--font-serif);
+  font-size: calc(40px * var(--fz, 1));
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.pt-grand em {
+  color: var(--color-disabled);
+  font-style: normal;
+}
+.pt-bas {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+}
+.pt-demos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pt-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  padding-top: 8px;
+}
+.pt-piste {
+  display: flex;
+  flex: 1;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  margin-inline: -20px;
+}
+.pt-piste::-webkit-scrollbar {
+  display: none;
+}
+.pt-ecran {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding-inline: 20px;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.pt-cartes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+}
+.pt-carte {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+.pt-carte b {
+  align-self: end;
+  font-size: calc(16px * var(--fz, 1));
+  font-weight: 600;
+}
+.pt-carte small {
+  align-self: start;
+  color: var(--color-muted);
+  font-size: calc(13px * var(--fz, 1));
+}
+.pt-pic {
+  display: flex;
+  grid-row: 1 / 3;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--color-fill);
+}
+.pt-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+  padding-bottom: 8px;
+}
+.pt-logo {
+  align-self: center;
+  padding-top: 4px;
+}
+.pt .pa-btn.g {
+  background: var(--color-fill-strong);
+  border: 1px solid var(--color-line-strong);
+}
+.pt-t {
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+  font-family: var(--font-serif);
+  font-size: calc(30px * var(--fz, 1));
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.pt-s {
+  margin: 0;
+  text-align: center;
+  color: var(--color-muted);
+  font-size: calc(15px * var(--fz, 1));
+}
+.pt-points {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.pt-points button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-line-strong);
+  transition: width 0.2s ease, background 0.2s ease;
+  cursor: pointer;
+}
+.pt-points button[aria-selected='true'] {
+  width: 22px;
+  background: var(--color-ink);
+}
+@media (min-width: 820px) {
+  .pt {
+    justify-content: center;
+  }
+  .pt-haut {
+    flex: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-points button {
+    transition: none;
+  }
+}

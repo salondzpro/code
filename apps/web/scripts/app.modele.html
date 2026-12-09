@@ -21,6 +21,16 @@
   Étapes : professional_cta_click, app_store_redirect, client_cta_click, app_store_redirect_client, store_retour.
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<script>
+/* 9 déc. 2026 (demande du propriétaire) : salondz.com/app renvoie droit à salondz.com (deux portes :
+   professionnels d'abord, clients), paramètres de campagne gardés. SEULE exception : la passation
+   cliente (?audience=client, QR après une réservation), qui garde cette page et son envoi au store. */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var a = (q.get('audience') || q.get('pour') || '').toLowerCase();
+  if (a !== 'client' && a !== 'customer' && a !== 'cliente') location.replace('/' + location.search + location.hash);
+})();
+</script>
 <meta name="theme-color" content="#ffffff" />
 <title>Salon DZ Pro — Développez votre activité</title>
 <meta name="description" content="Coiffeurs, barbiers, onglerie, cils, esthétique : attirez de nouveaux clients et gérez vos rendez-vous avec Salon DZ. Inscription gratuite, 3 mois offerts." />
