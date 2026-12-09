@@ -3022,4 +3022,6 @@ export const en: Record<string, string> = {
   "Trouver un salon et réserver": "Find a salon and book",
   "Gérer mon salon et mes réservations": "Manage my salon and bookings",
   "Vous êtes…": "You are…",
+  "Pose gel · Aujourd’hui · 14:30": "Gel nails · Today · 14:30",
+  "Coupe et barbe · Aujourd’hui · 14:30": "Haircut & beard · Today · 14:30",
 };

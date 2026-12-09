@@ -2003,10 +2003,13 @@ html:root .ch::after {
     linear-gradient(180deg, rgb(18 18 21 / 0.35) 0%, rgb(18 18 21 / 0.55) 45%, rgb(18 18 21 / 0.86) 100%);
 }
 html:root .ch-hd {
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
+  position: relative;
+  z-index: 2;
+  display: flex;
   align-items: center;
-  justify-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
   padding-top: 14px;
 }
 html:root .ch-back,
@@ -2063,6 +2066,7 @@ html:root .ch-sub {
 }
 html:root .ch-cards {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   margin-top: 28px;
 }
@@ -2182,7 +2186,7 @@ html:root .ch-pin {
   background: rgb(255 255 255 / 0.12);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  animation: ch-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both, ch-pouls 2.4s ease-out 600ms 2;
+  
 }
 @keyframes ch-pouls {
   0% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.35); }
@@ -2215,6 +2219,215 @@ html:root .ch-btn.g {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: #ffffff;
+}
+/* Photo NETTE en haut (zone de la marque), fondue dans le flou du bas ; lent zoom unique. */
+html:root .ch-photo {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 66%;
+  background: var(--ch-fond) center 30% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+  animation: ch-zoom 16s ease-out both;
+  transition: opacity 400ms ease;
+}
+html:root .ch-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(18 18 21 / 0.45) 0%, rgb(18 18 21 / 0.05) 30%, rgb(18 18 21 / 0.4) 100%);
+}
+html:root .ch:not(.ch--qui) .ch-photo {
+  opacity: 0;
+}
+@keyframes ch-zoom {
+  from {
+    transform: scale(1.12);
+  }
+}
+/* Carte « Rendez-vous confirmé » qui flotte : ce que la cliente obtient, en un coup d'œil. */
+html:root .ch-main > .ch-notif {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin-bottom: 26px;
+  padding: 10px 16px 10px 10px;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.86);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: 0 16px 36px -16px rgb(0 0 0 / 0.55);
+  color: var(--color-text);
+  animation: ch-pop 700ms cubic-bezier(0.2, 0.9, 0.25, 1.15) 450ms both, ch-flotte 3.2s ease-in-out 1.2s 2;
+}
+html:root .ch-notif b {
+  display: block;
+  font: 600 calc(13px * var(--fz, 1)) / 1.3 var(--font-sans);
+}
+html:root .ch-notif small {
+  display: block;
+  font: 400 calc(12px * var(--fz, 1)) / 1.3 var(--font-sans);
+  color: var(--color-muted);
+}
+html:root .ch-notif-i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ok);
+  color: #ffffff;
+}
+@keyframes ch-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+}
+@keyframes ch-flotte {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+/* Carte client : trois vraies photos de métiers en pile, loupe en pastille ; pro : badge « Gratuit ». */
+html:root .ch-stack {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+html:root .ch-stack img {
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  border-radius: var(--radius-pill);
+}
+html:root .ch-stack img + img {
+  margin-inline-start: -14px;
+}
+html:root .ch-stack-i {
+  position: absolute;
+  inset-inline-end: -6px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #ffffff;
+  border-radius: var(--radius-pill);
+  background: var(--surface-ink);
+  color: #ffffff;
+}
+html:root .ch-card {
+  position: relative;
+}
+html:root .ch-txt b,
+html:root .ch-txt small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html:root .ch-free {
+  position: absolute;
+  top: -10px;
+  inset-inline-end: 16px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.5);
+  font: 600 calc(11px * var(--fz, 1)) / 1.4 var(--font-sans);
+  color: var(--color-text);
+}
+/* Femme / Homme : vraies photos en grandes tuiles verticales. */
+html:root .ch-g {
+  position: relative;
+  overflow: hidden;
+  justify-content: flex-end;
+  aspect-ratio: 3 / 4;
+  padding: 14px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+html:root .ch-g-ph {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms ease;
+}
+html:root .ch-g::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 40%, rgb(18 18 21 / 0.78) 100%);
+}
+html:root .ch-g {
+  isolation: isolate;
+}
+html:root .ch-g:hover .ch-g-ph {
+  transform: scale(1.04);
+}
+html:root .ch-g.on {
+  background: transparent;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 3px #ffffff;
+}
+html:root .ch-g-l {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 6px;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.16);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+html:root .ch-g.on .ch-g-l {
+  background: #ffffff;
+  color: var(--color-text);
+}
+html:root .ch-g .ch-g-i {
+  width: 34px;
+  height: 34px;
+}
+/* Position : ondes qui partent du repère (deux fois). */
+html:root .ch-pin {
+  position: relative;
+}
+html:root .ch-onde {
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+  animation: ch-onde 2.2s ease-out 500ms 3 both;
+}
+html:root .ch-onde.d2 {
+  animation-delay: 1.2s;
+}
+@keyframes ch-onde {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root .ch-photo,
+  html:root .ch-main > .ch-notif,
+  html:root .ch-onde {
+    animation: none;
+  }
 }
 @media (min-width: 768px) {
   html:root .ch-main {

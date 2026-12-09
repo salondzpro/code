@@ -3010,4 +3010,6 @@ export const ar: Record<string, string> = {
   "Trouver un salon et réserver": "ابحث عن صالون واحجز",
   "Gérer mon salon et mes réservations": "إدارة صالوني وحجوزاتي",
   "Vous êtes…": "أنت…",
+  "Pose gel · Aujourd’hui · 14:30": "تركيب الجل · اليوم · 14:30",
+  "Coupe et barbe · Aujourd’hui · 14:30": "قص الشعر واللحية · اليوم · 14:30",
 };
