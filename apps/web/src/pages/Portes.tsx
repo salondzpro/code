@@ -55,6 +55,10 @@ export function Portes() {
           <I icon={ICONE.explorer} size={18} />
           {t('Je suis client')}
         </Link>
+        {/* Les sites vitrines restent sur salondz.com : /professionnels (Salon DZ Pro) et /home (clientes). */}
+        <Link to="/professionnels" className="pa-lien centre">
+          {t('Découvrir Salon DZ Pro')}
+        </Link>
         <p className="pa-note centre">
           <Link to="/cgu">{t('Conditions d’utilisation')}</Link> · <Link to="/confidentialite">{t('Confidentialité')}</Link>
         </p>
