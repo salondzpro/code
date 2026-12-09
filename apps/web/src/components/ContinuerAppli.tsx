@@ -59,8 +59,11 @@ export function ContinuerAppli() {
       pathname.startsWith('/pro/onboarding') ||
       pathname.startsWith('/profil/creer') ||
       pathname.includes('/reserver')
-    )
+    ) {
+      // Cachée (la demande reste) : elle reviendra sur la page suivante.
+      setPortail(null);
       return;
+    }
     let v: string | null = null;
     try {
       v = sessionStorage.getItem(CLE);
@@ -68,8 +71,10 @@ export function ContinuerAppli() {
       return;
     }
     if (v !== 'client' && v !== 'pro') return;
-    // Le portail se confirme sur la page atteinte : un pro arrive sous /pro, une cliente ailleurs.
-    setPortail(estCheminPro(pathname) ? 'pro' : 'client');
+    // Page STABLE seulement (0,8 s) : `/pro` ne fait que passer avant la création du salon, et la
+    // fenêtre ouverte là restait affichée sur l'étape 1.
+    const minuterie = window.setTimeout(() => setPortail(estCheminPro(pathname) ? 'pro' : 'client'), 800);
+    return () => window.clearTimeout(minuterie);
   }, [pathname]);
 
   const fermer = () => {
