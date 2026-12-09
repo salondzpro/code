@@ -7,7 +7,8 @@
  *    Deux relances au plus, par notification (application Salon DZ Pro) ET par e-mail :
  *      palier 1 : 1 h après l'inscription (jusqu'à 24 h) — « Votre salon vous attend » ;
  *      palier 2 : 24 h après (jusqu'à 72 h)               — « Il ne manque que votre salon ».
- *    Jamais un compte administrateur, suspendu ou de test (`@salondz.test`). Trace :
+ *    Entre 9 h et 21 h (heure d'Alger) seulement. Jamais un compte administrateur, suspendu ou de
+ *    test (`@salondz.test`). Trace :
  *    `app_settings` `onboarding_nudge:<compte>` = { p1, p2 } (dates d'envoi).
  *
  * 2) VEILLE DU PARCOURS. Une fois par jour, à partir de 8 h (heure d'Alger), un bilan des 24 h aux
@@ -76,6 +77,9 @@ const PALIERS = {
 } as const;
 
 export async function nudgeProsWithoutSalon(log: FastifyBaseLogger): Promise<number> {
+  // Jamais la nuit : une notification à 1 h du matin est une mauvaise première impression.
+  const { heure } = alger();
+  if (heure < 9 || heure >= 21) return 0;
   const now = Date.now();
   const comptes = await db
     .from('profiles')
