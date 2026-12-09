@@ -244,7 +244,9 @@ export function RequirePro() {
     );
   }
   if (onboarding && (step === null || step <= 4) && !path.endsWith('/prestations'))
-    return <Navigate to={salon.services.length === 0 ? '/pro/onboarding/prestations' : '/pro'} replace />;
+    // PRESTATIONS APRÈS L'INSCRIPTION (9 déc. 2026, demande du propriétaire) : salon tout juste créé →
+    // l'écran de l'application (`/pro/en-ligne`), puis l'accueil, qui propose « Ajouter mes prestations ».
+    return <Navigate to={salon.isPublished ? '/pro' : '/pro/en-ligne'} replace />;
   return (
     <>
       <Outlet />
