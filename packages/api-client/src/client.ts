@@ -1017,6 +1017,8 @@ export interface LigneAcquisitionPro {
 export interface AcquisitionProStats {
   days: number;
   lignes: LigneAcquisitionPro[];
+  /** « Votre métier » → salon en ligne, par métier choisi (abandon à l'étape 3). */
+  metiers?: { metier: string; metierNom: string; choisis: number; publies: number }[];
 }
 
 export type TunnelPro = Record<'site' | 'acces' | 'creer' | 'inscrit' | 'salon', number> & {

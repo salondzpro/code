@@ -194,6 +194,35 @@ export async function acquisitionPro(days: number) {
     });
   }
   sortie.sort((a, b) => b.publies - a.publies || b.inscriptions - a.inscriptions || b.visiteurs - a.visiteurs);
-  return { days, lignes: sortie };
+
+  // ---- 4. Abandon PAR MÉTIER CHOISI à l'inscription (« Votre métier » → salon en ligne), par appareil.
+  const choix = await db
+    .from('site_events')
+    .select('vid, step, at')
+    .eq('kind', 'step')
+    .like('step', 'metier_%')
+    .gte('at', depuis)
+    .order('at', { ascending: false })
+    .limit(20000);
+  if (choix.error) throw choix.error;
+  const metierDe = new Map<string, string>(); // dernier métier choisi par appareil
+  for (const e of choix.data ?? []) if (!metierDe.has(e.vid as string)) metierDe.set(e.vid as string, String(e.step).slice(7));
+  const enLigne = new Set<string>();
+  const vm = [...metierDe.keys()];
+  for (let i = 0; i < vm.length; i += 200) {
+    const r = await db.from('site_events').select('vid').in('vid', vm.slice(i, i + 200)).eq('kind', 'step').eq('step', 'salon_en_ligne').gte('at', depuis);
+    if (r.error) throw r.error;
+    for (const e of r.data ?? []) enLigne.add(e.vid as string);
+  }
+  const parMetier = new Map<string, { metier: string; metierNom: string; choisis: number; publies: number }>();
+  for (const [vid, m] of metierDe) {
+    const nom = (METIER_CAMPAGNE_NOM as Record<string, string>)[m] ?? m;
+    const x = parMetier.get(m) ?? { metier: m, metierNom: nom, choisis: 0, publies: 0 };
+    x.choisis++;
+    if (enLigne.has(vid)) x.publies++;
+    parMetier.set(m, x);
+  }
+  const metiers = [...parMetier.values()].sort((a, b) => b.choisis - a.choisis);
+  return { days, lignes: sortie, metiers };
 }
 export type AcquisitionPro = Awaited<ReturnType<typeof acquisitionPro>>;

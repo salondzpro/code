@@ -2370,6 +2370,21 @@ html.pro-theme .agenda .ag9-lg:not(:has(button)) {
 .obs-r .obs-x {
   order: 4;
 }
+/* Inscription pro, « Votre métier » (9 déc. 2026, planche validée) : tuiles du métier, puce du métier
+   choisi, lien « autres prestations ». */
+.vm-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.vm-t { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-height: 96px; padding: 14px; border: 1px solid var(--color-line-strong); border-radius: var(--radius-card, 14px); background: var(--color-surface); text-align: start; transition: transform 0.15s ease; }
+.vm-t:active { transform: scale(0.98); }
+.vm-t b { font-size: calc(15px * var(--fz, 1)); font-weight: 600; color: var(--color-text); line-height: 1.25; }
+.vm-t.large { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 64px; }
+.vm-i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-bg); border: 1px solid var(--color-line); color: var(--color-ink); }
+.vm-puce { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-surface); }
+.vm-puce span { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--color-ink); }
+.vm-puce button { font-size: calc(14px * var(--fz, 1)); text-decoration: underline; text-underline-offset: 3px; color: var(--color-ink); padding: 6px 2px; }
+.vm-plus { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 6px 4px; font-size: calc(15px * var(--fz, 1)); font-weight: 500; color: var(--color-ink); }
+.vm-plus u { text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .vm-t { transition: none; } }
+
 /* 9 déc. 2026 (essai à 390 px) : le prix restait sur la ligne du nom et le coupait (« Coupe … »,
    « Dégra… ») — le pro ne savait plus ce qu'il cochait. Le NOM prend toute la ligne, durée et prix
    dessous, le prix calé à droite. */

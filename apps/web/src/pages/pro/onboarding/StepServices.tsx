@@ -1,16 +1,32 @@
 /**
- * INSCRIPTION PRO — écran 3 sur 3 (15 nov. 2026) : « Vos prestations ». La liste est DÉJÀ remplie avec
- * les prestations courantes du métier en Algérie (`SERVICE_TEMPLATES` : nom, durée, prix en DA), les
- * plus demandées cochées d'office. Le professionnel décoche, corrige un prix d'un toucher, et met son
- * salon EN LIGNE : prestations créées, page publiée (horaires du samedi au jeudi 9 h – 19 h posés à la
- * création, vendredi fermé ; créneaux et règles par défaut). Photos, description, horaires et règles se
- * règlent plus tard, depuis l'espace pro — rien de tout cela n'empêche de recevoir des réservations.
+ * INSCRIPTION PRO — écran 3 sur 3 : « VOTRE MÉTIER » PUIS SES PRESTATIONS (9 déc. 2026, planche validée par
+ * le propriétaire, salondz.com/maquettes/votre-metier/).
+ *   1) La pro choisit SON métier (tuiles du côté choisi à l'étape 2 : Pour femmes / Pour hommes).
+ *   2) Seules les prestations de ce métier sont proposées : 3 de départ cochées (2 pour le maquillage),
+ *      prises dans le référentiel `SERVICE_TEMPLATES` (`packages/constants/src/metiers.ts`), prix et durée
+ *      modifiables ; les autres du métier repliées ; « Ajouter une prestation » pour le reste.
+ *      « Autres métiers de beauté » : rien d'office, la pro écrit sa première prestation.
+ *   3) RIEN N'EST CRÉÉ avant « Mettre mon salon en ligne » : c'est la confirmation de la pro. Les spécialités
+ *      du salon deviennent celles des prestations cochées ; le serveur garde ses règles de publication
+ *      (prestation active, horaires, membre).
+ * Mesure : `metier_<id>` au choix, `salon_en_ligne` à la publication → abandon par métier.
+ * Photos, description, horaires et règles se règlent plus tard, depuis l'espace pro.
  */
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Check, Scissors, X } from 'lucide-react';
+import { Brush, Check, Eye, Flower2, Hand, Palette, Scissors, Sparkles, X, type LucideIcon } from 'lucide-react';
 import { useProSalon, useProSalonMutations, useProServiceMutations } from '@salondz/api-client';
-import { SERVICE_TEMPLATES, categoriesForMarket, categoryLabel, type CategoryId, type Market } from '@salondz/constants';
+import {
+  SERVICE_TEMPLATES,
+  categoriesForMarket,
+  categoryLabel,
+  metierPro,
+  metiersPour,
+  prestationsDuMetier,
+  type CategoryId,
+  type Market,
+  type MetierPro,
+} from '@salondz/constants';
 import { formatDuration } from '@/lib/format';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { BottomSheet, Button, Dim, Field, I, Input } from '@/components/ui';
@@ -27,50 +43,115 @@ type Row = { key: string; name: string; minutes: number; priceDa: number; catego
 /** Durées proposées (minutes) : celles du métier, d'un toucher. */
 const DUREES = [10, 15, 20, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
 
-/** Cochées d'office : les deux premières de chaque spécialité, six au plus en tout. */
-const PRECHECK_PER_CATEGORY = 2;
-const PRECHECK_MAX = 6;
+/** Icônes des métiers : le vocabulaire des spécialités (`SpecialtiesGrid`). */
+const ICONES_METIER: Record<MetierPro['icon'], LucideIcon> = { hand: Hand, scissors: Scissors, eye: Eye, flower: Flower2, brush: Brush, palette: Palette, sparkles: Sparkles };
+
+/** Métier choisi, gardé pour la session (un rechargement ne le redemande pas). */
+const cleMetier = (salonId: string) => `salondz:metier:${salonId}`;
+const lireMetier = (salonId: string) => {
+  try {
+    return sessionStorage.getItem(cleMetier(salonId));
+  } catch {
+    return null;
+  }
+};
+
+const ligneDe = (p: { name: string; minutes: number; priceDa: number; categoryId: CategoryId }, on: boolean): Row => ({
+  key: `${p.categoryId}:${p.name}`,
+  name: p.name,
+  minutes: p.minutes,
+  priceDa: p.priceDa,
+  categoryId: p.categoryId,
+  on,
+});
 
 export function StepServices() {
   const navigate = useNavigate();
   const salon = useProSalon().data?.salon ?? null;
   const { create } = useProServiceMutations();
   const { updateSalon } = useProSalonMutations();
+  const market: Market = salon?.genderTarget === 'men' ? 'men' : 'women';
+  const [metierId, setMetierId] = useState<string | null>(() => (salon ? lireMetier(salon.id) : null));
   const [edits, setEdits] = useState<Record<string, Partial<Row>>>({});
   // Prestations PERSONNALISÉES ajoutées à l'inscription (20 nov. 2026, demande du propriétaire).
   const [customs, setCustoms] = useState<Row[]>([]);
+  const [ouvert, setOuvert] = useState(false);
   const [ajout, setAjout] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const base = useMemo<Row[]>(() => {
-    if (!salon) return [];
-    const out: Row[] = [];
-    const seen = new Set<string>();
-    let checked = 0;
-    // Dans l'ordre du métier (coiffure avant barbe), pas dans l'ordre alphabétique des identifiants.
-    const order = categoriesForMarket((salon.genderTarget === 'women' ? 'women' : 'men') as Market).map((c) => c.id as string);
-    const cats = [...salon.categoryIds].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
-    for (const cat of cats) {
-      let n = 0;
-      for (const tpl of SERVICE_TEMPLATES[cat as CategoryId] ?? []) {
-        if (seen.has(tpl.name)) continue;
-        seen.add(tpl.name);
-        const on = n < PRECHECK_PER_CATEGORY && checked < PRECHECK_MAX;
-        if (on) checked++;
-        n++;
-        out.push({ key: `${cat}:${tpl.name}`, name: tpl.name, minutes: tpl.minutes, priceDa: tpl.priceDa, categoryId: cat as CategoryId, on });
-      }
+  const metier = metierPro(market, metierId ?? (salon ? lireMetier(salon.id) : null));
+  const { depart, autres } = useMemo<{ depart: Row[]; autres: Row[] }>(() => {
+    if (!metier) return { depart: [], autres: [] };
+    if (metier.id === 'autres') {
+      // « Autres métiers » : rien d'office ; les prestations types du côté choisi restent consultables.
+      const toutes: Row[] = [];
+      const vus = new Set<string>();
+      for (const c of categoriesForMarket(market))
+        for (const tpl of SERVICE_TEMPLATES[c.id as CategoryId] ?? []) {
+          if (vus.has(tpl.name)) continue;
+          vus.add(tpl.name);
+          toutes.push(ligneDe({ ...tpl, categoryId: c.id as CategoryId }, false));
+        }
+      return { depart: [], autres: toutes };
     }
-    return out;
-  }, [salon]);
+    const p = prestationsDuMetier(metier);
+    return { depart: p.depart.map((x) => ligneDe(x, true)), autres: p.autres.map((x) => ligneDe(x, false)) };
+  }, [metier, market]);
 
   if (!salon) return <PageLoading />;
-  const rows = [...base, ...customs].map((r) => ({ ...r, ...edits[r.key] }));
-  const chosen = rows.filter((r) => r.on && r.priceDa > 0);
+
+  const choisir = (id: string | null) => {
+    setMetierId(id);
+    setEdits({});
+    setOuvert(false);
+    setError(null);
+    try {
+      if (id) sessionStorage.setItem(cleMetier(salon.id), id);
+      else sessionStorage.removeItem(cleMetier(salon.id));
+    } catch {
+      /* stockage indisponible : le choix vaut pour cet écran */
+    }
+    if (id) etape(`metier_${id}`);
+  };
+
+  /* ------------------------------------------------------------------ 1. Le métier */
+  if (!metier)
+    return (
+      <Screen gap={14}>
+        {/* Pas de retour : l'étape d'avant (le salon) est faite, la flèche y renvoyait et le garde ramenait ici. */}
+        <StepBar step={3} noBack />
+        <StepTitle icon={Scissors}>{t('Votre métier')}</StepTitle>
+        <div className="vm-g" role="radiogroup" aria-label={t('Votre métier')}>
+          {metiersPour(market).map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="radio"
+              aria-checked={false}
+              className={`vm-t${m.id === 'autres' ? ' large' : ''}`}
+              onClick={() => choisir(m.id)}
+            >
+              <span className="vm-i" aria-hidden>
+                <I icon={ICONES_METIER[m.icon]} size={19} />
+              </span>
+              <b>{t(m.nom)}</b>
+            </button>
+          ))}
+        </div>
+        {/* Une seule action : toucher son métier (pas de bouton inactif dessous). */}
+      </Screen>
+    );
+
+  /* ------------------------------------------------------------------ 2. Ses prestations */
+  const lignes = [...depart, ...(ouvert ? autres : []), ...customs].map((r) => ({ ...r, ...edits[r.key] }));
+  // Une prestation repliée mais cochée (puis repliée) reste comptée.
+  const cochees = [...depart, ...autres, ...customs].map((r) => ({ ...r, ...edits[r.key] })).filter((r) => r.on);
+  const chosen = cochees.filter((r) => r.priceDa > 0);
   const set = (key: string, patch: Partial<Row>) => setEdits((e) => ({ ...e, [key]: { ...e[key], ...patch } }));
-  const groups = [...new Set(rows.map((r) => r.categoryId))];
-  const cats = salon.categoryIds as CategoryId[];
+  const catsAjout = (metier.categories.length ? metier.categories : categoriesForMarket(market).map((c) => c.id)) as CategoryId[];
+  const autresNom =
+    metier.id === 'autres' ? t('Voir les prestations types') : t('{n} autres prestations', { n: autres.length });
 
   const goLive = async () => {
     setError(null);
@@ -85,14 +166,17 @@ export function StepServices() {
           create.mutateAsync({ name: r.name, durationMinutes: r.minutes, priceDa: r.priceDa, categoryId: r.categoryId, isActive: true, sortOrder: base0 + i }),
         ),
       );
-      // QUALITÉ DE LA FICHE (9 déc. 2026) : les spécialités du salon = celles de ses prestations cochées.
-      // À la création, le salon reçoit d'office jusqu'à 6 spécialités du marché : une prothésiste
-      // ongulaire apparaissait aussi dans « Coiffure » et « Barbe » sur la place de marché.
+      // Spécialités du salon = celles des prestations cochées (le métier choisi), jamais les 6 d'office.
       const specialites = [...new Set(chosen.map((r) => r.categoryId))];
       if (!salon.isPublished) await updateSalon.mutateAsync({ isPublished: true, ...(specialites.length ? { categoryIds: specialites } : {}) });
       // professional_activated : salon EN LIGNE avec ses prestations (l'indicateur qui compte).
       etape('salon_en_ligne');
       clearProDraft();
+      try {
+        sessionStorage.removeItem(cleMetier(salon.id));
+      } catch {
+        /* rien */
+      }
       // Puis « Votre salon est en ligne » et l'application (9 déc. 2026, façon Uber Eats).
       navigate('/pro/en-ligne', { replace: true });
     } catch (err) {
@@ -104,66 +188,77 @@ export function StepServices() {
 
   return (
     <Screen bottom={SHEET_PAD} gap={14}>
-      {/* Pas de retour : l'étape d'avant (le salon) est faite, la flèche y renvoyait et le garde ramenait ici. */}
       <StepBar step={3} noBack />
-      <StepTitle icon={Scissors}>
-        {t('Vos prestations')}
-      </StepTitle>
+      <StepTitle icon={Scissors}>{metier.id === 'autres' && !lignes.length ? t('Votre première prestation') : t('Vos prestations')}</StepTitle>
 
-      {groups.map((cat) => (
-        <section key={cat} className="flex flex-col gap-2">
-          <span className="h3 px-1">{t(categoryLabel(cat))}</span>
-          <div className="lst obs">
-            {rows
-              .filter((r) => r.categoryId === cat)
-              .map((r) => (
-                <div key={r.key} className={`obs-r${r.on ? ' on' : ''}`}>
-                  <button type="button" className="obs-t" role="checkbox" aria-checked={r.on} onClick={() => set(r.key, { on: !r.on })}>
-                    <span className="obs-c" aria-hidden>
-                      {r.on && <I icon={Check} size={14} strokeWidth={2.8} />}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <b className="block truncate">{r.custom ? r.name : t(r.name)}</b>
-                    </span>
-                  </button>
-                  <select
-                    className="obs-d"
-                    value={r.minutes}
-                    aria-label={`${t('Durée')} · ${r.custom ? r.name : t(r.name)}`}
-                    onChange={(e) => set(r.key, { minutes: Number(e.target.value), on: true })}
-                  >
-                    {[...new Set([...DUREES, r.minutes])].sort((a, b) => a - b).map((m) => (
-                      <option key={m} value={m}>
-                        {formatDuration(m)}
-                      </option>
-                    ))}
-                  </select>
-                  <label className="obs-p" dir="ltr">
-                    <input
-                      inputMode="numeric"
-                      value={r.priceDa || ''}
-                      aria-label={`${t('Prix')} · ${t(r.name)}`}
-                      onChange={(e) => set(r.key, { priceDa: Math.min(1_000_000, Number(e.target.value.replace(/\D/g, '')) || 0), on: true })}
-                    />
-                    <span>DA</span>
-                  </label>
-                  {r.custom && (
-                    <button type="button" className="obs-x" aria-label={`${t('Retirer')} · ${r.name}`} onClick={() => setCustoms((c) => c.filter((x) => x.key !== r.key))}>
-                      <I icon={X} size={16} />
-                    </button>
-                  )}
-                </div>
-              ))}
-          </div>
-        </section>
-      ))}
+      <div className="vm-puce">
+        <span>
+          <I icon={ICONES_METIER[metier.icon]} size={17} />
+          {t(metier.nom)}
+        </span>
+        <button type="button" onClick={() => choisir(null)}>
+          {t('Changer')}
+        </button>
+      </div>
+
+      {lignes.length > 0 && (
+        <div className="lst obs">
+          {lignes.map((r) => (
+            <div key={r.key} className={`obs-r${r.on ? ' on' : ''}`}>
+              <button type="button" className="obs-t" role="checkbox" aria-checked={r.on} onClick={() => set(r.key, { on: !r.on })}>
+                <span className="obs-c" aria-hidden>
+                  {r.on && <I icon={Check} size={14} strokeWidth={2.8} />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <b className="block truncate">{r.custom ? r.name : t(r.name)}</b>
+                </span>
+              </button>
+              <select
+                className="obs-d"
+                dir="ltr"
+                value={r.minutes}
+                aria-label={`${t('Durée')} · ${r.custom ? r.name : t(r.name)}`}
+                onChange={(e) => set(r.key, { minutes: Number(e.target.value), on: true })}
+              >
+                {[...new Set([...DUREES, r.minutes])].sort((a, b) => a - b).map((m) => (
+                  <option key={m} value={m}>
+                    {formatDuration(m)}
+                  </option>
+                ))}
+              </select>
+              <label className="obs-p" dir="ltr">
+                <input
+                  inputMode="numeric"
+                  value={r.priceDa || ''}
+                  aria-label={`${t('Prix')} · ${r.custom ? r.name : t(r.name)}`}
+                  onChange={(e) => set(r.key, { priceDa: Math.min(1_000_000, Number(e.target.value.replace(/\D/g, '')) || 0), on: true })}
+                />
+                <span>DA</span>
+              </label>
+              {r.custom && (
+                <button type="button" className="obs-x" aria-label={`${t('Retirer')} · ${r.name}`} onClick={() => setCustoms((c) => c.filter((x) => x.key !== r.key))}>
+                  <I icon={X} size={16} />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {autres.length > 0 && !ouvert && (
+        <button type="button" className="vm-plus" onClick={() => setOuvert(true)}>
+          <I icon={ICONE.ajouter} size={16} />
+          <u>{autresNom}</u>
+        </button>
+      )}
 
       <Button variant="g" icon={ICONE.ajouter} onClick={() => setAjout(true)}>
-        {t('Ajouter une prestation')}
+        {metier.id === 'autres' && !customs.length ? t('Ajouter ma première prestation') : t('Ajouter une prestation')}
       </Button>
       {ajout && (
         <AjoutPrestation
-          cats={cats}
+          cats={catsAjout}
+          choixObligatoire={metier.id === 'autres'}
           onClose={() => setAjout(false)}
           onAdd={(r) => {
             setCustoms((c) => [...c, { ...r, key: `custom:${Date.now()}`, on: true, custom: true }]);
@@ -190,19 +285,22 @@ export function StepServices() {
 /** Fenêtre « Ajouter une prestation » : nom, durée, prix, et la spécialité si le salon en a plusieurs. */
 function AjoutPrestation({
   cats,
+  choixObligatoire = false,
   onClose,
   onAdd,
 }: {
   cats: CategoryId[];
+  /** « Autres métiers » : la spécialité se choisit, jamais prise d'office (elle classe le salon). */
+  choixObligatoire?: boolean;
   onClose: () => void;
   onAdd: (r: { name: string; minutes: number; priceDa: number; categoryId: CategoryId }) => void;
 }) {
   const [name, setName] = useState('');
   const [minutes, setMinutes] = useState(30);
   const [prix, setPrix] = useState('');
-  const [cat, setCat] = useState<CategoryId>(cats[0]!);
+  const [cat, setCat] = useState<CategoryId | ''>(choixObligatoire ? '' : cats[0]!);
   const priceDa = Math.min(1_000_000, Number(prix.replace(/\D/g, '')) || 0);
-  const ok = name.trim().length >= 2 && priceDa > 0;
+  const ok = name.trim().length >= 2 && priceDa > 0 && !!cat;
   return (
     <>
       <Dim onClose={onClose} />
@@ -229,6 +327,7 @@ function AjoutPrestation({
           {cats.length > 1 && (
             <Field label={t('Spécialité')} htmlFor="ob-sv-c">
               <select id="ob-sv-c" className="inp" value={cat} onChange={(e) => setCat(e.target.value as CategoryId)}>
+                {!cat && <option value="">{t('Choisir')}</option>}
                 {cats.map((c) => (
                   <option key={c} value={c}>
                     {t(categoryLabel(c))}
@@ -237,7 +336,7 @@ function AjoutPrestation({
               </select>
             </Field>
           )}
-          <Button icon={ICONE.ajouter} disabled={!ok} onClick={() => onAdd({ name: name.trim(), minutes, priceDa, categoryId: cat })}>
+          <Button icon={ICONE.ajouter} disabled={!ok} onClick={() => cat && onAdd({ name: name.trim(), minutes, priceDa, categoryId: cat })}>
             {t('Ajouter')}
           </Button>
         </div>

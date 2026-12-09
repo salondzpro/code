@@ -281,6 +281,27 @@ function AcquisitionPros({ owner }: { owner: boolean }) {
           <CarteCampagne key={l.cle} l={l} owner={owner} enregistrer={(v) => depense.mutate({ cle: l.cle, eur: v })} />
         ))}
       </div>
+      {!!q.data?.metiers?.length && (
+        <>
+          <h2>Métier choisi → salon en ligne</h2>
+          <div className="mk-table">
+            <div className="mk-tr mk-th">
+              <span>Métier</span>
+              <span>Choisi</span>
+              <span>En ligne</span>
+              <span>Abandon</span>
+            </div>
+            {q.data.metiers.map((m) => (
+              <div key={m.metier} className="mk-tr">
+                <span>{m.metierNom}</span>
+                <b>{m.choisis}</b>
+                <b>{m.publies}</b>
+                <span>{m.choisis ? `${Math.round((1 - m.publies / m.choisis) * 100)} %` : '—'}</span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
       <p className="mk-note">Visiteurs, « Rejoindre » et formulaire : appareils venus d’un lien de campagne. Inscrits, salons et publiés : comptes qui portent cette provenance (premier clic, 30 jours). Un téléchargement n’est jamais compté comme un pro.</p>
     </section>
   );

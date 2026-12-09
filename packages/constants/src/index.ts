@@ -43,3 +43,4 @@ export * from './plans';
 export * from './bookingGuard';
 export * from './proMessages';
 export * from './notifModels';
+export * from './metiers';

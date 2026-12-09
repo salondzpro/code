@@ -122,7 +122,10 @@ try {
   await p.getByRole('button', { name: /Continuer/ }).last().click();
   await p.waitForURL(/\/pro\/onboarding\/prestations/, { timeout: 60000, waitUntil: 'commit' });
   await p.waitForSelector('text=Étape 3 sur 3');
-  verifier(true, 'salon créé, prestations proposées d’office (Étape 3 sur 3)');
+  // « Votre métier » (9 déc. 2026) : la 1re tuile (Onglerie côté femmes), puis ses prestations de départ.
+  await p.locator('.vm-t').first().click();
+  await p.waitForSelector('.vm-puce');
+  verifier((await p.locator('.obs-r.on').count()) === 3, 'métier choisi, 3 prestations de départ proposées (Étape 3 sur 3)');
   await p.getByRole('button', { name: /Mettre mon salon en ligne/ }).click();
   await p.waitForSelector('text=Votre salon est en ligne', { timeout: 60000 });
   verifier(true, '« Votre salon est en ligne »');
