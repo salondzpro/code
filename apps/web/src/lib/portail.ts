@@ -32,3 +32,20 @@ export function portailDe(destination: string): Portail {
   const next = q.get('next');
   return next && estCheminPro(next) ? 'pro' : 'client';
 }
+
+/**
+ * Type du compte de la session (`portail` posé dans le jeton par le hook Supabase, migration 0062 ; à
+ * défaut le rôle donné à l'inscription). `null` si on ne sait pas. Lecture sans vérification : sert à
+ * CHOISIR un écran, jamais à autoriser (le serveur tranche).
+ */
+export function portailSession(session: { access_token?: string; user?: { user_metadata?: Record<string, unknown> } } | null | undefined): Portail | null {
+  if (!session) return null;
+  try {
+    const charge = JSON.parse(atob((session.access_token ?? '').split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/'))) as { portail?: unknown };
+    if (charge.portail === 'pro' || charge.portail === 'client') return charge.portail;
+  } catch {
+    /* jeton illisible : on regarde le rôle de l'inscription */
+  }
+  const r = session.user?.user_metadata?.role;
+  return r === 'pro' || r === 'client' ? r : null;
+}

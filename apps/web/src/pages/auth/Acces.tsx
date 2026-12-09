@@ -20,7 +20,7 @@
  * Le serveur refait tous les contrôles : l'écran oriente, il ne protège pas.
  */
 import { Progression } from '@/pages/pro/onboarding/Shared';
-import { estCheminPro } from '@/lib/portail';
+import { estCheminPro, portailSession } from '@/lib/portail';
 import { OAuthButtons } from '@/components/GoogleButton';
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -339,7 +339,11 @@ export function AccesCreer() {
 
   // `fini` : compte créé, on est déjà parti vers l'espace — sans lui, le dernier rendu (fin du `finally`)
   // repartait par `/connexion/retour`, qui comptait une fausse « connexion » de pro (9 déc. 2026).
-  if (session && !enCours.current && !fini.current) return <Navigate to={retour(next)} replace />;
+  // Connecté avec un compte de l'AUTRE type (9 déc. 2026, vu en prod : une cliente qui touche « Rejoindre »
+  // repartait vers la connexion CLIENTE) : le formulaire reste affiché ; « Créer mon compte » ouvre le
+  // compte de CE portail (adresse interne au besoin, `lib/alias.ts`) et remplace la session.
+  const autreCompte = !!session && portailSession(session) !== null && portailSession(session) !== role;
+  if (session && !enCours.current && !fini.current && !autreCompte) return <Navigate to={retour(next)} replace />;
 
   const creer = async (e: FormEvent) => {
     e.preventDefault();

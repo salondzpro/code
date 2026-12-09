@@ -85,7 +85,11 @@ export function StepServices() {
           create.mutateAsync({ name: r.name, durationMinutes: r.minutes, priceDa: r.priceDa, categoryId: r.categoryId, isActive: true, sortOrder: base0 + i }),
         ),
       );
-      if (!salon.isPublished) await updateSalon.mutateAsync({ isPublished: true });
+      // QUALITÉ DE LA FICHE (9 déc. 2026) : les spécialités du salon = celles de ses prestations cochées.
+      // À la création, le salon reçoit d'office jusqu'à 6 spécialités du marché : une prothésiste
+      // ongulaire apparaissait aussi dans « Coiffure » et « Barbe » sur la place de marché.
+      const specialites = [...new Set(chosen.map((r) => r.categoryId))];
+      if (!salon.isPublished) await updateSalon.mutateAsync({ isPublished: true, ...(specialites.length ? { categoryIds: specialites } : {}) });
       // professional_activated : salon EN LIGNE avec ses prestations (l'indicateur qui compte).
       etape('salon_en_ligne');
       clearProDraft();
