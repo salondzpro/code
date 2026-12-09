@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Maquette · Votre métier (inscription pro)</title>
+<!--
+  PLANCHE À VALIDER (9 déc. 2026) — étape 3 de l'inscription pro : « Votre métier » puis 3 prestations de
+  départ. Prix et durées = les prestations types de la plateforme (packages/constants SERVICE_TEMPLATES),
+  aucun prix inventé. Rien n'est codé tant que la planche n'est pas validée.
+-->
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(/fonts/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:400 600;src:url(/fonts/lora-400-600.woff2) format("woff2")}
+:root{--ink:#1d1d20;--text:#2f2c28;--muted:#6a675f;--line:#ececef;--line2:#e0e0e4;--soft:#f4f4f6;--ok:#5f8a4e;--okbg:#e7eedf}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,sans-serif;background:#f7f7f8;color:var(--text);-webkit-font-smoothing:antialiased}
+header{max-width:1200px;margin:0 auto;padding:28px 20px 6px}
+header h1{font-family:Lora,serif;font-size:26px;font-weight:600;color:var(--ink);line-height:1.2}
+header p{margin-top:8px;font-size:14px;color:var(--muted);max-width:760px;line-height:1.5}
+.rail{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 20px 30px;max-width:1500px;margin:0 auto}
+figure{flex:none;width:300px;scroll-snap-align:center}
+figcaption{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:10px;min-height:40px}
+figcaption b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;margin-right:6px}
+.leg{margin-top:10px;font-size:13px;line-height:1.45;color:var(--muted)}
+.tel{width:300px;height:640px;border-radius:40px;background:#111;padding:10px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35)}
+.ec{position:relative;width:100%;height:100%;border-radius:31px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.sc{flex:1;overflow:hidden;padding:16px 14px 0;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:center;justify-content:space-between;height:34px}
+.rond{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center}
+.et{font-size:11px;color:var(--muted)}
+.prog{display:flex;gap:3px}.prog i{flex:1;height:3px;border-radius:2px;background:var(--ink)}
+.ti{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.ti .ico{width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center}
+.ti h2{font-family:Lora,serif;font-size:22px;font-weight:600;color:var(--ink);line-height:1.15}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tuile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line2);border-radius:14px;background:#fff;min-height:84px}
+.tuile .ri{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--ink)}
+.tuile b{font-size:13px;font-weight:600;color:var(--ink);line-height:1.2}
+.tuile.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tuile.on .ri{background:var(--ink);color:#fff}
+.tuile .ok{position:absolute;top:9px;right:9px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+.tuile.large{grid-column:1/-1;flex-direction:row;align-items:center;min-height:56px}
+.puce{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:12px;background:var(--soft)}
+.puce span{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink)}
+.puce u{font-size:12px;color:var(--ink);text-underline-offset:3px}
+.lst{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 12px}
+.r+.r{border-top:1px solid #efeff2}
+.r .c{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;flex:none}
+.r.on .c{background:var(--ink);border-color:var(--ink);color:#fff}
+.r .n{flex:1 1 calc(100% - 30px);font-size:14px;font-weight:500;color:var(--text)}
+.r:not(.on) .n{color:#8e8e93}
+.r .d{margin-left:28px;height:28px;padding:0 8px;border:1px solid var(--line2);border-radius:8px;font-size:11.5px;display:flex;align-items:center;gap:4px}
+.r .p{margin-left:auto;height:28px;padding:0 10px;border-radius:9px;background:var(--soft);display:flex;align-items:center;gap:3px;font-size:13px;font-weight:600}
+.r .p small{font-size:10.5px;font-weight:400;color:var(--muted)}
+.r .p.f{background:#fff;box-shadow:0 0 0 1.5px var(--ink)}
+.r:not(.on) .d,.r:not(.on) .p{opacity:.5}
+.plus{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border:1px solid var(--line);border-radius:12px;font-size:13px;font-weight:500;color:var(--ink)}
+.lien{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--ink);padding:2px 4px}
+.lien u{text-underline-offset:3px}
+.sh{padding:10px 14px 14px;background:rgba(255,255,255,.92);border-top:1px solid var(--line)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:12px;background:rgba(18,18,21,.9);color:#fff;font-size:14px;font-weight:600}
+.btn.off{background:#e9e9ec;color:#9a9aa0}
+.champ{display:flex;flex-direction:column;gap:5px}
+.champ span{font-size:12px;font-weight:500;color:var(--text)}
+.champ i{height:40px;border:1px solid var(--line2);border-radius:10px;display:flex;align-items:center;padding:0 12px;font-style:normal;font-size:13px;color:#a3a3a8}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.clav{background:#d3d5db;padding:6px 4px 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.clav i{height:34px;border-radius:6px;background:#fff;display:grid;place-items:center;font-style:normal;font-size:16px;font-weight:500}
+.ok-ec{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:0 18px}
+.ok-ec .rd{width:64px;height:64px;border-radius:50%;background:var(--okbg);color:var(--ok);display:grid;place-items:center}
+.ok-ec h2{font-family:Lora,serif;font-size:22px;color:var(--ink)}
+.ok-ec .ln{padding:8px 12px;border:1px solid var(--line2);border-radius:10px;font-size:13px}
+section.reg{max-width:1100px;margin:0 auto 50px;padding:0 20px}
+section.reg h2{font-family:Lora,serif;font-size:20px;color:var(--ink);margin:18px 0 10px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-weight:600;color:var(--ink)}
+ul.r2{margin:8px 0 0 18px;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Inscription pro, étape 3 : « Votre métier », puis 3 prestations de départ</h1>
+  <p>Remplace la liste actuelle (25 prestations côté femmes, 6 cochées d'office, dont de l'onglerie pour une coiffeuse). Un toucher sur le métier, trois prestations pertinentes déjà prêtes avec les prix types de la plateforme, modifiables. Les autres restent à un toucher, et dans le Catalogue après l'inscription. Mêmes règles de publication côté serveur : prestation active, horaires, membre.</p>
+</header>
+<div class="rail" id="rail"></div>
+
+<section class="reg">
+  <h2>Règles proposées</h2>
+  <table>
+    <thead><tr><th>Métier</th><th>Côté</th><th>Spécialités du salon</th><th>3 prestations de départ (prix types, modifiables)</th><th>Autres, à un toucher</th></tr></thead>
+    <tbody id="regles"></tbody>
+  </table>
+  <ul class="r2">
+    <li><b>Un métier principal</b> (un toucher). Un deuxième métier s'ajoute plus tard depuis le Catalogue, sans rien cocher d'office.</li>
+    <li><b>Les tuiles dépendent du côté choisi à l'étape 2</b> : Pour femmes ou Pour hommes. Pas de Barbier côté femmes, ni d'Onglerie, de Cils ou de Maquillage côté hommes (aucune prestation type n'existe pour eux).</li>
+    <li><b>« Autres métiers de beauté »</b> : rien n'est coché ni proposé d'office. La pro écrit sa première prestation (nom, durée, prix, tous obligatoires) ; les prestations types restantes du côté choisi restent consultables.</li>
+    <li><b>Prix</b> : uniquement ceux du référentiel de la plateforme. Une prestation sans prix ne peut pas être mise en ligne.</li>
+    <li><b>Spécialités du salon</b> = celles des prestations cochées (c'est déjà en production depuis le 9 déc.). La fiche n'apparaît que dans les bonnes catégories de la place de marché.</li>
+    <li><b>Mesure</b> : une étape <code>metier_&lt;id&gt;</code> par choix, pour lire l'abandon par métier dans les statistiques.</li>
+    <li>Traduction arabe et anglaise des tuiles et des textes, écran retourné en arabe, comme le reste de l'inscription.</li>
+  </ul>
+</section>
+
+<script>
+const S = (d, w = 18) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC = {
+  retour: S('<path d="M15 18l-6-6 6-6"/>'),
+  ciseaux: S('<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>', 20),
+  onglerie: S('<path d="M9 21V10a3 3 0 0 1 6 0v11"/><path d="M9 14h6"/><path d="M10.5 7.5c.3-1.6 1-3 1.5-4 .5 1 1.2 2.4 1.5 4"/>'),
+  coiffure: S('<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>'),
+  cils: S('<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/><path d="M6 6.5 5 4.5M12 5V3M18 6.5l1-2"/>'),
+  esthetique: S('<path d="M12 3c-4 4-6 7-6 10a6 6 0 0 0 12 0c0-3-2-6-6-10z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>'),
+  barbier: S('<path d="M4 20l8.5-8.5"/><path d="M12.5 11.5 18 6a2.12 2.12 0 0 1 3 3l-5.5 5.5z"/><path d="M4 20h4"/>'),
+  maquillage: S('<path d="M9 3h6l-1 7h-4z"/><rect x="8" y="10" width="8" height="11" rx="2"/>'),
+  autres: S('<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>'),
+  check: S('<path d="M5 12l5 5 9-10"/>', 13),
+  plus: S('<path d="M12 5v14M5 12h14"/>', 16),
+  bas: S('<path d="m6 9 6 6 6-6"/>', 12),
+  crayon: S('<path d="M4 20h4L19 9l-4-4L4 16z"/>', 11),
+  globe: S('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', 17),
+  fleche: S('<path d="M5 12h14M13 6l6 6-6 6"/>', 16),
+  ok: S('<path d="M5 12l5 5 9-10"/>', 30),
+};
+// Prestations types de la plateforme (packages/constants SERVICE_TEMPLATES) — rien d'inventé.
+const T = {
+  manucure: [['Manucure classique', 600, 20], ['Pédicure', 1000, 30], ['Vernis semi-permanent', 1000, 30]],
+  ongles: [['Pose gel', 2000, 45], ['Pose capsules', 2500, 60], ['Remplissage gel', 1200, 30], ['Dépose', 300, 15], ['Nail art', 500, 20]],
+  'coiffure-lissage': [['Coupe femme', 800, 30], ['Brushing', 500, 20], ['Coloration femme', 2000, 45], ['Mèches / balayage', 3500, 75], ['Lissage kératine femme', 4500, 90], ['Chignon / coiffure de soirée', 2500, 45]],
+  cils: [['Extensions de cils cil à cil', 3000, 60], ['Extensions volume russe', 4500, 90], ['Remplissage cils', 1800, 40], ['Rehaussement de cils', 1800, 30]],
+  sourcils: [['Restructuration des sourcils', 300, 10], ['Teinture des sourcils', 500, 15], ['Brow lift', 1800, 30], ['Microblading', 8000, 90]],
+  soins: [['Soin du visage', 1500, 30], ['Nettoyage de peau', 1000, 30], ['Hydrafacial', 3500, 45]],
+  laser: [['Laser aisselles', 1500, 10], ['Laser jambes complètes', 4500, 30], ['Laser visage', 2000, 15]],
+  maquillage: [['Maquillage soirée', 2000, 30], ['Maquillage mariée', 8000, 60]],
+  epilation: [['Épilation jambes complètes', 1000, 30], ['Épilation visage', 300, 10], ['Épilation intégrale', 2000, 45]],
+  coiffure: [['Coupe homme', 300, 15], ['Coupe + barbe', 500, 25], ['Coupe enfant', 200, 15], ['Dégradé', 400, 20], ['Shampoing + coiffage', 100, 10]],
+  barbe: [['Taille de barbe', 200, 10], ['Rasage traditionnel', 250, 15], ['Contour + soin de barbe', 300, 15]],
+  lissage: [['Lissage kératine', 3000, 60], ['Lissage brésilien', 4000, 90], ['Botox capillaire', 2500, 45]],
+  'coloration-meches': [['Coloration', 800, 30], ['Mèches', 1500, 45], ['Décoloration', 2000, 45]],
+  'soins-peau': [['Nettoyage de peau', 1000, 30], ['Masque visage', 500, 15], ['Gommage + masque', 800, 25]],
+  tresses: [['Tresses simples', 1500, 45], ['Braids complètes', 3000, 90]],
+};
+const prix = (n) => n.toLocaleString('fr-FR').replace(/ /g, ' ');
+const duree = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) : ''}` : `${m} min`);
+const trouve = (cats, nom) => { for (const c of cats) { const x = T[c].find((t) => t[0] === nom); if (x) return x; } throw new Error(nom); };
+// Métier → spécialités et 3 de départ, par côté.
+const M = {
+  women: [
+    { id: 'onglerie', nom: 'Onglerie', ic: 'onglerie', cats: ['ongles', 'manucure'], dep: ['Pose gel', 'Remplissage gel', 'Vernis semi-permanent'] },
+    { id: 'coiffure', nom: 'Coiffure', ic: 'coiffure', cats: ['coiffure-lissage'], dep: ['Coupe femme', 'Brushing', 'Coloration femme'] },
+    { id: 'cils', nom: 'Cils et sourcils', ic: 'cils', cats: ['cils', 'sourcils'], dep: ['Extensions de cils cil à cil', 'Remplissage cils', 'Restructuration des sourcils'] },
+    { id: 'esthetique', nom: 'Esthétique', ic: 'esthetique', cats: ['soins', 'epilation', 'laser'], dep: ['Soin du visage', 'Nettoyage de peau', 'Épilation visage'] },
+    { id: 'maquillage', nom: 'Maquillage', ic: 'maquillage', cats: ['maquillage'], dep: ['Maquillage soirée', 'Maquillage mariée'] },
+  ],
+  men: [
+    { id: 'barbier', nom: 'Barbier', ic: 'barbier', cats: ['coiffure', 'barbe'], dep: ['Coupe homme', 'Coupe + barbe', 'Taille de barbe'] },
+    { id: 'coiffure', nom: 'Coiffure', ic: 'coiffure', cats: ['coiffure', 'lissage', 'coloration-meches', 'tresses'], dep: ['Coupe homme', 'Dégradé', 'Coupe enfant'] },
+    { id: 'esthetique', nom: 'Esthétique', ic: 'esthetique', cats: ['soins-peau'], dep: ['Nettoyage de peau', 'Masque visage', 'Gommage + masque'] },
+  ],
+};
+const haut = (titre, icone) => `<div class="top"><span class="rond">${IC.retour}</span><span class="et">Étape 3 sur 3</span></div><div class="prog"><i></i><i></i><i></i></div><div class="ti"><span class="ico">${icone}</span><h2>${titre}</h2></div>`;
+const tuiles = (cote, choisi) => `<div class="grille">${M[cote].map((m) => `<div class="tuile${choisi === m.id ? ' on' : ''}">${choisi === m.id ? `<span class="ok">${IC.check}</span>` : ''}<span class="ri">${IC[m.ic]}</span><b>${m.nom}</b></div>`).join('')}<div class="tuile large${choisi === 'autres' ? ' on' : ''}"><span class="ri">${IC.autres}</span><b>Autres métiers de beauté</b></div></div>`;
+const ligne = ([n, p, d], on, focus) => `<div class="r${on ? ' on' : ''}"><span class="c">${on ? IC.check : ''}</span><span class="n">${n}</span><span class="d">${duree(d)} ${IC.bas}</span><span class="p${focus ? ' f' : ''}">${prix(p)} <small>DA</small> ${on ? IC.crayon : ''}</span></div>`;
+const bas = (txt, off) => `<div class="sh"><div class="btn${off ? ' off' : ''}">${off ? '' : IC.globe}${txt}</div></div>`;
+function choisi(cote, id, { ouvert = false, focus = null } = {}) {
+  const m = M[cote].find((x) => x.id === id);
+  const dep = m.dep.map((n) => trouve(m.cats, n));
+  const autres = m.cats.flatMap((c) => T[c]).filter((t, i, a) => !m.dep.includes(t[0]) && a.findIndex((x) => x[0] === t[0]) === i);
+  return `<div class="sc">${haut('Vos prestations', IC.ciseaux)}
+    <div class="puce"><span>${IC[m.ic]} ${m.nom}</span><u>Changer</u></div>
+    <div class="lst">${dep.map((t) => ligne(t, true, focus === t[0])).join('')}</div>
+    ${ouvert ? `<div class="lst">${autres.slice(0, 2).map((t) => ligne(t, false)).join('')}</div>` : `<div class="lien">${IC.plus}<u>${autres.length} autres prestations ${m.nom === 'Barbier' ? 'de barbier' : m.nom === 'Onglerie' ? "d'onglerie" : 'de ' + m.nom.toLowerCase()}</u></div>`}
+    <div class="plus">${IC.plus} Ajouter une prestation</div></div>`;
+}
+const ecrans = [
+  ['Votre métier · côté femmes', `<div class="sc">${haut('Votre métier', IC.ciseaux)}${tuiles('women', null)}</div>${bas('Choisissez votre métier', true)}`, 'Un toucher. Les tuiles viennent du côté choisi à l’étape 2 (Pour femmes). Rien n’est coché tant que le métier n’est pas choisi.'],
+  ['Onglerie choisie', `${choisi('women', 'onglerie')}${bas('Mettre mon salon en ligne')}`, 'Trois prestations d’onglerie prêtes, aux prix types, modifiables d’un toucher (prix et durée). Aucune prestation d’un autre métier. Un toucher et le salon est en ligne.'],
+  ['« Autres prestations » ouvertes', `${choisi('women', 'onglerie', { ouvert: true })}${bas('Mettre mon salon en ligne')}`, 'Les prestations restantes du métier, non cochées : on les coche si on les fait. Le reste du catalogue s’ajoute après l’inscription.'],
+  ['Prix modifié', `${choisi('women', 'coiffure', { focus: 'Coupe femme' })}<div class="clav">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map((k) => `<i>${k}</i>`).join('')}</div>`, 'Coiffure : le champ du prix s’ouvre au clavier numérique, qui ne cache jamais le champ. La durée se choisit dans une liste.'],
+  ['Cils et sourcils', `${choisi('women', 'cils')}${bas('Mettre mon salon en ligne')}`, 'Un métier qui regroupe deux spécialités : les deux apparaissent sur la place de marché.'],
+  ['Votre métier · côté hommes', `<div class="sc">${haut('Votre métier', IC.ciseaux)}${tuiles('men', 'barbier')}</div>${bas('Continuer')}`, 'Côté hommes : Barbier, Coiffure, Esthétique, Autres métiers de beauté.'],
+  ['Barbier choisi', `${choisi('men', 'barbier')}${bas('Mettre mon salon en ligne')}`, 'Coupe, coupe + barbe, taille de barbe : de quoi recevoir des réservations dès la mise en ligne.'],
+  ['Autres métiers de beauté', `<div class="sc">${haut('Votre première prestation', IC.ciseaux)}<div class="puce"><span>${IC.autres} Autres métiers de beauté</span><u>Changer</u></div><div class="champ"><span>Nom de la prestation</span><i>Ex. : Henné, massage…</i></div><div class="duo"><div class="champ"><span>Durée</span><i>Choisir ${IC.bas}</i></div><div class="champ"><span>Prix (DA)</span><i>0</i></div></div><div class="lien">${IC.plus}<u>Voir les prestations types (Laser, Épilation…)</u></div></div>${bas('Mettre mon salon en ligne', true)}`, 'Rien n’est inventé ni coché d’office. Bouton actif dès qu’une prestation a un nom, une durée et un prix.'],
+  ['Votre salon est en ligne', `<div class="ok-ec"><span class="rd">${IC.ok}</span><h2>Votre salon est en ligne</h2><span class="ln">salondz.com/salon-ines</span></div>${bas('Continuer')}`, 'Inchangé : partage du lien, puis « Recevez chaque réservation sur votre téléphone » (Salon DZ Pro).'],
+];
+document.getElementById('rail').innerHTML = ecrans.map(([t, h, l], i) => `<figure><figcaption><b>${i + 1}</b>${t}</figcaption><div class="tel"><div class="ec">${h}</div></div><p class="leg">${l}</p></figure>`).join('');
+const cote = { women: 'Femmes', men: 'Hommes' };
+document.getElementById('regles').innerHTML = Object.entries(M).flatMap(([c, ms]) => ms.map((m) => {
+  const dep = m.dep.map((n) => trouve(m.cats, n));
+  const autres = m.cats.flatMap((k) => T[k]).filter((t) => !m.dep.includes(t[0]));
+  return `<tr><td><b>${m.nom}</b></td><td>${cote[c]}</td><td>${m.cats.join(', ')}</td><td>${dep.map((t) => `${t[0]} · ${prix(t[1])} DA · ${duree(t[2])}`).join('<br>')}</td><td>${autres.length}</td></tr>`;
+})).join('') + `<tr><td><b>Autres métiers de beauté</b></td><td>Les deux</td><td>celle de la prestation écrite</td><td>aucune (saisie libre obligatoire)</td><td>prestations types du côté choisi</td></tr>`;
+</script>
+</body>
+</html>

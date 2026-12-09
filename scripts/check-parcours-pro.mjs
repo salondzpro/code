@@ -79,15 +79,23 @@ const ko = [];
 const verifier = (cond, quoi) => (cond ? ok : ko).push(quoi);
 const coupeMesure = () => {
   const f = window.fetch;
-  window.fetch = (u, o) => (String(u).includes('/v1/t') ? Promise.resolve(new Response(null, { status: 204 })) : f(u, o));
+  // SEULE l'adresse de mesure : `/auth/v1/token` de Supabase contient aussi « /v1/t » (premier essai faussé).
+  window.fetch = (u, o) => (/api\.salondz\.com\/v1\/t(\?|$)/.test(String(u?.url ?? u)) ? Promise.resolve(new Response(null, { status: 204 })) : f(u, o));
 };
 
 const b = await chromium.launch({ executablePath: CHROME });
+let pageCourante = null;
 try {
   // ------------------------------------------------------------ 1. Le site, comme depuis une pub
   const ctx = await b.newContext({ ...devices['Pixel 7'], locale: 'fr-FR' });
   await ctx.addInitScript(coupeMesure);
   const p = await ctx.newPage();
+  pageCourante = p;
+  const reponses = [];
+  p.on('response', (r) => { if (/\/v1\/auth\/|\/auth\/v1\//.test(r.url())) reponses.push(`${r.status()} ${new URL(r.url()).pathname}`); });
+  p.diag = reponses;
+  p.on('requestfailed', (r) => reponses.push(`ÉCHEC ${new URL(r.url()).pathname} (${r.failure()?.errorText})`));
+  p.on('console', (m) => { if (m.type() === 'error') reponses.push(`console: ${m.text().slice(0, 160)}`); });
   const erreurs = [];
   p.on('pageerror', (e) => erreurs.push(e.message));
   await p.goto(`${SITE}/app`);
@@ -154,6 +162,11 @@ try {
   await ctx.close();
 } catch (err) {
   ko.push(`arrêt : ${err.message.split('\n')[0]}`);
+  if (pageCourante) {
+    const txt = await pageCourante.locator('[role=alert]').allInnerTexts().catch(() => []);
+    console.log('DIAGNOSTIC adresse :', pageCourante.url(), '\n  message :', txt.join(' | ') || '(aucun)', '\n  réponses :', (pageCourante.diag ?? []).join(', '));
+    await pageCourante.screenshot({ path: 'node_modules/.shots/parcours-echec.png', fullPage: true }).catch(() => {});
+  }
 } finally {
   await b.close();
   console.log('\nNETTOYAGE');
