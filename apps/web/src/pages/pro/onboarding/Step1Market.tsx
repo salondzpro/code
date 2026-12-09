@@ -59,7 +59,7 @@ export function Step1Market() {
 
   return (
     <Screen bottom={SHEET_PAD} gap={14}>
-      <StepBar step={1} backTo="/pro/bienvenue" />
+      <StepBar step={1} noBack />
       <StepTitle icon={Store}>
         {t('Votre salon')}
       </StepTitle>

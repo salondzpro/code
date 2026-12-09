@@ -2902,4 +2902,5 @@ export const en: Record<string, string> = {
   "Voir les contacts (mode test)": "View contacts (test mode)",
   "saisi": "added manually",
   "importé": "imported",
+  "Vous avez déjà un compte avec cette adresse.": "You already have an account with this email.",
 };

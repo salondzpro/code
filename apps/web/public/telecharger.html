@@ -158,7 +158,7 @@ h1{margin:30px 0 16px;font-family:Lora,Georgia,serif;font-size:28px;line-height:
   };
   var STORE = {
     client: { ios: 'https://apps.apple.com/app/id6817317513', and: 'https://play.google.com/store/apps/details?id=dz.salondz.app', site: '/salons' },
-    pro: { ios: 'https://apps.apple.com/app/id6821947874', and: 'https://play.google.com/store/apps/details?id=pro.salondz.app', site: '/pro/acces' }
+    pro: { ios: 'https://apps.apple.com/app/id6821947874', and: 'https://play.google.com/store/apps/details?id=pro.salondz.app', site: '/pro/acces/creer' }
   };
   var DRAPEAU = {
     fr: '<svg class="f" viewBox="0 0 30 20"><rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/></svg>',
@@ -174,6 +174,15 @@ h1{margin:30px 0 16px;font-family:Lora,Georgia,serif;font-size:28px;line-height:
   var ua = navigator.userAgent;
   var os = /android/i.test(ua) ? 'and' : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : null;
   var q = new URLSearchParams(location.search);
+  // PROVENANCE DE L'INSCRIPTION (9 déc. 2026) : même clé et même règle que `src/lib/acquisition.ts`
+  // (premier contact, 30 jours) — sans elle, une inscription faite après « Créer mon salon » n'était
+  // plus attribuée à la publicité.
+  try {
+    var aSrc = q.get('src') || q.get('utm_source');
+    var aDeja = JSON.parse(localStorage.getItem('salondz:acq') || 'null');
+    if (aSrc && !(aDeja && aDeja.at && Date.now() - aDeja.at < 2592000000))
+      localStorage.setItem('salondz:acq', JSON.stringify({ src: aSrc.slice(0, 30), c: (q.get('c') || q.get('utm_campaign') || '').slice(0, 40), at: Date.now() }));
+  } catch (e) {}
   var lang = 'fr', pour = null;
 
   try { var sv = localStorage.getItem('salondz:locale'); if (sv === 'ar' || sv === 'en' || sv === 'fr') lang = sv; else throw 0; }

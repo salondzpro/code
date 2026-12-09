@@ -14,9 +14,12 @@ export function StepBar({
   backTo,
   right,
   title,
+  noBack,
 }: {
   step: number;
   backTo?: string;
+  /** Première étape du salon (9 déc. 2026) : pas de retour — il menait à l'ouverture, qui ramenait ici. */
+  noBack?: boolean;
   title?: ReactNode;
   /** Fourni en réglages (hors inscription) : pas de compteur ni de progression. */
   right?: ReactNode;
@@ -27,6 +30,7 @@ export function StepBar({
     <div className="flex flex-col gap-3">
       <TopBar
         backTo={backTo}
+        noBack={noBack}
         title={title}
         right={settings ? right : <span className="text-[0.857rem] text-muted">{t('Étape {n} sur {total}', { n: shown, total: ONBOARDING_STEPS })}</span>}
       />

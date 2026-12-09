@@ -11,6 +11,7 @@ import { runDailyRecaps } from '../lib/dailyRecap';
 import { CLIENT_REMINDER_MINUTES, NOTIFICATION_MAX_AGE_DAYS, NOTIFICATION_READ_TTL_DAYS, PENDING_REMINDER_HOURS, PENDING_REQUEST_TTL_HOURS, PRO_REMINDER_LEAD_MINUTES } from '@salondz/constants';
 import { notifySlotFreed } from '../lib/waitlist';
 import { purgeAudience } from '../lib/audience';
+import { nudgeProsWithoutSalon, runGrowthWatch } from '../lib/growth';
 
 /**
  * Tâches périodiques, appelées par pg_cron → pg_net (toutes les 15 min) ou manuellement :
@@ -211,6 +212,15 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
       return 0;
     });
     if (recaps) req.log.info({ recaps }, 'cron: bilans du soir créés');
+
+    // 3 quater) Croissance (9 déc. 2026, `lib/growth.ts`) : relance des pros inscrits sans salon,
+    //   puis le bilan quotidien des 24 h et ses anomalies aux administrateurs.
+    const relances = await nudgeProsWithoutSalon(req.log).catch((err) => {
+      req.log.error({ err }, 'cron: relance des pros sans salon');
+      return 0;
+    });
+    if (relances) req.log.info({ relances }, 'cron: pros sans salon relancés');
+    await runGrowthWatch(req.log).catch((err) => req.log.error({ err }, 'cron: veille du parcours'));
 
     // 4) Push en attente (rattrape aussi les notifs créées hors API)
     const pushed = await dispatchPendingPush(req.log);

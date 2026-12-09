@@ -62,7 +62,7 @@ export function SupportWhatsApp({ text, label }: { text?: string; label?: string
 export function PlanCards({
   current,
   salonName,
-  signupTo = '/pro/acces',
+  signupTo = '/pro/acces/creer',
   rail = false,
   onPay,
   gift = false,

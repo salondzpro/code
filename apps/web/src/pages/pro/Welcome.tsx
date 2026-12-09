@@ -37,7 +37,10 @@ export function ProWelcome() {
   const commencer = () => {
     if (session) return navigate(next);
     writeAuthFlow({ role: 'pro', next, identifier: '', channel: 'email' });
-    navigate(`/pro/acces?next=${encodeURIComponent(next)}`);
+    // NOUVEAU PRO D'ABORD (9 déc. 2026, demande du propriétaire) : la création de compte, pas la
+    // connexion ; « Se connecter » reste sur l'écran suivant. Une destination précise (`next`, posée
+    // par un lien ou une notification) vient d'un compte existant : la connexion directement.
+    navigate(`/pro/acces${params.get('next') ? '' : '/creer'}?next=${encodeURIComponent(next)}`);
   };
 
   const ouvrirDemo = async (email: string) => {

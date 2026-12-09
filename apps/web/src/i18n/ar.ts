@@ -2889,4 +2889,5 @@ export const ar: Record<string, string> = {
   "Voir les contacts (mode test)": "عرض جهات الاتصال (وضع تجريبي)",
   "saisi": "مضافة يدويًا",
   "importé": "مستوردة",
+  "Vous avez déjà un compte avec cette adresse.": "لديك حساب بهذا البريد الإلكتروني.",
 };

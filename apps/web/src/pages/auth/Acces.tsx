@@ -48,6 +48,7 @@ import { accordContacts } from '@/lib/contactsAccord';
 import { getLocale, t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import { solveProof } from '@/lib/proofOfWork';
+import { preuve } from '@/lib/antibot';
 import { sortEnvoi, useWhatsAppDispo } from '@/lib/whatsappDispo';
 import { ApiError } from '@salondz/api-client';
 import { MARCHE } from '@/lib/flavor';
@@ -274,6 +275,22 @@ export function AccesCreer() {
   const [error, setError] = useState<Err>(null);
   const enCours = useRef(false);
   /**
+   * COMPTE DÉJÀ EXISTANT, VU DÈS L'ADRESSE (9 déc. 2026) : en quittant le champ e-mail, on demande au
+   * serveur si un compte DE CE PORTAIL existe (`/auth/email-check`, preuve anti-robots) ; si oui, la
+   * connexion est proposée tout de suite, adresse remplie — au lieu d'un refus après tout le formulaire.
+   */
+  const [existe, setExiste] = useState(false);
+  const verifierAdresse = async () => {
+    const mail = email.trim().toLowerCase();
+    if (!EMAIL_RE.test(mail)) return;
+    try {
+      const r = await api.auth.emailCheck({ email: mail, role, ...(await preuve(mail)) });
+      setExiste(r.status === role);
+    } catch {
+      /* hors ligne ou limite atteinte : le serveur tranchera à l'envoi */
+    }
+  };
+  /**
    * INSCRIPTION EN UNE SEULE PAGE (22 nov. 2026, audit du parcours) : Prénom et nom, Téléphone,
    * Email, Mot de passe (l'œil remplace la confirmation tapée deux fois), et pour une cliente
    * « Vous êtes » Femme / Homme — puis « Créer mon compte ». CLIENTE : compte ouvert tout de suite,
@@ -427,10 +444,19 @@ export function AccesCreer() {
             onChange={(e) => {
               setEmail(e.target.value);
               setError(null);
+              setExiste(false);
             }}
-            err={error?.kind === 'email'}
+            onBlur={() => void verifierAdresse()}
+            err={error?.kind === 'email' || existe}
           />
         </Field>
+        {existe && (
+          <AuthError texte={t('Vous avez déjà un compte avec cette adresse.')}>
+            <LinkButton to={`${base}${q({ email: email.trim().toLowerCase() })}`} sm icon={ICONE.seConnecter}>
+              {t('Se connecter')}
+            </LinkButton>
+          </AuthError>
+        )}
         <PasswordField
           id="pa-creer-i"
           label={`${t('Mot de passe')} *`}

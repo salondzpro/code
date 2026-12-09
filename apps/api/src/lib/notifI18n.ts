@@ -46,6 +46,8 @@ const TITRES: Regle[] = [
   [/^Votre essai (Max|Pro) se termine demain$/, 'تجربتك $1 تنتهي غدًا', 'Your $1 trial ends tomorrow'],
   [/^Votre essai (Max|Pro) se termine dans (\d+) jours$/, 'تجربتك $1 تنتهي بعد $2 أيام', 'Your $1 trial ends in $2 days'],
   [/^Paiement reçu par (.+)$/, 'استلم $1 الدفع', 'Payment received by $1'],
+  [/^Votre salon vous attend$/, 'صالونك في انتظارك', 'Your salon is waiting for you'],
+  [/^Il ne manque que votre salon$/, 'لم يبقَ إلا صالونك', 'Only your salon is missing'],
 ];
 
 /** Messages complets (ancrés) : phrases sans données, ou presque. */
@@ -65,6 +67,16 @@ const CORPS: Regle[] = [
     /^Gardez (Max|Pro) en vous abonnant, ou revenez au Gratuit : rien n’est débité sans votre accord\.$/,
     'احتفظ بـ $1 بالاشتراك، أو عد إلى المجاني: لا يُخصم أي مبلغ دون موافقتك.',
     'Keep $1 by subscribing, or go back to Free: nothing is charged without your consent.',
+  ],
+  [
+    /^2 minutes pour le mettre en ligne : vos clientes pourront réserver\. 3 mois de Max offerts\.$/,
+    'دقيقتان لنشره: ستتمكن زبوناتك من الحجز. 3 أشهر من Max مجانًا.',
+    '2 minutes to put it online: your clients will be able to book. 3 months of Max free.',
+  ],
+  [
+    /^Nom, adresse, et c’est en ligne\. Vos 3 mois de Max offerts vous attendent\.$/,
+    'الاسم، العنوان، وينشر صالونك. أشهرك الثلاثة من Max المجانية في انتظارك.',
+    'Name, address, and it’s online. Your 3 free months of Max are waiting.',
   ],
   [/^Encore (\d+) points avant votre cadeau \((.+)\)\.$/, 'بقي $1 نقطة قبل هديتك ($2).', '$1 more points before your gift ($2).'],
   [/^Encore (\d+) visites? avant votre cadeau \((.+)\)\.$/, 'بقيت $1 زيارة قبل هديتك ($2).', '$1 more visit(s) before your gift ($2).'],
