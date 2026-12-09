@@ -34,11 +34,22 @@ async function syncSalonCategories(salonId: string): Promise<void> {
     ),
   ];
   if (ids.length === 0) return;
-  const del = await db.from('salon_categories').delete().eq('salon_id', salonId);
+  // SANS COURSE (9 déc. 2026) : la mise en ligne crée les prestations EN PARALLÈLE ; « tout effacer puis
+  // tout réinsérer » faisait se percuter les appels (« Key (salon_id, category_id) already exists » →
+  // 409 sur la création de la prestation, déjà enregistrée) et la pro restait bloquée sur « Mettre mon
+  // salon en ligne ». On retire seulement ce qui n'a plus de prestation, et on ajoute sans doublon.
+  const del = await db
+    .from('salon_categories')
+    .delete()
+    .eq('salon_id', salonId)
+    .not('category_id', 'in', `(${ids.map((x) => `"${x}"`).join(',')})`);
   if (del.error) throw del.error;
   const ins = await db
     .from('salon_categories')
-    .insert(ids.map((category_id) => ({ salon_id: salonId, category_id })));
+    .upsert(
+      ids.map((category_id) => ({ salon_id: salonId, category_id })),
+      { onConflict: 'salon_id,category_id', ignoreDuplicates: true },
+    );
   if (ins.error) throw ins.error;
 }
 
