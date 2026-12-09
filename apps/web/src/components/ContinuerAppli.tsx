@@ -104,6 +104,8 @@ export function ContinuerAppli() {
       pathname.startsWith('/professionnels/connexion') ||
       pathname.includes('/acces') ||
       pathname.startsWith('/pro/onboarding') ||
+      // L'écran « Recevez chaque réservation » (fin d'inscription) la remplace : jamais les deux.
+      pathname.startsWith('/pro/en-ligne') ||
       pathname.startsWith('/profil/creer') ||
       pathname.includes('/reserver')
     ) {

@@ -7,7 +7,7 @@
  *      bouton ouvre Salon DZ Pro CONNECTÉE (ou son store), comme `ContinuerAppli` ; sur ordinateur,
  *      les boutons des stores. Dans l'application elle-même, cette étape n'a pas lieu.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { Bell, Calendar, Check, Smartphone } from 'lucide-react';
 import { useProSalon } from '@salondz/api-client';
@@ -31,6 +31,8 @@ export function EnLigne() {
   const [phase, setPhase] = useState<'ligne' | 'appli' | null>(null);
   const [copie, setCopie] = useState(false);
   const [ouverture, setOuverture] = useState(false);
+  // Cet écran REMPLACE la fenêtre « Continuez dans Salon DZ Pro » : elle ne reviendra pas sur l'accueil.
+  useEffect(() => oublierContinuerAppli(), []);
 
   if (q.isPending) return <PageLoading />;
   const salon = q.data?.salon;
