@@ -29,7 +29,8 @@ import { etape } from '@/lib/audience';
 import { useReveal } from '@/lib/reveal';
 import { t } from '@/i18n';
 
-const CREER = '/pro/commencer';
+// Droit au choix Google / e-mail : la page principale EST la présentation (pas de doublon avec /pro/commencer).
+const CREER = '/pro/acces/creer?next=%2Fpro';
 
 const QUESTIONS: { q: string; r: string }[] = [
   {
