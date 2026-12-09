@@ -1,25 +1,27 @@
 /**
  * ENTRÉE DE SALON DZ (9 déc. 2026, demande du propriétaire — REMPLACE définitivement la page « Réservez
- * en un instant ») : plein écran en VERRE sur la photo du salon floutée, deux choix.
+ * en un instant »). DANS L'ERGONOMIE DE SALON DZ (demande du propriétaire) : fond blanc, logo encre,
+ * titres Lora, cartes blanches à trait fin, rond blanc de retour, boutons encre de `ui.tsx`.
  *
- *   1. « Je suis client » (carte blanche, le choix principal) / « Je suis professionnel » (verre foncé
- *      → porte pro `/pro/commencer`) ;
- *   2. client : « Vous êtes » Femme / Homme → marché de la place de marché (`setMarket`) ;
+ *   1. photo nette du métier en carte arrondie, carte « Rendez-vous confirmé » posée dessus en verre
+ *      clair ; « Je suis client » (carte encre, le choix principal) / « Je suis professionnel » (carte
+ *      blanche, badge « Gratuit ») → porte pro `/pro/commencer` ;
+ *   2. client : « Vous êtes… » Femme / Homme en tuiles photo → marché de la place de marché ;
  *   3. position demandée SEULEMENT si elle ne l'est pas encore (`positionADemander`), puis la place de
  *      marché, déjà filtrée sur le bon côté.
  *
- * Montrée au VISITEUR sans compte qui n'a pas encore choisi son côté (`Marketplace` y renvoie) ; un
- * compte connecté a déjà son marché. Hors `ClientLayout` : ni en-tête ni barre du bas.
- * Styles `.ch-*` en fin de `claude.css`.
+ * Montrée au VISITEUR sans compte qui n'a pas encore choisi son côté (`Marketplace` y renvoie). Hors
+ * `ClientLayout` : ni en-tête ni barre du bas. Styles `.ch-*` en fin de `claude.css` (modificateur
+ * d'étape `.ch--<étape>`).
  */
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Check, ChevronRight, Search, Store } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Search, Store } from 'lucide-react';
 import type { Market } from '@salondz/constants';
 import { VisageFemme, VisageHomme } from '@/components/GenderFaces';
 import { LangSwitch } from '@/components/LangSwitch';
 import { Wordmark } from '@/components/Wordmark';
-import { I } from '@/components/ui';
+import { Button, I, IconButton } from '@/components/ui';
 import { ICONE } from '@/lib/actionIcons';
 import { etape as mesurer } from '@/lib/audience';
 import { localiser, plusTard, positionADemander } from '@/lib/useAutoLocate';
@@ -73,35 +75,28 @@ export function SearchLanding() {
     marche();
   };
 
-  const cote = choix ?? market;
-  const hommes = cote === 'men';
+  const hommes = (choix ?? market) === 'men';
   // Vraies photos de métier (`public/site/`, licence libre, aucune enseigne) : onglerie d'abord.
-  const fond = hommes ? '/site/h-salon.webp' : '/site/ongles-salon.webp';
+  const photo = hommes ? '/site/h-salon.webp' : '/site/ongles-salon.webp';
   const vignettes = hommes
     ? ['/site/hommes-barbe.webp', '/site/h-barbe.webp', '/site/coiffure-ciseaux.webp']
     : ['/site/ongles.webp', '/site/cils.webp', '/site/coiffure.webp'];
+  const titreLigne = etape === 'genre' ? t('Vous êtes…') : null;
 
   return (
-    <div className={`ch ch--${etape}`} style={{ ['--ch-fond' as string]: `url("${fond}")` }}>
-      <div className="ch-photo" aria-hidden />
+    <div className={`ch ch--${etape} h-app`}>
       <div className="ch-hd">
         {etape === 'qui' ? (
           <>
-            <Wordmark light size={1} />
-            <LangSwitch className="ch-lang" />
+            <Wordmark size={1} />
+            <LangSwitch tone="light" />
           </>
         ) : (
           <>
-            <button
-              type="button"
-              className="ch-back"
-              aria-label={t('Retour')}
-              onClick={() => setEtape(etape === 'position' ? 'genre' : 'qui')}
-            >
-              <I icon={ICONE.retour} size={20} className="rtl:-scale-x-100" />
-            </button>
-            <Wordmark light size={1} />
-            <span className="ch-back-place" />
+            <IconButton lg aria-label={t('Retour')} onClick={() => setEtape(etape === 'position' ? 'genre' : 'qui')}>
+              <I icon={ChevronLeft} className="rtl:-scale-x-100" />
+            </IconButton>
+            {titreLigne && <h1 className="ch-t-ligne">{titreLigne}</h1>}
           </>
         )}
       </div>
@@ -109,21 +104,21 @@ export function SearchLanding() {
       <main className="ch-main" key={etape}>
         {etape === 'qui' && (
           <>
-            <div className="ch-notif" aria-hidden>
-              <span className="ch-notif-i">
-                <I icon={Check} size={16} strokeWidth={2.6} />
-              </span>
-              <span className="min-w-0">
-                <b>{t('Rendez-vous confirmé')}</b>
-                <small dir="auto">
-                  {hommes ? t('Coupe et barbe · Aujourd’hui · 14:30') : t('Pose gel · Aujourd’hui · 14:30')}
-                </small>
-              </span>
+            <div className="ch-hero" style={{ ['--ch-photo' as string]: `url("${photo}")` }}>
+              <div className="ch-notif" aria-hidden>
+                <span className="ch-notif-i">
+                  <I icon={Check} size={15} strokeWidth={2.6} />
+                </span>
+                <span className="min-w-0">
+                  <b>{t('Rendez-vous confirmé')}</b>
+                  <small dir="auto">
+                    {hommes ? t('Coupe et barbe · Aujourd’hui · 14:30') : t('Pose gel · Aujourd’hui · 14:30')}
+                  </small>
+                </span>
+              </div>
             </div>
             <h1 className="ch-h1">
-              {t('Bienvenue sur')}
-              <br />
-              <em>Salon DZ</em>
+              {t('Bienvenue sur')} <span className="ch-nw">Salon DZ</span>
             </h1>
             <p className="ch-sub">{t('Réservez votre salon en quelques secondes, 24h/24.')}</p>
             <div className="ch-cards">
@@ -133,7 +128,7 @@ export function SearchLanding() {
                     <img key={v} src={v} alt="" />
                   ))}
                   <span className="ch-stack-i">
-                    <I icon={Search} size={15} strokeWidth={2.2} />
+                    <I icon={Search} size={13} strokeWidth={2.4} />
                   </span>
                 </span>
                 <span className="ch-txt">
@@ -158,60 +153,55 @@ export function SearchLanding() {
         )}
 
         {etape === 'genre' && (
-          <>
-            <h1 className="ch-h1">{t('Vous êtes…')}</h1>
-            <div className="ch-genre">
-              <button
-                type="button"
-                className={`ch-g${choix === 'women' ? ' on' : ''}`}
-                aria-pressed={choix === 'women'}
-                onClick={() => genre('women')}
-              >
-                <img className="ch-g-ph" src="/site/coiffure.webp" alt="" />
-                <span className="ch-g-l">
-                  <span className="ch-g-i f">
-                    <VisageFemme size={40} />
-                  </span>
-                  {t('Femme')}
+          <div className="ch-genre">
+            <button
+              type="button"
+              className={`ch-g${choix === 'women' ? ' on' : ''}`}
+              aria-pressed={choix === 'women'}
+              onClick={() => genre('women')}
+            >
+              <img className="ch-g-ph" src="/site/coiffure.webp" alt="" />
+              <span className="ch-g-l">
+                <span className="ch-g-i f">
+                  <VisageFemme size={40} />
                 </span>
-              </button>
-              <button
-                type="button"
-                className={`ch-g${choix === 'men' ? ' on' : ''}`}
-                aria-pressed={choix === 'men'}
-                onClick={() => genre('men')}
-              >
-                <img className="ch-g-ph" src="/site/hommes-barbe.webp" alt="" />
-                <span className="ch-g-l">
-                  <span className="ch-g-i h">
-                    <VisageHomme size={40} />
-                  </span>
-                  {t('Homme')}
+                {t('Femme')}
+              </span>
+            </button>
+            <button
+              type="button"
+              className={`ch-g${choix === 'men' ? ' on' : ''}`}
+              aria-pressed={choix === 'men'}
+              onClick={() => genre('men')}
+            >
+              <img className="ch-g-ph" src="/site/hommes-barbe.webp" alt="" />
+              <span className="ch-g-l">
+                <span className="ch-g-i h">
+                  <VisageHomme size={40} />
                 </span>
-              </button>
-            </div>
-          </>
+                {t('Homme')}
+              </span>
+            </button>
+          </div>
         )}
 
         {etape === 'position' && (
-          <>
+          <div className="ch-pos">
             <span className="ch-pin" aria-hidden>
               <span className="ch-onde" />
               <span className="ch-onde d2" />
-              <I icon={ICONE.lieu} size={34} strokeWidth={1.6} />
+              <I icon={ICONE.lieu} size={30} strokeWidth={1.6} />
             </span>
-            <h1 className="ch-h1">{t('Les salons près de vous')}</h1>
+            <h1 className="ch-h1 centre">{t('Les salons près de vous')}</h1>
             <div className="ch-actions">
-              <button type="button" className="ch-btn" disabled={enCours} onClick={position}>
-                <I icon={ICONE.lieu} size={18} />
+              <Button icon={ICONE.lieu} loading={enCours} onClick={position}>
                 {t('Utiliser ma position')}
-              </button>
-              <button type="button" className="ch-btn g" onClick={passer}>
-                <I icon={ICONE.plusTard} size={18} />
+              </Button>
+              <Button variant="g" icon={ICONE.plusTard} onClick={passer}>
                 {t('Plus tard')}
-              </button>
+              </Button>
             </div>
-          </>
+          </div>
         )}
       </main>
     </div>
