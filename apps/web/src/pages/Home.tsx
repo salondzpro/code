@@ -9,10 +9,17 @@
  * des professionnels.
  */
 import { Search, Smartphone, Store } from 'lucide-react';
-import { SiteCarte, SiteEcran, SitePhoto, SiteTitre } from '@/components/SiteApp';
+import { SiteCarte, SiteEcran, SiteTitre, Volets } from '@/components/SiteApp';
 import { I } from '@/components/ui';
 import { t } from '@/i18n';
 import { Link } from 'react-router';
+
+/** Les visuels de la fiche App Store de Salon DZ (`scripts/make-store-visuals.mjs`), sur de vrais écrans. */
+const VOLETS = [
+  { k: 'Salon DZ', t1: 'Votre beauté,', t2: 'réservée en 3 taps.', s: 'Les créneaux libres du jour, près de chez vous.', ecran: 'c-salons' },
+  { k: 'Réservation', t1: 'Choisissez', t2: 'votre heure.', s: 'Sans appeler. Les prix en dinars.', ecran: 'c-quand' },
+  { k: 'Chaque salon', t1: 'Prestations,', t2: 'photos et avis.', s: 'Tout ce qu’il faut pour choisir.', ecran: 'c-salon' },
+];
 
 const FEMMES = [
   { nom: 'Ongles', q: 'ongles', photo: 'ongles' },
@@ -45,8 +52,9 @@ function Tuiles({ marche, liste }: { marche: 'women' | 'men'; liste: typeof FEMM
 export function Home() {
   return (
     <SiteEcran connexion="/acces">
-      <SitePhoto photo="/site/ongles-salon.webp" titre={t('Rendez-vous confirmé')} detail={t('Pose gel · Aujourd’hui · 14:30')} />
-      <h1 className="ch-h1">{t('Votre beauté, réservée en 3 taps.')}</h1>
+      <Volets
+        liste={VOLETS.map((v) => ({ k: t(v.k), t1: t(v.t1), t2: t(v.t2), s: t(v.s), ecran: `/site/ecrans/${v.ecran}.webp` }))}
+      />
       <div className="ch-cards">
         <SiteCarte
           main

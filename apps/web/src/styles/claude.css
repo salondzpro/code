@@ -3621,3 +3621,254 @@ html:root .ch-hd {
   max-width: 480px;
   margin-inline: auto;
 }
+
+/* ============================================================================================
+   VITRINE « FICHE APP STORE » (10 déc. 2026, capture du propriétaire : « background et ergonomie
+   exactement comme cette capture ») — valeurs des visuels des boutiques (`make-store-visuals.mjs`).
+   Entrée de réservation (`SearchLanding`), porte pro (`Commencer`), /home, /professionnels
+   (`SiteApp.tsx` : `Telephone`, `Volet`, `Volets`). Jetons `--vitrine-*` dans tokens.css.
+   ============================================================================================ */
+/* Le fond : blanc qui grisonne, trois halos flous. Fixé à l'écran (il ne s'étire pas sur une page longue). */
+html:root .vt {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+html:root .vt::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, var(--vitrine-halo-beige), transparent) -30vw 34vh / 90vw 90vw no-repeat,
+    radial-gradient(closest-side, var(--vitrine-halo-gris), transparent) 62vw 22vh / 84vw 84vw no-repeat,
+    radial-gradient(closest-side, var(--vitrine-halo-sable), transparent) 30vw 62vh / 66vw 66vw no-repeat,
+    var(--vitrine-fond);
+}
+/* Typographie des visuels : surtitre gris, titre serré en deux tons, phrase grise. */
+html:root .vt-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 calc(14px * var(--fz, 1)) / 1.3 var(--font-vitrine);
+  letter-spacing: -0.01em;
+  color: var(--vitrine-texte);
+}
+html:root .vt-t {
+  margin: 8px 0 0;
+  font: 600 calc(36px * var(--fz, 1)) / 1.04 var(--font-vitrine);
+  letter-spacing: -0.048em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+html:root .vt-t > span {
+  display: block;
+}
+html:root .vt-t .g {
+  color: var(--vitrine-gris);
+}
+html:root .vt-s {
+  max-width: 30ch;
+  margin: 12px auto 0;
+  font: 400 calc(16px * var(--fz, 1)) / 1.38 var(--font-vitrine);
+  letter-spacing: -0.01em;
+  color: var(--vitrine-texte);
+}
+html:root .vt-tete {
+  text-align: center;
+}
+/* L'iPhone dessiné (cadre d'encre, Dynamic Island, barre d'état) autour d'un VRAI écran. */
+html:root .vt-ph {
+  --pw: 240px;
+  position: relative;
+  flex: none;
+  width: var(--pw);
+  aspect-ratio: 1290 / 2796;
+  margin: 26px auto 0;
+  padding: calc(var(--pw) * 0.028);
+  border-radius: calc(var(--pw) * 0.155);
+  background: #0b0b0c;
+  box-shadow:
+    0 0 0 calc(var(--pw) * 0.006) #2c2c2f inset,
+    0 calc(var(--pw) * 0.004) 0 calc(var(--pw) * 0.006) #3a3a3d,
+    0 calc(var(--pw) * 0.14) calc(var(--pw) * 0.22) calc(var(--pw) * -0.08) rgb(0 0 0 / 0.34),
+    0 calc(var(--pw) * 0.05) calc(var(--pw) * 0.08) calc(var(--pw) * -0.05) rgb(0 0 0 / 0.25);
+}
+html:root .vt-ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: calc(var(--pw) * 0.127);
+  background: #ffffff;
+}
+html:root .vt-di {
+  position: absolute;
+  top: calc(var(--pw) * 0.052);
+  left: 50%;
+  width: calc(var(--pw) * 0.29);
+  height: calc(var(--pw) * 0.082);
+  border-radius: var(--radius-pill);
+  background: #000000;
+  transform: translateX(-50%);
+}
+html:root .vt-sb {
+  position: absolute;
+  top: calc(var(--pw) * 0.06);
+  right: calc(var(--pw) * 0.09);
+  left: calc(var(--pw) * 0.11);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--pw) * 0.07);
+  font: 600 calc(var(--pw) * 0.047) / 1 var(--font-vitrine);
+  color: #111111;
+}
+html:root .vt-sb b {
+  padding-inline-start: calc(var(--pw) * 0.03);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+html:root .vt-sb i {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pw) * 0.014);
+}
+html:root .vt-sb svg {
+  height: calc(var(--pw) * 0.034);
+  fill: #111111;
+}
+html:root .vt-bat {
+  display: block;
+  width: calc(var(--pw) * 0.07);
+  height: calc(var(--pw) * 0.034);
+  padding: calc(var(--pw) * 0.004);
+  border: calc(var(--pw) * 0.004) solid rgb(0 0 0 / 0.4);
+  border-radius: calc(var(--pw) * 0.01);
+}
+html:root .vt-bat::after {
+  content: '';
+  display: block;
+  width: 80%;
+  height: 100%;
+  border-radius: calc(var(--pw) * 0.006);
+  background: #111111;
+}
+/* Un volet = un visuel de boutique : carte arrondie, texte en haut, téléphone qui déborde du bas. */
+html:root .vt-volets {
+  display: flex;
+  gap: 12px;
+  margin: 0 -20px;
+  padding: 6px 7vw 18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+html:root .vt-volets::-webkit-scrollbar {
+  display: none;
+}
+html:root .vt-volet {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 0 0 min(86vw, 420px);
+  flex-direction: column;
+  height: min(600px, 74svh);
+  padding: 30px 22px 0;
+  overflow: hidden;
+  border-radius: 34px;
+  text-align: center;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  background:
+    radial-gradient(closest-side, var(--vitrine-halo-beige), transparent) -40% 46% / 90% 60% no-repeat,
+    radial-gradient(closest-side, var(--vitrine-halo-gris), transparent) 140% 34% / 84% 56% no-repeat,
+    var(--vitrine-fond);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 22px 44px -30px rgb(0 0 0 / 0.35);
+}
+html:root .vt-volet::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: 9%;
+  background: linear-gradient(180deg, transparent, var(--vitrine-bas));
+}
+html:root .vt-volet .vt-t {
+  font-size: calc(32px * var(--fz, 1));
+}
+html:root .vt-volet .vt-ph {
+  --pw: min(64%, 250px);
+  margin-top: 22px;
+}
+html:root .vt-points {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+html:root .vt-points button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-line-strong);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+html:root .vt-points button[aria-selected='true'] {
+  width: 20px;
+  background: var(--color-ink);
+}
+/* Entrée de réservation : titre et téléphone au-dessus, choix au pouce ; le téléphone est coupé. */
+html:root .vt .ch-t-ligne,
+html:root .vt .ch-h1 {
+  font-family: var(--font-vitrine);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+html:root .vt-entree {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-height: 150px;
+  justify-content: center;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent);
+  mask-image: linear-gradient(180deg, #000 72%, transparent);
+}
+html:root .vt-entree .vt-ph {
+  --pw: min(62vw, 250px);
+  margin-top: 20px;
+}
+/* Porte pro : même fond, titres des écrans en Jakarta serrée, cartes blanches sur le fond. */
+html:root .vt.pc {
+  background: transparent;
+}
+html:root .vt .pc-txt h1 {
+  font-family: var(--font-vitrine);
+  font-size: calc(32px * var(--fz, 1));
+  letter-spacing: -0.048em;
+}
+html:root .vt .pc-txt p {
+  font-family: var(--font-vitrine);
+  color: var(--vitrine-texte);
+}
+html:root .vt .pc-carte {
+  background: rgb(255 255 255 / 0.86);
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root .vt-points button {
+    transition: none;
+  }
+}
+html:root .vt .sa-h2 {
+  font-family: var(--font-vitrine);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}

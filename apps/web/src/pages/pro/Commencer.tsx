@@ -89,7 +89,7 @@ export function ProCommencer() {
   };
 
   return (
-    <div className="pc h-app">
+    <div className="pc vt h-app">
       <div className="pc-top">
         <BackButton to="/" />
         <button type="button" className="pc-passer" onClick={() => vers(true)}>

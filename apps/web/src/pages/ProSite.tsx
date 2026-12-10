@@ -15,10 +15,19 @@ import { ICONE } from '@/lib/actionIcons';
 import { DemoPro } from '@/components/DemoPro';
 import { WhatsAppLogo } from '@/components/BrandIcons';
 import { OffreCarte, SupportWhatsApp, useOffres } from '@/components/Plans';
-import { SiteCarte, SiteEcran, SiteLignes, SitePhoto, SiteTitre } from '@/components/SiteApp';
+import { SiteCarte, SiteEcran, SiteLignes, SiteTitre, Volets } from '@/components/SiteApp';
 import { LinkButton } from '@/components/ui';
 import { ECRANS } from '@/pages/pro/Commencer';
 import { t } from '@/i18n';
+
+/** Les visuels de la fiche App Store de Salon DZ Pro (`scripts/make-store-visuals.mjs`), sur de vrais écrans. */
+const VOLETS = [
+  { k: 'Salon DZ Pro', t1: 'Votre salon', t2: 'se remplit seul.', s: 'Vos clientes réservent seules, jour et nuit.', ecran: 'p-accueil' },
+  { k: 'Agenda d’équipe', t1: 'Votre journée,', t2: 'heure par heure.', s: 'Chaque membre dans sa colonne, chaque statut dans sa couleur.', ecran: 'p-agenda' },
+  { k: 'Demandes', t1: 'Acceptez', t2: 'd’un geste.', s: 'Les réservations arrivent seules, jour et nuit.', ecran: 'p-demandes' },
+  { k: 'Ma page', t1: 'D’où viennent', t2: 'vos clientes.', s: 'Et ce que Salon DZ vous rapporte.', ecran: 'p-mapage' },
+  { k: 'Fichier clientes', t1: 'Toutes vos clientes,', t2: 'au même endroit.', s: 'Historique, notes, fidélité.', ecran: 'p-clients' },
+];
 
 /** Réponses VRAIES (reprises de l'ancienne page principale du 10 déc. 2026). */
 const QUESTIONS: { q: string; r: string }[] = [
@@ -72,8 +81,9 @@ export function ProSite() {
 
   return (
     <SiteEcran pro connexion={entrer}>
-      <SitePhoto photo="/site/pro-ongleries.webp" titre={t('Nouvelle réservation')} detail={t('Pose gel · Samedi · 10:30')} />
-      <h1 className="ch-h1">{t('Vos clientes réservent seules.')}</h1>
+      <Volets
+        liste={VOLETS.map((v) => ({ k: t(v.k), t1: t(v.t1), t2: t(v.t2), s: v.s && t(v.s), ecran: `/site/ecrans/${v.ecran}.webp` }))}
+      />
       {actions}
       {!session && <DemoPro />}
 

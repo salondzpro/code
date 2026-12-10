@@ -9,9 +9,9 @@
  * (titre de section, ligne d'information) ; les cartes, la photo et la pastille sont celles de l'entrée.
  * Styles : `.sa-*` en fin de `claude.css`.
  */
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Check, ChevronRight, UserRound, type LucideIcon } from 'lucide-react';
+import { ChevronRight, UserRound, type LucideIcon } from 'lucide-react';
 import { LangSwitch } from '@/components/LangSwitch';
 import { Wordmark } from '@/components/Wordmark';
 import { I, IconButton } from '@/components/ui';
@@ -22,7 +22,7 @@ import { t } from '@/i18n';
 export function SiteEcran({ pro = false, connexion, children }: { pro?: boolean; connexion: string; children: ReactNode }) {
   const navigate = useNavigate();
   return (
-    <div className="ch sa h-app">
+    <div className="ch sa vt h-app">
       <header className="ch-hd sa-hd">
         <Link to="/" aria-label="Salon DZ" className="sa-logo">
           <Wordmark size={1} pro={pro} />
@@ -50,20 +50,88 @@ export function SiteEcran({ pro = false, connexion, children }: { pro?: boolean;
   );
 }
 
-/** Photo du métier en carte arrondie, pastille de verre posée dessus (celle de l'entrée). */
-export function SitePhoto({ photo, titre, detail }: { photo: string; titre: string; detail: string }) {
+/** Un iPhone dessiné (cadre, Dynamic Island, barre d'état) autour d'un VRAI écran de l'application. */
+export function Telephone({ src }: { src: string }) {
   return (
-    <div className="ch-hero" style={{ ['--ch-photo' as string]: `url("${photo}")` }}>
-      <div className="ch-notif" aria-hidden>
-        <span className="ch-notif-i">
-          <I icon={Check} size={15} strokeWidth={2.6} />
-        </span>
-        <span className="min-w-0">
-          <b>{titre}</b>
-          <small dir="auto">{detail}</small>
-        </span>
-      </div>
+    <div className="vt-ph" aria-hidden>
+      <img src={src} alt="" loading="lazy" />
+      <span className="vt-sb">
+        <b>9:41</b>
+        <i>
+          <svg viewBox="0 0 18 12">
+            <rect x="0" y="8" width="3" height="4" rx="1" />
+            <rect x="5" y="5.5" width="3" height="6.5" rx="1" />
+            <rect x="10" y="3" width="3" height="9" rx="1" />
+            <rect x="15" y="0" width="3" height="12" rx="1" />
+          </svg>
+          <svg viewBox="0 0 16 12">
+            <path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.3 6.7a6.6 6.6 0 0 1 9.4 0l-1.6 1.6a4.4 4.4 0 0 0-6.2 0zM1 4.4a9.9 9.9 0 0 1 14 0l-1.6 1.6a7.6 7.6 0 0 0-10.8 0z" />
+          </svg>
+          <span className="vt-bat" />
+        </i>
+      </span>
+      <span className="vt-di" />
     </div>
+  );
+}
+
+/** Surtitre gris, titre en deux tons (noir puis gris), phrase grise — la tête des visuels des boutiques. */
+export function TeteVitrine({ k, t1, t2, s, h1 = false }: { k: string; t1: string; t2: string; s?: string; h1?: boolean }) {
+  const Titre = h1 ? 'h1' : 'h2';
+  return (
+    <div className="vt-tete">
+      <span className="vt-k">{k}</span>
+      <Titre className="vt-t">
+        <span>{t1}</span>
+        <span className="g">{t2}</span>
+      </Titre>
+      {s && <p className="vt-s">{s}</p>}
+    </div>
+  );
+}
+
+export type Volet = { k: string; t1: string; t2: string; s?: string; ecran: string };
+
+/**
+ * Les volets qui défilent, comme les visuels d'une fiche App Store : une carte presque pleine largeur,
+ * les voisines qui dépassent, arrêt net sur chacune, points dessous. Le premier titre est le `h1` de la page.
+ */
+export function Volets({ liste }: { liste: Volet[] }) {
+  const piste = useRef<HTMLDivElement>(null);
+  const [vue, setVue] = useState(0);
+  const lire = () => {
+    const el = piste.current;
+    if (!el) return;
+    const milieu = el.scrollLeft + el.clientWidth / 2;
+    let i = 0;
+    [...el.children].forEach((c, k) => {
+      const e = c as HTMLElement;
+      const d = (x: HTMLElement) => Math.abs(x.offsetLeft + x.clientWidth / 2 - milieu);
+      if (d(e) < d(el.children[i] as HTMLElement)) i = k;
+    });
+    setVue(i);
+  };
+  const aller = (i: number) => {
+    const el = piste.current;
+    const c = el?.children[i] as HTMLElement | undefined;
+    if (el && c) el.scrollTo({ left: c.offsetLeft - (el.clientWidth - c.clientWidth) / 2, behavior: 'smooth' });
+  };
+  return (
+    <>
+      <div className="vt-volets" ref={piste} onScroll={lire}>
+        {liste.map((v, n) => (
+          <section key={v.ecran} className="vt-volet" aria-label={`${v.t1} ${v.t2}`}>
+            <TeteVitrine k={v.k} t1={v.t1} t2={v.t2} s={v.s} h1={n === 0} />
+            <Telephone src={v.ecran} />
+          </section>
+        ))}
+      </div>
+      <div className="vt-points" role="tablist">
+        {liste.map((v, n) => (
+          <button key={v.ecran} type="button" role="tab" aria-selected={n === vue} aria-label={`${v.t1} ${v.t2}`} onClick={() => aller(n)} />
+        ))}
+      </div>
+    </>
   );
 }
 

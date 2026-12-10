@@ -80,6 +80,20 @@
   /* Plus de seconde police : les titres utilisent la même (l'arabe retombe sur la police système). */
   --font-display: 'Lora', Georgia, 'Times New Roman', serif;
 
+  /* ---------------------------------------------------------------- Vitrine « fiche App Store »
+     (10 déc. 2026, capture du propriétaire = visuels des boutiques, `scripts/make-store-visuals.mjs`) :
+     entrée de réservation, porte pro, /home, /professionnels. Fond blanc qui grisonne vers le bas,
+     halos beige et gris-bleu flous, titres Plus Jakarta Sans serrés en deux tons. EXCEPTION voulue à
+     « aplats seulement », limitée à ces écrans (classe `.vt`). */
+  --font-vitrine: 'Plus Jakarta Sans', 'Poppins', -apple-system, system-ui, sans-serif;
+  --vitrine-fond: linear-gradient(180deg, #ffffff 0%, #fbfbfc 38%, #f2f2f5 100%);
+  --vitrine-bas: #f2f2f5;
+  --vitrine-halo-beige: rgb(239 226 210 / 0.85);
+  --vitrine-halo-gris: rgb(223 228 238 / 0.9);
+  --vitrine-halo-sable: rgb(246 236 226 / 0.8);
+  --vitrine-gris: #9d9da4; /* seconde ligne des titres */
+  --vitrine-texte: #6e6e76; /* surtitre et phrase */
+
   /* ---------------------------------------------------------------- Arrondis (racine 14 px) */
   --radius-card: 1rem; /* 14 px */
   --radius-card-sm: 0.857rem; /* 12 px */

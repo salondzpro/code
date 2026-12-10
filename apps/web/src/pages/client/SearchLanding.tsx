@@ -3,7 +3,8 @@
  * en un instant »). DANS L'ERGONOMIE DE SALON DZ (demande du propriétaire) : fond blanc, logo encre,
  * titres Lora, cartes blanches à trait fin, rond blanc de retour, boutons encre de `ui.tsx`.
  *
- *   1. photo nette du métier en carte arrondie, carte « Rendez-vous confirmé » posée dessus en verre
+ *   1. (10 déc. 2026, vitrine « fiche App Store ») surtitre, « Bienvenue sur / Salon DZ » en deux tons et
+ *      l'iPhone avec le vrai écran des salons (SiteApp.tsx) ; avant : photo du métier, carte en verre
  *      clair ; « Je suis client » (carte encre, le choix principal) / « Je suis professionnel » (carte
  *      blanche, badge « Gratuit ») → porte pro `/pro/commencer` ;
  *   2. client : « Vous êtes… » Femme / Homme en tuiles photo → marché de la place de marché ;
@@ -16,11 +17,12 @@
  */
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Check, ChevronLeft, ChevronRight, Search, Store } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, Store } from 'lucide-react';
 import type { Market } from '@salondz/constants';
 import { VisageFemme, VisageHomme } from '@/components/GenderFaces';
 import { LangSwitch } from '@/components/LangSwitch';
 import { Wordmark } from '@/components/Wordmark';
+import { TeteVitrine, Telephone } from '@/components/SiteApp';
 import { Button, I, IconButton } from '@/components/ui';
 import { ICONE } from '@/lib/actionIcons';
 import { etape as mesurer } from '@/lib/audience';
@@ -82,7 +84,6 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
 
   const hommes = (choix ?? market) === 'men';
   // Vraies photos de métier (`public/site/`, licence libre, aucune enseigne) : onglerie d'abord.
-  const photo = hommes ? '/site/h-salon.webp' : '/site/ongles-salon.webp';
   const vignettes = hommes
     ? ['/site/hommes-barbe.webp', '/site/h-barbe.webp', '/site/coiffure-ciseaux.webp']
     : ['/site/ongles.webp', '/site/cils.webp', '/site/coiffure.webp'];
@@ -103,7 +104,7 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
   );
 
   return (
-    <div className={`ch ch--${etape} h-app`}>
+    <div className={`ch vt ch--${etape} h-app`}>
       <div className="ch-hd">
         {etape === 'qui' ? (
           <>
@@ -123,23 +124,10 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
       <main className="ch-main" key={etape}>
         {etape === 'qui' && (
           <>
-            <div className="ch-hero" style={{ ['--ch-photo' as string]: `url("${photo}")` }}>
-              <div className="ch-notif" aria-hidden>
-                <span className="ch-notif-i">
-                  <I icon={Check} size={15} strokeWidth={2.6} />
-                </span>
-                <span className="min-w-0">
-                  <b>{t('Rendez-vous confirmé')}</b>
-                  <small dir="auto">
-                    {hommes ? t('Coupe et barbe · Aujourd’hui · 14:30') : t('Pose gel · Aujourd’hui · 14:30')}
-                  </small>
-                </span>
-              </div>
+            <TeteVitrine k="Salon DZ" t1={t('Bienvenue sur')} t2="Salon DZ" h1 />
+            <div className="vt-entree">
+              <Telephone src="/site/ecrans/c-salons.webp" />
             </div>
-            <h1 className="ch-h1">
-              {t('Bienvenue sur')} <span className="ch-nw">Salon DZ</span>
-            </h1>
-            <p className="ch-sub">{t('Réservez votre salon en quelques secondes, 24h/24.')}</p>
             <div className="ch-cards">
               {site && cartePro}
               <button type="button" className={`ch-card${site ? '' : ' main'}`} onClick={client}>
