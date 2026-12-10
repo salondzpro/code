@@ -18,6 +18,10 @@ import { Camera, ChevronRight, Tag, Trash2, X } from 'lucide-react';
 import { StepBar, StepSheet, StepTitle, stepPath } from './Shared';
 import { t } from '@/i18n';
 
+/** Durées d'un toucher ; « Autre » laisse taper les minutes. */
+const DUREES = [15, 30, 45, 60, 90];
+const TEMPS_EN_PLUS = [0, 5, 10, 15, 30];
+
 export function Step6Service() {
   const navigate = useNavigate();
   const { serviceId } = useParams();
@@ -43,11 +47,13 @@ export function Step6Service() {
   const [optName, setOptName] = useState('');
   const [optPrice, setOptPrice] = useState('');
   const [optMinutes, setOptMinutes] = useState(0);
+  const [optAutre, setOptAutre] = useState(false);
   const ouvrirOption = (o?: ServiceOption) => {
     setOptEdit(o?.id ?? null);
     setOptName(o?.name ?? '');
     setOptPrice(o ? String(o.priceDa) : '');
     setOptMinutes(o?.minutes ?? 0);
+    setOptAutre(!!o?.minutes && !TEMPS_EN_PLUS.includes(o.minutes));
     setOptOpen(true);
   };
   const addOption = () => {
@@ -207,6 +213,24 @@ export function Step6Service() {
                 <span className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-[0.857rem]">{t("min")}</span>
               </div>
             </div>
+            <div className="flex flex-wrap gap-2" aria-label={t('Durées courantes')}>
+              {DUREES.map((d) => (
+                <Pill key={d} lg on={duration === d} onClick={() => setDuration(d)}>
+                  {formatDuration(d)}
+                </Pill>
+              ))}
+              <Pill
+                lg
+                on={!DUREES.includes(duration)}
+                onClick={() => {
+                  const el = document.getElementById('svc-duration') as HTMLInputElement | null;
+                  el?.focus();
+                  el?.select();
+                }}
+              >
+                {t('Autre')}
+              </Pill>
+            </div>
           </div>
         </Field>
         <Field label={t("Catégorie")} htmlFor="svc-cat">
@@ -306,12 +330,37 @@ export function Step6Service() {
               </Field>
               <Field label={t('Temps en plus')} htmlFor="svc-opt-min">
                 <div className="flex flex-wrap gap-2" id="svc-opt-min">
-                  {[0, 5, 10, 15, 30].map((m) => (
-                    <Pill key={m} lg on={optMinutes === m} onClick={() => setOptMinutes(m)}>
+                  {TEMPS_EN_PLUS.map((m) => (
+                    <Pill
+                      key={m}
+                      lg
+                      on={!optAutre && optMinutes === m}
+                      onClick={() => {
+                        setOptAutre(false);
+                        setOptMinutes(m);
+                      }}
+                    >
                       {m ? formatDuration(m) : t('Aucun')}
                     </Pill>
                   ))}
+                  <Pill lg on={optAutre} onClick={() => setOptAutre(true)}>
+                    {t('Autre')}
+                  </Pill>
                 </div>
+                {optAutre && (
+                  <div className="relative mt-2">
+                    <Input
+                      lg
+                      inputMode="numeric"
+                      value={optMinutes ? String(optMinutes) : ''}
+                      onChange={(e) => setOptMinutes(Math.min(240, Number(e.target.value.replace(/\D/g, '')) || 0))}
+                      placeholder="20"
+                      className="!pe-14"
+                      aria-label={t('Temps en plus')}
+                    />
+                    <span className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-[0.857rem]">{t('min')}</span>
+                  </div>
+                )}
               </Field>
               <Button icon={optEdit ? ICONE.valider : ICONE.ajouter} disabled={!optName.trim() || !Number(optPrice)} onClick={addOption}>
                 {optEdit ? t('Enregistrer') : t('Ajouter')}
