@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Maquette · Prix « à partir de » et suppléments</title>
+<!--
+  PLANCHE À VALIDER (10 déc. 2026) — demande d'une pro : prix « à partir de » et suppléments
+  (ex. Piercing nez dès 1 500 DA, « Avec motif » + 500 DA). Rien n'est codé tant que la planche
+  n'est pas validée.
+-->
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(/fonts/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:400 600;src:url(/fonts/lora-400-600.woff2) format("woff2")}
+:root{--ink:#111;--text:#2f2c28;--muted:#6e6e76;--line:#e8e6dc;--line2:#dcdce0;--fill:#f1f1f3;--bg:#f7f7f9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+header{max-width:1200px;margin:0 auto;padding:26px 20px 4px}
+header h1{font-family:Lora,serif;font-size:25px;font-weight:600;color:var(--ink);line-height:1.2}
+.rail{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 20px 34px;max-width:1700px;margin:0 auto}
+figure{flex:none;width:300px;scroll-snap-align:center}
+figcaption{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:10px;min-height:40px}
+figcaption b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;margin-right:6px}
+.leg{margin-top:10px;font-size:13px;line-height:1.45;color:var(--muted)}
+.tel{width:300px;height:640px;border-radius:40px;background:#111;padding:10px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35)}
+.ec{position:relative;width:100%;height:100%;border-radius:31px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.sc{flex:1;overflow:hidden;padding:16px 14px 0;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:10px;height:34px}
+.top h2{font-size:15px;font-weight:600;color:var(--ink)}
+.rond{width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line2);display:grid;place-items:center;flex:none}
+svg{display:block}
+.lab{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.champ{height:44px;border:1px solid var(--line2);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:14px;color:var(--ink)}
+.champ small{font-size:11px;color:var(--muted)}
+.champ.f{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:10px;padding:3px;gap:3px}
+.seg span{height:34px;border-radius:8px;display:grid;place-items:center;font-size:12.5px;font-weight:500;color:var(--muted)}
+.seg span.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.crd{background:#fff;border:1px solid var(--line);border-radius:14px}
+.li{display:flex;align-items:center;gap:10px;padding:11px 12px}
+.li+.li{border-top:1px solid var(--line)}
+.li .n{flex:1;min-width:0}
+.li .n b{display:block;font-size:13.5px;font-weight:600;color:var(--ink)}
+.li .n span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.li .px{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.ajout{display:flex;align-items:center;gap:8px;padding:11px 12px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600;color:var(--ink);margin-top:2px}
+.sec small{font-weight:400;color:var(--muted);font-size:12px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills span{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:#fff;display:grid;place-items:center;font-size:12px;font-weight:500}
+.pills span.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.bas{padding:12px 14px 16px;background:#fff;border-top:1px solid var(--line)}
+.btn{height:48px;border-radius:10px;background:rgb(18 18 21/.9);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}
+.voile{position:absolute;inset:0;background:rgba(0,0,0,.38)}
+.feuille{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:8px 14px 16px;display:flex;flex-direction:column;gap:12px}
+.poignee{width:36px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 2px}
+.ft{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ft h3{font-family:Lora,serif;font-size:19px;font-weight:600;color:var(--ink);line-height:1.2}
+.ft p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.case{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;flex:none}
+.case.on{background:var(--ink);border-color:var(--ink)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted)}
+.tot b{font-size:16px;color:var(--ink)}
+
+.photo{height:120px;margin:-16px -14px 0;background:#cfc8bf}
+.nm{font-family:Lora,serif;font-size:20px;font-weight:600;color:var(--ink)}
+.sv{display:flex;align-items:center;gap:10px;padding:12px}
+.sv+.sv{border-top:1px solid var(--line)}
+.sv .n{flex:1;min-width:0}
+.sv .n b{display:block;font-size:13.5px;font-weight:600;color:var(--ink)}
+.sv .n span{display:block;font-size:12.5px;color:var(--ink);font-weight:600;margin-top:2px}
+.sv .n span i{font-style:normal;font-weight:400;color:var(--muted)}
+.ch{height:32px;padding:0 14px;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;flex:none}
+.rdv-h{display:flex;align-items:center;gap:8px}
+.rdv-h b{font-size:16px;font-weight:600;color:var(--ink)}
+.pt{width:8px;height:8px;border-radius:50%;background:#1f9d55}
+.ronds{margin-left:auto;display:flex;gap:6px}
+.ronds span{width:32px;height:32px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
+.l2{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.l2 b{color:var(--ink);font-weight:600;white-space:nowrap}
+.rg{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px}
+.rg span{height:44px;border-radius:10px;display:grid;place-items:center;font-size:13px;font-weight:600;border:1px solid var(--line2);color:var(--ink)}
+.rg span.noir{background:var(--ink);color:#fff;border-color:var(--ink)}
+.montant{display:flex;align-items:center;justify-content:center;gap:6px;height:56px;border:1px solid var(--ink);box-shadow:0 0 0 1px var(--ink);border-radius:12px;font-size:22px;font-weight:600;color:var(--ink)}
+.montant small{font-size:13px;font-weight:500;color:var(--muted)}
+.decide{max-width:1200px;margin:0 auto;padding:0 20px 40px}
+.decide h2{font-family:Lora,serif;font-size:19px;color:var(--ink);margin-bottom:10px}
+.decide ul{display:flex;flex-direction:column;gap:8px;padding-left:18px;font-size:14px;line-height:1.5;max-width:760px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#c7c7cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></g></symbol>
+  <symbol id="tel" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2" fill="none" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="dots" viewBox="0 0 24 24"><g fill="#111"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g></symbol>
+  <symbol id="cash" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></g></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#6e6e76" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<header>
+  <h1>Prix « à partir de » et suppléments</h1>
+</header>
+
+<div class="rail">
+
+  <!-- 1. Pro : fiche prestation -->
+  <figure>
+    <figcaption><b>1</b>Pro · la fiche prestation</figcaption>
+    <div class="tel"><div class="ec">
+      <div class="sc">
+        <div class="top"><span class="rond"><svg width="18" height="18"><use href="#back"/></svg></span><h2>Modifier la prestation</h2></div>
+        <div><div class="lab">Nom</div><div class="champ">Piercing nez</div></div>
+        <div>
+          <div class="lab">Prix</div>
+          <div class="seg"><span>Fixe</span><span class="on">À partir de</span></div>
+        </div>
+        <div class="g2">
+          <div class="champ f">1 500 <small>DA</small></div>
+          <div class="champ">15 <small>min</small></div>
+        </div>
+        <div class="sec">Suppléments <small>facultatifs</small></div>
+        <div class="crd">
+          <div class="li"><div class="n"><b>Avec motif</b><span>+ 10 min</span></div><div class="px">+ 500 DA</div><svg width="16" height="16"><use href="#chev"/></svg></div>
+          <div class="li"><div class="n"><b>Bijou en or</b></div><div class="px">+ 1 500 DA</div><svg width="16" height="16"><use href="#chev"/></svg></div>
+          <div class="ajout"><svg width="16" height="16"><use href="#plus"/></svg>Ajouter un supplément</div>
+        </div>
+      </div>
+      <div class="bas"><div class="btn"><svg width="18" height="18"><use href="#cam"/></svg>Ajouter une photo</div></div>
+    </div></div>
+    <p class="leg">« Fixe » reste coché par défaut. Les suppléments sont facultatifs : une prestation sans supplément reste exactement comme aujourd'hui.</p>
+  </figure>
+
+  <!-- 2. Pro : ajouter un supplément -->
+  <figure>
+    <figcaption><b>2</b>Pro · nouveau supplément</figcaption>
+    <div class="tel"><div class="ec">
+      <div class="sc" style="opacity:.5">
+        <div class="top"><span class="rond"><svg width="18" height="18"><use href="#back"/></svg></span><h2>Modifier la prestation</h2></div>
+        <div><div class="lab">Nom</div><div class="champ">Piercing nez</div></div>
+      </div>
+      <div class="voile"></div>
+      <div class="feuille">
+        <div class="poignee"></div>
+        <div class="ft"><h3>Nouveau supplément</h3><svg width="20" height="20"><use href="#x"/></svg></div>
+        <div><div class="lab">Nom</div><div class="champ f">Avec motif</div></div>
+        <div><div class="lab">Prix en plus</div><div class="champ">+ 500 <small>DA</small></div></div>
+        <div>
+          <div class="lab">Temps en plus</div>
+          <div class="pills"><span>Aucun</span><span>5 min</span><span class="on">10 min</span><span>15 min</span><span>30 min</span></div>
+        </div>
+        <div class="btn"><svg width="18" height="18" style="color:#fff"><use href="#plus"/></svg>Ajouter</div>
+      </div>
+    </div></div>
+    <p class="leg">Trois réglages seulement. Le temps en plus allonge le créneau dans l'agenda : pas de chevauchement si la cliente prend le motif.</p>
+  </figure>
+
+  <!-- 3. Cliente : page du salon -->
+  <figure>
+    <figcaption><b>3</b>Cliente · la page du salon</figcaption>
+    <div class="tel"><div class="ec">
+      <div class="sc">
+        <div class="photo"></div>
+        <div class="nm">Espace beauty</div>
+        <div class="sec">Piercing</div>
+        <div class="crd">
+          <div class="sv"><div class="n"><b>Piercing nez</b><span>dès 1 500 DA <i>· 15 min</i></span></div><span class="ch"><svg width="14" height="14" style="color:#fff"><use href="#plus"/></svg>Choisir</span></div>
+          <div class="sv"><div class="n"><b>Piercing oreille</b><span>1 200 DA <i>· 15 min</i></span></div><span class="ch"><svg width="14" height="14" style="color:#fff"><use href="#plus"/></svg>Choisir</span></div>
+        </div>
+        <div class="sec">Ongles</div>
+        <div class="crd">
+          <div class="sv"><div class="n"><b>Pose gel</b><span>dès 2 500 DA <i>· 1 h 30</i></span></div><span class="ch"><svg width="14" height="14" style="color:#fff"><use href="#plus"/></svg>Choisir</span></div>
+        </div>
+      </div>
+    </div></div>
+    <p class="leg">Le prix variable s'affiche « dès 1 500 DA » ; le prix fixe ne change pas. Même chose dans la recherche et le tri par prix (sur le minimum).</p>
+  </figure>
+
+  <!-- 4. Cliente : choisir les suppléments -->
+  <figure>
+    <figcaption><b>4</b>Cliente · après « Choisir »</figcaption>
+    <div class="tel"><div class="ec">
+      <div class="sc" style="opacity:.5">
+        <div class="photo"></div>
+        <div class="nm">Espace beauty</div>
+      </div>
+      <div class="voile"></div>
+      <div class="feuille">
+        <div class="poignee"></div>
+        <div class="ft"><div><h3>Piercing nez</h3><p>dès 1 500 DA · 15 min</p></div><svg width="20" height="20"><use href="#x"/></svg></div>
+        <div class="crd" style="box-shadow:none;border:1px solid var(--line)">
+          <div class="li"><span class="case on"><svg width="14" height="14"><use href="#check"/></svg></span><div class="n"><b>Avec motif</b><span>+ 10 min</span></div><div class="px">+ 500 DA</div></div>
+          <div class="li"><span class="case"></span><div class="n"><b>Bijou en or</b></div><div class="px">+ 1 500 DA</div></div>
+        </div>
+        <div class="tot"><span>Total · 25 min</span><b>dès 2 000 DA</b></div>
+        <div class="btn"><svg width="18" height="18"><use href="#cal"/></svg>Choisir un créneau</div>
+      </div>
+    </div></div>
+    <p class="leg">Cette fenêtre n'apparaît que si la prestation a des suppléments. Sans supplément, « Choisir » mène au créneau comme aujourd'hui.</p>
+  </figure>
+
+  <!-- 5. Pro : le rendez-vous -->
+  <figure>
+    <figcaption><b>5</b>Pro · le rendez-vous, puis l'encaissement</figcaption>
+    <div class="tel"><div class="ec">
+      <div class="sc" style="opacity:.5">
+        <div class="top"><h2>Agenda</h2></div>
+      </div>
+      <div class="voile"></div>
+      <div class="feuille">
+        <div class="poignee"></div>
+        <div class="rdv-h"><b>Sarah B.</b><span class="pt"></span><div class="ronds"><span><svg width="15" height="15"><use href="#tel"/></svg></span></div></div>
+        <div class="l2"><span>14:00 – 14:25 · Piercing nez + Avec motif</span><b>dès 2 000 DA</b></div>
+        <div class="rg"><span>Absent</span><span class="noir">Terminé</span><span><svg width="18" height="18"><use href="#dots"/></svg></span></div>
+        <div style="border-top:1px solid var(--line);margin:2px -14px 0"></div>
+        <div class="ft"><h3>Montant encaissé</h3></div>
+        <div class="montant">2 000 <small>DA</small></div>
+        <div class="btn"><svg width="18" height="18"><use href="#cash"/></svg>Encaisser</div>
+      </div>
+    </div></div>
+    <p class="leg">Au moment de « Terminé », si le prix était « dès », la pro confirme le vrai montant (prérempli au minimum). Ses statistiques restent justes.</p>
+  </figure>
+
+</div>
+
+<div class="decide">
+  <h2>À trancher</h2>
+  <ul>
+    <li><b>Écran 5 (montant encaissé)</b> : maintenant, ou plus tard avec l'encaissement de l'agenda ?</li>
+    <li><b>Versement à la réservation</b> : il est calculé sur le prix minimum plus les suppléments cochés.</li>
+  </ul>
+</div>
+</body>
+</html>
