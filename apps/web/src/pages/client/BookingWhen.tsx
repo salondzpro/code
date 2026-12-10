@@ -31,7 +31,7 @@ import { setGuestMarket } from '@/lib/useClientMarket';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDuration } from '@/lib/format';
-import { Avatar, Button, I, Skeleton } from '@/components/ui';
+import { Avatar, Button, Checkbox, I, Skeleton } from '@/components/ui';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { PageLoading } from '@/components/PageLoading';
 import { t } from '@/i18n';
@@ -142,7 +142,7 @@ export function BookingWhen() {
   // Suppléments des prestations choisies (migration 0076) : cochés ou à ajouter. Ils ne changent pas la durée.
   const optionIds = draft.optionIds ?? [];
   const optionsPrises = chosenOptions(chosen, optionIds);
-  const optionsLibres = chosen.flatMap((sv) => sv.options ?? []).filter((o) => !optionIds.includes(o.id));
+  const optionsToutes = chosen.flatMap((sv) => sv.options ?? []);
   const majOptions = (ids: string[]) => setDraft(writeDraft(slug, { optionIds: ids }));
   // Limite du salon (bouclier, 26 nov. 2026) : 1 prestation par rendez-vous par défaut, réglable par le pro.
   const peutAjouter = serviceIds.length < (limites.data?.maxServices ?? 1);
@@ -176,33 +176,30 @@ export function BookingWhen() {
             )}
           </li>
         ))}
-        {/* Suppléments cochés (migration 0076) : une ligne chacun, retirables avant le choix de l'heure. */}
-        {optionsPrises.map((o) => (
-          <li key={o.id}>
-            <span className="min-w-0">+ {o.name}</span>
-            <b dir="ltr">{formatDA(o.priceDa)}</b>
-            {!picked && (
-              <button type="button" className="rcp-x" aria-label={t('Supprimer')} onClick={() => majOptions(optionIds.filter((x) => x !== o.id))}>
-                <I icon={X} size={16} />
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-      {/* Suppléments proposés : même liste que « Ajouter une prestation ». */}
-      {!picked && optionsLibres.length > 0 && (
-        <ul className="rcp-lines rcp-pick">
-          {optionsLibres.map((o) => (
+        {/* Heure choisie : les suppléments retenus, en lignes. */}
+        {picked &&
+          optionsPrises.map((o) => (
             <li key={o.id}>
-              <span className="min-w-0">
-                {o.name}
-                <small dir="ltr">+ {formatDA(o.priceDa)}</small>
-              </span>
-              <button type="button" className="pl-link" onClick={() => majOptions([...optionIds, o.id])}>
-                {t('Ajouter')}
-              </button>
+              <span className="min-w-0">+ {o.name}</span>
+              <b dir="ltr">{formatDA(o.priceDa)}</b>
             </li>
           ))}
+      </ul>
+      {/* SUPPLÉMENTS AU CHOIX DE LA CLIENTE (10 déc. 2026) : une case par option, décochée d'office. */}
+      {!picked && optionsToutes.length > 0 && (
+        <ul className="rcp-lines rcp-pick">
+          {optionsToutes.map((o) => {
+            const on = optionIds.includes(o.id);
+            const basculer = () => majOptions(on ? optionIds.filter((x) => x !== o.id) : [...optionIds, o.id]);
+            return (
+              <li key={o.id} onClick={basculer} className="cursor-pointer">
+                {/* Le toucher remonte à la ligne : un seul basculement. */}
+                <Checkbox on={on} onChange={() => undefined} label={o.name} />
+                <span className="min-w-0 flex-1">{o.name}</span>
+                <b dir="ltr">+ {formatDA(o.priceDa)}</b>
+              </li>
+            );
+          })}
         </ul>
       )}
       {picked && (
