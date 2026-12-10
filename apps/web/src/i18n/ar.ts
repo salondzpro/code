@@ -3048,4 +3048,8 @@ export const ar: Record<string, string> = {
   "Montant encaissé": "المبلغ المحصّل",
   "Ce créneau ne laisse plus le temps du supplément. Choisissez une autre heure.": "لم يعد هذا الموعد يتسع لوقت الإضافة. اختر وقتًا آخر.",
   "Touchez « ⋯ » en haut, puis « Ouvrir dans le navigateur », et choisissez Google.": "المس « ⋯ » في الأعلى، ثم « فتح في المتصفح »، واختر Google.",
+  "Fixe": "ثابت",
+  "facultatifs": "اختيارية",
+  "Modifier le supplément": "تعديل الإضافة",
+  "Supprimer ce supplément": "حذف هذه الإضافة",
 };
