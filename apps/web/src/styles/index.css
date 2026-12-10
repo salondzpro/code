@@ -7619,15 +7619,31 @@ html[data-kb] #root {
    touche le clavier et cachait le champ de recherche. `--vv-top` / `--vv-h` viennent de
    `lib/keyboard.ts` (zone réellement visible, barre d'iOS déduite). */
 @media (max-width: 767.98px) {
-  html[data-kb] .sheet.modal,
-  html[data-kb] .h11-sheet-w {
-    top: calc(var(--vv-top, 0px) + 8px);
+  /* FEUILLE PLEINE HAUTEUR clavier ouvert (10 déc. 2026, capture iPhone du propriétaire : la fenêtre
+     flottait en carte, passait sous l'heure et la batterie et laissait un vide gris au-dessus du
+     clavier). Comme les grandes applications : elle occupe TOUTE la zone visible, sous la barre d'état
+     (`--safe-top`) jusqu'au clavier, fond plein, et défile à l'intérieur. L'ombre portée blanche comble
+     la place de la barre « ↑ ↓ ✓ » d'iOS quand le système l'a déjà retirée de la zone visible. */
+  html[data-kb] .sheet.modal {
+    top: calc(var(--vv-top, 0px) + var(--safe-top, 0px) + 6px);
     bottom: auto;
-    max-height: calc(var(--vv-h, 100dvh) - 16px);
+    height: calc(var(--vv-h, 100dvh) - var(--safe-top, 0px) - 6px);
+    max-height: calc(var(--vv-h, 100dvh) - var(--safe-top, 0px) - 6px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-radius: var(--radius-sheet, 1.5rem) var(--radius-sheet, 1.5rem) 0 0;
+    box-shadow: 0 56px 0 0 var(--color-surface);
+  }
+  html[data-kb] .h11-sheet-w {
+    top: calc(var(--vv-top, 0px) + var(--safe-top, 0px) + 8px);
+    bottom: auto;
+    max-height: calc(var(--vv-h, 100dvh) - var(--safe-top, 0px) - 16px);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  html[data-kb] .sheet.modal,
   html[data-kb] .h11-sheet-w > * {
     border-radius: var(--radius-sheet, 1.5rem);
   }
