@@ -1,5 +1,5 @@
 /** PRO-F 08 — Étape 6 : prestation (nom, prix, durée libre en minutes, groupe du catalogue créé librement, catégorie, description) → photos. */
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { useProSalon, useProServiceMutations } from '@salondz/api-client';
 import { CATEGORY_BY_ID, categoriesForSalon, formatDA, serviceTemplatesFor, type CategoryId } from '@salondz/constants';
@@ -7,12 +7,14 @@ import type { ServiceOption } from '@salondz/types';
 import { createServiceSchema } from '@salondz/validation';
 import { formatDuration } from '@/lib/format';
 import { errorText } from '@/components/ErrorMessage';
-import { Button, Field, I, IconButton, Input, Pill, Segmented, Toggle } from '@/components/ui';
+import { Button, Field, I, IconButton, Img, Input, Pill, Segmented, Toggle } from '@/components/ui';
+import { ImageCropper } from '@/components/ImageCropper';
+import { uploadSalonPhoto } from '@/lib/upload';
 import { ICONE } from '@/lib/actionIcons';
 import { PickerField } from '@/components/Picker';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
-import { Tag, X } from 'lucide-react';
+import { Camera, Tag, Trash2, X } from 'lucide-react';
 import { StepBar, StepSheet, StepTitle, stepPath } from './Shared';
 import { t } from '@/i18n';
 
@@ -23,7 +25,7 @@ export function Step6Service() {
   const navigate = useNavigate();
   const { serviceId } = useParams();
   const salon = useProSalon().data?.salon ?? null;
-  const { create, update } = useProServiceMutations();
+  const { create, update, setPhotos } = useProServiceMutations();
   const existing = serviceId ? salon?.services.find((s) => s.id === serviceId) : undefined;
   const [name, setName] = useState(existing?.name ?? '');
   const [price, setPrice] = useState(existing ? String(existing.priceDa) : '');
@@ -47,6 +49,24 @@ export function Step6Service() {
     setOptPrice('');
   };
   const [error, setError] = useState<string | null>(null);
+  // PHOTO COMME LE LOGO (10 déc. 2026, demande du propriétaire) : « Changer » → recadrage (aperçu) →
+  // enregistrée tout de suite ; l'ancienne reste affichée tant que le recadrage n'est pas validé.
+  const [cropPhoto, setCropPhoto] = useState<File | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const photoInput = useRef<HTMLInputElement | null>(null);
+  const changePhoto = async (file: File | null) => {
+    if (!existing || !salon) return;
+    setError(null);
+    setPhotoBusy(true);
+    try {
+      const url = file ? await uploadSalonPhoto(salon.id, file) : null;
+      await setPhotos.mutateAsync({ id: existing.id, photos: url ? [{ url }] : [] });
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   if (!salon) return <PageLoading />;
   if (serviceId && !existing) return <Navigate to={stepPath(6)} replace />;
@@ -64,6 +84,7 @@ export function Step6Service() {
     setDuration(tpl.minutes);
     setPrice(String(tpl.priceDa));
     setCategoryId(tpl.categoryId);
+    setPriceFrom(!!tpl.priceFrom);
     setGroup('');
     setCreating(false);
   };
@@ -75,7 +96,8 @@ export function Step6Service() {
     setError(null);
     try {
       const svc = existing ? await update.mutateAsync({ id: existing.id, ...parsed.data }) : await create.mutateAsync(parsed.data);
-      navigate(`${stepPath(7)}/${svc.id}`);
+      // Une prestation existante a sa photo dans cette fiche (comme le logo) : retour au catalogue.
+      navigate(existing ? '/pro/catalogue' : `${stepPath(7)}/${svc.id}`);
     } catch (err) {
       setError(errorText(err));
     }
@@ -107,6 +129,51 @@ export function Step6Service() {
         </div>
       )}
       <form id="service" onSubmit={submit} className="flex flex-col gap-4">
+        {existing && (
+          <div className="crd !flex-row items-center gap-4">
+            {existing.photos?.[0]?.url ? (
+              <Img src={existing.photos[0].url} className="h-20 w-20 flex-none !rounded-[var(--radius-card-sm)]" />
+            ) : (
+              <span className="flex h-20 w-20 flex-none items-center justify-center rounded-[var(--radius-card-sm)] border border-dashed border-line bg-fill text-subtle">
+                <I icon={Camera} size={22} />
+              </span>
+            )}
+            <span className="min-w-0 flex-1 text-[1rem] font-semibold">{t('Photo de la prestation')}</span>
+            <div className="flex flex-col items-end gap-1.5">
+              <Button auto sm variant="g" onClick={() => photoInput.current?.click()} disabled={photoBusy}>
+                <I icon={Camera} size={16} /> {photoBusy ? t('Envoi…') : existing.photos?.[0]?.url ? t('Changer') : t('Ajouter')}
+              </Button>
+              {existing.photos?.[0]?.url && (
+                <button type="button" className="flex items-center gap-1 text-[0.857rem] font-semibold text-danger" disabled={photoBusy} onClick={() => void changePhoto(null)}>
+                  <I icon={Trash2} size={12} /> {t('Retirer')}
+                </button>
+              )}
+            </div>
+            <input
+              ref={photoInput}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) setCropPhoto(f);
+                e.target.value = '';
+              }}
+            />
+          </div>
+        )}
+        {cropPhoto && (
+          <ImageCropper
+            file={cropPhoto}
+            aspect={1}
+            title={t('Recadrer la photo')}
+            onCancel={() => setCropPhoto(null)}
+            onDone={(f) => {
+              setCropPhoto(null);
+              void changePhoto(f);
+            }}
+          />
+        )}
         <Field label={t("Nom")} htmlFor="svc-name">
           <Input id="svc-name" lg className={name ? 'f' : ''} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={salon.genderTarget === 'men' ? t("Coupe + barbe") : t("Pose gel")} />
         </Field>
@@ -218,7 +285,7 @@ export function Step6Service() {
           </p>
         )}
       </form>
-      <StepSheet label={t("Ajouter une photo")} onClick={() => void submit()} busy={create.isPending || update.isPending} disabled={!name.trim() || !price || duration < 5} />
+      <StepSheet label={existing ? t('Enregistrer') : t("Ajouter une photo")} onClick={() => void submit()} busy={create.isPending || update.isPending} disabled={!name.trim() || !price || duration < 5} />
     </Screen>
   );
 }

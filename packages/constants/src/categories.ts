@@ -24,6 +24,7 @@ export const CATEGORY_IDS = [
   'sourcils',
   'soins',
   'laser',
+  'piercing',
   // Anciennes clés (salons créés avant le design) — toujours acceptées
   'coiffure-homme',
   'coiffure-femme',
@@ -64,6 +65,7 @@ export const CATEGORIES: readonly CategoryDef[] = [
   { id: 'sourcils', labelFr: 'Sourcils', labelAr: 'حواجب', icon: 'eye', sortOrder: 24, market: 'women', tone: 'lash' },
   { id: 'soins', labelFr: 'Soins', labelAr: 'عناية', icon: 'flower', sortOrder: 25, market: 'women', tone: 'skin' },
   { id: 'laser', labelFr: 'Laser', labelAr: 'ليزر', icon: 'zap', sortOrder: 25, market: 'women', tone: 'lasr' },
+  { id: 'piercing', labelFr: 'Piercing', labelAr: 'ثقب الأذن والجسم', icon: 'gem', sortOrder: 28, market: 'women', tone: 'skin' },
   { id: 'coiffure-homme', labelFr: 'Coiffure homme', labelAr: 'حلاقة رجال', icon: 'scissors', sortOrder: 90, market: 'men', tone: 'barb', legacy: true },
   { id: 'barbier', labelFr: 'Barbier', labelAr: 'حلاق لحية', icon: 'brush', sortOrder: 91, market: 'men', tone: 'barb', legacy: true },
   { id: 'coiffure-femme', labelFr: 'Coiffure femme', labelAr: 'تصفيف شعر نساء', icon: 'sparkles', sortOrder: 92, market: 'women', tone: 'hair', legacy: true },

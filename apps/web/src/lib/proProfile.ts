@@ -20,6 +20,7 @@ const BY_CATEGORY: Record<string, ProProfile> = {
   esthetique: 'esthetique',
   maquillage: 'esthetique',
   epilation: 'esthetique',
+  piercing: 'esthetique',
   'spa-hammam': 'spa',
 };
 

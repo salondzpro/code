@@ -33,7 +33,7 @@ export function normaliserSource(v: string | null | undefined): AcqSource | null
  * pro se crée avec l'emplacement « TikTok » SEUL.
  */
 export const RESEAUX_PRO = ['tiktok', 'instagram', 'facebook', 'snapchat'] as const;
-export const METIERS_CAMPAGNE = ['onglerie', 'coiffure', 'cils', 'esthetique', 'barbier', 'maquillage', 'autres'] as const;
+export const METIERS_CAMPAGNE = ['onglerie', 'coiffure', 'cils', 'esthetique', 'barbier', 'maquillage', 'perceuse', 'autres'] as const;
 export type MetierCampagne = (typeof METIERS_CAMPAGNE)[number];
 export const METIER_CAMPAGNE_NOM: Record<MetierCampagne, string> = {
   onglerie: 'Onglerie',
@@ -42,6 +42,7 @@ export const METIER_CAMPAGNE_NOM: Record<MetierCampagne, string> = {
   esthetique: 'Esthétique',
   barbier: 'Barbier',
   maquillage: 'Maquillage',
+  perceuse: 'Perceuse',
   autres: 'Autres métiers',
 };
 

@@ -10,6 +10,8 @@ export interface ServiceTemplate {
   name: string;
   minutes: number;
   priceDa: number;
+  /** Prix « à partir de » (migration 0076) : le bijou ou la zone font varier le prix. */
+  priceFrom?: boolean;
 }
 
 export const SERVICE_TEMPLATES: Partial<Record<CategoryId, ServiceTemplate[]>> = {
@@ -96,6 +98,17 @@ export const SERVICE_TEMPLATES: Partial<Record<CategoryId, ServiceTemplate[]>> =
     { name: 'Laser aisselles', minutes: 10, priceDa: 1500 },
     { name: 'Laser jambes complètes', minutes: 30, priceDa: 4500 },
     { name: 'Laser visage', minutes: 15, priceDa: 2000 },
+  ],
+  // Perceuse (10 déc. 2026) : prix « à partir de », le bijou choisi fait varier le prix.
+  piercing: [
+    { name: 'Piercing oreille', minutes: 15, priceDa: 1000, priceFrom: true },
+    { name: 'Piercing nez', minutes: 15, priceDa: 1500, priceFrom: true },
+    { name: 'Piercing nombril', minutes: 15, priceDa: 2000, priceFrom: true },
+    { name: 'Piercing hélix', minutes: 15, priceDa: 1500, priceFrom: true },
+    { name: 'Piercing tragus', minutes: 15, priceDa: 1500, priceFrom: true },
+    { name: 'Piercing lèvre', minutes: 15, priceDa: 1500, priceFrom: true },
+    { name: 'Piercing arcade', minutes: 15, priceDa: 1500, priceFrom: true },
+    { name: 'Piercing oreilles bébé', minutes: 15, priceDa: 1000, priceFrom: true },
   ],
 };
 

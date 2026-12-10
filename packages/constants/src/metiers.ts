@@ -17,7 +17,7 @@ export interface MetierPro {
   /** Libellé français (traduit à l'affichage). */
   nom: string;
   /** Icône du vocabulaire des spécialités (`SpecialtiesGrid`). */
-  icon: 'hand' | 'scissors' | 'eye' | 'flower' | 'brush' | 'palette' | 'sparkles';
+  icon: 'hand' | 'scissors' | 'eye' | 'flower' | 'brush' | 'palette' | 'sparkles' | 'gem';
   /** Spécialités dont les prestations sont proposées. Vide pour « Autres ». */
   categories: CategoryId[];
   /** Prestations de départ, cochées d'office (noms exacts du référentiel). */
@@ -33,6 +33,7 @@ export const METIERS_PRO: Record<Market, MetierPro[]> = {
     { id: 'cils', nom: 'Cils et sourcils', icon: 'eye', categories: ['cils', 'sourcils'] as CategoryId[], depart: ['Extensions de cils cil à cil', 'Remplissage cils', 'Restructuration des sourcils'] },
     { id: 'esthetique', nom: 'Esthétique', icon: 'flower', categories: ['soins', 'epilation', 'laser'] as CategoryId[], depart: ['Soin du visage', 'Nettoyage de peau', 'Épilation visage'] },
     { id: 'maquillage', nom: 'Maquillage', icon: 'palette', categories: ['maquillage'] as CategoryId[], depart: ['Maquillage soirée', 'Maquillage mariée'] },
+    { id: 'perceuse', nom: 'Perceuse', icon: 'gem', categories: ['piercing'] as CategoryId[], depart: ['Piercing oreille', 'Piercing nez', 'Piercing nombril'] },
     AUTRES(),
   ],
   men: [

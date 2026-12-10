@@ -2,12 +2,12 @@
  * Grille des spécialités d'un marché (ongles, cheveux, cils, sourcils… ou cheveux, barbe, lissage, soins…) :
  * cases à choix multiple, au plus MAX_SPECIALTIES. Inscription (étape 1) et Mon salon → Spécialités.
  */
-import { Brush, Check, Droplets, Eye, Feather, Flower2, Hand, Palette, Scissors, Sparkles, Wand2, Zap, type LucideIcon } from 'lucide-react';
+import { Brush, Check, Droplets, Gem, Eye, Feather, Flower2, Hand, Palette, Scissors, Sparkles, Wand2, Zap, type LucideIcon } from 'lucide-react';
 import { categoriesForMarket, type CategoryDef, type Market } from '@salondz/constants';
 import { I } from '@/components/ui';
 import { t } from '@/i18n';
 
-const ICONS: Record<string, LucideIcon> = { scissors: Scissors, wand: Wand2, palette: Palette, sparkles: Sparkles, brush: Brush, hand: Hand, eye: Eye, flower: Flower2, zap: Zap, feather: Feather, droplets: Droplets };
+const ICONS: Record<string, LucideIcon> = { scissors: Scissors, wand: Wand2, palette: Palette, sparkles: Sparkles, brush: Brush, hand: Hand, eye: Eye, flower: Flower2, zap: Zap, feather: Feather, droplets: Droplets, gem: Gem };
 export const MAX_SPECIALTIES = 6;
 
 /** Spécialités proposables à un salon : celles de son marché, les deux marchés pour un salon mixte. */

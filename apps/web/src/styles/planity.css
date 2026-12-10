@@ -2377,6 +2377,9 @@ html.pro-theme .agenda .ag9-lg:not(:has(button)) {
 .vm-t:active { transform: scale(0.98); }
 .vm-t b { font-size: calc(15px * var(--fz, 1)); font-weight: 600; color: var(--color-text); line-height: 1.25; }
 .vm-t.large { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 64px; }
+.vm-t.on { border-color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-ink); }
+.vm-t.on .vm-i { background: var(--surface-ink); border-color: transparent; color: #fff; }
+.vm-ok { position: absolute; top: 10px; inset-inline-end: 10px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-ink); color: #fff; }
 .vm-i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-bg); border: 1px solid var(--color-line); color: var(--color-ink); }
 .vm-puce { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-surface); }
 .vm-puce span { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--color-ink); }

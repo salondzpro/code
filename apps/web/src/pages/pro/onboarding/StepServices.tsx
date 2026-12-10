@@ -14,7 +14,7 @@
  */
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Brush, Check, Eye, Flower2, Hand, Palette, Scissors, Sparkles, X, type LucideIcon } from 'lucide-react';
+import { Brush, Check, Eye, Flower2, Gem, Hand, Palette, Scissors, Sparkles, X, type LucideIcon } from 'lucide-react';
 import { useProSalon, useProSalonMutations, useProServiceMutations } from '@salondz/api-client';
 import {
   SERVICE_TEMPLATES,
@@ -38,30 +38,31 @@ import { etape } from '@/lib/audience';
 import { StepBar, StepSheet, StepTitle } from './Shared';
 import { t } from '@/i18n';
 
-type Row = { key: string; name: string; minutes: number; priceDa: number; categoryId: CategoryId; on: boolean; custom?: boolean };
+type Row = { key: string; name: string; minutes: number; priceDa: number; categoryId: CategoryId; on: boolean; custom?: boolean; priceFrom?: boolean };
 
 /** Durées proposées (minutes) : celles du métier, d'un toucher. */
 const DUREES = [10, 15, 20, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
 
 /** Icônes des métiers : le vocabulaire des spécialités (`SpecialtiesGrid`). */
-const ICONES_METIER: Record<MetierPro['icon'], LucideIcon> = { hand: Hand, scissors: Scissors, eye: Eye, flower: Flower2, brush: Brush, palette: Palette, sparkles: Sparkles };
+const ICONES_METIER: Record<MetierPro['icon'], LucideIcon> = { hand: Hand, scissors: Scissors, eye: Eye, flower: Flower2, brush: Brush, palette: Palette, sparkles: Sparkles, gem: Gem };
 
-/** Métier choisi, gardé pour la session (un rechargement ne le redemande pas). */
+/** Métiers choisis (PLUSIEURS possibles : onglerie ET perceuse), gardés pour la session. */
 const cleMetier = (salonId: string) => `salondz:metier:${salonId}`;
 const lireMetier = (salonId: string) => {
   try {
-    return sessionStorage.getItem(cleMetier(salonId));
+    return (sessionStorage.getItem(cleMetier(salonId)) ?? '').split(',').filter(Boolean);
   } catch {
-    return null;
+    return [];
   }
 };
 
-const ligneDe = (p: { name: string; minutes: number; priceDa: number; categoryId: CategoryId }, on: boolean): Row => ({
+const ligneDe = (p: { name: string; minutes: number; priceDa: number; categoryId: CategoryId; priceFrom?: boolean }, on: boolean): Row => ({
   key: `${p.categoryId}:${p.name}`,
   name: p.name,
   minutes: p.minutes,
   priceDa: p.priceDa,
   categoryId: p.categoryId,
+  priceFrom: p.priceFrom,
   on,
 });
 
@@ -71,7 +72,9 @@ export function StepServices() {
   const { create } = useProServiceMutations();
   const { updateSalon } = useProSalonMutations();
   const market: Market = salon?.genderTarget === 'men' ? 'men' : 'women';
-  const [metierId, setMetierId] = useState<string | null>(() => (salon ? lireMetier(salon.id) : null));
+  const [metierIds, setMetierIds] = useState<string[]>(() => (salon ? lireMetier(salon.id) : []));
+  // Tuiles touchées sur l'écran « Votre métier », avant « Continuer ».
+  const [tuiles, setTuiles] = useState<string[]>(metierIds);
   const [edits, setEdits] = useState<Record<string, Partial<Row>>>({});
   // Prestations PERSONNALISÉES ajoutées à l'inscription (20 nov. 2026, demande du propriétaire).
   const [customs, setCustoms] = useState<Row[]>([]);
@@ -80,10 +83,13 @@ export function StepServices() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const metier = metierPro(market, metierId ?? (salon ? lireMetier(salon.id) : null));
+  const metiers = metierIds.map((id) => metierPro(market, id)).filter((m): m is MetierPro => !!m);
+  const metier = metiers[0] ?? null;
+  // « Autres » seul : rien d'office. Avec d'autres métiers, il ne propose rien de plus.
+  const seulAutres = metiers.length > 0 && metiers.every((m) => m.id === 'autres');
   const { depart, autres } = useMemo<{ depart: Row[]; autres: Row[] }>(() => {
-    if (!metier) return { depart: [], autres: [] };
-    if (metier.id === 'autres') {
+    if (!metiers.length) return { depart: [], autres: [] };
+    if (seulAutres) {
       // « Autres métiers » : rien d'office ; les prestations types du côté choisi restent consultables.
       const toutes: Row[] = [];
       const vus = new Set<string>();
@@ -95,51 +101,75 @@ export function StepServices() {
         }
       return { depart: [], autres: toutes };
     }
-    const p = prestationsDuMetier(metier);
-    return { depart: p.depart.map((x) => ligneDe(x, true)), autres: p.autres.map((x) => ligneDe(x, false)) };
-  }, [metier, market]);
+    // Plusieurs métiers : leurs prestations à la suite, sans doublon de nom.
+    const vus = new Set<string>();
+    const dep: Row[] = [];
+    const aut: Row[] = [];
+    for (const m of metiers.filter((x) => x.id !== 'autres')) {
+      const p = prestationsDuMetier(m);
+      for (const x of p.depart) if (!vus.has(x.name)) { vus.add(x.name); dep.push(ligneDe(x, true)); }
+      for (const x of p.autres) if (!vus.has(x.name)) { vus.add(x.name); aut.push(ligneDe(x, false)); }
+    }
+    return { depart: dep, autres: aut };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [metierIds.join(','), market]);
 
   if (!salon) return <PageLoading />;
 
-  const choisir = (id: string | null) => {
-    setMetierId(id);
+  const choisir = (ids: string[]) => {
+    setMetierIds(ids);
+    setTuiles(ids);
     setEdits({});
     setOuvert(false);
     setError(null);
     try {
-      if (id) sessionStorage.setItem(cleMetier(salon.id), id);
+      if (ids.length) sessionStorage.setItem(cleMetier(salon.id), ids.join(','));
       else sessionStorage.removeItem(cleMetier(salon.id));
     } catch {
       /* stockage indisponible : le choix vaut pour cet écran */
     }
-    if (id) etape(`metier_${id}`);
+    for (const id of ids) etape(`metier_${id}`);
   };
+  const basculer = (id: string) => setTuiles((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
 
   /* ------------------------------------------------------------------ 1. Le métier */
   if (!metier)
     return (
-      <Screen gap={14}>
+      <Screen bottom={SHEET_PAD} gap={14}>
         {/* Pas de retour : l'étape d'avant (le salon) est faite, la flèche y renvoyait et le garde ramenait ici. */}
         <StepBar step={3} noBack />
         <StepTitle icon={Scissors}>{t('Votre métier')}</StepTitle>
-        <div className="vm-g" role="radiogroup" aria-label={t('Votre métier')}>
-          {metiersPour(market).map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              role="radio"
-              aria-checked={false}
-              className={`vm-t${m.id === 'autres' ? ' large' : ''}`}
-              onClick={() => choisir(m.id)}
-            >
-              <span className="vm-i" aria-hidden>
-                <I icon={ICONES_METIER[m.icon]} size={19} />
-              </span>
-              <b>{t(m.nom)}</b>
-            </button>
-          ))}
+        {/* PLUSIEURS métiers possibles (10 déc. 2026, demande du propriétaire : une onglerie peut aussi percer). */}
+        <div className="vm-g" role="group" aria-label={t('Votre métier')}>
+          {metiersPour(market).map((m) => {
+            const on = tuiles.includes(m.id);
+            return (
+              <button
+                key={m.id}
+                type="button"
+                role="checkbox"
+                aria-checked={on}
+                className={`vm-t${m.id === 'autres' ? ' large' : ''}${on ? ' on' : ''}`}
+                onClick={() => basculer(m.id)}
+              >
+                <span className="vm-i" aria-hidden>
+                  <I icon={ICONES_METIER[m.icon]} size={19} />
+                </span>
+                <b>{t(m.nom)}</b>
+                {on && (
+                  <span className="vm-ok" aria-hidden>
+                    <I icon={Check} size={13} strokeWidth={2.8} />
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
-        {/* Une seule action : toucher son métier (pas de bouton inactif dessous). */}
+        <StepSheet
+          label={t('Continuer')}
+          disabled={tuiles.length === 0}
+          onClick={() => choisir(metiersPour(market).map((m) => m.id).filter((id) => tuiles.includes(id)))}
+        />
       </Screen>
     );
 
@@ -149,9 +179,9 @@ export function StepServices() {
   const cochees = [...depart, ...autres, ...customs].map((r) => ({ ...r, ...edits[r.key] })).filter((r) => r.on);
   const chosen = cochees.filter((r) => r.priceDa > 0);
   const set = (key: string, patch: Partial<Row>) => setEdits((e) => ({ ...e, [key]: { ...e[key], ...patch } }));
-  const catsAjout = (metier.categories.length ? metier.categories : categoriesForMarket(market).map((c) => c.id)) as CategoryId[];
-  const autresNom =
-    metier.id === 'autres' ? t('Voir les prestations types') : t('{n} autres prestations', { n: autres.length });
+  const catsMetiers = [...new Set(metiers.flatMap((m) => m.categories))];
+  const catsAjout = (catsMetiers.length ? catsMetiers : categoriesForMarket(market).map((c) => c.id)) as CategoryId[];
+  const autresNom = seulAutres ? t('Voir les prestations types') : t('{n} autres prestations', { n: autres.length });
 
   const goLive = async () => {
     setError(null);
@@ -163,7 +193,7 @@ export function StepServices() {
       const aCreer = chosen.filter((r) => !salon.services.some((s) => s.name.toLowerCase() === r.name.toLowerCase()));
       await Promise.all(
         aCreer.map((r, i) =>
-          create.mutateAsync({ name: r.name, durationMinutes: r.minutes, priceDa: r.priceDa, categoryId: r.categoryId, isActive: true, sortOrder: base0 + i }),
+          create.mutateAsync({ name: r.name, durationMinutes: r.minutes, priceDa: r.priceDa, categoryId: r.categoryId, isActive: true, sortOrder: base0 + i, ...(r.priceFrom ? { priceFrom: true } : {}) }),
         ),
       );
       // Spécialités du salon = celles des prestations cochées (le métier choisi), jamais les 6 d'office.
@@ -189,14 +219,14 @@ export function StepServices() {
   return (
     <Screen bottom={SHEET_PAD} gap={14}>
       <StepBar step={3} noBack />
-      <StepTitle icon={Scissors}>{metier.id === 'autres' && !lignes.length ? t('Votre première prestation') : t('Vos prestations')}</StepTitle>
+      <StepTitle icon={Scissors}>{seulAutres && !lignes.length ? t('Votre première prestation') : t('Vos prestations')}</StepTitle>
 
       <div className="vm-puce">
         <span>
           <I icon={ICONES_METIER[metier.icon]} size={17} />
-          {t(metier.nom)}
+          {metiers.map((m) => t(m.nom)).join(' · ')}
         </span>
-        <button type="button" onClick={() => choisir(null)}>
+        <button type="button" onClick={() => choisir([])}>
           {t('Changer')}
         </button>
       </div>
@@ -253,12 +283,12 @@ export function StepServices() {
       )}
 
       <Button variant="g" icon={ICONE.ajouter} onClick={() => setAjout(true)}>
-        {metier.id === 'autres' && !customs.length ? t('Ajouter ma première prestation') : t('Ajouter une prestation')}
+        {seulAutres && !customs.length ? t('Ajouter ma première prestation') : t('Ajouter une prestation')}
       </Button>
       {ajout && (
         <AjoutPrestation
           cats={catsAjout}
-          choixObligatoire={metier.id === 'autres'}
+          choixObligatoire={seulAutres}
           onClose={() => setAjout(false)}
           onAdd={(r) => {
             setCustoms((c) => [...c, { ...r, key: `custom:${Date.now()}`, on: true, custom: true }]);
