@@ -1,4 +1,5 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
+import { offreDuRendezVous } from '../../lib/moteur/marketing';
 import { z } from 'zod';
 import { addDaysToKey, localDateTimeToISO, toLocalDateKey, LATE_TOLERANCE_MINUTES, isLate } from '@salondz/constants';
 import {
@@ -207,7 +208,9 @@ const proBookingRoutes: FastifyPluginAsyncZod = async (app) => {
     reply.header('Cache-Control', 'private, no-store');
     const fid = await bookingReward(b);
     const promo = await bookingPromo(b).catch(() => null);
-    return { reward: fid?.reward ?? null, discount: fid?.discount ?? 0, promo };
+    // Offre ciblée Salon DZ autorisée par le salon (marketing ciblé, 11 déc. 2026) : à déduire elle aussi.
+    const offre = await offreDuRendezVous(b.id, b.priceDa).catch(() => null);
+    return { reward: fid?.reward ?? null, discount: fid?.discount ?? 0, promo, offre };
   });
 
   /** Justificatif de versement, par adresse signée de 10 minutes (seau privé). */

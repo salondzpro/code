@@ -1,4 +1,5 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
+import { attacherOffre } from '../lib/moteur/marketing';
 import { z } from 'zod';
 import { CANCEL_ABUSE_WINDOW_DAYS, CLIENT_CANCEL_MIN_HOURS, MAX_UPCOMING_BOOKINGS_PER_CLIENT, NO_SHOW_ABUSE_MAX, NO_SHOW_ABUSE_WINDOW_DAYS, SHOW_SALON_CONTACT_TO_CLIENTS, MAX_FOR_OTHER_PER_DAY } from '@salondz/constants';
 import {
@@ -190,6 +191,10 @@ const bookingRoutes: FastifyPluginAsyncZod = async (app) => {
       if (saved.error) req.log.warn({ err: saved.error.message }, 'provenance non enregistrée');
     }
     pushAfterBooking(req.log, created.id);
+    // Offre ciblée de la cliente chez ce salon (marketing ciblé) : rattachée au rendez-vous, jamais bloquant.
+    await attacherOffre({ id: created.id, salonId: body.salonId, userId: profile.id, startsAt: body.startsAt }).catch((err) =>
+      req.log.warn({ err }, 'offre ciblée non rattachée'),
+    );
     // Code promo : retenu pour ce rendez-vous si valable (jamais bloquant).
     if (body.promoCode) {
       const full = await getBookingWithSalon(created.id);

@@ -166,7 +166,7 @@ export function localiserNotif<T extends { title: string; body: string | null; d
   if (locale === 'fr') return n;
   const kind = n.data?.kind;
   // Le moteur de croissance écrit déjà dans la langue de la personne (`lib/moteur/messages.ts`).
-  if (kind === 'news' || kind === 'campaign' || kind === 'moteur' || kind === 'expire_nudge') return n;
+  if (kind === 'news' || kind === 'campaign' || kind === 'moteur' || kind === 'expire_nudge' || kind === 'marketing_pro') return n;
   const title = appliquer(n.title, TITRES, locale, true);
   let body = n.body ?? '';
   if (body) {

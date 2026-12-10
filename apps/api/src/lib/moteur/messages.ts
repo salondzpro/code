@@ -3,6 +3,7 @@
  * `lib/notifI18n.ts` les laisse tels quels (`data.kind = 'moteur'`). Courts, sans emoji ajouté, sans
  * promesse de remise : le moteur ne propose jamais une réduction que le salon n'a pas décidée.
  */
+import { pctRemise } from '@salondz/constants';
 import type { Langue } from '../notifI18n';
 
 export interface Contexte {
@@ -20,6 +21,8 @@ export interface Contexte {
   promo?: string | null;
   /** Salon qui n'a pas pu confirmer (politique `alternative`). */
   origine?: string | null;
+  /** Dernier jour (AAAA-MM-JJ, Alger) d'une offre ciblée autorisée par le pro. */
+  finOffre?: string | null;
 }
 
 const LOCALE: Record<Langue, string> = { fr: 'fr-FR', ar: 'ar-DZ', en: 'en-GB' };
@@ -58,6 +61,39 @@ export function texteMoteur(politique: string, bras: string, l: Langue, c: Conte
           en: `Your last visit${c.prestation ? ` (${c.prestation})` : ''} was ${duree(c.jours, l)} ago. Book in one tap.`,
         }[l]
       : { fr: 'Réservez en un toucher.', ar: 'احجز بلمسة واحدة.', en: 'Book in one tap.' }[l];
+
+  // OFFRE CIBLÉE (autorisée par le pro) : la réduction, sa date limite, et qu'elle se déduit au salon.
+  const pct = pctRemise(bras);
+  if (pct && c.finOffre) {
+    const fin = libelleJour(c.finOffre, l);
+    const pour = { fr: `${c.salon} : −${pct} % pour vous`, ar: `${c.salon}: خصم ${pct}% لك`, en: `${c.salon}: ${pct}% off for you` }[l];
+    const valable = { fr: `Offre valable jusqu’à ${fin}, déduite au salon.`, ar: `العرض صالح حتى ${fin}، يُخصم في الصالون.`, en: `Valid until ${fin}, deducted at the salon.` }[l];
+    const ou = jour && c.heure ? { fr: `${jour} à ${c.heure}`, ar: `${jour} على ${c.heure}`, en: `${jour} at ${c.heure}` }[l] : null;
+    if (politique === 'panier')
+      return {
+        title: { fr: `−${pct} % pour finir votre réservation`, ar: `خصم ${pct}% لإتمام حجزك`, en: `${pct}% off to finish your booking` }[l],
+        body: { fr: `Chez ${c.salon}, jusqu’à ${fin}, déduits au salon.`, ar: `عند ${c.salon}، حتى ${fin}، يُخصم في الصالون.`, en: `At ${c.salon}, until ${fin}, deducted at the salon.` }[l],
+      };
+    if (politique === 'retour' && c.jours != null)
+      return { title: pour, body: `${visite.replace(/ Réservez en un toucher\.| احجز بلمسة واحدة\.| Book in one tap\./, '')} ${valable}` };
+    if (ou)
+      return {
+        title: pour,
+        body: `${{ fr: `Place libre ${ou}.`, ar: `مكان متاح ${ou}.`, en: `Free slot ${ou}.` }[l]} ${valable}`,
+      };
+    return { title: pour, body: valable };
+  }
+
+  if (politique === 'remplissage') {
+    if (jour && c.heure)
+      return {
+        title: { fr: `${c.salon} : ${jour} à ${c.heure}, c’est libre`, ar: `${c.salon}: ${jour} على ${c.heure} متاح`, en: `${c.salon}: ${jour} at ${c.heure} is free` }[l],
+        body: c.prestation
+          ? { fr: `Votre prochaine ${c.prestation} approche. Réservez en un toucher.`, ar: `موعد ${c.prestation} القادم يقترب. احجز بلمسة واحدة.`, en: `Your next ${c.prestation} is coming up. Book in one tap.` }[l]
+          : visite,
+      };
+    return { title: { fr: `Envie de revenir chez ${c.salon} ?`, ar: `هل تريد العودة إلى ${c.salon}؟`, en: `Back to ${c.salon}?` }[l], body: visite };
+  }
 
   if (politique === 'retour') {
     if (bras === 'promo' && c.promo)

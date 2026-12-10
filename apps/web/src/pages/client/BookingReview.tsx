@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { Ban, X } from 'lucide-react';
 import type { BookingWithSalon, Service } from '@salondz/types';
-import { ApiError, useApi, useBookingStanding, useCreateBooking, useLoyaltyPrograms, useMe, useMyLoyaltyAt, usePromos, useSalon } from '@salondz/api-client';
+import { ApiError, useApi, useMesOffres, useBookingStanding, useCreateBooking, useLoyaltyPrograms, useMe, useMyLoyaltyAt, usePromos, useSalon } from '@salondz/api-client';
 import { loyaltyDiscount, promoDiscount, formatPrix } from '@salondz/constants';
 import { PromoCodeField } from '@/components/Loyalty';
 import { depositFor, formatDA, formatLocale } from '@salondz/constants';
@@ -79,6 +79,8 @@ export function BookingReview() {
   const promo = useLoyaltyPrograms().data?.some((p) => p.salonId === salon.data?.id && p.mode === 'promo');
   const [promoCode, setPromoCode] = useState<string | null>(null);
   const promosSalon = usePromos().data?.find((x) => x.salonId === salon.data?.id)?.promos ?? [];
+  // Offre ciblée reçue pour CE salon (marketing ciblé) : valable pour un rendez-vous avant sa date limite.
+  const offres = useMesOffres(profil?.role === 'client');
   useEffect(() => {
     if (!profil) return;
     setName((v) => v || profil.fullName || '');
@@ -179,7 +181,9 @@ export function BookingReview() {
   const promoOff = promoDiscount(chosen.map((x) => ({ serviceId: x!.id, priceDa: x!.priceDa })), promosSalon);
   const cadeau = !forOther && carte.data?.giftAvailable ? carte.data.program : null;
   const cadeauOff = cadeau && price >= cadeau.minSpend ? loyaltyDiscount(cadeau, price) : 0;
-  const total = Math.max(0, price - promoOff - cadeauOff);
+  const offre = offres.data?.items.find((o) => o.salonId === s.id && new Date(o.validUntil).getTime() >= new Date(draft.startsAt!).getTime());
+  const offreOff = offre ? Math.round((price * offre.pct) / 100 / 10) * 10 : 0;
+  const total = Math.max(0, price - promoOff - cadeauOff - offreOff);
   const jourCourt = new Intl.DateTimeFormat(formatLocale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Algiers' }).format(new Date(draft.startsAt));
 
   return (
@@ -228,6 +232,12 @@ export function BookingReview() {
             <li className="rcp-off">
               <span>{t('Promotion')}</span>
               <b dir="ltr">−{formatDA(promoOff)}</b>
+            </li>
+          )}
+          {offre && offreOff > 0 && (
+            <li className="rcp-off">
+              <span>{t('Votre offre −{pct} %', { pct: offre.pct })}</span>
+              <b dir="ltr">−{formatDA(offreOff)}</b>
             </li>
           )}
           {cadeau && (

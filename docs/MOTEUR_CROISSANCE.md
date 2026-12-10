@@ -154,3 +154,30 @@ Instagram (liens des pros) : 59 sessions → 28 voient un salon → 12 choisisse
 ### Modes au 11 déc. 2026
 
 `retour`, `panier`, `alternative` en **réel** (10 % de témoins) ; `favori` en **ombre** (pas de relation préalable avec le salon).
+
+## 6. Marketing ciblé (11 décembre 2026, migration 0080)
+
+- **Tous les pros inscrits d'office** aux relances de leurs clientes (sans remise). Le pro peut les couper
+  (Paramètres → Marketing ciblé, `GET/PUT /v1/pro/marketing`, `app_settings` `marketing:<salon>`).
+- **Offres avec réduction = autorisation du pro** : coupées par défaut ; une fois autorisées, entre **10 %**
+  (minimum) et le **maximum du pro** (20 % par défaut, 50 % au plus). Le moteur choisit le niveau (bras
+  `remise10` … `remise50`) qui maximise le **chiffre NET du pro** = probabilité de venue × panier × (1 − réduction) :
+  une réduction n'est choisie que si elle rapporte plus qu'un simple rappel.
+- **Qui reçoit une offre** : clientes hésitantes (réservation non terminée, salon favori jamais réservé),
+  absentes depuis longtemps (≥ 1,3 × leur rythme), ou visées pour remplir un créneau libre. Jamais une cliente
+  « à jour », jamais deux offres actives, une offre par salon et par cliente sur 30 jours, jamais en plus d'une
+  promotion du salon sur la même prestation.
+- **Offre** (`growth_offers`) : valable pour un rendez-vous qui commence dans les 3 jours (remplir l'agenda
+  maintenant) ; rattachée au rendez-vous à sa création (`attacherOffre`), libérée s'il est annulé ; affichée sur
+  « Confirmer » (« Votre offre −15 % ») et chez le pro (« Offre Salon DZ −15 % », à déduire). Le prix enregistré ne
+  change pas.
+- **Politique `remplissage`** : clientes qui APPROCHENT de leur moment (0,6 à 0,9 × leur rythme) chez un salon
+  dont l'agenda des 7 prochains jours est rempli à moins de 60 % et qui a une place sous 48 h.
+- **Rythmes par métier** revus avec le propriétaire : barbier et barbe 7 j, coupe homme 10 j, ongles 24 j
+  (3 semaines à 1 mois), cils et sourcils 21 j, coiffure femme 30 j ; le rythme propre de la cliente prend le
+  relais dès sa 2e visite (5 à 120 j).
+- **Bon moment** : à l'heure où la cliente réserve d'habitude (≥ 2 cas), sinon aux pics mesurés de Salon DZ
+  (10 h et 20 h, Alger) ; pour un jour de rendez-vous régulier, la veille ou le matin même. Réservation non
+  terminée et alternative : tout de suite.
+- **Fidéliser le pro** : chaque dimanche, « Salon DZ vous a ramené N clientes cette semaine · X DA » ; si son agenda
+  reste vide et qu'il n'a pas autorisé d'offres, l'invitation à le faire.

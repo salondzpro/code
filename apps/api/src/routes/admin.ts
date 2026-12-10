@@ -152,7 +152,7 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       })
       .sort((x, y) => (y.depenseEur ?? 0) - (x.depenseEur ?? 0) || y.clientes + y.pros - (x.clientes + x.pros));
     const nomWilaya = (code: number) => WILAYAS.find((w) => w.code === code)?.name ?? `Wilaya ${code}`;
-    const NOMS: Record<string, string> = { retour: 'Retour au bon moment', favori: 'Salon favori', panier: 'Réservation non terminée', alternative: 'Alternative après un refus' };
+    const NOMS: Record<string, string> = { retour: 'Retour au bon moment', favori: 'Salon favori', panier: 'Réservation non terminée', alternative: 'Alternative après un refus', remplissage: 'Remplir les créneaux libres' };
     const recommandations = recommander({
       salons: ((kpis as { salons?: EntreeRecommandations['salons'] }).salons ?? []) as EntreeRecommandations['salons'],
       trafic,
@@ -193,6 +193,7 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
             favori: z.enum(['off', 'shadow', 'live']),
             panier: z.enum(['off', 'shadow', 'live']),
             alternative: z.enum(['off', 'shadow', 'live']).default('shadow'),
+            remplissage: z.enum(['off', 'shadow', 'live']).default('shadow'),
           }),
           temoinPct: z.number().int().min(5).max(50),
           plafondSemaine: z.number().int().min(1).max(4),

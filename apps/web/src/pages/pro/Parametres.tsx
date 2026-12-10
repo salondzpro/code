@@ -4,9 +4,9 @@
  * « Rendez-vous » du tiroir. « Équipe » n'est proposée en avant qu'à partir de deux personnes ; une
  * indépendante la trouve sous « Travailler à plusieurs ».
  */
-import { CalendarClock, CalendarOff, Clock, Landmark, Store, UserCircle, Users } from 'lucide-react';
+import { CalendarClock, CalendarOff, Clock, Landmark, Megaphone, Store, UserCircle, Users } from 'lucide-react';
 import { formatDA, loyaltyHeadline } from '@salondz/constants';
-import { useProLoyalty, useProSalon } from '@salondz/api-client';
+import { useProLoyalty, useProMarketing, useProSalon } from '@salondz/api-client';
 import { ICONE } from '@/lib/actionIcons';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageHead, SettingRow } from '@/components/ui';
@@ -16,6 +16,7 @@ import { t } from '@/i18n';
 export function Parametres() {
   const salon = useProSalon().data?.salon ?? null;
   const loyalty = useProLoyalty();
+  const marketing = useProMarketing();
   const team = (salon?.staff.filter((m) => m.isActive).length ?? 0) > 1;
   return (
     <Screen bottom={NAV_PAD} gap={18}>
@@ -47,6 +48,20 @@ export function Parametres() {
           icon={ICONE.fidelite}
           title={t('Programme fidélité')}
           sub={loyalty.data?.enabled ? loyaltyHeadline(loyalty.data) : t('Désactivée')}
+        />
+        <SettingRow
+          to="/pro/marketing"
+          icon={Megaphone}
+          title={t('Marketing ciblé')}
+          sub={
+            marketing.data
+              ? !marketing.data.programme
+                ? t('Désactivé')
+                : marketing.data.remises
+                  ? t('Offres jusqu’à −{n} %', { n: marketing.data.remiseMax })
+                  : t('Relances actives')
+              : undefined
+          }
         />
         <SettingRow to="/pro/promotions" icon={ICONE.promo} title={t('Promotions')} />
         <SettingRow to="/pro/credits" icon={ICONE.credit} title={t('Crédits clients')} />

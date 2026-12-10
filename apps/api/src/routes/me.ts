@@ -24,6 +24,7 @@ import { notifierFavori } from '../lib/favoriteNotif';
 import { eraseClientAccount, eraseProAccount } from '../lib/moderation';
 import { clientStanding } from '../lib/standing';
 import { ecrireSuggestions, enregistrerIntention, lireSuggestions } from '../lib/moteur';
+import { offresActives } from '../lib/moteur/marketing';
 import {
   CANCEL_ABUSE_WINDOW_DAYS,
   NO_SHOW_ABUSE_MAX,
@@ -38,7 +39,7 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
    * Routes communes (profil, notifications, appareils) : tout compte. Routes de CLIENT (situation
    * de réservation, compteurs, favoris, alertes de créneau) : jamais un compte pro (16 nov. 2026).
    */
-  const CLIENT_SEULEMENT = /\/me\/(booking-standing|stats|favorites|slot-alerts|loyalty|promo|intention|suggestions)/;
+  const CLIENT_SEULEMENT = /\/me\/(booking-standing|stats|favorites|slot-alerts|loyalty|promo|intention|suggestions|offres)/;
   app.addHook('preHandler', async (req, reply) => {
     if (CLIENT_SEULEMENT.test(req.routeOptions.url ?? '')) return app.requireClientRole(req, reply);
     return app.requireProfile(req, reply);
@@ -50,6 +51,11 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
    * notifications de SES rendez-vous ne dépendent pas de ce réglage.
    */
   app.get('/me/suggestions', async (req) => ({ enabled: await lireSuggestions(req.user!.id) }));
+  /** Offres ciblées encore valables (marketing ciblé) : l'écran « Confirmer » dit ce qui sera déduit. */
+  app.get('/me/offres', async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    return { items: await offresActives(req.user!.id) };
+  });
   app.put('/me/suggestions', { schema: { body: z.object({ enabled: z.boolean() }) } }, async (req) => ({
     enabled: await ecrireSuggestions(req.user!.id, req.body.enabled),
   }));

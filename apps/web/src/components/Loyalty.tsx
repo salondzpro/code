@@ -113,9 +113,17 @@ export function LoyaltyCardView({
 /** Côté PRO : « Cadeau fidélité : −20 % · à déduire 300 DA ». Rien sinon. */
 export function BookingLoyaltyNote({ bookingId, active }: { bookingId: string; priceDa?: number; active: boolean }) {
   const q = useBookingLoyalty(bookingId, active);
-  if (!active || (!q.data?.reward && !q.data?.promo)) return null;
+  if (!active || (!q.data?.reward && !q.data?.promo && !q.data?.offre)) return null;
   return (
     <div className="lst" role="status">
+      {q.data.offre && (
+        <SettingRow
+          className="fid-c-promo"
+          icon={ICONE.promo}
+          title={t('Offre Salon DZ : −{pct} %', { pct: q.data.offre.pct })}
+          right={<b className="text-[1rem] text-ok-fg" dir="ltr">−{formatDA(q.data.offre.discount)}</b>}
+        />
+      )}
       {q.data.promo && (
         <SettingRow
           className="fid-c-promo"

@@ -14,6 +14,7 @@ import { purgeAudience } from '../lib/audience';
 import { nudgeProsWithoutSalon, runGrowthWatch } from '../lib/growth';
 import { runMoteur } from '../lib/moteur';
 import { relancerApresExpiration } from '../lib/moteur/demandes';
+import { bilanHebdoPros } from '../lib/moteur/marketing';
 
 /**
  * Tâches périodiques, appelées par pg_cron → pg_net (toutes les 15 min) ou manuellement :
@@ -242,6 +243,8 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
       return null;
     });
     if (moteur && !moteur.saute) req.log.info({ moteur }, 'cron: moteur de croissance');
+    // Bilan du dimanche aux pros : ce que les relances leur ont ramené (marketing ciblé, 11 déc. 2026).
+    await bilanHebdoPros(req.log).catch((err) => req.log.error({ err }, 'cron: bilan marketing des pros'));
 
     // 4) Push en attente (rattrape aussi les notifs créées hors API)
     const pushed = await dispatchPendingPush(req.log);

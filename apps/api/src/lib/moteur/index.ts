@@ -22,7 +22,13 @@
  */
 import type { FastifyBaseLogger } from 'fastify';
 import {
+  MARKETING_NIVEAUX,
+  MARKETING_OFFRE_JOURS,
+  MARKETING_OFFRE_RECHARGE_JOURS,
+  MARKETING_REMISE_MIN,
   MOTEUR_BRAS,
+  MOTEUR_HEURES_PIC,
+  pctRemise,
   MOTEUR_ETAGES,
   MOTEUR_FENETRE_JOURS,
   MOTEUR_POLITIQUES,
@@ -45,6 +51,7 @@ import { planRank, readAllPlans } from '../plans';
 import { seau, thompson, uplift, type Bras } from './hasard';
 import { texteMoteur } from './messages';
 import { entrainer, evaluationIPS, predire, variables, type Modele } from './modele';
+import { lireMarketing } from './marketing';
 
 const CLE_REGLAGES = 'moteur_reglages';
 const CLE_PASSAGE = 'moteur:dernier_passage';
@@ -63,10 +70,20 @@ const MAX_CRENEAU_PAR_SALON = 3;
 const FATIGUE_N = 3;
 /** A priori Bêta(1, 9) : ≈ 10 % de conversion, assez faible pour être vite corrigé par les faits. */
 const A_PRIORI = { a: 1, b: 9 };
+/**
+ * A priori d'une OFFRE : ≈ 18 % (une réduction fait revenir plus souvent une cliente hésitante). Le score
+ * reste NET (× (1 − réduction)) : une offre n'est choisie que si elle rapporte plus au pro qu'un rappel.
+ */
+const A_PRIORI_REMISE = { a: 2, b: 9 };
+const aPriori = (bras: string) => (pctRemise(bras) ? A_PRIORI_REMISE : A_PRIORI);
+/** Remplissage : seulement si l'agenda des 7 prochains jours est rempli à moins de 60 %. */
+const REMPLISSAGE_MAX = 0.6;
+/** Une cliente « absente depuis longtemps » au-delà de 1,3 × son rythme : une offre peut alors aider. */
+const RATIO_OFFRE = 1.3;
 /** Poids de l'a priori d'un segment (étage contextuel) et d'une prédiction (étage prédictif). */
 const PSEUDO_SEGMENT = 10;
 const PSEUDO_MODELE = 30;
-const PRIORITE: Record<MoteurPolitique, number> = { panier: 4, alternative: 3, retour: 2, favori: 1 };
+const PRIORITE: Record<MoteurPolitique, number> = { panier: 5, alternative: 4, retour: 3, remplissage: 2, favori: 1 };
 const J = 86_400_000;
 
 /* ------------------------------------------------------------------------------- réglages */
@@ -181,7 +198,7 @@ function posteriors(j: Journal[]) {
   for (const d of j) {
     const succes = d.outcome === 'completed';
     const k = `${d.policy}:${d.arm}`;
-    const x = bras.get(k) ?? { ...A_PRIORI };
+    const x = bras.get(k) ?? { ...aPriori(d.arm) };
     if (succes) x.a += 1;
     else x.b += 1;
     bras.set(k, x);
@@ -265,6 +282,8 @@ interface Candidat {
   cleAlt?: string;
   rangAlt?: number;
   promo?: string | null;
+  /** Réduction maximale autorisée par le salon (null = pas d'offre possible pour cette candidate). */
+  remiseMax?: number | null;
 }
 
 interface Creneaux {
@@ -326,6 +345,8 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
   const sig = await db.rpc('growth_refresh_signals');
   if (sig.error) throw sig.error;
   res.signaux = Number(sig.data) || 0;
+  const lib = await db.rpc('growth_offers_reconcile');
+  if (lib.error) log.warn({ err: lib.error }, 'moteur : offres libérées');
 
   /* -------- apprentissage (même hors heures d'envoi) */
   const hist = await journal();
@@ -422,6 +443,31 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
       });
     }
   }
+  if (actives.includes('remplissage')) {
+    // Clientes qui APPROCHENT de leur moment (0,6 à 0,9 × leur rythme) : au-delà, c'est « retour ».
+    const r = await db.rpc('growth_rebook_candidates', { p_rythmes: MOTEUR_RYTHME_JOURS, p_defaut: MOTEUR_RYTHME_DEFAUT, p_ratio_min: 0.6 });
+    if (r.error) throw r.error;
+    for (const x of (r.data ?? []) as Record<string, unknown>[]) {
+      const ratio = Number(x.ratio);
+      if (ratio >= 0.9) continue;
+      candidats.push({
+        politique: 'remplissage',
+        userId: String(x.user_id),
+        salonId: String(x.salon_id),
+        slug: String(x.slug),
+        salon: String(x.salon_name),
+        langue: langueDe(x.locale),
+        marche: String(x.market ?? ''),
+        serviceId: (x.service_id as string | null) ?? null,
+        prestation: (x.service_name as string | null) ?? null,
+        jours: Math.round((Date.now() - new Date(String(x.last_visit)).getTime()) / J),
+        etape: 'approche',
+        valeur: Number(x.price_da) || 0,
+        visites: Number(x.visits) || 1,
+        ratio,
+      });
+    }
+  }
   if (actives.includes('alternative')) {
     const r = await db.rpc('growth_alternative_candidates');
     if (r.error) throw r.error;
@@ -487,15 +533,65 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
     if (row.slots?.length) creneaux.set(row.salon_id, { day: row.day, slots: row.slots });
   }
 
+  /* -------- programme des salons, agendas, bon moment, offres possibles */
+  const [marketing, signauxRes, timingRes, offresRes] = await Promise.all([
+    lireMarketing(salonIds),
+    db.from('growth_salon_signals').select('salon_id, open_min_7d, booked_min_7d').in('salon_id', salonIds),
+    db.rpc('growth_client_timing', { p_users: users }),
+    db
+      .from('growth_offers')
+      .select('user_id, salon_id, valid_until, used_booking_id, created_at')
+      .in('user_id', users)
+      .gte('created_at', new Date(Date.now() - MARKETING_OFFRE_RECHARGE_JOURS * J).toISOString()),
+  ]);
+  if (signauxRes.error) throw signauxRes.error;
+  if (timingRes.error) log.warn({ err: timingRes.error }, 'moteur : bon moment');
+  if (offresRes.error) throw offresRes.error;
+  const remplissage = new Map(((signauxRes.data ?? []) as { salon_id: string; open_min_7d: number; booked_min_7d: number }[]).map((x) => [x.salon_id, x.open_min_7d ? x.booked_min_7d / x.open_min_7d : 0]));
+  const timing = new Map(((timingRes.data ?? []) as { user_id: string; heure: number | null; n_heure: number; jour: number | null; n_jour: number }[]).map((x) => [x.user_id, x]));
+  const offresRecentes = new Set(((offresRes.data ?? []) as { user_id: string; salon_id: string }[]).map((x) => `${x.user_id}:${x.salon_id}`));
+  const offreActive = new Set(
+    ((offresRes.data ?? []) as { user_id: string; valid_until: string; used_booking_id: string | null }[])
+      .filter((x) => !x.used_booking_id && new Date(x.valid_until).getTime() > Date.now())
+      .map((x) => x.user_id),
+  );
+  const jourAlger = new Date(Date.now() + 3_600_000).getUTCDay();
+  const borneHeure = (x: number) => Math.min(reglages.heureFin - 1, Math.max(reglages.heureDebut, x));
+  const auBonMoment = (c: Candidat) => {
+    if (c.politique === 'panier' || c.politique === 'alternative') return true;
+    const tm = timing.get(c.userId);
+    const heures = tm && tm.heure != null && tm.n_heure >= 2 ? [borneHeure(tm.heure)] : MOTEUR_HEURES_PIC.map(borneHeure);
+    if (!heures.some((x) => Math.abs(h - x) <= 1)) return ecarter('heure'), false;
+    // Jour régulier (au moins 2 rendez-vous ce jour-là) : la veille ou le matin même, tant qu'elle n'a pas trop tardé.
+    if ((c.politique === 'retour' || c.politique === 'remplissage') && tm && tm.jour != null && tm.n_jour >= 2 && (c.ratio ?? 0) < RATIO_OFFRE) {
+      if (jourAlger !== tm.jour && jourAlger !== (tm.jour + 6) % 7) return ecarter('jour'), false;
+    }
+    return true;
+  };
+  const programmes = admissibles.filter((c) => {
+    const m = marketing.get(c.salonId);
+    if (m && !m.programme) return ecarter('salon_hors_programme'), false;
+    if (c.politique === 'remplissage') {
+      if (!creneaux.has(c.salonId)) return ecarter('sans_creneau'), false;
+      if ((remplissage.get(c.salonId) ?? 0) >= REMPLISSAGE_MAX) return ecarter('agenda_rempli'), false;
+    }
+    if (!auBonMoment(c)) return false;
+    // Offre possible : salon qui l'autorise, cliente hésitante ou absente depuis longtemps, pas d'offre
+    // chez ce salon depuis 30 jours ni d'offre encore valable ailleurs.
+    const hesitante = c.politique === 'panier' || c.politique === 'favori' || c.politique === 'remplissage' || (c.politique === 'retour' && (c.ratio ?? 0) >= RATIO_OFFRE);
+    c.remiseMax = m?.remises && hesitante && !offresRecentes.has(`${c.userId}:${c.salonId}`) && !offreActive.has(c.userId) ? m.remiseMax : null;
+    return true;
+  });
+
   // Alternative : le salon le plus proche QUI A DE LA PLACE, un seul par demande refusée.
   const altRetenue = new Map<string, Candidat>();
-  for (const c of admissibles.filter((x) => x.politique === 'alternative')) {
+  for (const c of programmes.filter((x) => x.politique === 'alternative')) {
     if (!creneaux.has(c.salonId)) continue;
     const deja = altRetenue.get(c.cleAlt!);
     if (!deja || (c.rangAlt ?? 9) < (deja.rangAlt ?? 9)) altRetenue.set(c.cleAlt!, c);
   }
-  const retenus = admissibles.filter((c) => c.politique !== 'alternative' || altRetenue.get(c.cleAlt!) === c);
-  if (admissibles.some((c) => c.politique === 'alternative') && !altRetenue.size) ecarter('sans_creneau');
+  const retenus = programmes.filter((c) => c.politique !== 'alternative' || altRetenue.get(c.cleAlt!) === c);
+  if (programmes.some((c) => c.politique === 'alternative') && !altRetenue.size) ecarter('sans_creneau');
 
   // Promotions EN COURS décidées par les pros (offre payante, comme la place de marché).
   const promosParSalon = new Map<string, { serviceIds: string[]; kind: string; value: number }[]>();
@@ -526,7 +622,7 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
   });
   const brasDe = (c: Candidat, noms: readonly string[]): Bras[] =>
     noms.map((n) => {
-      const base = post.get(`${c.politique}:${n}`) ?? { ...A_PRIORI };
+      const base = post.get(`${c.politique}:${n}`) ?? { ...aPriori(n) };
       if (etage === 'predictif' && modele) {
         const p = predire(modele, variables(c.politique, n, contexteDe(c)));
         return { bras: n, a: 1 + p * PSEUDO_MODELE, b: 1 + (1 - p) * PSEUDO_MODELE };
@@ -556,10 +652,15 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
       if (c.promo) noms.push('promo');
     } else if (c.politique === 'alternative') {
       noms = c.notes && c.notes >= 3 ? [...MOTEUR_BRAS.alternative] : ['creneau'];
+    } else if (c.politique === 'remplissage') {
+      noms = ['creneau'];
     } else noms = slot && c.jourVise === slot.day && slot.slots.length <= 3 ? [...MOTEUR_BRAS.panier] : ['rappel'];
+    // Jamais d'offre en plus d'une promotion du salon sur la même prestation : pas de remises empilées.
+    if (c.remiseMax && !c.promo) for (const n of MARKETING_NIVEAUX) if (n >= MARKETING_REMISE_MIN && n <= c.remiseMax) noms.push(`remise${n}`);
     const choix = thompson(brasDe(c, noms));
     const panier = c.valeur > 0 ? c.valeur : 1500;
-    const score = choix.tirage * panier;
+    // Chiffre NET attendu pour le pro : une réduction se paie, elle doit rapporter plus qu'un rappel.
+    const score = choix.tirage * panier * (1 - (pctRemise(choix.bras) ?? 0) / 100);
     const actuel = parPersonne.get(c.userId);
     if (!actuel || score > actuel.score || (score === actuel.score && PRIORITE[c.politique] > PRIORITE[actuel.c.politique]))
       parPersonne.set(c.userId, { c, bras: choix.bras, tirage: choix.tirage, moyenne: choix.moyenne, propension: choix.propension, score, noms });
@@ -572,7 +673,7 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
     const { c } = d;
     let bras = d.bras;
     const slot = creneaux.get(c.salonId);
-    if (bras === 'creneau' && c.politique === 'retour') {
+    if (bras === 'creneau' && (c.politique === 'retour' || c.politique === 'remplissage')) {
       const n = parSalonCreneau.get(c.salonId) ?? 0;
       if (n >= MAX_CRENEAU_PAR_SALON) bras = 'simple';
       else parSalonCreneau.set(c.salonId, n + 1);
@@ -581,7 +682,10 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
     const temoin = seau(c.userId) < reglages.temoinPct;
     const mode: 'live' | 'shadow' | 'holdout' = politiqueMode === 'live' ? (temoin ? 'holdout' : 'live') : 'shadow';
     const heureSlot = slot?.slots[0] ?? null;
+    const remise = pctRemise(bras);
+    const finOffre = remise ? new Date(Date.now() + 3_600_000 + MARKETING_OFFRE_JOURS * J).toISOString().slice(0, 10) : null;
     const texte = texteMoteur(c.politique, bras, c.langue, {
+      finOffre,
       salon: c.salon,
       prestation: c.prestation,
       jours: c.jours,
@@ -595,7 +699,7 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
     const q = new URLSearchParams();
     if (c.serviceId) q.set('service', c.serviceId);
     if (slot) q.set('date', slot.day);
-    if (slot && heureSlot && bras !== 'simple' && bras !== 'rappel' && bras !== 'promo') q.set('time', heureSlot);
+    if (slot && heureSlot && (bras === 'creneau' || bras === 'avis' || bras === 'rarete' || (remise && c.politique !== 'retour'))) q.set('time', heureSlot);
     const url = q.toString() ? `/s/${c.slug}/prestations?${q}` : `/s/${c.slug}`;
     lignes.push({
       policy: c.politique,
@@ -617,6 +721,8 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
         creneau: slot ? `${slot.day} ${heureSlot}` : null,
         promo: c.promo ?? null,
         origine: c.origine ?? null,
+        remise,
+        finOffre,
         url,
         title: texte.title,
         body: texte.body,
@@ -634,6 +740,14 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
 
   /* -------- envois réels */
   const aEnvoyer = creees.filter((d) => d.mode === 'live');
+  // Offres ciblées : créées AVANT la notification qui les annonce (seulement pour les envois réels).
+  const offres = aEnvoyer
+    .filter((d) => typeof d.context.remise === 'number' && d.context.finOffre)
+    .map((d) => ({ user_id: d.user_id, salon_id: d.salon_id, decision_id: d.id, pct: d.context.remise as number, valid_until: `${String(d.context.finOffre)}T23:59:59+01:00` }));
+  if (offres.length) {
+    const o = await db.from('growth_offers').insert(offres);
+    if (o.error) throw o.error;
+  }
   if (aEnvoyer.length) {
     const notifs = await db
       .from('notifications')
@@ -701,7 +815,8 @@ export async function statsMoteur(days: number) {
       const x = l.filter((y) => y.arm === nom && y.mode === 'live');
       const succes = x.reduce((s, y) => s + Number(y.completed), 0);
       const closes = x.reduce((s, y) => s + Number(y.closed), 0);
-      return { bras: nom, decisions: x.reduce((s, y) => s + Number(y.decisions), 0), closes, realisees: succes, moyenne: (A_PRIORI.a + succes) / (A_PRIORI.a + A_PRIORI.b + closes) };
+      const ap = aPriori(nom);
+      return { bras: nom, decisions: x.reduce((s, y) => s + Number(y.decisions), 0), closes, realisees: succes, moyenne: (ap.a + succes) / (ap.a + ap.b + closes) };
     });
     // Évaluation hors ligne : que vaudrait « toujours le meilleur bras connu » sur les décisions passées ?
     const logs = hist

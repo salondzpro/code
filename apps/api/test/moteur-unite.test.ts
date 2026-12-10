@@ -147,3 +147,27 @@ test('textes : alternative et promotion du pro', () => {
   // Sans promotion décidée par le pro, jamais de remise inventée.
   assert.equal(texteMoteur('retour', 'promo', 'fr', { salon: 'Katia', jours: 30 }).title, 'Envie de revenir chez Katia ?');
 });
+
+/* ---------------------------------------------------------------- marketing ciblé (11 déc. 2026) */
+import { MARKETING_NIVEAUX, MARKETING_REMISE_MIN, pctRemise } from '../../../packages/constants/src/moteur';
+
+test('offres ciblées : niveaux, textes, jamais sans date limite', () => {
+  assert.equal(pctRemise('remise15'), 15);
+  assert.equal(pctRemise('creneau'), null);
+  assert.ok(MARKETING_NIVEAUX.every((n) => n >= MARKETING_REMISE_MIN));
+  const fin = new Date(Date.now() + 3_600_000 + 3 * 86_400_000).toISOString().slice(0, 10);
+  const demain = new Date(Date.now() + 3_600_000 + 86_400_000).toISOString().slice(0, 10);
+  const r = texteMoteur('retour', 'remise20', 'fr', { salon: 'Katia', prestation: 'Pose gel', jours: 40, finOffre: fin });
+  assert.equal(r.title, 'Katia : −20 % pour vous');
+  assert.match(r.body, /date de 6 semaines\. Offre valable jusqu’à .+, déduite au salon\./);
+  const p = texteMoteur('panier', 'remise10', 'fr', { salon: 'Katia', finOffre: fin });
+  assert.equal(p.title, '−10 % pour finir votre réservation');
+  const f = texteMoteur('remplissage', 'remise15', 'fr', { salon: 'Katia', jour: demain, heure: '14:00', finOffre: fin });
+  assert.match(f.body, /^Place libre demain à 14:00\. Offre valable/);
+  // Sans date limite (offre non créée), jamais de réduction annoncée.
+  assert.doesNotMatch(texteMoteur('remplissage', 'remise15', 'fr', { salon: 'Katia', jour: demain, heure: '14:00' }).title, /%/);
+  for (const l of ['fr', 'ar', 'en'] as const) {
+    const x = texteMoteur('favori', 'remise30', l, { salon: 'K', jour: demain, heure: '10:00', finOffre: fin });
+    assert.ok(!/undefined|null|NaN/.test(x.title + x.body), x.title + x.body);
+  }
+});

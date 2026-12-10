@@ -50,6 +50,8 @@ export function pushTitle(type: string, audience: Public, titre: string, data?: 
   if (data?.kind === 'moteur') return titre;
   // Demande expirée sans réponse (`lib/moteur/demandes.ts`) : un avertissement.
   if (data?.kind === 'expire_nudge') return `⚠️ ${titre}`;
+  // Bilan marketing du dimanche aux pros (`lib/moteur/marketing.ts`).
+  if (data?.kind === 'marketing_pro') return `📈 ${titre}`;
   // Bilan du soir des pros (`lib/dailyRecap.ts`) : son emoji est déjà dans le titre.
   if (data?.kind === 'daily_recap') return titre;
   // Essai offert annoncé (6 déc. 2026) : ses emojis sont déjà dans le titre.

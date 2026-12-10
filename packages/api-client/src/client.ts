@@ -6,6 +6,15 @@ export interface BookingLoyalty {
   discount: number;
   /** Promotion sur les prestations, active au moment de la réservation. */
   promo?: { label: string | null; discount: number } | null;
+  /** Offre ciblée Salon DZ autorisée par le salon (marketing ciblé) : à déduire. */
+  offre?: { pct: number; discount: number } | null;
+}
+/** Marketing ciblé du salon (11 déc. 2026). */
+export interface ProMarketing {
+  programme: boolean;
+  remises: boolean;
+  remiseMax: number;
+  stats: { jours: number; relancees: number; rendezVous: number; realises: number; chiffre: number; offresEnvoyees: number; offresUtilisees: number };
 }
 export type ServicePromoInput = Omit<ServicePromo, 'id'> & { id?: string };
 export type LoyaltyInput = Pick<LoyaltyProgram, 'enabled' | 'mode' | 'threshold' | 'rewardKind' | 'rewardValue' | 'minSpend' | 'giftMonths' | 'code'>;
@@ -635,6 +644,8 @@ export function createApiClient(opts: ApiClientOptions) {
       /** « Suggestions personnalisées » (messages du moteur de croissance) : acceptées par défaut. */
       suggestions: () => get<{ enabled: boolean }>('/me/suggestions'),
       setSuggestions: (enabled: boolean) => put<{ enabled: boolean }>('/me/suggestions', { enabled }),
+      /** Offres ciblées encore valables (marketing ciblé). */
+      offres: () => get<{ items: { salonId: string; pct: number; validUntil: string }[] }>('/me/offres'),
       /** Carnet « Mes contacts » (privé au compte, jamais lu par l'administration). */
       contacts: () => get<{ items: UserContact[] }>('/me/contacts'),
       /** Remplace tout le carnet par cet ensemble (re-synchronisation depuis le répertoire). */
@@ -695,6 +706,8 @@ export function createApiClient(opts: ApiClientOptions) {
       loyaltyClients: () => get<LoyaltyClientRow[]>('/pro/loyalty/clients'),
       promos: () => get<ServicePromo[]>('/pro/promos'),
       savePromos: (body: ServicePromoInput[]) => put<ServicePromo[]>('/pro/promos', body),
+      marketing: () => get<ProMarketing>('/pro/marketing'),
+      saveMarketing: (body: { programme: boolean; remises: boolean; remiseMax: number }) => put<Omit<ProMarketing, 'stats'>>('/pro/marketing', body),
       credits: () => get<SalonCreditRow[]>('/pro/credits'),
       clientCredit: (key: string) => get<CreditFile>(`/pro/clients/${encodeURIComponent(key)}/credit`),
       addCredit: (key: string, body: { kind: CreditKind; amount: number; note?: string }) => post<CreditFile>(`/pro/clients/${encodeURIComponent(key)}/credit`, body),
@@ -1066,7 +1079,7 @@ export interface AdminPlanRow extends SalonPlanInfo {
 export type MoteurModeApi = 'off' | 'shadow' | 'live';
 export type MoteurEtageApi = 'regles' | 'contextuel' | 'predictif';
 export interface MoteurReglagesApi {
-  politiques: { retour: MoteurModeApi; favori: MoteurModeApi; panier: MoteurModeApi; alternative: MoteurModeApi };
+  politiques: { retour: MoteurModeApi; favori: MoteurModeApi; panier: MoteurModeApi; alternative: MoteurModeApi; remplissage: MoteurModeApi };
   etageMax: MoteurEtageApi;
   temoinPct: number;
   plafondSemaine: number;
@@ -1083,7 +1096,7 @@ export interface MoteurGroupe {
   ca?: number;
 }
 export interface MoteurPolitiqueStats {
-  politique: 'retour' | 'favori' | 'panier' | 'alternative';
+  politique: 'retour' | 'favori' | 'panier' | 'alternative' | 'remplissage';
   mode: MoteurModeApi;
   live: MoteurGroupe;
   temoin: MoteurGroupe;

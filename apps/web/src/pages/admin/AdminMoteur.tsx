@@ -26,11 +26,11 @@ const da = (x: number | null | undefined) => `${nb(Math.round(x ?? 0))} DA`;
 const eur = (x: number | null | undefined) => (x == null ? '—' : `${x.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} €`);
 const heure = (iso: string) => new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Algiers' });
 
-const NOM_POLITIQUE: Record<string, string> = { retour: 'Retour au bon moment', favori: 'Salon favori', panier: 'Réservation non terminée', alternative: 'Alternative après un refus' };
+const NOM_POLITIQUE: Record<string, string> = { retour: 'Retour au bon moment', favori: 'Salon favori', panier: 'Réservation non terminée', alternative: 'Alternative après un refus', remplissage: 'Remplir les créneaux libres' };
 const NOM_BRAS: Record<string, string> = { simple: 'Rappel simple', creneau: 'Créneau précis', avis: 'Note du salon', rappel: 'Rappel', rarete: 'Places restantes', promo: 'Promotion du salon' };
 const NOM_MODE: Record<string, string> = { live: 'Réel', shadow: 'Ombre', holdout: 'Témoin', off: 'Éteint' };
 const NOM_ETAGE: Record<string, string> = { regles: 'Règles + Thompson par message', contextuel: 'Thompson par segment', predictif: 'Modèle prédictif', renforcement: 'Apprentissage par renforcement' };
-const NOM_ECART: Record<string, string> = { recharge: 'déjà contactées récemment', plafond_semaine: 'plafond de la semaine', ecart: 'écart minimal', fatigue: 'pause (sans réponse)', sans_creneau: 'salon complet' };
+const NOM_ECART: Record<string, string> = { recharge: 'déjà contactées récemment', plafond_semaine: 'plafond de la semaine', ecart: 'écart minimal', fatigue: 'pause (sans réponse)', sans_creneau: 'salon complet', heure: 'pas leur heure', jour: 'pas leur jour', agenda_rempli: 'agenda déjà rempli', salon_hors_programme: 'salon sans relances' };
 const NOM_SRC: Record<string, string> = { direct: 'Accès direct', appli: 'Depuis l’application' };
 const NOM_COUT: Record<string, string> = { faible: 'coût faible', moyen: 'coût moyen', eleve: 'coût élevé' };
 const NOM_ETAPE_PRO: Record<string, string> = { inscrit: 'Inscrit', salon: 'Salon créé', horaires: 'Horaires posés', en_ligne: 'En ligne', demande: '1re demande', prestation: '1re prestation' };
@@ -43,6 +43,7 @@ const NOM_SEGMENT: Record<string, string> = {
   sans_visite: 'Demande sans visite',
   jamais: 'Jamais réservé',
 };
+const nomBras = (b: string) => (/^remise(\d+)$/.test(b) ? `Offre −${b.slice(6)} %` : (NOM_BRAS[b] ?? b));
 const nomSrc = (s: string) => NOM_SRC[s] ?? s.charAt(0).toUpperCase() + s.slice(1);
 
 function Chiffre({ valeur, libelle }: { valeur: string; libelle: string }) {
@@ -586,7 +587,7 @@ function Moteur({ d }: { d: MoteurTableau }) {
                 </div>
                 <p className="mt-0.5 text-[0.857rem] text-muted">{x.corps}</p>
                 <p className="mt-0.5 text-[0.786rem] text-muted">
-                  {heure(x.at)} · {t(NOM_POLITIQUE[x.politique] ?? x.politique)} · {t(NOM_BRAS[x.bras] ?? x.bras)}
+                  {heure(x.at)} · {t(NOM_POLITIQUE[x.politique] ?? x.politique)} · {t(nomBras(x.bras))}
                   {x.issue === 'completed' ? ` · ${t('réalisé')} ${da(x.ca)}` : x.reserve ? ` · ${t('réservé')}` : x.vu ? ` · ${t('vu')}` : ''}
                 </p>
               </div>
@@ -649,8 +650,8 @@ function Politique({ p, owner, onChange }: { p: MoteurPolitiqueStats; owner: boo
             }
           />
         )}
-        {p.bras.map((b) => (
-          <Ligne key={b.bras} nom={t(NOM_BRAS[b.bras] ?? b.bras)} valeur={<span className="font-normal text-muted">{t('{d} envoyés · {p} estimé', { d: b.decisions, p: pct(b.moyenne) })}</span>} />
+        {p.bras.filter((b) => b.decisions > 0 || !/^remise/.test(b.bras)).map((b) => (
+          <Ligne key={b.bras} nom={t(nomBras(b.bras))} valeur={<span className="font-normal text-muted">{t('{d} envoyés · {p} estimé', { d: b.decisions, p: pct(b.moyenne) })}</span>} />
         ))}
       </div>
     </div>

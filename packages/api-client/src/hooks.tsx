@@ -1058,6 +1058,24 @@ export const usePromos = () => {
   const { api } = useApi();
   return useQuery({ queryKey: ['promos'], queryFn: () => api.public.promos(), staleTime: 5 * 60_000, retry: false });
 };
+/** Marketing ciblé du salon (11 déc. 2026). */
+export const useProMarketing = () => {
+  const { api } = useApi();
+  return useQuery({ queryKey: ['pro', 'marketing'], queryFn: () => api.pro.marketing() });
+};
+export function useSaveProMarketing() {
+  const { api } = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { programme: boolean; remises: boolean; remiseMax: number }) => api.pro.saveMarketing(body),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['pro', 'marketing'] }),
+  });
+}
+/** Offres ciblées de la cliente connectée (écran « Confirmer »). */
+export const useMesOffres = (enabled = true) => {
+  const { api } = useApi();
+  return useQuery({ queryKey: ['me', 'offres'], queryFn: () => api.me.offres(), enabled, staleTime: 60_000 });
+};
 export const useProPromos = () => {
   const { api } = useApi();
   return useQuery({ queryKey: ['pro', 'promos'], queryFn: () => api.pro.promos() });
