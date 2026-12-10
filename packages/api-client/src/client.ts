@@ -630,6 +630,8 @@ export function createApiClient(opts: ApiClientOptions) {
       stats: () => get<MeStats>('/me/stats'),
       addFavorite: (salonId: string) => put<void>(`/me/favorites/${salonId}`),
       removeFavorite: (salonId: string) => del<void>(`/me/favorites/${salonId}`),
+      /** « Confirmer » atteint (moteur de croissance, politique `panier`) : jamais bloquant. */
+      intention: (body: { salonId: string; serviceIds: string[]; startsAt?: string | null }) => post<void>('/me/intention', body),
       /** Carnet « Mes contacts » (privé au compte, jamais lu par l'administration). */
       contacts: () => get<{ items: UserContact[] }>('/me/contacts'),
       /** Remplace tout le carnet par cet ensemble (re-synchronisation depuis le répertoire). */
@@ -848,6 +850,10 @@ export function createApiClient(opts: ApiClientOptions) {
       /** Marketing (23 nov. 2026) : inscriptions par provenance, vidéos du propriétaire. */
       /** Mesure d'audience anonyme (8 déc. 2026) : visites, pages, sorties, parcours, constats. */
       audience: (days: number) => get<AudienceStats>(`/admin/audience?days=${days}`),
+      /** Moteur de croissance (10 déc. 2026) : indicateurs, politiques, effet réel, latence. */
+      moteur: (days: number) => get<MoteurTableau>(`/admin/moteur?days=${days}`),
+      setMoteurReglages: (body: MoteurReglagesApi) => put<MoteurReglagesApi>('/admin/moteur/reglages', body),
+      runMoteur: () => post<Record<string, unknown>>('/admin/moteur/run', {}),
       marketingStats: () => get<{ stats: Record<string, { client: number; pro: number; last: string }> }>('/admin/marketing/stats'),
       /** Acquisition des pros par réseau × métier : coûts, délai clic → publication, abandons (9 déc. 2026). */
       marketingAcquisition: (days = 30) => get<AcquisitionProStats>('/admin/marketing/acquisition', { days }),
@@ -1050,4 +1056,84 @@ export interface AdminPlanRow extends SalonPlanInfo {
   city: string | null;
   isPublished: boolean;
   createdAt: string;
+}
+
+/* ------------------------------------------------------------------ moteur de croissance (10 déc. 2026) */
+export type MoteurModeApi = 'off' | 'shadow' | 'live';
+export interface MoteurReglagesApi {
+  politiques: { retour: MoteurModeApi; favori: MoteurModeApi; panier: MoteurModeApi };
+  temoinPct: number;
+  plafondSemaine: number;
+  ecartJours: number;
+  heureDebut: number;
+  heureFin: number;
+}
+export interface MoteurGroupe {
+  decisions: number;
+  closes: number;
+  realisees: number;
+  reservees: number;
+  vues?: number;
+  ca?: number;
+}
+export interface MoteurPolitiqueStats {
+  politique: 'retour' | 'favori' | 'panier';
+  mode: MoteurModeApi;
+  live: MoteurGroupe;
+  temoin: MoteurGroupe;
+  ombre: MoteurGroupe;
+  effet: { moyenne: number; bas: number; haut: number; probPositif: number } | null;
+  bras: { bras: string; decisions: number; closes: number; realisees: number; moyenne: number }[];
+}
+export interface MoteurKpis {
+  days: number;
+  clients: { total: number; nouveaux: number; premieresResa: number; avecResa: number; avecVisite: number; delaiPremiereResaJours: number | null };
+  reservations: {
+    creees: number;
+    enLigne: number;
+    parOrigine: Record<string, number>;
+    realisees: number;
+    annuleesClient: number;
+    annuleesSalon: number;
+    absences: number;
+    tauxRealisation: number | null;
+  };
+  argent: { caRealise: number; panierMoyen: number | null; frequence: number | null; valeurVieClient: number | null; revenuPlateforme: number; revenuPlateformeTotal: number };
+  retention: Record<string, { cohorte: number; revenus: number }>;
+  remplissage: { ouvertMin: number; reserveMin: number; taux: number | null };
+  canaux: { src: string; nouveaux: number; avecResa: number; avecVisite: number }[];
+  salons: { id: string; nom: string; slug: string; enLigne: number; realisees: number; ca: number; vues: number; enLigne30: number; refus90: number; enLigne90: number; remplissage: number | null }[];
+  semaines: { semaine: string; enLigne: number; realisees: number; nouveaux: number }[];
+}
+export interface MoteurDecision {
+  id: string;
+  at: string;
+  politique: string;
+  bras: string;
+  mode: 'live' | 'shadow' | 'holdout';
+  score: number | null;
+  propension: number | null;
+  salon: string | null;
+  etape: string | null;
+  titre: string | null;
+  corps: string | null;
+  creneau: string | null;
+  envoye: string | null;
+  vu: string | null;
+  reserve: string | null;
+  issue: string | null;
+  ca: number | null;
+}
+export interface MoteurTableau {
+  kpis: MoteurKpis;
+  moteur: {
+    reglages: MoteurReglagesApi;
+    politiques: MoteurPolitiqueStats[];
+    portes: { etage: string; decisionsReelles: number; conversions: number; atteint: boolean }[];
+    decisionsReelles: number;
+    conversions: number;
+    dernier: { at: string; ms: number; saute?: string; candidats: Record<string, number>; ecartes: Record<string, number>; decisions: Record<string, number>; envoyes: number } | null;
+  };
+  decisions: MoteurDecision[];
+  latence: { depuis: string; global: { total: number; p50: number; p95: number; p99: number }; routes: { route: string; total: number; erreurs: number; p50: number; p95: number; p99: number }[] };
 }

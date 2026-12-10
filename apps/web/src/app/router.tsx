@@ -94,6 +94,7 @@ const ProPlan = lazyNamed(() => import('@/pages/pro/ProPlan'), 'ProPlan');
 const AdminPlans = lazyNamed(() => import('@/pages/admin/AdminPlans'), 'AdminPlans');
 const AdminMarketing = lazyNamed(() => import('@/pages/admin/AdminMarketing'), 'AdminMarketing');
 const AdminAudience = lazyNamed(() => import('@/pages/admin/AdminAudience'), 'AdminAudience');
+const AdminMoteur = lazyNamed(() => import('@/pages/admin/AdminMoteur'), 'AdminMoteur');
 const ProPromos = lazyNamed(() => import('@/pages/pro/ProPromos'), 'ProPromos');
 const ProCredits = lazyNamed(() => import('@/pages/pro/ProCredits'), 'ProCredits');
 const StepServices = lazyNamed(() => import('@/pages/pro/onboarding/StepServices'), 'StepServices');
@@ -406,6 +407,7 @@ export const router = createBrowserRouter([
           { path: 'abonnements', element: <AdminPlans /> },
           { path: 'marketing', element: <AdminMarketing /> },
           { path: 'statistiques', element: <AdminAudience /> },
+          { path: 'moteur', element: <AdminMoteur /> },
           { path: 'sante', element: <AdminHealth /> },
           { path: 'equipe', element: <AdminTeam /> },
           { path: 'journal', element: <AdminAudit /> },

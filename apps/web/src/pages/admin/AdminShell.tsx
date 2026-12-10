@@ -11,7 +11,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, Navigate, useLocation } from 'react-router';
-import { Activity, ChartNoAxesColumn, BellRing, CalendarSearch, Clapperboard, Crown, ChevronRight, ContactRound, Flag, LayoutGrid, LockKeyhole, LogOut, Menu, Megaphone, QrCode, ScrollText, ShieldCheck, Store } from 'lucide-react';
+import { Activity, ChartNoAxesColumn, TrendingUp, BellRing, CalendarSearch, Clapperboard, Crown, ChevronRight, ContactRound, Flag, LayoutGrid, LockKeyhole, LogOut, Menu, Megaphone, QrCode, ScrollText, ShieldCheck, Store } from 'lucide-react';
 import { ApiError, useAdminMe } from '@salondz/api-client';
 import { useAuth } from '@/lib/auth';
 import { Button, I } from '@/components/ui';
@@ -25,6 +25,7 @@ import { t } from '@/i18n';
 const NAV: { to: string; label: string; icon: typeof Store; end?: boolean; owner?: boolean; section: string }[] = [
   { to: '/admin', label: 'Vue d’ensemble', icon: LayoutGrid, end: true, section: 'Piloter' },
   { to: '/admin/statistiques', label: 'Statistiques', icon: ChartNoAxesColumn, section: 'Piloter' },
+  { to: '/admin/moteur', label: 'Croissance', icon: TrendingUp, section: 'Piloter' },
   { to: '/admin/sante', label: 'Santé', icon: Activity, section: 'Piloter' },
   { to: '/admin/salons', label: 'Professionnels', icon: Store, section: 'Place de marché' },
   { to: '/admin/comptes', label: 'Comptes', icon: ContactRound, section: 'Place de marché' },

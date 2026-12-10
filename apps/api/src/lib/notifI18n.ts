@@ -165,7 +165,8 @@ export function langueDe(locale: unknown): Langue {
 export function localiserNotif<T extends { title: string; body: string | null; data?: Record<string, unknown> | null }>(n: T, locale: Langue): T {
   if (locale === 'fr') return n;
   const kind = n.data?.kind;
-  if (kind === 'news' || kind === 'campaign') return n;
+  // Le moteur de croissance écrit déjà dans la langue de la personne (`lib/moteur/messages.ts`).
+  if (kind === 'news' || kind === 'campaign' || kind === 'moteur') return n;
   const title = appliquer(n.title, TITRES, locale, true);
   let body = n.body ?? '';
   if (body) {

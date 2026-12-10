@@ -23,6 +23,7 @@ import { attachNextSlots } from '../lib/availability';
 import { notifierFavori } from '../lib/favoriteNotif';
 import { eraseClientAccount, eraseProAccount } from '../lib/moderation';
 import { clientStanding } from '../lib/standing';
+import { enregistrerIntention } from '../lib/moteur';
 import {
   CANCEL_ABUSE_WINDOW_DAYS,
   NO_SHOW_ABUSE_MAX,
@@ -37,11 +38,37 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
    * Routes communes (profil, notifications, appareils) : tout compte. Routes de CLIENT (situation
    * de réservation, compteurs, favoris, alertes de créneau) : jamais un compte pro (16 nov. 2026).
    */
-  const CLIENT_SEULEMENT = /\/me\/(booking-standing|stats|favorites|slot-alerts|loyalty|promo)/;
+  const CLIENT_SEULEMENT = /\/me\/(booking-standing|stats|favorites|slot-alerts|loyalty|promo|intention)/;
   app.addHook('preHandler', async (req, reply) => {
     if (CLIENT_SEULEMENT.test(req.routeOptions.url ?? '')) return app.requireClientRole(req, reply);
     return app.requireProfile(req, reply);
   });
+
+  /**
+   * INTENTION DE RÉSERVATION (10 déc. 2026, moteur de croissance) : la cliente connectée est arrivée
+   * sur « Confirmer ». Une ligne par personne et par salon (la plus récente), purgée après 7 jours ;
+   * le moteur relance seulement si aucune réservation ne suit (politique `panier`). Toujours 204,
+   * jamais bloquant : l'écran n'attend pas cette réponse.
+   */
+  app.post(
+    '/me/intention',
+    {
+      config: { rateLimit: { max: 30, timeWindow: '10 minutes' } },
+      schema: {
+        body: z.object({
+          salonId: uuid,
+          serviceIds: z.array(uuid).max(5).default([]),
+          startsAt: z.string().datetime({ offset: true }).nullish(),
+        }),
+      },
+    },
+    async (req, reply) => {
+      await enregistrerIntention(req.user!.id, req.body.salonId, req.body.serviceIds, req.body.startsAt ?? null).catch((err) =>
+        req.log.warn({ err }, 'intention non enregistrée'),
+      );
+      return reply.code(204).send();
+    },
+  );
 
   /**
    * Situation de réservation chez un salon : suspension anti-abus (annulations / absences) ou blocage par ce salon.

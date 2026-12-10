@@ -33,6 +33,7 @@ import proClientRoutes from './routes/pro/clients';
 import proReviewRoutes from './routes/pro/reviews';
 import adminRoutes from './routes/admin';
 import internalRoutes from './routes/internal';
+import { mesurerLatence } from './lib/latence';
 
 export type App = FastifyInstance;
 
@@ -83,6 +84,8 @@ export async function buildApp(): Promise<App> {
     hook: 'preHandler',
     keyGenerator: (req) => req.user?.id ?? req.ip,
   });
+  // Latence réelle par route (p50 / p95 / p99), lue par /admin/moteur — en mémoire, sans service tiers.
+  mesurerLatence(app);
 
   app.setErrorHandler((err, req, reply) => {
     if (hasZodFastifySchemaValidationErrors(err)) {

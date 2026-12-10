@@ -30,6 +30,8 @@ import { listRushes, readAcqStats, rushReadUrl, rushUploadUrl } from '../lib/mar
 import { cancelAsPlatform, eraseClientAccount } from '../lib/moderation';
 import { sendProMessage } from '../lib/proMessage';
 import { audienceStats } from '../lib/audience';
+import { dernieresDecisions, ecrireReglagesMoteur, runMoteur, statsMoteur } from '../lib/moteur';
+import { statsLatence } from '../lib/latence';
 import { PRO_MESSAGES } from '@salondz/constants';
 import { issueControlToken } from '../lib/control';
 import { config } from '../config';
@@ -87,6 +89,52 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get('/audience', { schema: { querystring: z.object({ days: z.coerce.number().int().min(1).max(180).default(30) }) } }, async (req) =>
     audienceStats(req.query.days),
   );
+
+  /**
+   * MOTEUR DE CROISSANCE (10 déc. 2026, `lib/moteur`, migration 0078) : indicateurs (acquisition,
+   * réservations, argent, rétention 7/30/90 j, remplissage, canaux, salons), performance de chaque
+   * politique (réel / témoin / ombre, effet réel avec intervalle crédible), seuils d'apprentissage et
+   * latence réelle de l'API. Aucune identité de cliente ne sort d'ici.
+   */
+  app.get('/moteur', { schema: { querystring: z.object({ days: z.coerce.number().int().min(7).max(365).default(30) }) } }, async (req) => {
+    const [kpis, moteur, decisions] = await Promise.all([
+      db.rpc('growth_kpis', { p_days: req.query.days }).then((r) => unwrap(r) as Record<string, unknown>),
+      statsMoteur(Math.max(90, req.query.days)),
+      dernieresDecisions(40),
+    ]);
+    return { kpis, moteur, decisions, latence: statsLatence() };
+  });
+
+  /** Modes des politiques et garde-fous (owner). Passer une politique en `live` = envois réels. */
+  app.put(
+    '/moteur/reglages',
+    {
+      schema: {
+        body: z.object({
+          politiques: z.object({ retour: z.enum(['off', 'shadow', 'live']), favori: z.enum(['off', 'shadow', 'live']), panier: z.enum(['off', 'shadow', 'live']) }),
+          temoinPct: z.number().int().min(5).max(50),
+          plafondSemaine: z.number().int().min(1).max(4),
+          ecartJours: z.number().int().min(1).max(14),
+          heureDebut: z.number().int().min(7).max(21),
+          heureFin: z.number().int().min(8).max(22),
+        }),
+      },
+    },
+    async (req) => {
+      if (req.admin?.level !== 'owner') throw forbidden('Cette action demande le niveau propriétaire.');
+      const r = await ecrireReglagesMoteur(req.body);
+      await trace(req, 'moteur_reglages', 'moteur', null, JSON.stringify(r.politiques));
+      return r;
+    },
+  );
+
+  /** Lancer un passage maintenant (owner) : mêmes règles que le cron, modes respectés. */
+  app.post('/moteur/run', async (req) => {
+    if (req.admin?.level !== 'owner') throw forbidden('Cette action demande le niveau propriétaire.');
+    const r = await runMoteur(req.log, { force: true });
+    await trace(req, 'moteur_run', 'moteur', null, `${r.decisions.live} réel · ${r.decisions.shadow} ombre · ${r.decisions.holdout} témoin`);
+    return r;
+  });
 
   /** Tableau de bord : tout en une requête (voir `admin_overview`). */
   app.get('/overview', async () => {

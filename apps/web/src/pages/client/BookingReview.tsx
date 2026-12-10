@@ -7,11 +7,11 @@
  * Blocage par le salon ou suspension anti-abus : dit en haut, bouton grisé — jamais après un clic.
  */
 import { ICONE } from '@/lib/actionIcons';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { Ban, X } from 'lucide-react';
 import type { BookingWithSalon, Service } from '@salondz/types';
-import { ApiError, useBookingStanding, useCreateBooking, useLoyaltyPrograms, useMe, useMyLoyaltyAt, usePromos, useSalon } from '@salondz/api-client';
+import { ApiError, useApi, useBookingStanding, useCreateBooking, useLoyaltyPrograms, useMe, useMyLoyaltyAt, usePromos, useSalon } from '@salondz/api-client';
 import { loyaltyDiscount, promoDiscount, formatPrix } from '@salondz/constants';
 import { PromoCodeField } from '@/components/Loyalty';
 import { depositFor, formatDA, formatLocale } from '@salondz/constants';
@@ -84,6 +84,17 @@ export function BookingReview() {
     setName((v) => v || profil.fullName || '');
     setDigits((v) => v || (profil.phone ?? '').replace(/^\+213/, ''));
   }, [profil]);
+
+  // MOTEUR DE CROISSANCE (10 déc. 2026) : « Confirmer » atteint par une cliente connectée. Une fois par
+  // écran, sans attendre la réponse ; le serveur relance seulement si aucune réservation ne suit.
+  const { api } = useApi();
+  const intentionDite = useRef(false);
+  const salonId = salon.data?.id;
+  useEffect(() => {
+    if (intentionDite.current || !salonId || profil?.role !== 'client' || !draft.serviceIds.length) return;
+    intentionDite.current = true;
+    api.me.intention({ salonId, serviceIds: draft.serviceIds, startsAt: draft.startsAt ?? null }).catch(() => undefined);
+  }, [api, salonId, profil?.role, draft.serviceIds, draft.startsAt]);
 
   if (done) return <ConfirmedView booking={done} />;
   if (!draft.startsAt || draft.serviceIds.length === 0) return <Navigate to={`/s/${slug}`} replace />;

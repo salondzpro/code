@@ -12,6 +12,7 @@ import { CLIENT_REMINDER_MINUTES, NOTIFICATION_MAX_AGE_DAYS, NOTIFICATION_READ_T
 import { notifySlotFreed } from '../lib/waitlist';
 import { purgeAudience } from '../lib/audience';
 import { nudgeProsWithoutSalon, runGrowthWatch } from '../lib/growth';
+import { runMoteur } from '../lib/moteur';
 
 /**
  * Tâches périodiques, appelées par pg_cron → pg_net (toutes les 15 min) ou manuellement :
@@ -221,6 +222,15 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
     });
     if (relances) req.log.info({ relances }, 'cron: pros sans salon relancés');
     await runGrowthWatch(req.log).catch((err) => req.log.error({ err }, 'cron: veille du parcours'));
+
+    // 3 quinquies) MOTEUR DE CROISSANCE (10 déc. 2026, `lib/moteur`) : attribution, signaux des salons,
+    //   puis décisions (une fois par heure au plus). Par défaut en OMBRE : rien n'est envoyé tant que le
+    //   propriétaire n'a pas passé une politique en réel dans /admin/moteur.
+    const moteur = await runMoteur(req.log).catch((err) => {
+      req.log.error({ err }, 'cron: moteur de croissance');
+      return null;
+    });
+    if (moteur && !moteur.saute) req.log.info({ moteur }, 'cron: moteur de croissance');
 
     // 4) Push en attente (rattrape aussi les notifs créées hors API)
     const pushed = await dispatchPendingPush(req.log);
