@@ -3064,4 +3064,5 @@ export const en: Record<string, string> = {
   "facultatifs": "optional",
   "Modifier le supplément": "Edit add-on",
   "Supprimer ce supplément": "Delete this add-on",
+  "Suggestions personnalisées": "Personalised suggestions",
 };

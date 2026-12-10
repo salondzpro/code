@@ -82,3 +82,68 @@ test('textes : chaque politique, chaque bras, chaque langue, sans trou', () => {
 test('rythmes : chaque métier de Salon DZ a le sien', () => {
   for (const id of CATEGORY_IDS) assert.ok(id in MOTEUR_RYTHME_JOURS, `rythme manquant : ${id}`);
 });
+
+/* ---------------------------------------------------------------- 2e lot (11 déc. 2026) */
+import { auc, entrainer, evaluationIPS, predire, variables } from '../src/lib/moteur/modele';
+import { recommander } from '../src/lib/moteur/recommandations';
+
+test('modèle prédictif : apprend un signal réel, refuse le bruit', () => {
+  // Données d'essai SYNTHÉTIQUES (test seulement) : le bras « creneau » convertit 3 fois mieux.
+  const signal = Array.from({ length: 3000 }, (_, i) => {
+    const arm = i % 2 ? 'creneau' : 'simple';
+    const p = arm === 'creneau' ? 0.3 : 0.1;
+    return { id: `s${i}`, policy: 'retour', arm, context: { etape: 'du', marche: 'women', valeur: 1500 }, y: (Math.random() < p ? 1 : 0) as 0 | 1 };
+  });
+  const m = entrainer(signal);
+  assert.ok(m.mesures.aucTest > 0.6, `AUC ${m.mesures.aucTest}`);
+  assert.ok(m.valide, 'un vrai signal doit être validé');
+  const pc = predire(m, variables('retour', 'creneau', { etape: 'du', marche: 'women', valeur: 1500 }));
+  const ps = predire(m, variables('retour', 'simple', { etape: 'du', marche: 'women', valeur: 1500 }));
+  assert.ok(pc > ps + 0.1, `creneau ${pc} vs simple ${ps}`);
+  const bruit = Array.from({ length: 3000 }, (_, i) => ({ id: `b${i}`, policy: 'retour', arm: i % 2 ? 'creneau' : 'simple', context: {}, y: (Math.random() < 0.1 ? 1 : 0) as 0 | 1 }));
+  assert.equal(entrainer(bruit).valide, false, 'du bruit ne doit jamais être promu');
+  assert.equal(auc([0.1, 0.2, 0.8, 0.9], [0, 0, 1, 1]), 1);
+});
+
+test('évaluation hors ligne : la politique cible meilleure ressort', () => {
+  const logs = Array.from({ length: 4000 }, (_, i) => {
+    const bras = i % 2 ? 'a' : 'b';
+    const succes = (Math.random() < (bras === 'a' ? 0.3 : 0.1) ? 1 : 0) as 0 | 1;
+    return { bras, propension: 0.5, succes, choixCible: 'a' };
+  });
+  const e = evaluationIPS(logs)!;
+  assert.ok(e.valeurCible! > e.valeurJournal + 0.05, `cible ${e.valeurCible} journal ${e.valeurJournal}`);
+  assert.equal(evaluationIPS([]), null);
+});
+
+test('recommandations : demandes perdues et trafic mort en tête', () => {
+  const r = recommander({
+    salons: [{ id: 's1', nom: 'Katia beauty', enLigne90: 16, refus90: 6 }],
+    trafic: [{ src: 'tiktok', sessions: 7331, moins2s: 4149, salon: 0, quand: 0, reserve: 0, inscriptionPro: 1, proEnLigne: 1, entree: '/telecharger' }],
+    depenses: { 'tiktok|pros-femmes': 26 },
+    liquidite: [{ wilaya: 16, cote: 'women', salons: 2, score: 17, manques: ['onglerie'], enLigne30: 1, favoris: 0, vues30: 71 }],
+    pros: [{ etape: 'salon', nom: 'A' }, { etape: 'en_ligne', nom: 'B' }, { etape: 'en_ligne', nom: 'C' }],
+    segments: { a_risque: 3, perdue: 1 },
+    requetes: { reponseMedianeMin: null, expirees: 5, aValider: 5 },
+    politiques: [{ politique: 'retour', mode: 'shadow', ombre: { decisions: 3 }, live: { closes: 0 }, effet: null }],
+    notifications: { comptes: 39, joignables: 8 },
+    nomWilaya: (c) => `W${c}`,
+    nomPolitique: (p) => p,
+  });
+  assert.ok(r.length >= 6);
+  assert.ok(r[0]!.score >= r[r.length - 1]!.score);
+  assert.ok(r.some((x) => x.id === 'auto-confirm:s1'));
+  assert.ok(r.some((x) => x.id === 'trafic:tiktok' && /téléchargement/.test(x.detail)));
+  for (const x of r) assert.ok(x.confiance > 0 && x.confiance <= 1 && x.impact >= 1 && x.impact <= 5);
+});
+
+test('textes : alternative et promotion du pro', () => {
+  const demain = new Date(Date.now() + 3_600_000 + 86_400_000).toISOString().slice(0, 10);
+  const a = texteMoteur('alternative', 'creneau', 'fr', { salon: 'Nails', origine: 'Katia', jour: demain, heure: '15:00' });
+  assert.equal(a.title, 'Nails a de la place demain à 15:00');
+  assert.match(a.body, /Katia n’a pas pu confirmer/);
+  const p = texteMoteur('retour', 'promo', 'fr', { salon: 'Katia', prestation: 'Pose gel', jours: 30, promo: '−20 %' });
+  assert.equal(p.title, 'Katia : −20 % sur Pose gel');
+  // Sans promotion décidée par le pro, jamais de remise inventée.
+  assert.equal(texteMoteur('retour', 'promo', 'fr', { salon: 'Katia', jours: 30 }).title, 'Envie de revenir chez Katia ?');
+});

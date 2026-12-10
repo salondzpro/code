@@ -3052,4 +3052,5 @@ export const ar: Record<string, string> = {
   "facultatifs": "اختيارية",
   "Modifier le supplément": "تعديل الإضافة",
   "Supprimer ce supplément": "حذف هذه الإضافة",
+  "Suggestions personnalisées": "اقتراحات مخصصة",
 };

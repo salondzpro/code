@@ -13,6 +13,7 @@ import { notifySlotFreed } from '../lib/waitlist';
 import { purgeAudience } from '../lib/audience';
 import { nudgeProsWithoutSalon, runGrowthWatch } from '../lib/growth';
 import { runMoteur } from '../lib/moteur';
+import { relancerApresExpiration } from '../lib/moteur/demandes';
 
 /**
  * Tâches périodiques, appelées par pg_cron → pg_net (toutes les 15 min) ou manuellement :
@@ -199,6 +200,8 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
       .select('id, salon_id, staff_id, service_id, starts_at, ends_at');
     const expired = unwrap(expiredRes) as { id: string; salon_id: string; staff_id: string | null; service_id: string | null; starts_at: string; ends_at: string }[];
     for (const b of expired) await notifySlotFreed(log, { salonId: b.salon_id, staffId: b.staff_id, startsAt: b.starts_at, endsAt: b.ends_at, serviceId: b.service_id, excludeBookingId: b.id });
+    // Le pro apprend qu'une cliente est partie sans réponse, et comment l'éviter (11 déc. 2026, `lib/moteur/demandes.ts`).
+    if (expired.length) await relancerApresExpiration(log, expired).catch((err) => log.error({ err }, 'cron: relance après expiration'));
 
     // 3 bis) Abonnements échus → Gratuit, et ses limites appliquées (versement, fidélité, promotions).
     const plansExpired = await expirePlans().catch((err) => {

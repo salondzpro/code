@@ -1,13 +1,14 @@
 /** C-F 23 — Réglages client : préférences (langue, catalogue, ville), compte (session, confidentialité, données, déconnexion). */
 import { ICONE } from '@/lib/actionIcons';
 import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { PickerField } from '@/components/Picker';
 import { useMe, useUpdateProfile } from '@salondz/api-client';
 import { MARKET_LABELS_FR } from '@salondz/constants';
 import { useSignOut } from '@/lib/auth';
 import { useLocationPrefs } from '@/lib/clientPrefs';
-import { BottomSheet, Button, ListRow, SectionLabel, TopBar, Dim } from '@/components/ui';
+import { BottomSheet, Button, ListRow, SectionLabel, TopBar, Dim, Toggle } from '@/components/ui';
 import { api } from '@/lib/api';
 import { errorText } from '@/components/ErrorMessage';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
@@ -52,6 +53,14 @@ export function Settings() {
   const [prefs] = useLocationPrefs();
   const p = me.data?.profile;
   const [locale] = useLocale();
+  // Suggestions personnalisées (11 déc. 2026, loi 18-07) : messages du moteur de croissance, acceptés par
+  // défaut ; coupées ici, plus aucune relance commerciale. Les notifications de SES rendez-vous restent.
+  const qc = useQueryClient();
+  const suggestions = useQuery({ queryKey: ['me', 'suggestions'], queryFn: () => api.me.suggestions(), staleTime: 60_000 });
+  const setSuggestions = useMutation({
+    mutationFn: (v: boolean) => api.me.setSuggestions(v),
+    onSuccess: (r) => qc.setQueryData(['me', 'suggestions'], r),
+  });
 
   return (
     <Screen bottom={NAV_PAD} gap={14}>
@@ -99,6 +108,17 @@ export function Settings() {
           </span>
           <span className="text-[1rem] text-muted">{prefs.label}</span>
         </Link>
+        <div className="li">
+          <span>
+            <span className="block text-[1rem] font-semibold">{t('Suggestions personnalisées')}</span>
+          </span>
+          <Toggle
+            on={setSuggestions.isPending ? !!setSuggestions.variables : (suggestions.data?.enabled ?? true)}
+            onChange={(v) => setSuggestions.mutate(v)}
+            label={t('Suggestions personnalisées')}
+            disabled={suggestions.isPending || setSuggestions.isPending}
+          />
+        </div>
       </div>
 
       <SectionLabel>{t("Compte")}</SectionLabel>

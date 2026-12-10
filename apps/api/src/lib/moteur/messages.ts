@@ -16,6 +16,10 @@ export interface Contexte {
   /** Nombre de créneaux libres ce jour-là. */
   libres?: number;
   note?: number | null;
+  /** Promotion DÉCIDÉE PAR LE PRO en cours sur ce salon (« −20 % »), jamais inventée par le moteur. */
+  promo?: string | null;
+  /** Salon qui n'a pas pu confirmer (politique `alternative`). */
+  origine?: string | null;
 }
 
 const LOCALE: Record<Langue, string> = { fr: 'fr-FR', ar: 'ar-DZ', en: 'en-GB' };
@@ -56,6 +60,11 @@ export function texteMoteur(politique: string, bras: string, l: Langue, c: Conte
       : { fr: 'Réservez en un toucher.', ar: 'احجز بلمسة واحدة.', en: 'Book in one tap.' }[l];
 
   if (politique === 'retour') {
+    if (bras === 'promo' && c.promo)
+      return {
+        title: { fr: `${c.salon} : ${c.promo}${c.prestation ? ` sur ${c.prestation}` : ''}`, ar: `${c.salon}: ${c.promo}${c.prestation ? ` على ${c.prestation}` : ''}`, en: `${c.salon}: ${c.promo}${c.prestation ? ` on ${c.prestation}` : ''}` }[l],
+        body: visite,
+      };
     if (bras === 'creneau' && jour && c.heure)
       return {
         title: { fr: `${c.salon} : ${jour} à ${c.heure}, c’est libre`, ar: `${c.salon}: ${jour} على ${c.heure} متاح`, en: `${c.salon}: ${jour} at ${c.heure} is free` }[l],
@@ -66,6 +75,11 @@ export function texteMoteur(politique: string, bras: string, l: Langue, c: Conte
 
   if (politique === 'favori') {
     const ou = jour && c.heure ? { fr: `${jour} à ${c.heure}`, ar: `${jour} على ${c.heure}`, en: `${jour} at ${c.heure}` }[l] : null;
+    if (bras === 'promo' && c.promo && ou)
+      return {
+        title: { fr: `${c.salon} : ${c.promo} en ce moment`, ar: `${c.salon}: ${c.promo} حاليًا`, en: `${c.salon}: ${c.promo} right now` }[l],
+        body: { fr: `Votre salon favori a de la place ${ou}.`, ar: `صالونك المفضل متاح ${ou}.`, en: `Your favourite salon has a slot ${ou}.` }[l],
+      };
     if (bras === 'avis' && c.note && ou)
       return {
         title: { fr: `${c.salon}, noté ${c.note.toFixed(1).replace('.', ',')}/5`, ar: `${c.salon}، تقييم ${c.note.toFixed(1)}/5`, en: `${c.salon}, rated ${c.note.toFixed(1)}/5` }[l],
@@ -76,6 +90,24 @@ export function texteMoteur(politique: string, bras: string, l: Langue, c: Conte
       body: c.heure
         ? { fr: `Premier créneau libre : ${c.heure}. Réservez en un toucher.`, ar: `أول موعد متاح: ${c.heure}. احجز بلمسة واحدة.`, en: `First free slot: ${c.heure}. Book in one tap.` }[l]
         : visite,
+    };
+  }
+
+  if (politique === 'alternative') {
+    const ou = jour && c.heure ? { fr: `${jour} à ${c.heure}`, ar: `${jour} على ${c.heure}`, en: `${jour} at ${c.heure}` }[l] : null;
+    const refus = c.origine
+      ? { fr: `${c.origine} n’a pas pu confirmer votre demande.`, ar: `لم يتمكن ${c.origine} من تأكيد طلبك.`, en: `${c.origine} couldn’t confirm your request.` }[l]
+      : { fr: 'Votre demande n’a pas pu être confirmée.', ar: 'لم يتم تأكيد طلبك.', en: 'Your request couldn’t be confirmed.' }[l];
+    if (bras === 'avis' && c.note && ou)
+      return {
+        title: { fr: `${c.salon}, noté ${c.note.toFixed(1).replace('.', ',')}/5, libre ${ou}`, ar: `${c.salon}، تقييم ${c.note.toFixed(1)}/5، متاح ${ou}`, en: `${c.salon}, rated ${c.note.toFixed(1)}/5, free ${ou}` }[l],
+        body: refus,
+      };
+    return {
+      title: ou
+        ? { fr: `${c.salon} a de la place ${ou}`, ar: `${c.salon} متاح ${ou}`, en: `${c.salon} has a slot ${ou}` }[l]
+        : { fr: `${c.salon} a de la place`, ar: `${c.salon} متاح`, en: `${c.salon} has availability` }[l],
+      body: `${refus} ${{ fr: 'Réservez en un toucher.', ar: 'احجز بلمسة واحدة.', en: 'Book in one tap.' }[l]}`,
     };
   }
 

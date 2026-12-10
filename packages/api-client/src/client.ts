@@ -632,6 +632,9 @@ export function createApiClient(opts: ApiClientOptions) {
       removeFavorite: (salonId: string) => del<void>(`/me/favorites/${salonId}`),
       /** « Confirmer » atteint (moteur de croissance, politique `panier`) : jamais bloquant. */
       intention: (body: { salonId: string; serviceIds: string[]; startsAt?: string | null }) => post<void>('/me/intention', body),
+      /** « Suggestions personnalisées » (messages du moteur de croissance) : acceptées par défaut. */
+      suggestions: () => get<{ enabled: boolean }>('/me/suggestions'),
+      setSuggestions: (enabled: boolean) => put<{ enabled: boolean }>('/me/suggestions', { enabled }),
       /** Carnet « Mes contacts » (privé au compte, jamais lu par l'administration). */
       contacts: () => get<{ items: UserContact[] }>('/me/contacts'),
       /** Remplace tout le carnet par cet ensemble (re-synchronisation depuis le répertoire). */
@@ -854,6 +857,7 @@ export function createApiClient(opts: ApiClientOptions) {
       moteur: (days: number) => get<MoteurTableau>(`/admin/moteur?days=${days}`),
       setMoteurReglages: (body: MoteurReglagesApi) => put<MoteurReglagesApi>('/admin/moteur/reglages', body),
       runMoteur: () => post<Record<string, unknown>>('/admin/moteur/run', {}),
+      setMoteurModele: (version: string | null) => put<{ version: string | null }>('/admin/moteur/modele', { version }),
       marketingStats: () => get<{ stats: Record<string, { client: number; pro: number; last: string }> }>('/admin/marketing/stats'),
       /** Acquisition des pros par réseau × métier : coûts, délai clic → publication, abandons (9 déc. 2026). */
       marketingAcquisition: (days = 30) => get<AcquisitionProStats>('/admin/marketing/acquisition', { days }),
@@ -1060,8 +1064,10 @@ export interface AdminPlanRow extends SalonPlanInfo {
 
 /* ------------------------------------------------------------------ moteur de croissance (10 déc. 2026) */
 export type MoteurModeApi = 'off' | 'shadow' | 'live';
+export type MoteurEtageApi = 'regles' | 'contextuel' | 'predictif';
 export interface MoteurReglagesApi {
-  politiques: { retour: MoteurModeApi; favori: MoteurModeApi; panier: MoteurModeApi };
+  politiques: { retour: MoteurModeApi; favori: MoteurModeApi; panier: MoteurModeApi; alternative: MoteurModeApi };
+  etageMax: MoteurEtageApi;
   temoinPct: number;
   plafondSemaine: number;
   ecartJours: number;
@@ -1077,13 +1083,14 @@ export interface MoteurGroupe {
   ca?: number;
 }
 export interface MoteurPolitiqueStats {
-  politique: 'retour' | 'favori' | 'panier';
+  politique: 'retour' | 'favori' | 'panier' | 'alternative';
   mode: MoteurModeApi;
   live: MoteurGroupe;
   temoin: MoteurGroupe;
   ombre: MoteurGroupe;
   effet: { moyenne: number; bas: number; haut: number; probPositif: number } | null;
   bras: { bras: string; decisions: number; closes: number; realisees: number; moyenne: number }[];
+  horsLigne: { n: number; valeurJournal: number; valeurCible: number | null; tailleEffective: number } | null;
 }
 export interface MoteurKpis {
   days: number;
@@ -1115,6 +1122,7 @@ export interface MoteurDecision {
   propension: number | null;
   salon: string | null;
   etape: string | null;
+  etage: string | null;
   titre: string | null;
   corps: string | null;
   creneau: string | null;
@@ -1132,8 +1140,43 @@ export interface MoteurTableau {
     portes: { etage: string; decisionsReelles: number; conversions: number; atteint: boolean }[];
     decisionsReelles: number;
     conversions: number;
+    version: string;
+    etage: MoteurEtageApi;
+    modeleActif: string | null;
+    modeles: { version: string; creeLe: string; valide: boolean; mesures: { n: number; nTest: number; aucTest: number; loglossTest: number; loglossReference: number; tauxBase: number } }[];
     dernier: { at: string; ms: number; saute?: string; candidats: Record<string, number>; ecartes: Record<string, number>; decisions: Record<string, number>; envoyes: number } | null;
   };
   decisions: MoteurDecision[];
+  liquidite: { wilaya: number; nom: string; cote: 'women' | 'men'; salons: number; metiers: number; metiersCote: number; ouvertMin: number; reserveMin: number; enLigne30: number; vues30: number; favoris: number; intentions: number; perdues30: number; manques: string[]; score: number }[];
+  pros: {
+    total: number;
+    salon: number;
+    horaires: number;
+    enLigne: number;
+    demande: number;
+    prestation: number;
+    joursVersEnLigne: number | null;
+    joursVersDemande: number | null;
+    pros: { nom: string; slug: string | null; src: string; inscrit: string; etape: string; demandes30: number; autoConfirm: boolean | null }[];
+  };
+  requetes: { enLigne: number; aValider: number; expirees: number; refusees: number; derniereMinute: number; reponseMedianeMin: number | null; reponseP90Min: number | null; mesureDepuis: string | null };
+  segments: { segments: Record<string, number>; attendues7: number; attendues30: number; optouts: number };
+  trafic: { src: string; sessions: number; moins2s: number; plusUnePage: number; salon: number; quand: number; reserve: number; inscription: number; inscriptionPro: number; proEnLigne: number; entree: string | null }[];
+  acquisition: {
+    src: string;
+    depenseEur: number | null;
+    clientes: number;
+    nouvellesClientes: number;
+    premieresResa: number;
+    venues: number;
+    caSalons: number;
+    pros: number;
+    prosEnLigne: number;
+    prosAvecDemande: number;
+    coutPremiereResaEur: number | null;
+    coutProEnLigneEur: number | null;
+  }[];
+  notifications: { comptes: number; joignables: number };
+  recommandations: { id: string; categorie: string; titre: string; detail: string; impact: number; cout: 'faible' | 'moyen' | 'eleve'; confiance: number; score: number; lien?: string }[];
   latence: { depuis: string; global: { total: number; p50: number; p95: number; p99: number }; routes: { route: string; total: number; erreurs: number; p50: number; p95: number; p99: number }[] };
 }

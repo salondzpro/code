@@ -14,22 +14,38 @@ export type MoteurMode = 'off' | 'shadow' | 'live';
  *  - `retour`  : la cliente arrive au moment habituel de sa prochaine visite chez un salon déjà fréquenté.
  *  - `favori`  : un salon gardé en favori, jamais réservé (ou pas depuis 60 j), qui a de la place.
  *  - `panier`  : réservation commencée (écran « Confirmer ») et jamais terminée.
+ *  - `alternative` : demande refusée ou expirée → un salon proche du même métier qui a de la place.
  */
-export type MoteurPolitique = 'retour' | 'favori' | 'panier';
-export const MOTEUR_POLITIQUES: readonly MoteurPolitique[] = ['retour', 'favori', 'panier'];
+export type MoteurPolitique = 'retour' | 'favori' | 'panier' | 'alternative';
+export const MOTEUR_POLITIQUES: readonly MoteurPolitique[] = ['retour', 'favori', 'panier', 'alternative'];
+
+/**
+ * Version de la logique de décision, journalisée avec chaque décision : on sait toujours quelle version
+ * a produit quel résultat, et on compare deux versions sur des faits.
+ */
+export const MOTEUR_VERSION = '2026-12-11';
+
+/**
+ * Étages d'apprentissage, du plus simple au plus avancé. Chacun ne s'allume que si ses seuils de données
+ * sont atteints (`MOTEUR_PORTES`) ET si l'étage maximal autorisé le permet (`etageMax`) : baisser
+ * l'étage maximal = RETOUR ARRIÈRE immédiat, sans redéploiement.
+ */
+export type MoteurEtage = 'regles' | 'contextuel' | 'predictif';
+export const MOTEUR_ETAGES: readonly MoteurEtage[] = ['regles', 'contextuel', 'predictif'];
 
 /** Variantes de message mises en concurrence (échantillonnage de Thompson). */
 export const MOTEUR_BRAS: Record<MoteurPolitique, readonly string[]> = {
-  retour: ['simple', 'creneau'],
-  favori: ['creneau', 'avis'],
+  retour: ['simple', 'creneau', 'promo'],
+  favori: ['creneau', 'avis', 'promo'],
   panier: ['rappel', 'rarete'],
+  alternative: ['creneau', 'avis'],
 };
 
 /** Fenêtre d'attribution : un rendez-vous pris dans ce délai après la décision lui revient. */
-export const MOTEUR_FENETRE_JOURS: Record<MoteurPolitique, number> = { retour: 7, favori: 7, panier: 2 };
+export const MOTEUR_FENETRE_JOURS: Record<MoteurPolitique, number> = { retour: 7, favori: 7, panier: 2, alternative: 2 };
 
 /** Délai minimal avant de reconsidérer la même personne pour la même politique et le même salon. */
-export const MOTEUR_RECHARGE_JOURS: Record<MoteurPolitique, number> = { retour: 21, favori: 14, panier: 1 };
+export const MOTEUR_RECHARGE_JOURS: Record<MoteurPolitique, number> = { retour: 21, favori: 14, panier: 1, alternative: 1 };
 
 export interface MoteurReglages {
   politiques: Record<MoteurPolitique, MoteurMode>;
@@ -42,6 +58,8 @@ export interface MoteurReglages {
   /** Heures d'envoi (heure d'Alger) : jamais la nuit. */
   heureDebut: number;
   heureFin: number;
+  /** Étage d'apprentissage le plus avancé autorisé (retour arrière = le baisser). */
+  etageMax: MoteurEtage;
 }
 
 /**
@@ -50,12 +68,13 @@ export interface MoteurReglages {
  * ce qu'elle aurait fait. Rien de nouveau n'atteint un téléphone sans ce geste.
  */
 export const MOTEUR_REGLAGES_DEFAUT: MoteurReglages = {
-  politiques: { retour: 'shadow', favori: 'shadow', panier: 'shadow' },
+  politiques: { retour: 'shadow', favori: 'shadow', panier: 'shadow', alternative: 'shadow' },
   temoinPct: 10,
   plafondSemaine: 2,
   ecartJours: 3,
   heureDebut: 10,
   heureFin: 20,
+  etageMax: 'predictif',
 };
 
 /**

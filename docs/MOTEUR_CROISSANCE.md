@@ -98,3 +98,59 @@ s'allume avant eux.
    d'élargir au-delà des clientes déjà venues dans le salon concerné. Écran à valider.
 7. **Pré-calcul des disponibilités** quand le p95 de `GET /v1/salons` dépasse 400 ms.
 8. Vision professionnelle : remplissage et clientes « à faire revenir » dans l'espace pro (écran à dessiner).
+
+## 5. Deuxième lot (11 décembre 2026)
+
+### Rupture du parcours TikTok/Pangle (7 331 sessions, 8-10 déc.)
+
+| Constat | Chiffre |
+|---|---|
+| Page d'arrivée | 88 % sur `/telecharger` (ancienne page de téléchargement **pro**, sans aucun chemin de réservation), 4 % `/`, 4 % `/app` |
+| Une seule page vue | 96,7 % |
+| Départ en moins de 2 s | 57 % (4 149) — touchers accidentels Pangle ; 82 % des sessions le seul 8 déc. |
+| Même appareil revenu | 1 370 visiteurs sur 3 430, jusqu'à 36 sessions pour un seul |
+| Ont vu une page de salon | **0** |
+| Clic « Rejoindre » (pro) | 4 · inscription pro 1 · salon en ligne 1 |
+
+Conclusion : il n'y a pas de « rupture du parcours client » à corriger dans l'application — ce trafic n'y est jamais
+entré. La campagne visait des pros, atterrissait sur une page de téléchargement, et Pangle produisait des clics
+accidentels. Toute publicité CLIENTE doit mener à une page de salon ou à la place de marché de SA wilaya. À l'inverse,
+Instagram (liens des pros) : 59 sessions → 28 voient un salon → 12 choisissent un créneau → 1 réservation.
+
+### Ajouts
+
+- **Politique `alternative`** : demande refusée ou expirée → salon de la même wilaya, du même côté et du même métier,
+  le plus proche qui a de la place sous 48 h (SQL `growth_alternative_candidates`).
+- **Bras `promo`** : seulement si le PRO a une promotion en cours (offre payante) ; le moteur n'invente jamais de remise.
+- **Relance du pro après une expiration** : notification « Une cliente n'a pas eu de réponse » → règles (confirmation
+  automatique), une fois par semaine et par salon (`lib/moteur/demandes.ts`). Relance à 15 min pour une demande prise
+  moins de 3 h avant (lot 1).
+- **Temps de réponse des pros** : `bookings.pro_responded_at` posé par déclencheur (confirmation ou refus du salon).
+- **Liquidité par zone** (`growth_liquidity`) : wilaya × côté, score 0-100 = profondeur 50 % (salons réservables / 10),
+  couverture 30 % (métiers couverts), activité 20 % (réservations en ligne 30 j par salon / 4) ; métiers absents.
+- **Suivi des pros** (`growth_pro_funnel`) : inscrit → salon → horaires → en ligne → 1re demande → 1re prestation.
+- **Segments de clientes** (`growth_client_segments`) : à venir, à jour, à revoir, à risque, perdues, sans visite, jamais
+  réservé ; prochaines visites attendues sous 7 et 30 j.
+- **Trafic par canal** (`growth_traffic`) et **valeur par canal** (`growth_channels`) : coût par première réservation et
+  par pro en ligne avec les dépenses saisies dans `/admin/marketing`.
+- **Recommandations automatiques** (`lib/moteur/recommandations.ts`) : classées par impact × confiance ÷ coût.
+- **Opposition** « Suggestions personnalisées » (Réglages de la cliente, `growth_optouts`) : coupe tous les messages du
+  moteur, jamais ceux de ses rendez-vous ; données du moteur ajoutées à l'export personnel.
+
+### Étages d'apprentissage, versions, retour arrière
+
+- `regles` : Thompson par message (bras). `contextuel` : Thompson par segment étape × marché, a priori tiré du bras
+  (10 pseudo-cas). `predictif` : régression logistique (`lib/moteur/modele.ts`) entraînée une fois par jour au-delà de
+  2 000 décisions réelles et 150 réalisés, évaluée sur 20 % mis de côté, **promue seulement si elle bat la référence**
+  (AUC ≥ 0,60 et perte logarithmique < 98 % de la référence) ; sa prédiction sert d'a priori à Thompson (30 pseudo-cas),
+  l'exploration continue.
+- Chaque décision journalise `version` (`MOTEUR_VERSION`), `etage`, `modele` et sa propension.
+- **Retour arrière** sans redéploiement : baisser l'« étage maximal » dans `/admin/moteur`, ou retirer / changer le modèle
+  en service (versions conservées, 12 dernières).
+- **Évaluation hors ligne** (SNIPS, pondération par propension) affichée par politique : valeur du « meilleur message
+  connu » contre la politique journalisée — préalable à tout apprentissage par renforcement, qui reste fermé sous
+  10 000 décisions et 800 réalisés.
+
+### Modes au 11 déc. 2026
+
+`retour`, `panier`, `alternative` en **réel** (10 % de témoins) ; `favori` en **ombre** (pas de relation préalable avec le salon).

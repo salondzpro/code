@@ -1,25 +1,29 @@
 /**
- * MOTEUR DE CROISSANCE (10 déc. 2026) — étape du cron, une fois par heure au plus, JAMAIS sur le
- * chemin d'une réservation. Voir `docs/MOTEUR_CROISSANCE.md` et la migration 0078.
+ * MOTEUR DE CROISSANCE (10-11 déc. 2026) — étape du cron, une fois par heure au plus, JAMAIS sur le
+ * chemin d'une réservation. Voir `docs/MOTEUR_CROISSANCE.md` et les migrations 0078-0079.
  *
  *   1. Attribution : décisions passées → vu / réservé / réalisé (SQL `growth_reconcile`).
  *   2. Signaux des salons pré-calculés (SQL `growth_refresh_signals`).
- *   3. Candidats par politique (SQL) : `retour` (moment habituel de la prochaine visite), `favori`
- *      (salon gardé jamais réservé), `panier` (« Confirmer » atteint, jamais terminé).
- *   4. Garde-fous, IDENTIQUES pour le groupe témoin et les autres (sinon la comparaison ment) :
+ *   3. Apprentissage : posterior par bras (et par segment), modèle prédictif entraîné une fois par jour
+ *      au-delà de ses seuils, promu seulement s'il bat la référence (`modele.ts`).
+ *   4. Candidats par politique (SQL) : `retour`, `favori`, `panier`, `alternative`. Opposition
+ *      (« Suggestions personnalisées » coupées) exclue en SQL.
+ *   5. Garde-fous, IDENTIQUES pour le groupe témoin et les autres (sinon la comparaison ment) :
  *      heures d'envoi, recharge par politique et salon, plafond hebdomadaire, écart minimal entre deux
  *      messages, pause après 3 messages sans réservation, rendez-vous à venir (exclu en SQL).
- *   5. Choix : pour chaque personne, l'action de plus grande valeur attendue (probabilité tirée par
- *      Thompson × panier), un bras de message par action. Propension journalisée.
- *   6. Mode : `off` rien ; `shadow` journalisé sans envoi ; `live` envoyé, sauf le groupe témoin
+ *   6. Choix : pour chaque personne, l'action de plus grande valeur attendue (probabilité tirée × panier).
+ *      La probabilité vient de l'étage actif : règles (Thompson par bras), contextuel (Thompson par
+ *      segment étape × marché) ou prédictif (modèle). Étage, version et propension journalisés.
+ *   7. Mode : `off` rien ; `shadow` journalisé sans envoi ; `live` envoyé, sauf le groupe témoin
  *      (`temoinPct` % des comptes, seau stable) journalisé `holdout` sans envoi → effet réel mesurable.
  *
  * Succès = rendez-vous RÉALISÉ dans la fenêtre. Un clic, une lecture ou une réservation annulée
- * n'en sont pas.
+ * n'en sont pas. Aucune remise n'est inventée : seule une promotion DÉCIDÉE par le pro peut être citée.
  */
 import type { FastifyBaseLogger } from 'fastify';
 import {
   MOTEUR_BRAS,
+  MOTEUR_ETAGES,
   MOTEUR_FENETRE_JOURS,
   MOTEUR_POLITIQUES,
   MOTEUR_PORTES,
@@ -27,6 +31,8 @@ import {
   MOTEUR_REGLAGES_DEFAUT,
   MOTEUR_RYTHME_DEFAUT,
   MOTEUR_RYTHME_JOURS,
+  MOTEUR_VERSION,
+  type MoteurEtage,
   type MoteurMode,
   type MoteurPolitique,
   type MoteurReglages,
@@ -34,12 +40,19 @@ import {
 import { db } from '../supabase';
 import { dispatchPendingPush } from '../push';
 import { langueDe, type Langue } from '../notifI18n';
+import { activePromos } from '../promos';
+import { planRank, readAllPlans } from '../plans';
 import { seau, thompson, uplift, type Bras } from './hasard';
 import { texteMoteur } from './messages';
+import { entrainer, evaluationIPS, predire, variables, type Modele } from './modele';
 
 const CLE_REGLAGES = 'moteur_reglages';
 const CLE_PASSAGE = 'moteur:dernier_passage';
 const CLE_RESULTAT = 'moteur:dernier_resultat';
+const CLE_MODELES = 'moteur_modeles';
+const CLE_MODELE_ACTIF = 'moteur_modele_actif';
+const CLE_ENTRAINEMENT = 'moteur:dernier_entrainement';
+const cleModele = (v: string) => `moteur_modele:${v}`;
 /** Un passage par heure suffit : les candidats bougent au rythme des rendez-vous, pas des minutes. */
 const PERIODE_MIN = 55;
 /** Au plus N décisions par passage : un défaut ne peut pas inonder la base ni les téléphones. */
@@ -50,7 +63,10 @@ const MAX_CRENEAU_PAR_SALON = 3;
 const FATIGUE_N = 3;
 /** A priori Bêta(1, 9) : ≈ 10 % de conversion, assez faible pour être vite corrigé par les faits. */
 const A_PRIORI = { a: 1, b: 9 };
-const PRIORITE: Record<MoteurPolitique, number> = { panier: 3, retour: 2, favori: 1 };
+/** Poids de l'a priori d'un segment (étage contextuel) et d'une prédiction (étage prédictif). */
+const PSEUDO_SEGMENT = 10;
+const PSEUDO_MODELE = 30;
+const PRIORITE: Record<MoteurPolitique, number> = { panier: 4, alternative: 3, retour: 2, favori: 1 };
 const J = 86_400_000;
 
 /* ------------------------------------------------------------------------------- réglages */
@@ -94,6 +110,7 @@ export function normaliserReglages(brut: Partial<MoteurReglages> | null): Moteur
     ecartJours: borne(brut?.ecartJours, 1, 14, d.ecartJours),
     heureDebut: debut,
     heureFin: Math.max(debut + 1, borne(brut?.heureFin, 8, 22, d.heureFin)),
+    etageMax: brut?.etageMax && MOTEUR_ETAGES.includes(brut.etageMax) ? brut.etageMax : d.etageMax,
   };
 }
 
@@ -107,7 +124,7 @@ export async function ecrireReglagesMoteur(r: Partial<MoteurReglages>): Promise<
   return propre;
 }
 
-/* ------------------------------------------------------------------------------- intentions */
+/* ------------------------------------------------------------------------------- intentions et opposition */
 
 /** « Confirmer » atteint par une cliente connectée (POST /v1/me/intention). Jamais bloquant. */
 export async function enregistrerIntention(userId: string, salonId: string, serviceIds: string[], startsAt: string | null): Promise<void> {
@@ -115,6 +132,112 @@ export async function enregistrerIntention(userId: string, salonId: string, serv
     .from('growth_intents')
     .upsert({ user_id: userId, salon_id: salonId, service_ids: serviceIds.slice(0, 5), starts_at: startsAt, created_at: new Date().toISOString() }, { onConflict: 'user_id,salon_id' });
   if (r.error) throw r.error;
+}
+
+/** « Suggestions personnalisées » (Réglages de la cliente) : vrai = elle accepte les messages du moteur. */
+export async function lireSuggestions(userId: string): Promise<boolean> {
+  const r = await db.from('growth_optouts').select('user_id').eq('user_id', userId).maybeSingle();
+  if (r.error) throw r.error;
+  return !r.data;
+}
+
+export async function ecrireSuggestions(userId: string, accepte: boolean): Promise<boolean> {
+  const r = accepte
+    ? await db.from('growth_optouts').delete().eq('user_id', userId)
+    : await db.from('growth_optouts').upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true });
+  if (r.error) throw r.error;
+  return accepte;
+}
+
+/* ------------------------------------------------------------------------------- apprentissage */
+
+interface Journal {
+  id: string;
+  policy: string;
+  arm: string;
+  outcome: string | null;
+  propensity: number | null;
+  context: Record<string, unknown>;
+}
+
+/** Décisions RÉELLES closes des 180 derniers jours : la matière de tout apprentissage. */
+async function journal(): Promise<Journal[]> {
+  const r = await db
+    .from('growth_decisions')
+    .select('id, policy, arm, outcome, propensity, context')
+    .eq('mode', 'live')
+    .not('closed_at', 'is', null)
+    .gte('created_at', new Date(Date.now() - 180 * J).toISOString())
+    .limit(20000);
+  if (r.error) throw r.error;
+  return (r.data ?? []) as Journal[];
+}
+
+const segmentDe = (c: { etape?: unknown; marche?: unknown }) => `${String(c.etape ?? '')}|${String(c.marche ?? '')}`;
+
+function posteriors(j: Journal[]) {
+  const bras = new Map<string, { a: number; b: number }>();
+  const segments = new Map<string, { s: number; n: number }>();
+  for (const d of j) {
+    const succes = d.outcome === 'completed';
+    const k = `${d.policy}:${d.arm}`;
+    const x = bras.get(k) ?? { ...A_PRIORI };
+    if (succes) x.a += 1;
+    else x.b += 1;
+    bras.set(k, x);
+    const ks = `${k}:${segmentDe(d.context)}`;
+    const y = segments.get(ks) ?? { s: 0, n: 0 };
+    y.n += 1;
+    if (succes) y.s += 1;
+    segments.set(ks, y);
+  }
+  return { bras, segments };
+}
+
+function seuilsAtteints(j: Journal[]) {
+  const reelles = j.length;
+  const conversions = j.filter((d) => d.outcome === 'completed').length;
+  const atteint = (e: keyof typeof MOTEUR_PORTES) => reelles >= MOTEUR_PORTES[e].decisionsReelles && conversions >= MOTEUR_PORTES[e].conversions;
+  return { reelles, conversions, atteint };
+}
+
+async function modeleActif(): Promise<Modele | null> {
+  const v = lireJson<string>(await lireTexte(CLE_MODELE_ACTIF));
+  if (!v) return null;
+  return lireJson<Modele>(await lireTexte(cleModele(v)));
+}
+
+/** Étage réellement utilisé : le plus avancé dont les seuils sont atteints, sans dépasser `etageMax`. */
+function etageEffectif(max: MoteurEtage, atteint: (e: 'contextuel' | 'predictif') => boolean, modele: Modele | null): MoteurEtage {
+  const rang = MOTEUR_ETAGES.indexOf(max);
+  if (rang >= 2 && atteint('predictif') && modele?.valide) return 'predictif';
+  if (rang >= 1 && atteint('contextuel')) return 'contextuel';
+  return 'regles';
+}
+
+/** Une fois par jour au plus, au-delà des seuils : entraîne, versionne, promeut seulement si validé. */
+async function entrainerSiPossible(log: FastifyBaseLogger, j: Journal[], atteint: boolean, actif: Modele | null): Promise<Modele | null> {
+  if (!atteint) return null;
+  const dernier = lireJson<string>(await lireTexte(CLE_ENTRAINEMENT));
+  if (dernier && Date.now() - new Date(dernier).getTime() < J) return null;
+  await ecrire(CLE_ENTRAINEMENT, new Date().toISOString());
+  const m = entrainer(j.map((d) => ({ id: d.id, policy: d.policy, arm: d.arm, context: d.context ?? {}, y: d.outcome === 'completed' ? 1 : 0 })));
+  await ecrire(cleModele(m.version), m);
+  const index = lireJson<{ version: string; creeLe: string; valide: boolean; mesures: Modele['mesures'] }[]>(await lireTexte(CLE_MODELES)) ?? [];
+  index.unshift({ version: m.version, creeLe: m.creeLe, valide: m.valide, mesures: m.mesures });
+  await ecrire(CLE_MODELES, index.slice(0, 12));
+  // Promu seulement s'il est validé ET meilleur que le modèle en service (AUC sur ses propres données de test).
+  if (m.valide && (!actif || m.mesures.aucTest > actif.mesures.aucTest)) {
+    await ecrire(CLE_MODELE_ACTIF, m.version);
+    log.info({ version: m.version, mesures: m.mesures }, 'moteur : modèle promu');
+  }
+  return m;
+}
+
+/** Retour arrière : activer une version précise, ou aucune (`null`). */
+export async function activerModele(version: string | null): Promise<void> {
+  if (version && !(await lireTexte(cleModele(version)))) throw new Error('Modèle introuvable');
+  await ecrire(CLE_MODELE_ACTIF, version);
 }
 
 /* ------------------------------------------------------------------------------- passage */
@@ -135,6 +258,13 @@ interface Candidat {
   note?: number | null;
   notes?: number;
   jourVise?: string | null;
+  visites?: number;
+  ratio?: number;
+  origine?: string | null;
+  /** Alternative : demande d'origine et rang de proximité. */
+  cleAlt?: string;
+  rangAlt?: number;
+  promo?: string | null;
 }
 
 interface Creneaux {
@@ -146,6 +276,10 @@ export interface ResultatMoteur {
   at: string;
   ms: number;
   saute?: string;
+  etage?: MoteurEtage;
+  version?: string;
+  modele?: string | null;
+  entraine?: string | null;
   attribution?: Record<string, number>;
   signaux?: number;
   candidats: Record<string, number>;
@@ -158,32 +292,14 @@ function heureAlger(t = Date.now()): number {
   return new Date(t + 3_600_000).getUTCHours();
 }
 
-/** Bras d'une politique avec leur posterior (décisions RÉELLES closes des 180 derniers jours). */
-async function posteriors(): Promise<Map<string, { a: number; b: number }>> {
-  const r = await db
-    .from('growth_decisions')
-    .select('policy, arm, outcome')
-    .eq('mode', 'live')
-    .not('closed_at', 'is', null)
-    .gte('created_at', new Date(Date.now() - 180 * J).toISOString())
-    .limit(20000);
-  if (r.error) throw r.error;
-  const m = new Map<string, { a: number; b: number }>();
-  for (const row of (r.data ?? []) as { policy: string; arm: string; outcome: string | null }[]) {
-    const k = `${row.policy}:${row.arm}`;
-    const x = m.get(k) ?? { ...A_PRIORI };
-    if (row.outcome === 'completed') x.a += 1;
-    else x.b += 1;
-    m.set(k, x);
-  }
-  return m;
-}
+const libellePromo = (p: { kind: string; value: number }) => (p.kind === 'percent' ? `−${p.value} %` : `−${p.value} DA`);
 
 export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean } = {}): Promise<ResultatMoteur> {
   const t0 = Date.now();
   const res: ResultatMoteur = {
     at: new Date().toISOString(),
     ms: 0,
+    version: MOTEUR_VERSION,
     candidats: {},
     ecartes: {},
     decisions: { live: 0, shadow: 0, holdout: 0 },
@@ -210,6 +326,22 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
   const sig = await db.rpc('growth_refresh_signals');
   if (sig.error) throw sig.error;
   res.signaux = Number(sig.data) || 0;
+
+  /* -------- apprentissage (même hors heures d'envoi) */
+  const hist = await journal();
+  const seuils = seuilsAtteints(hist);
+  let modele = await modeleActif();
+  const nouveau = await entrainerSiPossible(log, hist, seuils.atteint('predictif'), modele).catch((err) => {
+    log.error({ err }, 'moteur : entraînement');
+    return null;
+  });
+  if (nouveau) {
+    res.entraine = nouveau.version;
+    modele = await modeleActif();
+  }
+  const etage = etageEffectif(reglages.etageMax, seuils.atteint, modele);
+  res.etage = etage;
+  res.modele = etage === 'predictif' ? (modele?.version ?? null) : null;
 
   const actives = MOTEUR_POLITIQUES.filter((p) => reglages.politiques[p] !== 'off');
   if (!actives.length) {
@@ -242,6 +374,8 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
         jours: Math.round((Date.now() - new Date(String(x.last_visit)).getTime()) / J),
         etape: ratio >= 2 ? 'relance' : 'du',
         valeur: Number(x.price_da) || 0,
+        visites: Number(x.visits) || 1,
+        ratio,
       });
     }
   }
@@ -288,20 +422,44 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
       });
     }
   }
+  if (actives.includes('alternative')) {
+    const r = await db.rpc('growth_alternative_candidates');
+    if (r.error) throw r.error;
+    for (const x of (r.data ?? []) as Record<string, unknown>[]) {
+      candidats.push({
+        politique: 'alternative',
+        userId: String(x.user_id),
+        salonId: String(x.alt_salon_id),
+        slug: String(x.alt_slug),
+        salon: String(x.alt_name),
+        langue: langueDe(x.locale),
+        marche: String(x.market ?? ''),
+        serviceId: (x.alt_service_id as string | null) ?? null,
+        prestation: null,
+        etape: 'alternative',
+        valeur: Number(x.price_da) || 0,
+        note: x.alt_rating == null ? null : Number(x.alt_rating),
+        notes: Number(x.alt_rating_count) || 0,
+        origine: String(x.salon_origine ?? ''),
+        cleAlt: `${String(x.user_id)}:${String(x.booking_id)}`,
+        rangAlt: Number(x.alt_rang) || 1,
+      });
+    }
+  }
   for (const c of candidats) res.candidats[c.politique] = (res.candidats[c.politique] ?? 0) + 1;
   if (!candidats.length) return fin();
 
   /* -------- historique des personnes concernées (garde-fous identiques pour tous les groupes) */
   const users = [...new Set(candidats.map((c) => c.userId))];
-  const hist = await db
+  const histUsers = await db
     .from('growth_decisions')
     .select('user_id, policy, salon_id, created_at, booked_at')
     .in('user_id', users)
     .gte('created_at', new Date(Date.now() - 30 * J).toISOString())
     .limit(10000);
-  if (hist.error) throw hist.error;
+  if (histUsers.error) throw histUsers.error;
   const parUser = new Map<string, { policy: string; salon_id: string | null; created_at: string; booked_at: string | null }[]>();
-  for (const row of (hist.data ?? []) as { user_id: string; policy: string; salon_id: string | null; created_at: string; booked_at: string | null }[]) {
+  for (const row of (histUsers.data ?? []) as { user_id: string; policy: string; salon_id: string | null; created_at: string; booked_at: string | null }[]) {
     const l = parUser.get(row.user_id) ?? [];
     l.push(row);
     parUser.set(row.user_id, l);
@@ -313,7 +471,8 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
     const age = (x: { created_at: string }) => now - new Date(x.created_at).getTime();
     if (l.some((x) => x.policy === c.politique && x.salon_id === c.salonId && age(x) < MOTEUR_RECHARGE_JOURS[c.politique] * J)) return ecarter('recharge'), false;
     if (l.filter((x) => age(x) < 7 * J).length >= reglages.plafondSemaine) return ecarter('plafond_semaine'), false;
-    if (l.some((x) => age(x) < reglages.ecartJours * J)) return ecarter('ecart'), false;
+    // Une alternative répond à un refus qui vient d'arriver : l'écart minimal ne s'y applique pas, le plafond si.
+    if (c.politique !== 'alternative' && l.some((x) => age(x) < reglages.ecartJours * J)) return ecarter('ecart'), false;
     if (l.length >= FATIGUE_N && !l.some((x) => x.booked_at)) return ecarter('fatigue'), false;
     return true;
   });
@@ -328,23 +487,77 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
     if (row.slots?.length) creneaux.set(row.salon_id, { day: row.day, slots: row.slots });
   }
 
+  // Alternative : le salon le plus proche QUI A DE LA PLACE, un seul par demande refusée.
+  const altRetenue = new Map<string, Candidat>();
+  for (const c of admissibles.filter((x) => x.politique === 'alternative')) {
+    if (!creneaux.has(c.salonId)) continue;
+    const deja = altRetenue.get(c.cleAlt!);
+    if (!deja || (c.rangAlt ?? 9) < (deja.rangAlt ?? 9)) altRetenue.set(c.cleAlt!, c);
+  }
+  const retenus = admissibles.filter((c) => c.politique !== 'alternative' || altRetenue.get(c.cleAlt!) === c);
+  if (admissibles.some((c) => c.politique === 'alternative') && !altRetenue.size) ecarter('sans_creneau');
+
+  // Promotions EN COURS décidées par les pros (offre payante, comme la place de marché).
+  const promosParSalon = new Map<string, { serviceIds: string[]; kind: string; value: number }[]>();
+  if (retenus.some((c) => c.politique === 'retour' || c.politique === 'favori')) {
+    const [promos, plans] = await Promise.all([activePromos().catch(() => []), readAllPlans().catch(() => new Map())]);
+    for (const x of promos) if (planRank(plans, x.salonId) >= 1) promosParSalon.set(x.salonId, x.promos);
+  }
+  for (const c of retenus) {
+    const ps = promosParSalon.get(c.salonId);
+    if (!ps?.length) continue;
+    const p = c.serviceId ? ps.find((x) => x.serviceIds.includes(c.serviceId!)) : ps[0];
+    if (p) c.promo = libellePromo(p);
+  }
+
   /* -------- choix par personne */
-  const post = await posteriors();
-  const brasDe = (p: MoteurPolitique, noms: readonly string[]): Bras[] =>
-    noms.map((n) => ({ bras: n, ...(post.get(`${p}:${n}`) ?? A_PRIORI) }));
+  const { bras: post, segments } = posteriors(hist);
+  const heure = h;
+  const contexteDe = (c: Candidat) => ({
+    etape: c.etape,
+    marche: c.marche,
+    langue: c.langue,
+    valeur: c.valeur,
+    jours: c.jours ?? null,
+    visites: c.visites ?? null,
+    ratio: c.ratio ?? null,
+    heure,
+    creneau: creneaux.has(c.salonId) ? 1 : 0,
+  });
+  const brasDe = (c: Candidat, noms: readonly string[]): Bras[] =>
+    noms.map((n) => {
+      const base = post.get(`${c.politique}:${n}`) ?? { ...A_PRIORI };
+      if (etage === 'predictif' && modele) {
+        const p = predire(modele, variables(c.politique, n, contexteDe(c)));
+        return { bras: n, a: 1 + p * PSEUDO_MODELE, b: 1 + (1 - p) * PSEUDO_MODELE };
+      }
+      if (etage === 'contextuel') {
+        const moy = base.a / (base.a + base.b);
+        const s = segments.get(`${c.politique}:${n}:${segmentDe(c)}`) ?? { s: 0, n: 0 };
+        return { bras: n, a: moy * PSEUDO_SEGMENT + s.s, b: (1 - moy) * PSEUDO_SEGMENT + (s.n - s.s) };
+      }
+      return { bras: n, ...base };
+    });
   const parPersonne = new Map<string, { c: Candidat; bras: string; tirage: number; moyenne: number; propension: number; score: number; noms: string[] }>();
-  for (const c of admissibles) {
+  for (const c of retenus) {
     const slot = creneaux.get(c.salonId);
     let noms: string[];
-    if (c.politique === 'retour') noms = slot ? [...MOTEUR_BRAS.retour] : ['simple'];
-    else if (c.politique === 'favori') {
+    if (c.politique === 'retour') {
+      noms = ['simple'];
+      if (slot) noms.push('creneau');
+      if (c.promo) noms.push('promo');
+    } else if (c.politique === 'favori') {
       if (!slot) {
         ecarter('sans_creneau');
         continue;
       }
-      noms = c.notes && c.notes >= 3 ? [...MOTEUR_BRAS.favori] : ['creneau'];
+      noms = ['creneau'];
+      if (c.notes && c.notes >= 3) noms.push('avis');
+      if (c.promo) noms.push('promo');
+    } else if (c.politique === 'alternative') {
+      noms = c.notes && c.notes >= 3 ? [...MOTEUR_BRAS.alternative] : ['creneau'];
     } else noms = slot && c.jourVise === slot.day && slot.slots.length <= 3 ? [...MOTEUR_BRAS.panier] : ['rappel'];
-    const choix = thompson(brasDe(c.politique, noms));
+    const choix = thompson(brasDe(c, noms));
     const panier = c.valeur > 0 ? c.valeur : 1500;
     const score = choix.tirage * panier;
     const actuel = parPersonne.get(c.userId);
@@ -367,20 +580,22 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
     const politiqueMode = reglages.politiques[c.politique];
     const temoin = seau(c.userId) < reglages.temoinPct;
     const mode: 'live' | 'shadow' | 'holdout' = politiqueMode === 'live' ? (temoin ? 'holdout' : 'live') : 'shadow';
-    const heure = slot?.slots[0] ?? null;
+    const heureSlot = slot?.slots[0] ?? null;
     const texte = texteMoteur(c.politique, bras, c.langue, {
       salon: c.salon,
       prestation: c.prestation,
       jours: c.jours,
       jour: slot?.day ?? null,
-      heure,
+      heure: heureSlot,
       libres: slot?.slots.length,
       note: c.note ?? null,
+      promo: c.promo ?? null,
+      origine: c.origine ?? null,
     });
     const q = new URLSearchParams();
     if (c.serviceId) q.set('service', c.serviceId);
     if (slot) q.set('date', slot.day);
-    if (slot && heure && bras !== 'simple' && bras !== 'rappel') q.set('time', heure);
+    if (slot && heureSlot && bras !== 'simple' && bras !== 'rappel' && bras !== 'promo') q.set('time', heureSlot);
     const url = q.toString() ? `/s/${c.slug}/prestations?${q}` : `/s/${c.slug}`;
     lignes.push({
       policy: c.politique,
@@ -392,15 +607,16 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
       propensity: Number(d.propension.toFixed(4)),
       window_days: MOTEUR_FENETRE_JOURS[c.politique],
       context: {
-        etape: c.etape,
-        marche: c.marche,
-        langue: c.langue,
+        ...contexteDe(c),
+        version: MOTEUR_VERSION,
+        etage,
+        modele: etage === 'predictif' ? (modele?.version ?? null) : null,
         temoin,
         bras: d.noms,
         moyenne: Number(d.moyenne.toFixed(4)),
-        valeur: c.valeur,
-        jours: c.jours ?? null,
-        creneau: slot ? `${slot.day} ${heure}` : null,
+        creneau: slot ? `${slot.day} ${heureSlot}` : null,
+        promo: c.promo ?? null,
+        origine: c.origine ?? null,
         url,
         title: texte.title,
         body: texte.body,
@@ -463,14 +679,17 @@ interface LigneStats {
 }
 
 export async function statsMoteur(days: number) {
-  const [statsRes, reglages, dernier, totalLive] = await Promise.all([
+  const [statsRes, reglages, dernier, hist, index, actif] = await Promise.all([
     db.rpc('growth_engine_stats', { p_days: days }),
     lireReglagesMoteur(),
     lireTexte(CLE_RESULTAT),
-    db.from('growth_decisions').select('outcome', { count: 'exact' }).eq('mode', 'live').limit(1),
+    journal(),
+    lireTexte(CLE_MODELES),
+    lireTexte(CLE_MODELE_ACTIF),
   ]);
   if (statsRes.error) throw statsRes.error;
   const lignes = (statsRes.data ?? []) as LigneStats[];
+  const { bras: post } = posteriors(hist);
   const politiques = MOTEUR_POLITIQUES.map((p) => {
     const l = lignes.filter((x) => x.policy === p);
     const somme = (mode: string, k: keyof LigneStats) => l.filter((x) => x.mode === mode).reduce((s, x) => s + Number(x[k]), 0);
@@ -484,16 +703,40 @@ export async function statsMoteur(days: number) {
       const closes = x.reduce((s, y) => s + Number(y.closed), 0);
       return { bras: nom, decisions: x.reduce((s, y) => s + Number(y.decisions), 0), closes, realisees: succes, moyenne: (A_PRIORI.a + succes) / (A_PRIORI.a + A_PRIORI.b + closes) };
     });
-    return { politique: p, mode: reglages.politiques[p as MoteurPolitique], live, temoin, ombre, effet, bras };
+    // Évaluation hors ligne : que vaudrait « toujours le meilleur bras connu » sur les décisions passées ?
+    const logs = hist
+      .filter((d) => d.policy === p && d.propensity)
+      .map((d) => {
+        const dispo = Array.isArray(d.context?.bras) ? (d.context.bras as string[]) : [d.arm];
+        const cible = dispo.reduce((best, n) => {
+          const m = post.get(`${p}:${n}`) ?? A_PRIORI;
+          const mb = post.get(`${p}:${best}`) ?? A_PRIORI;
+          return m.a / (m.a + m.b) > mb.a / (mb.a + mb.b) ? n : best;
+        }, dispo[0] ?? d.arm);
+        return { bras: d.arm, propension: Number(d.propensity), succes: (d.outcome === 'completed' ? 1 : 0) as 0 | 1, choixCible: cible };
+      });
+    return { politique: p, mode: reglages.politiques[p as MoteurPolitique], live, temoin, ombre, effet, bras, horsLigne: evaluationIPS(logs) };
   });
-  const decisionsReelles = totalLive.count ?? 0;
-  const conversions = politiques.reduce((s, p) => s + p.live.realisees, 0);
-  const portes = Object.entries(MOTEUR_PORTES).map(([etage, seuil]) => ({
+  const seuils = seuilsAtteints(hist);
+  const portes = (Object.keys(MOTEUR_PORTES) as (keyof typeof MOTEUR_PORTES)[]).map((etage) => ({
     etage,
-    ...seuil,
-    atteint: decisionsReelles >= seuil.decisionsReelles && conversions >= seuil.conversions,
+    ...MOTEUR_PORTES[etage],
+    atteint: seuils.atteint(etage),
   }));
-  return { reglages, politiques, portes, decisionsReelles, conversions, dernier: lireJson<ResultatMoteur>(dernier) };
+  const actifV = lireJson<string>(actif);
+  const modele = actifV ? lireJson<Modele>(await lireTexte(cleModele(actifV))) : null;
+  return {
+    reglages,
+    politiques,
+    portes,
+    decisionsReelles: seuils.reelles,
+    conversions: seuils.conversions,
+    version: MOTEUR_VERSION,
+    etage: etageEffectif(reglages.etageMax, seuils.atteint, modele),
+    modeleActif: actifV,
+    modeles: lireJson<{ version: string; creeLe: string; valide: boolean; mesures: Modele['mesures'] }[]>(index) ?? [],
+    dernier: lireJson<ResultatMoteur>(dernier),
+  };
 }
 
 /** Décisions récentes (ce que le moteur a fait ou aurait fait), pour relire avant de passer en réel. */
@@ -517,6 +760,7 @@ export async function dernieresDecisions(limit = 50) {
       propension: x.propensity,
       salon: x.salons?.name ?? null,
       etape: x.context.etape ?? null,
+      etage: x.context.etage ?? null,
       titre: x.context.title ?? null,
       corps: x.context.body ?? null,
       creneau: x.context.creneau ?? null,

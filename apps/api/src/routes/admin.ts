@@ -30,7 +30,10 @@ import { listRushes, readAcqStats, rushReadUrl, rushUploadUrl } from '../lib/mar
 import { cancelAsPlatform, eraseClientAccount } from '../lib/moderation';
 import { sendProMessage } from '../lib/proMessage';
 import { audienceStats } from '../lib/audience';
-import { dernieresDecisions, ecrireReglagesMoteur, runMoteur, statsMoteur } from '../lib/moteur';
+import { activerModele, dernieresDecisions, ecrireReglagesMoteur, runMoteur, statsMoteur } from '../lib/moteur';
+import { recommander, type EntreeRecommandations } from '../lib/moteur/recommandations';
+import { lireDepenses } from '../lib/acquisitionPro';
+import { MOTEUR_RYTHME_DEFAUT, MOTEUR_RYTHME_JOURS, WILAYAS } from '@salondz/constants';
 import { statsLatence } from '../lib/latence';
 import { PRO_MESSAGES } from '@salondz/constants';
 import { issueControlToken } from '../lib/control';
@@ -97,12 +100,86 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
    * latence réelle de l'API. Aucune identité de cliente ne sort d'ici.
    */
   app.get('/moteur', { schema: { querystring: z.object({ days: z.coerce.number().int().min(7).max(365).default(30) }) } }, async (req) => {
-    const [kpis, moteur, decisions] = await Promise.all([
-      db.rpc('growth_kpis', { p_days: req.query.days }).then((r) => unwrap(r) as Record<string, unknown>),
-      statsMoteur(Math.max(90, req.query.days)),
+    const days = req.query.days;
+    const rpc = async <T,>(nom: string, args?: Record<string, unknown>) => unwrap(await db.rpc(nom, args)) as T;
+    const [kpis, liquidite, pros, requetes, segments, trafic, canaux, moteur, decisions, depenses, comptes, joignables] = await Promise.all([
+      rpc<Record<string, unknown>>('growth_kpis', { p_days: days }),
+      rpc<EntreeRecommandations['liquidite']>('growth_liquidity'),
+      rpc<{ pros: EntreeRecommandations['pros'] } & Record<string, unknown>>('growth_pro_funnel'),
+      rpc<EntreeRecommandations['requetes'] & Record<string, unknown>>('growth_requests', { p_days: days }),
+      rpc<{ segments: Record<string, number> } & Record<string, unknown>>('growth_client_segments', { p_rythmes: MOTEUR_RYTHME_JOURS, p_defaut: MOTEUR_RYTHME_DEFAUT }),
+      rpc<EntreeRecommandations['trafic']>('growth_traffic', { p_days: days }),
+      rpc<{ src: string; comptes: number; nouveaux: number; premieresResa: number; premieresResaTotal: number; avecVisite: number; ca: number; caPeriode: number }[]>('growth_channels', { p_days: days }),
+      statsMoteur(Math.max(90, days)),
       dernieresDecisions(40),
+      lireDepenses(),
+      db.from('profiles').select('id', { count: 'exact', head: true }).then((r) => r.count ?? 0),
+      db.from('push_tokens').select('user_id').limit(20000).then((r) => new Set((r.data ?? []).map((x) => x.user_id as string)).size),
     ]);
-    return { kpis, moteur, decisions, latence: statsLatence() };
+    // Dépenses saisies par campagne (`réseau|campagne`, en €) regroupées par réseau.
+    const depenseSrc: Record<string, number> = {};
+    for (const [k, v] of Object.entries(depenses)) {
+      const src = k.split('|')[0] ?? k;
+      depenseSrc[src] = (depenseSrc[src] ?? 0) + v;
+    }
+    const prosParSrc: Record<string, { inscrits: number; enLigne: number; demande: number }> = {};
+    for (const p of (pros.pros ?? []) as { src?: string; etape: string }[]) {
+      const x = (prosParSrc[p.src ?? 'direct'] ??= { inscrits: 0, enLigne: 0, demande: 0 });
+      x.inscrits += 1;
+      if (['en_ligne', 'demande', 'prestation'].includes(p.etape)) x.enLigne += 1;
+      if (['demande', 'prestation'].includes(p.etape)) x.demande += 1;
+    }
+    const sources = [...new Set([...canaux.map((c) => c.src), ...Object.keys(depenseSrc), ...Object.keys(prosParSrc)])];
+    const acquisition = sources
+      .map((src) => {
+        const c = canaux.find((x) => x.src === src);
+        const d = depenseSrc[src] ?? null;
+        const p = prosParSrc[src] ?? { inscrits: 0, enLigne: 0, demande: 0 };
+        return {
+          src,
+          depenseEur: d,
+          clientes: c?.comptes ?? 0,
+          nouvellesClientes: c?.nouveaux ?? 0,
+          premieresResa: c?.premieresResaTotal ?? 0,
+          venues: c?.avecVisite ?? 0,
+          caSalons: c?.ca ?? 0,
+          pros: p.inscrits,
+          prosEnLigne: p.enLigne,
+          prosAvecDemande: p.demande,
+          coutPremiereResaEur: d != null && c?.premieresResaTotal ? Math.round((d / c.premieresResaTotal) * 100) / 100 : null,
+          coutProEnLigneEur: d != null && p.enLigne ? Math.round((d / p.enLigne) * 100) / 100 : null,
+        };
+      })
+      .sort((x, y) => (y.depenseEur ?? 0) - (x.depenseEur ?? 0) || y.clientes + y.pros - (x.clientes + x.pros));
+    const nomWilaya = (code: number) => WILAYAS.find((w) => w.code === code)?.name ?? `Wilaya ${code}`;
+    const NOMS: Record<string, string> = { retour: 'Retour au bon moment', favori: 'Salon favori', panier: 'Réservation non terminée', alternative: 'Alternative après un refus' };
+    const recommandations = recommander({
+      salons: ((kpis as { salons?: EntreeRecommandations['salons'] }).salons ?? []) as EntreeRecommandations['salons'],
+      trafic,
+      depenses,
+      liquidite,
+      pros: pros.pros ?? [],
+      segments: segments.segments ?? {},
+      requetes,
+      politiques: moteur.politiques,
+      notifications: { comptes, joignables },
+      nomWilaya,
+      nomPolitique: (x) => NOMS[x] ?? x,
+    });
+    return {
+      kpis,
+      liquidite: liquidite.map((z) => ({ ...z, nom: nomWilaya(z.wilaya) })),
+      pros,
+      requetes,
+      segments,
+      trafic,
+      acquisition,
+      notifications: { comptes, joignables },
+      recommandations,
+      moteur,
+      decisions,
+      latence: statsLatence(),
+    };
   });
 
   /** Modes des politiques et garde-fous (owner). Passer une politique en `live` = envois réels. */
@@ -111,12 +188,18 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       schema: {
         body: z.object({
-          politiques: z.object({ retour: z.enum(['off', 'shadow', 'live']), favori: z.enum(['off', 'shadow', 'live']), panier: z.enum(['off', 'shadow', 'live']) }),
+          politiques: z.object({
+            retour: z.enum(['off', 'shadow', 'live']),
+            favori: z.enum(['off', 'shadow', 'live']),
+            panier: z.enum(['off', 'shadow', 'live']),
+            alternative: z.enum(['off', 'shadow', 'live']).default('shadow'),
+          }),
           temoinPct: z.number().int().min(5).max(50),
           plafondSemaine: z.number().int().min(1).max(4),
           ecartJours: z.number().int().min(1).max(14),
           heureDebut: z.number().int().min(7).max(21),
           heureFin: z.number().int().min(8).max(22),
+          etageMax: z.enum(['regles', 'contextuel', 'predictif']).default('predictif'),
         }),
       },
     },
@@ -127,6 +210,16 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       return r;
     },
   );
+
+  /** Modèle prédictif en service (owner) : une version précise, ou aucune = retour arrière immédiat. */
+  app.put('/moteur/modele', { schema: { body: z.object({ version: z.string().max(40).nullable() }) } }, async (req) => {
+    if (req.admin?.level !== 'owner') throw forbidden('Cette action demande le niveau propriétaire.');
+    await activerModele(req.body.version).catch(() => {
+      throw notFound('Modèle');
+    });
+    await trace(req, 'moteur_modele', 'moteur', null, req.body.version ?? 'aucun');
+    return { version: req.body.version };
+  });
 
   /** Lancer un passage maintenant (owner) : mêmes règles que le cron, modes respectés. */
   app.post('/moteur/run', async (req) => {

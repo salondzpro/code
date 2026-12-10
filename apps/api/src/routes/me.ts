@@ -23,7 +23,7 @@ import { attachNextSlots } from '../lib/availability';
 import { notifierFavori } from '../lib/favoriteNotif';
 import { eraseClientAccount, eraseProAccount } from '../lib/moderation';
 import { clientStanding } from '../lib/standing';
-import { enregistrerIntention } from '../lib/moteur';
+import { ecrireSuggestions, enregistrerIntention, lireSuggestions } from '../lib/moteur';
 import {
   CANCEL_ABUSE_WINDOW_DAYS,
   NO_SHOW_ABUSE_MAX,
@@ -38,11 +38,21 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
    * Routes communes (profil, notifications, appareils) : tout compte. Routes de CLIENT (situation
    * de réservation, compteurs, favoris, alertes de créneau) : jamais un compte pro (16 nov. 2026).
    */
-  const CLIENT_SEULEMENT = /\/me\/(booking-standing|stats|favorites|slot-alerts|loyalty|promo|intention)/;
+  const CLIENT_SEULEMENT = /\/me\/(booking-standing|stats|favorites|slot-alerts|loyalty|promo|intention|suggestions)/;
   app.addHook('preHandler', async (req, reply) => {
     if (CLIENT_SEULEMENT.test(req.routeOptions.url ?? '')) return app.requireClientRole(req, reply);
     return app.requireProfile(req, reply);
   });
+
+  /**
+   * SUGGESTIONS PERSONNALISÉES (11 déc. 2026, loi 18-07) : la cliente accepte (par défaut) ou refuse les
+   * messages du moteur de croissance (retour au bon moment, créneau d'un favori, alternative). Les
+   * notifications de SES rendez-vous ne dépendent pas de ce réglage.
+   */
+  app.get('/me/suggestions', async (req) => ({ enabled: await lireSuggestions(req.user!.id) }));
+  app.put('/me/suggestions', { schema: { body: z.object({ enabled: z.boolean() }) } }, async (req) => ({
+    enabled: await ecrireSuggestions(req.user!.id, req.body.enabled),
+  }));
 
   /**
    * INTENTION DE RÉSERVATION (10 déc. 2026, moteur de croissance) : la cliente connectée est arrivée
@@ -567,7 +577,7 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
   /** Tout ce que Salon DZ conserve sur ce compte, en JSON (droit d'accès et de portabilité). */
   app.get('/me/export', async (req, reply) => {
     const uid = req.user!.id;
-    const [bookings, reviews, favorites, contacts] = await Promise.all([
+    const [bookings, reviews, favorites, contacts, suggestions, intentions] = await Promise.all([
       db.from('bookings').select('id, salon_id, service_name, starts_at, ends_at, status, price_da, client_name, client_phone, notes, created_at').or(`client_id.eq.${uid},booked_by.eq.${uid}`).order('starts_at', { ascending: false }),
       db.from('reviews').select('id, salon_id, booking_id, rating, comment, created_at').eq('client_id', uid),
       // `favorites` est rattachée par `user_id` (0001), pas `client_id` : la colonne n'existe pas, et
@@ -575,6 +585,9 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
       db.from('favorites').select('salon_id, created_at').eq('user_id', uid),
       // Carnet « Mes contacts » (migration 0071) : donnée du compte, donc dans l'export.
       db.from('user_contacts').select('display_name, custom_name, phones, emails, source, imported_at').eq('user_id', uid),
+      // Moteur de croissance (migrations 0078-0079) : messages décidés pour ce compte et réservations commencées.
+      db.from('growth_decisions').select('created_at, policy, mode, sent_at, opened_at, booked_at, outcome').eq('user_id', uid).order('created_at', { ascending: false }).limit(500),
+      db.from('growth_intents').select('salon_id, service_ids, starts_at, created_at').eq('user_id', uid),
     ]);
     if (bookings.error) throw bookings.error;
     if (reviews.error) throw reviews.error;
@@ -590,6 +603,8 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
       reviews: camelize(reviews.data ?? []),
       favorites: camelize(favorites.data ?? []),
       contacts: camelize(contacts.data ?? []),
+      suggestions: camelize(suggestions.data ?? []),
+      reservationsCommencees: camelize(intentions.data ?? []),
     };
   });
 
