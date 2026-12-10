@@ -30,24 +30,25 @@ const NAVIGATEUR_INTEGRE = navigateurIntegre();
  * le formulaire vient directement, sans « OU » orphelin.
  */
 /**
- * `seulementGoogle` (10 déc. 2026) : page d'un salon, avant le choix du créneau — un seul bouton
- * « Continuer avec Google » (pas d'Apple ni de WhatsApp), la connexion ramène sur le même salon.
+ * `sansWhatsApp` (10 déc. 2026) : page d'un salon, avant le choix de la prestation — Apple et Google
+ * en un toucher (Apple dès qu'il est activé sur Supabase), pas WhatsApp ; la connexion ramène sur le
+ * même salon.
  */
 export function OAuthButtons({
   role,
   next,
   separateur,
-  seulementGoogle,
+  sansWhatsApp,
 }: {
   role: 'client' | 'pro';
   next: string;
   separateur?: boolean;
-  seulementGoogle?: boolean;
+  sansWhatsApp?: boolean;
 }) {
   const { actifs, pret } = useFournisseursEtat(['apple', 'google']);
   // WhatsApp seulement quand le serveur peut VRAIMENT livrer un code (modèle approuvé par Meta).
   const wa = useWhatsAppDispo();
-  const whatsapp = !seulementGoogle && wa.data?.available === true;
+  const whatsapp = !sansWhatsApp && wa.data?.available === true;
   const [busy, setBusy] = useState<Fournisseur | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const go = (f: Fournisseur) => {
@@ -73,7 +74,7 @@ export function OAuthButtons({
       </>
     );
   const google = actifs.includes('google') && !NAVIGATEUR_INTEGRE;
-  const apple = !seulementGoogle && actifs.includes('apple');
+  const apple = actifs.includes('apple');
   if (!apple && !google && !whatsapp) return null;
   return (
     <>

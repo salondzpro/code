@@ -320,10 +320,10 @@ export function Salon() {
                 </span>
               </div>
             )}
-            {/* Google dès la page du salon (10 déc. 2026) : un toucher, puis retour sur ce même salon. */}
+            {/* Apple et Google dès la page du salon (10 déc. 2026) : un toucher, puis retour sur ce même salon. */}
             {!session && !cannotBook && (
               <div className="mx-4 flex flex-col gap-2">
-                <OAuthButtons role="client" next={`/s/${s.slug}`} seulementGoogle />
+                <OAuthButtons role="client" next={`/s/${s.slug}`} sansWhatsApp />
               </div>
             )}
             <h2 className="pl-h2">{t("Choix de la prestation")}</h2>
