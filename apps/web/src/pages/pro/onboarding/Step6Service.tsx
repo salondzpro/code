@@ -7,7 +7,7 @@ import type { ServiceOption } from '@salondz/types';
 import { createServiceSchema } from '@salondz/validation';
 import { formatDuration } from '@/lib/format';
 import { errorText } from '@/components/ErrorMessage';
-import { BottomSheet, Button, Dim, Field, I, Img, Input, Pill, Segmented, Toggle } from '@/components/ui';
+import { BottomSheet, Button, Dim, Field, I, Img, Input, Pill, Toggle } from '@/components/ui';
 import { ImageCropper } from '@/components/ImageCropper';
 import { uploadSalonPhoto } from '@/lib/upload';
 import { ICONE } from '@/lib/actionIcons';
@@ -188,15 +188,15 @@ export function Step6Service() {
         </Field>
         <Field label={t('Prix')} htmlFor="svc-price">
           <div className="flex flex-col gap-2">
-            <Segmented
-              label={t('Type de prix')}
-              value={priceFrom ? 'from' : 'fixed'}
-              onChange={(v) => setPriceFrom(v === 'from')}
-              options={[
-                { value: 'fixed', label: t('Fixe') },
-                { value: 'from', label: t('À partir de') },
-              ]}
-            />
+            {/* Deux moitiés égales, comme la maquette (« Fixe » | « À partir de »). */}
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('Type de prix')}>
+              <Pill lg role="radio" aria-checked={!priceFrom} on={!priceFrom} className="w-full justify-center" onClick={() => setPriceFrom(false)}>
+                {t('Fixe')}
+              </Pill>
+              <Pill lg role="radio" aria-checked={priceFrom} on={priceFrom} className="w-full justify-center" onClick={() => setPriceFrom(true)}>
+                {t('À partir de')}
+              </Pill>
+            </div>
             <div className="g2">
               <div className="relative">
                 <Input id="svc-price" lg inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ''))} placeholder="2 500" className="!pe-12" aria-label={t('Prix')} />
@@ -263,8 +263,9 @@ export function Step6Service() {
               </button>
             ))}
             {options.length < 10 && (
-              <button type="button" className="li !py-3 text-start text-[1rem] font-semibold" onClick={() => ouvrirOption()}>
-                <I icon={ICONE.ajouter} size={18} /> {t('Ajouter un supplément')}
+              <button type="button" className="li !justify-start !gap-2.5 !py-3 text-start text-[1rem] font-semibold" onClick={() => ouvrirOption()}>
+                <I icon={ICONE.ajouter} size={18} />
+                <span className="flex-1 text-start">{t('Ajouter un supplément')}</span>
               </button>
             )}
           </div>
@@ -304,7 +305,7 @@ export function Step6Service() {
                 </div>
               </Field>
               <Field label={t('Temps en plus')} htmlFor="svc-opt-min">
-                <div className="pills" id="svc-opt-min">
+                <div className="flex flex-wrap gap-2" id="svc-opt-min">
                   {[0, 5, 10, 15, 30].map((m) => (
                     <Pill key={m} lg on={optMinutes === m} onClick={() => setOptMinutes(m)}>
                       {m ? formatDuration(m) : t('Aucun')}
