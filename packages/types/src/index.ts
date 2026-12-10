@@ -129,6 +129,8 @@ export interface ServiceOption {
   id: UUID;
   name: string;
   priceDa: number;
+  /** Temps en plus (minutes), 0 ou absent = même durée. */
+  minutes?: number;
 }
 
 export interface ServicePhoto {

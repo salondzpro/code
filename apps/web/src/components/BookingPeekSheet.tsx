@@ -33,6 +33,7 @@ import { ClientContact } from './ClientContact';
 import { DepositDecision, DepositReview } from './DepositReview';
 import { BookingLoyaltyNote } from './Loyalty';
 import { t } from '@/i18n';
+import { EncaisserSheet } from '@/components/EncaisserSheet';
 
 /** Délai proposé pour la prochaine visite d'une cliente dont le rendez-vous est terminé. */
 const REBOOK_DAYS = 21;
@@ -71,6 +72,8 @@ export function BookingPeekSheet({ id, onClose }: { id: string; onClose: () => v
   const salon = useProSalon().data?.salon ?? null;
   const meId = useMe().data?.profile?.id;
   const { setStatus, cancel } = useProBookingMutations();
+  // « Terminé » d'un prix « à partir de » : la pro confirme le montant encaissé (maquette, écran 5).
+  const [encaisser, setEncaisser] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState('');
   const b = booking.data;
@@ -207,10 +210,11 @@ export function BookingPeekSheet({ id, onClose }: { id: string; onClose: () => v
                   </PkBtn>
                 )}
                 {closable && (
-                  <PkBtn kind="ink" icon={ICONE.terminer} busy={setStatus.isPending} onClick={() => void act(setStatus.mutateAsync({ id: b.id, status: 'completed' }))}>
+                  <PkBtn kind="ink" icon={ICONE.terminer} busy={setStatus.isPending} onClick={() => (b.priceFrom ? setEncaisser(true) : void act(setStatus.mutateAsync({ id: b.id, status: 'completed' })))}>
                     {t('Terminé')}
                   </PkBtn>
                 )}
+                {encaisser && <EncaisserSheet booking={b} onClose={() => setEncaisser(false)} onDone={onClose} />}
                 {b.status === 'completed' && (
                   <PkBtn kind="ink" icon={ICONE.reprendre} onClick={rebook}>
                     {t('Dans 3 semaines')}

@@ -17,6 +17,7 @@ import { ErrorMessage, isNotFound } from '@/components/ErrorMessage';
 import { PageLoading } from '@/components/PageLoading';
 import type { Service } from '@salondz/types';
 import { t } from '@/i18n';
+import { useChoixPrestation } from '@/components/OptionsSheet';
 
 
 export function BookingServices() {
@@ -29,10 +30,7 @@ export function BookingServices() {
    * brouillon avec un seul identifiant et passe à l'horaire. Deux prestations = deux
    * rendez-vous.
    */
-  const chooseService = (id: string) => {
-    writeDraft(slug, { serviceIds: [id], optionIds: [] });
-    navigate(`/s/${slug}/reserver/quand`);
-  };
+  const { choisir: chooseService, fenetre: fenetreOptions } = useChoixPrestation(slug, salon.data?.services ?? []);
 
   // Créneau proposé sur la carte marketplace (?date=YYYY-MM-DD&time=HH:mm) : pré-rempli dans le brouillon,
   // l'écran « Quand » s'ouvre directement dessus (et le libère s'il n'est plus disponible).
@@ -108,7 +106,7 @@ export function BookingServices() {
         ),
       )}
       {groups.length === 0 && <p className="p py-3">{t("Aucune prestation pour le moment.")}</p>}
-
+      {fenetreOptions}
     </Screen>
   );
 }

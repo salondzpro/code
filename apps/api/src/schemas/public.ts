@@ -65,7 +65,7 @@ const service = z.object({
   sortOrder: num(),
   photos: z.array(servicePhoto).optional(),
   priceFrom: z.boolean().optional(),
-  options: z.array(z.object({ id: z.string(), name: z.string(), priceDa: num() })).optional(),
+  options: z.array(z.object({ id: z.string(), name: z.string(), priceDa: num(), minutes: num().optional() })).optional(),
 });
 
 const salonPhoto = z.object({

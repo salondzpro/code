@@ -3053,4 +3053,10 @@ export const en: Record<string, string> = {
   "Piercing lèvre": "Lip piercing",
   "Piercing arcade": "Eyebrow piercing",
   "Piercing oreilles bébé": "Baby ear piercing",
+  "Nouveau supplément": "New add-on",
+  "Ajouter un supplément": "Add an add-on",
+  "Prix en plus": "Extra price",
+  "Temps en plus": "Extra time",
+  "Montant encaissé": "Amount collected",
+  "Ce créneau ne laisse plus le temps du supplément. Choisissez une autre heure.": "This time no longer leaves room for the add-on. Choose another time.",
 };

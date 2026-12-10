@@ -3041,4 +3041,10 @@ export const ar: Record<string, string> = {
   "Piercing lèvre": "ثقب الشفة",
   "Piercing arcade": "ثقب الحاجب",
   "Piercing oreilles bébé": "ثقب أذن الرضيع",
+  "Nouveau supplément": "إضافة جديدة",
+  "Ajouter un supplément": "أضف إضافة",
+  "Prix en plus": "السعر الإضافي",
+  "Temps en plus": "الوقت الإضافي",
+  "Montant encaissé": "المبلغ المحصّل",
+  "Ce créneau ne laisse plus le temps du supplément. Choisissez une autre heure.": "لم يعد هذا الموعد يتسع لوقت الإضافة. اختر وقتًا آخر.",
 };

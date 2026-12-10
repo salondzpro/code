@@ -150,6 +150,8 @@ export const serviceOptionSchema = z.object({
   id: p.uuid,
   name: p.shortText(40),
   priceDa: p.priceDa.refine((v) => v > 0, 'Indiquez le prix du supplément'),
+  /** Temps en plus (minutes) : allonge le rendez-vous quand la cliente prend le supplément. */
+  minutes: z.number().int().min(0).max(240).optional(),
 });
 export const createServiceSchema = z.object({
   name: p.shortText(80),
@@ -344,6 +346,8 @@ export const rescheduleBookingSchema = z.object({
 
 export const updateBookingStatusSchema = z.object({
   status: z.enum(['confirmed', 'completed', 'no_show']),
+  /** « Terminé » d'un prix « à partir de » : le montant réellement encaissé (migration 0076). */
+  priceDa: p.priceDa.optional(),
 });
 
 /** Clients du salon : recherche et pagination côté serveur (jamais toute la base). */
@@ -416,6 +420,11 @@ export const availabilityQuerySchema = z
       .optional(),
     date: p.dateKey,
     staffId: p.uuid.optional(),
+    /** Suppléments cochés : leur temps en plus allonge le créneau cherché. */
+    optionIds: z
+      .string()
+      .regex(/^[0-9a-f-]{36}(,[0-9a-f-]{36}){0,9}$/i)
+      .optional(),
   })
   .refine((q) => !!q.serviceId || !!q.serviceIds, {
     message: 'serviceId ou serviceIds requis',

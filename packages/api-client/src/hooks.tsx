@@ -962,8 +962,8 @@ export function useProBookingMutations() {
   return {
     createWalkIn: useMutation({ mutationFn: api.pro.bookings.createWalkIn, onSuccess: done }),
     setStatus: useMutation({
-      mutationFn: ({ id, status }: { id: string; status: 'confirmed' | 'completed' | 'no_show' }) =>
-        api.pro.bookings.setStatus(id, status),
+      mutationFn: ({ id, status, priceDa }: { id: string; status: 'confirmed' | 'completed' | 'no_show'; priceDa?: number }) =>
+        api.pro.bookings.setStatus(id, status, priceDa),
       onSuccess: done,
     }),
     cancel: useMutation({

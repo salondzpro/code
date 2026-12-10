@@ -70,9 +70,9 @@ export function shortDuration(min: number): string {
 
 /** Suppléments cochés qui appartiennent bien aux prestations choisies (UNE règle : « Quand ? » et « Confirmer »). */
 export function chosenOptions(
-  services: { options?: { id: string; name: string; priceDa: number }[] }[],
+  services: { options?: { id: string; name: string; priceDa: number; minutes?: number }[] }[],
   optionIds: string[] | undefined,
-): { id: string; name: string; priceDa: number }[] {
+): { id: string; name: string; priceDa: number; minutes?: number }[] {
   const ids = new Set(optionIds ?? []);
   return services.flatMap((sv) => sv.options ?? []).filter((o) => ids.has(o.id));
 }

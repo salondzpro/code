@@ -35,6 +35,7 @@ import {
   wilayasResponse,
 } from '../schemas/public';
 import { attachNextSlots } from '../lib/availability';
+import { optionsMinutes } from '../lib/priceOptions';
 import { activePrograms } from '../lib/loyalty';
 import { activePromos } from '../lib/promos';
 import { audienceBody, recordAudience } from '../lib/audience';
@@ -311,6 +312,8 @@ const publicRoutes: FastifyPluginAsyncZod = async (app) => {
       };
       if (total.n !== serviceIds.length)
         throw badRequest('SERVICE_INACTIVE', "Ce service n'est plus proposé.");
+      // Suppléments cochés (migration 0076) : leur temps en plus allonge le créneau cherché.
+      if (req.query.optionIds) total.duration_minutes += await optionsMinutes(id, serviceIds, req.query.optionIds.split(','));
       // Durée totale des prestations enchaînées → une seule source de vérité (SQL)
       const slotsRes = await db.rpc('get_available_slots_for', {
         p_salon_id: id,

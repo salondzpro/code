@@ -44,6 +44,7 @@ import { PageLoading } from '@/components/PageLoading';
 import { SlotSuggestions } from '@/components/SlotSuggestions';
 import { t } from '@/i18n';
 import { bookingLines } from '@/lib/bookingLines';
+import { EncaisserSheet } from '@/components/EncaisserSheet';
 
 export function ProBookingDetail() {
   const { id = '' } = useParams();
@@ -63,6 +64,8 @@ export function ProBookingDetail() {
   }, [id]);
   const salon = useProSalon().data?.salon ?? null;
   const { setStatus, cancel } = useProBookingMutations();
+  // « Terminé » d'un prix « à partir de » : la pro confirme le montant encaissé (maquette, écran 5).
+  const [encaisser, setEncaisser] = useState(false);
   const b = booking.data;
   const today = toLocalDateKey();
   const history = useProBookings(
@@ -171,10 +174,11 @@ export function ProBookingDetail() {
               </PkBtn>
             )}
             {closable && (
-              <PkBtn kind="ink" icon={ICONE.terminer} busy={setStatus.isPending} onClick={() => setStatus.mutate({ id: b.id, status: 'completed' })}>
+              <PkBtn kind="ink" icon={ICONE.terminer} busy={setStatus.isPending} onClick={() => (b.priceFrom ? setEncaisser(true) : setStatus.mutate({ id: b.id, status: 'completed' }))}>
                 {t('Terminé')}
               </PkBtn>
             )}
+            {encaisser && <EncaisserSheet booking={b} onClose={() => setEncaisser(false)} />}
             {active && !past && (
               <PkBtn icon={ICONE.reporter} onClick={() => navigate(`/pro/rendez-vous/${b.id}/reporter`)}>
                 {t('Reporter')}

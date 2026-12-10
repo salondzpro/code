@@ -16,6 +16,7 @@ import { PageLoading } from '@/components/PageLoading';
 import { openingStatus } from './Salon';
 import { writeDraft } from '@/lib/bookingDraft';
 import { t } from '@/i18n';
+import { useChoixPrestation } from '@/components/OptionsSheet';
 
 export function ServiceDetail() {
   const { slug = '', serviceId = '' } = useParams();
@@ -23,6 +24,7 @@ export function ServiceDetail() {
   const back = useBack(`/s/${slug}`);
   const { session } = useAuth();
   const salon = useSalon(slug);
+  const { choisir, fenetre: fenetreOptions } = useChoixPrestation(slug, salon.data?.services ?? []);
   const favs = useFavorites(!!session);
   const toggle = useToggleFavorite();
   if (salon.isPending) return <PageLoading />;
@@ -89,14 +91,12 @@ export function ServiceDetail() {
         {/* Même geste que sur la page du salon : la prestation entre dans le brouillon, puis l'horaire.
             L'ancienne adresse (`?services=`) n'était lue par personne : il fallait la recocher. */}
         <Button icon={ICONE.reserver}
-          onClick={() => {
-            writeDraft(s.slug, { serviceIds: [sv.id], optionIds: [] });
-            navigate(`/s/${s.slug}/reserver/quand`);
-          }}
+          onClick={() => choisir(sv.id)}
         >
           {t("Réserver")}
         </Button>
       </BottomSheet>
+      {fenetreOptions}
     </div>
   );
 }

@@ -69,6 +69,7 @@ import type { SalonPublic } from '@salondz/types';
 import { cibleCarte, itineraireUrl } from '@/lib/maps';
 import { ETOILE } from '@/components/SalonListCard';
 import { getLocale, t } from '@/i18n';
+import { useChoixPrestation } from '@/components/OptionsSheet';
 
 type Tab = 'book' | 'reviews' | 'about';
 
@@ -159,10 +160,8 @@ export function Salon() {
    * garde ainsi la main sur la durée réelle de chaque créneau. « Choisir » écrit donc un
    * brouillon d'un seul élément, en écrasant ce qu'il contenait, et enchaîne sur l'horaire.
    */
-  const chooseService = (id: string) => {
-    writeDraft(slug, { serviceIds: [id], optionIds: [] });
-    navigate(`/s/${slug}/reserver/quand`);
-  };
+  // Prestation à suppléments : fenêtre « Choisir » (cases décochées), sinon l'horaire directement.
+  const { choisir: chooseService, fenetre: fenetreOptions } = useChoixPrestation(slug, salon.data?.services ?? []);
   /**
    * Partager : toujours l'adresse PUBLIQUE (`env.siteUrl`), jamais `window.location` — dans
    * l'application, celle-ci est `https://localhost`, et le lien partagé ne menait nulle part. Sans
@@ -530,6 +529,7 @@ export function Salon() {
         )}
       </div>
       {copied && <Toast icon={Check}>{t("Lien copié")}</Toast>}
+      {fenetreOptions}
     </div>
   );
 }

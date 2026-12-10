@@ -31,7 +31,7 @@ import { setGuestMarket } from '@/lib/useClientMarket';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDuration } from '@/lib/format';
-import { Avatar, Button, Checkbox, I, Skeleton } from '@/components/ui';
+import { Avatar, Button, I, Skeleton } from '@/components/ui';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { PageLoading } from '@/components/PageLoading';
 import { t } from '@/i18n';
@@ -142,8 +142,7 @@ export function BookingWhen() {
   // Suppléments des prestations choisies (migration 0076) : cochés ou à ajouter. Ils ne changent pas la durée.
   const optionIds = draft.optionIds ?? [];
   const optionsPrises = chosenOptions(chosen, optionIds);
-  const optionsToutes = chosen.flatMap((sv) => sv.options ?? []);
-  const majOptions = (ids: string[]) => setDraft(writeDraft(slug, { optionIds: ids }));
+  const majOptions = (ids: string[]) => setDraft(writeDraft(slug, { optionIds: ids, startsAt: undefined }));
   // Limite du salon (bouclier, 26 nov. 2026) : 1 prestation par rendez-vous par défaut, réglable par le pro.
   const peutAjouter = serviceIds.length < (limites.data?.maxServices ?? 1);
 
@@ -176,32 +175,22 @@ export function BookingWhen() {
             )}
           </li>
         ))}
-        {/* Heure choisie : les suppléments retenus, en lignes. */}
-        {picked &&
-          optionsPrises.map((o) => (
-            <li key={o.id}>
-              <span className="min-w-0">+ {o.name}</span>
-              <b dir="ltr">{formatDA(o.priceDa)}</b>
-            </li>
-          ))}
+        {/* Suppléments choisis dans la fenêtre « Choisir » (maquette du 10 déc. 2026), retirables. */}
+        {optionsPrises.map((o) => (
+          <li key={o.id}>
+            <span className="min-w-0">
+              + {o.name}
+              {!!o.minutes && <small>+ {formatDuration(o.minutes)}</small>}
+            </span>
+            <b dir="ltr">{formatDA(o.priceDa)}</b>
+            {!picked && (
+              <button type="button" className="rcp-x" aria-label={t('Supprimer')} onClick={() => majOptions(optionIds.filter((x) => x !== o.id))}>
+                <I icon={X} size={16} />
+              </button>
+            )}
+          </li>
+        ))}
       </ul>
-      {/* SUPPLÉMENTS AU CHOIX DE LA CLIENTE (10 déc. 2026) : une case par option, décochée d'office. */}
-      {!picked && optionsToutes.length > 0 && (
-        <ul className="rcp-lines rcp-pick">
-          {optionsToutes.map((o) => {
-            const on = optionIds.includes(o.id);
-            const basculer = () => majOptions(on ? optionIds.filter((x) => x !== o.id) : [...optionIds, o.id]);
-            return (
-              <li key={o.id} onClick={basculer} className="cursor-pointer">
-                {/* Le toucher remonte à la ligne : un seul basculement. */}
-                <Checkbox on={on} onChange={() => undefined} label={o.name} />
-                <span className="min-w-0 flex-1">{o.name}</span>
-                <b dir="ltr">+ {formatDA(o.priceDa)}</b>
-              </li>
-            );
-          })}
-        </ul>
-      )}
       {picked && (
         <button type="button" className="rcp-when rcp-when-b" onClick={() => setPicked(null)}>
           <span className="min-w-0">
@@ -342,6 +331,7 @@ export function BookingWhen() {
               salon={s}
               dateKey={jourVu}
               serviceIds={serviceIds}
+              optionIds={optionsPrises.map((o) => o.id)}
               staffId={staffId}
               open
               bare
@@ -364,6 +354,7 @@ function Jour({
   salon,
   dateKey,
   serviceIds,
+  optionIds,
   staffId,
   open,
   onToggle,
@@ -375,6 +366,8 @@ function Jour({
   salon: SalonPublic;
   dateKey: string;
   serviceIds: string[];
+  /** Suppléments cochés : leur temps en plus allonge le créneau cherché. */
+  optionIds: string[];
   staffId: string | null;
   open: boolean;
   onToggle: () => void;
@@ -386,7 +379,7 @@ function Jour({
   bare?: boolean;
 }) {
   const [tout, setTout] = useState(false);
-  const q = { serviceIds: serviceIds.join(','), date: dateKey, ...(staffId ? { staffId } : {}) };
+  const q = { serviceIds: serviceIds.join(','), date: dateKey, ...(staffId ? { staffId } : {}), ...(optionIds.length ? { optionIds: optionIds.join(',') } : {}) };
   // Requête seulement pour un jour OUVERT à l'écran : un identifiant vide la met en attente.
   const dispo = useAvailability(open ? salon.id : '', q);
   const libres = useMemo(

@@ -278,7 +278,10 @@ const proBookingRoutes: FastifyPluginAsyncZod = async (app) => {
     if (b.status === 'completed' && req.body.status === 'no_show' && new Date(b.endsAt).getTime() < Date.now() - NO_SHOW_GRACE_DAYS * 86_400_000) {
       throw conflict('TOO_LATE', `Une absence se signale dans les ${NO_SHOW_GRACE_DAYS} jours qui suivent le rendez-vous.`);
     }
-    const res = await db.from('bookings').update({ status: req.body.status }).eq('id', b.id).eq('status', b.status).select('id').maybeSingle();
+    // « Terminé » d'un prix « à partir de » : le montant réellement encaissé remplace le minimum.
+    const patch: Record<string, unknown> = { status: req.body.status };
+    if (req.body.status === 'completed' && req.body.priceDa != null) Object.assign(patch, { price_da: req.body.priceDa, price_from: false });
+    const res = await db.from('bookings').update(patch).eq('id', b.id).eq('status', b.status).select('id').maybeSingle();
     if (!unwrap(res)) throw conflict('INVALID_TRANSITION', 'La réservation a changé entre-temps.');
     pushAfterBooking(req.log, b.id);
     // Fidélité : « +1 tampon » au client (jamais bloquant).

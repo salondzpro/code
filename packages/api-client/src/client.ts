@@ -809,8 +809,8 @@ export function createApiClient(opts: ApiClientOptions) {
         /** Valider (confirme le rendez-vous) ou refuser (avec motif) le justificatif. */
         decideDeposit: (id: string, body: { decision: 'accept' | 'reject'; reason?: string }) =>
           post<BookingWithStaff>(`/pro/bookings/${id}/deposit`, body),
-        setStatus: (id: string, status: 'confirmed' | 'completed' | 'no_show') =>
-          post<BookingWithStaff>(`/pro/bookings/${id}/status`, { status }),
+        setStatus: (id: string, status: 'confirmed' | 'completed' | 'no_show', priceDa?: number) =>
+          post<BookingWithStaff>(`/pro/bookings/${id}/status`, priceDa != null ? { status, priceDa } : { status }),
         cancel: (id: string, reason?: string, late?: boolean) =>
           post<BookingWithStaff>(`/pro/bookings/${id}/cancel`, { reason, late }),
         reschedule: (id: string, body: { startsAt: string; staffId?: string | null }) =>
