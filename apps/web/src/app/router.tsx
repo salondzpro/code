@@ -23,6 +23,7 @@ import { EmailSent } from '@/pages/auth/EmailSent';
 import { ForgotPassword, NewPassword } from '@/pages/auth/Password';
 import { MagicLink } from '@/pages/auth/MagicLink';
 import { WelcomeBack } from '@/pages/auth/WelcomeBack';
+import { GoogleRelais } from '@/pages/auth/GoogleRelais';
 import { ProfileSetup } from '@/pages/auth/ProfileSetup';
 import { Market } from '@/pages/auth/Market';
 import { ProWelcome } from '@/pages/pro/Welcome';
@@ -235,6 +236,8 @@ export const router = createBrowserRouter([
           { path: '/connexion/lien', element: <MagicLink /> },
           { path: '/connexion/mot-de-passe', element: <NewPassword /> },
           { path: '/connexion/retour', element: <WelcomeBack /> },
+          // Google depuis un navigateur intégré (Instagram…) : relais rouvert dans Safari / Chrome.
+          { path: '/professionnels/connexion/google', element: <GoogleRelais /> },
           // Retour de Google / Apple lancé SUR LE SITE (`RETOUR_WEB`, lib/oauth.ts) : adresse qu'aucune
           // application ne réclame, la connexion reste sur le site (26 nov. 2026).
           { path: '/professionnels/connexion', element: <WelcomeBack /> },

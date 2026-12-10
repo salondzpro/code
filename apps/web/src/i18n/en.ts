@@ -3059,4 +3059,5 @@ export const en: Record<string, string> = {
   "Temps en plus": "Extra time",
   "Montant encaissé": "Amount collected",
   "Ce créneau ne laisse plus le temps du supplément. Choisissez une autre heure.": "This time no longer leaves room for the add-on. Choose another time.",
+  "Touchez « ⋯ » en haut, puis « Ouvrir dans le navigateur », et choisissez Google.": "Tap « ⋯ » at the top, then « Open in browser », and choose Google.",
 };

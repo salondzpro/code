@@ -6,7 +6,8 @@
  * WhatsApp (23 nov. 2026) : en dernier, SEULEMENT si le serveur peut livrer un code (modèle approuvé
  * par Meta, `useWhatsAppDispo`, 24 nov. 2026) — code à 6 chiffres reçu sur WhatsApp (`AccesWhatsApp`).
  */
-import { navigateurIntegre } from '@/lib/appLinks';
+import { navigateurIntegre, ouvrirNavigateur } from '@/lib/appLinks';
+import { encoderBrouillons } from '@/pages/auth/GoogleRelais';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { AppleLogo, GoogleLogo, WhatsAppLogo } from './BrandIcons';
@@ -53,6 +54,21 @@ export function OAuthButtons({
   const [err, setErr] = useState<string | null>(null);
   const go = (f: Fournisseur) => {
     setErr(null);
+    // Navigateur intégré (Instagram, TikTok…) : Google y est refusé. On rouvre la connexion dans Safari /
+    // Chrome avec le brouillon de réservation (`/professionnels/connexion/google`), qui lance Google et revient sur `next`.
+    if (f === 'google' && NAVIGATEUR_INTEGRE) {
+      etape(`oauth_google_${role}`);
+      const u = new URL('/professionnels/connexion/google', window.location.origin);
+      u.searchParams.set('role', role);
+      u.searchParams.set('next', next);
+      u.searchParams.set('d', encoderBrouillons());
+      ouvrirNavigateur(u.toString());
+      window.setTimeout(() => {
+        if (document.visibilityState === 'visible')
+          setErr(t('Touchez « ⋯ » en haut, puis « Ouvrir dans le navigateur », et choisissez Google.'));
+      }, 1800);
+      return;
+    }
     setBusy(f);
     // Mesure : quelle connexion rapide est choisie, et par quel portail (comparée aux comptes créés).
     etape(`oauth_${f}_${role}`);
@@ -67,13 +83,13 @@ export function OAuthButtons({
   // rien ne saute quand il arrive (25 nov. 2026).
   // Dans un navigateur intégré, Google ne s'affichera pas : pas de squelette qui ferait sauter l'écran.
   if (!pret)
-    return NAVIGATEUR_INTEGRE ? null : (
+    return (
       <>
         <span className="pl-btn pl-btn-sk sk" aria-hidden />
         {separateur && <span className="pl-ou">{t('OU')}</span>}
       </>
     );
-  const google = actifs.includes('google') && !NAVIGATEUR_INTEGRE;
+  const google = actifs.includes('google');
   const apple = actifs.includes('apple');
   if (!apple && !google && !whatsapp) return null;
   return (

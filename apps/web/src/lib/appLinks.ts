@@ -81,3 +81,16 @@ export function autoOpenApp(path: string): void {
   url.searchParams.set('web', '1');
   window.location.replace(intent(path, url.toString()));
 }
+
+/**
+ * Rouvre une adresse du site dans le VRAI navigateur du téléphone depuis le navigateur intégré d'une
+ * application (Instagram, TikTok…) : Safari par `x-safari-https://` (iOS 17+), Chrome / navigateur par
+ * défaut par `intent://` (Android). Sans effet ailleurs : on y navigue simplement.
+ */
+export function ouvrirNavigateur(url: string): void {
+  const os = mobileOS();
+  if (os === 'ios') window.location.href = `x-safari-${url}`;
+  else if (os === 'android')
+    window.location.href = `intent://${url.replace(/^https?:\/\//, '')}#Intent;scheme=https;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+  else window.location.href = url;
+}
