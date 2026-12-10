@@ -8,7 +8,7 @@ import { unauthorized, unwrap } from '../lib/errors';
 import { dispatchPendingPush } from '../lib/push';
 import { runDueCampaigns } from '../lib/campaigns';
 import { runDailyRecaps } from '../lib/dailyRecap';
-import { CLIENT_REMINDER_MINUTES, NOTIFICATION_MAX_AGE_DAYS, NOTIFICATION_READ_TTL_DAYS, PENDING_REMINDER_HOURS, PENDING_REQUEST_TTL_HOURS, PRO_REMINDER_LEAD_MINUTES } from '@salondz/constants';
+import { CLIENT_REMINDER_MINUTES, NOTIFICATION_MAX_AGE_DAYS, NOTIFICATION_READ_TTL_DAYS, PENDING_REMINDER_HOURS, PENDING_REQUEST_TTL_HOURS, PENDING_SHORT_NOTICE_HOURS, PENDING_SHORT_REMINDER_MINUTES, PRO_REMINDER_LEAD_MINUTES } from '@salondz/constants';
 import { notifySlotFreed } from '../lib/waitlist';
 import { purgeAudience } from '../lib/audience';
 import { nudgeProsWithoutSalon, runGrowthWatch } from '../lib/growth';
@@ -145,18 +145,26 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
     const completed = unwrap(doneRes) as { id: string }[];
 
     // 3a) Relance du professionnel : une demande attend sa réponse depuis PENDING_REMINDER_HOURS et le
-    //     rendez-vous n'est pas passé. Une seule relance par demande.
+    //     rendez-vous n'est pas passé. Une seule relance par demande. Demande de DERNIÈRE MINUTE (rendez-vous
+    //     à moins de PENDING_SHORT_NOTICE_HOURS de la demande) : relance dès PENDING_SHORT_REMINDER_MINUTES,
+    //     sinon elle expirait à l'heure du rendez-vous sans que le pro ait été relancé (10 déc. 2026).
     const remindRes = await db
       .from('bookings')
-      .select('id, client_name, service_name, starts_at, salons(owner_id, name)')
+      .select('id, client_name, service_name, starts_at, created_at, salons(owner_id, name)')
       .eq('status', 'pending')
       .is('pro_reminded_at', null)
       // Versement pas encore envoyé : c'est la cliente qui doit agir, relancer le salon n'a pas de sens.
       .or('deposit_status.is.null,deposit_status.neq.awaiting')
-      .lt('created_at', new Date(now - PENDING_REMINDER_HOURS * 3_600_000).toISOString())
+      .lt('created_at', new Date(now - PENDING_SHORT_REMINDER_MINUTES * 60_000).toISOString())
       .gt('starts_at', new Date(now).toISOString())
       .limit(200);
-    const toNudge = unwrap(remindRes) as unknown as { id: string; client_name: string; service_name: string; starts_at: string; salons: { owner_id: string; name: string } | null }[];
+    const toNudge = (
+      unwrap(remindRes) as unknown as { id: string; client_name: string; service_name: string; starts_at: string; created_at: string; salons: { owner_id: string; name: string } | null }[]
+    ).filter((b) => {
+      const cree = new Date(b.created_at).getTime();
+      const derniereMinute = new Date(b.starts_at).getTime() - cree <= PENDING_SHORT_NOTICE_HOURS * 3_600_000;
+      return derniereMinute || cree < now - PENDING_REMINDER_HOURS * 3_600_000;
+    });
     if (toNudge.length) {
       const ins = await db.from('notifications').insert(
         toNudge

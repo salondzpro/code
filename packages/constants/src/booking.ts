@@ -73,6 +73,14 @@ export const MAX_FOR_OTHER_PER_DAY = 5;
  */
 export const PENDING_REMINDER_HOURS = 2;
 /**
+ * DEMANDE DE DERNIÈRE MINUTE (10 déc. 2026, audit du moteur de croissance) : 4 des 5 demandes expirées du
+ * premier salon avaient été prises 36 à 100 min avant le rendez-vous — la relance à 2 h ne partait jamais.
+ * Quand le rendez-vous est à moins de PENDING_SHORT_NOTICE_HOURS de la demande, le pro est relancé au bout de
+ * PENDING_SHORT_REMINDER_MINUTES. Toujours UNE relance par demande (`pro_reminded_at`).
+ */
+export const PENDING_SHORT_NOTICE_HOURS = 3;
+export const PENDING_SHORT_REMINDER_MINUTES = 15;
+/**
  * Rappel au PROFESSIONNEL : une notification PRO_REMINDER_LEAD_MINUTES avant chaque rendez-vous confirmé
  * (envoyée au propriétaire du salon). Elle remplace le message WhatsApp qu'on s'envoyait à soi-même pour ne
  * pas oublier. Un rendez-vous pris moins de 15 minutes avant l'heure du rappel n'en reçoit pas : le pro vient

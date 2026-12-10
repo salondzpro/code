@@ -193,12 +193,13 @@ const publicRoutes: FastifyPluginAsyncZod = async (app) => {
       });
       // MISE EN AVANT DES OFFRES (20 nov. 2026) : en tri « pertinence », Max d'abord, puis Pro, puis
       // Gratuit — l'ordre de la recherche est gardé à l'intérieur de chaque offre (tri stable).
-      if ((q.sort ?? 'relevance') === 'relevance' && items.length > 1) {
-        const plans = await readAllPlans();
-        items.sort((a, b) => planRank(plans, b.id) - planRank(plans, a.id));
-      }
-      // Remplace les 3 créneaux « un par heure » de search_salons_v2 par les 5 premiers créneaux libres.
-      await attachNextSlots(items, req.log);
+      // Offres et créneaux lus EN MÊME TEMPS (10 déc. 2026) : indépendants, ils s'attendaient l'un l'autre.
+      // Les créneaux remplacent les 3 « un par heure » de search_salons_v2 par les premiers créneaux libres.
+      const [plans] = await Promise.all([
+        (q.sort ?? 'relevance') === 'relevance' && items.length > 1 ? readAllPlans() : Promise.resolve(null),
+        attachNextSlots(items, req.log),
+      ]);
+      if (plans) items.sort((a, b) => planRank(plans, b.id) - planRank(plans, a.id));
       reply.header('Cache-Control', CACHE_PUBLIC_SHORT);
       return {
         items,

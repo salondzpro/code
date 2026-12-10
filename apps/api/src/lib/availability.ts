@@ -18,16 +18,14 @@ export async function attachNextSlots(
   log?: { warn: (o: unknown, msg: string) => void },
 ): Promise<void> {
   if (items.length === 0) return;
-  // Photos de couverture (carrousel de la carte, à la Planity) : une requête pour toute la page.
-  const ph = await db
-    .from('salon_photos')
-    .select('salon_id, url, sort_order')
-    .eq('kind', 'cover')
-    .in(
-      'salon_id',
-      items.map((s) => s.id),
-    )
-    .order('sort_order');
+  // Photos de couverture (carrousel de la carte, à la Planity) et créneaux : une requête chacune pour
+  // toute la page, LANCÉES ENSEMBLE (10 déc. 2026) — elles ne dépendent pas l'une de l'autre, et la
+  // place de marché attendait les photos avant de demander les créneaux.
+  const ids = items.map((s) => s.id);
+  const [ph, r] = await Promise.all([
+    db.from('salon_photos').select('salon_id, url, sort_order').eq('kind', 'cover').in('salon_id', ids).order('sort_order'),
+    db.rpc('next_slots_many', { p_salon_ids: ids, p_days: NEXT_SLOTS_DAYS, p_limit: NEXT_SLOTS_LIMIT }),
+  ]);
   if (ph.error) log?.warn({ err: ph.error }, 'salon_photos');
   const photosById = new Map<string, string[]>();
   for (const row of (ph.data ?? []) as { salon_id: string; url: string }[]) {
@@ -39,11 +37,6 @@ export async function attachNextSlots(
     const list = photosById.get(s.id) ?? [];
     s.photoUrls = list.length ? list : s.coverUrl ? [s.coverUrl] : [];
   }
-  const r = await db.rpc('next_slots_many', {
-    p_salon_ids: items.map((s) => s.id),
-    p_days: NEXT_SLOTS_DAYS,
-    p_limit: NEXT_SLOTS_LIMIT,
-  });
   if (r.error) {
     log?.warn({ err: r.error }, 'next_slots_many');
     return;
