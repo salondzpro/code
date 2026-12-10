@@ -16,14 +16,12 @@ import { useNavigate } from 'react-router';
 import { useMarkBookingSeen, useMe, useProBooking, useProBookingMutations, useProSalon } from '@salondz/api-client';
 import {
   addDaysToKey,
-  formatDA,
   formatTimeDZ,
   isLate,
   SALON_CANCEL_REASONS_FR,
   reasonOptions,
   toLocalDateKey,
-  formatLocale,
-} from '@salondz/constants';
+  formatLocale, formatPrix } from '@salondz/constants';
 import { formatDuration } from '@/lib/format';
 import { originLabel } from '@/lib/pageView';
 import { remindedLabel, useReminded } from '@/lib/reminders';
@@ -186,7 +184,7 @@ export function BookingPeekSheet({ id, onClose }: { id: string; onClose: () => v
                     )}
                   </span>
                 </span>
-                <b className="pl-pk-prix" dir="ltr">{formatDA(b.priceDa)}</b>
+                <b className="pl-pk-prix" dir="ltr">{formatPrix(b.priceDa, b.priceFrom)}</b>
               </div>
               {/* Rendez-vous pris par un tiers : le salon doit savoir qui appeler. */}
               {!!b.bookedByName && <p className="pl-pk-note">{t('Réservé par')} {b.bookedByName}</p>}

@@ -145,6 +145,12 @@ export const deleteCategorySchema = z.object({
   mode: z.enum(['with-services', 'keep-services']),
 });
 
+/** Un supplément d'une prestation : nom et prix en plus (la durée ne change pas). */
+export const serviceOptionSchema = z.object({
+  id: p.uuid,
+  name: p.shortText(40),
+  priceDa: p.priceDa.refine((v) => v > 0, 'Indiquez le prix du supplément'),
+});
 export const createServiceSchema = z.object({
   name: p.shortText(80),
   description: p.longText(500).optional(),
@@ -156,6 +162,10 @@ export const createServiceSchema = z.object({
   isActive: z.boolean().default(true),
   /** Rang dans le catalogue (création en parallèle à l'inscription, 22 nov. 2026) ; sinon à la suite. */
   sortOrder: z.number().int().min(0).max(1000).optional(),
+  /** Prix « à partir de » : `priceDa` est un minimum. */
+  priceFrom: z.boolean().optional(),
+  /** Suppléments facultatifs (« Avec motif » + 500 DA), cochés par la cliente en réservant. */
+  options: z.array(serviceOptionSchema).max(10).optional(),
 });
 export type CreateServiceInput = z.infer<typeof createServiceSchema>;
 export const updateServiceSchema = createServiceSchema.partial().extend({
@@ -280,6 +290,8 @@ export const createBookingSchema = z
     origin: z.enum(['link', 'instagram', 'snapchat', 'qr', 'marketplace']).optional(),
     /** Code promo du salon (programme fidélité « code promo ») : vérifié côté serveur, une fois par client. */
     promoCode: z.string().trim().max(20).optional(),
+    /** Suppléments cochés (identifiants pris dans `options` des prestations choisies). */
+    optionIds: z.array(p.uuid).max(10).optional(),
   })
   .refine((b) => !!b.serviceId || (b.serviceIds?.length ?? 0) > 0, {
     message: 'Choisissez au moins une prestation',

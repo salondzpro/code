@@ -17,6 +17,7 @@ import { PageLoading } from '@/components/PageLoading';
 import type { BookingWithSalon } from '@salondz/types';
 import { cibleCarte } from '@/lib/maps';
 import { t } from '@/i18n';
+import { bookingLines } from '@/lib/bookingLines';
 
 export function BookingConfirmed() {
   const { id = '' } = useParams();
@@ -46,9 +47,7 @@ export function ConfirmedView({ booking: initial }: { booking: BookingWithSalon 
   const annule = b.status === 'cancelled' || b.status === 'no_show';
   const deposit = b.status === 'pending' && !!b.depositAmount && !!b.depositStatus && b.depositStatus !== 'accepted';
   const state = annule ? 'no' : confirmed ? 'ok' : deposit ? 'dep' : 'wait';
-  const lines = b.items?.length
-    ? b.items.map((it) => ({ id: it.id, name: it.serviceName, minutes: it.durationMinutes, priceDa: it.priceDa }))
-    : [{ id: b.id, name: b.serviceName, minutes: b.durationMinutes, priceDa: b.priceDa }];
+  const lines = bookingLines(b).map((l) => ({ id: l.id, name: l.serviceName, minutes: l.durationMinutes, priceDa: l.priceDa }));
   useEffect(() => {
     try {
       navigator.vibrate?.(confirmed ? [18, 60, 18] : 18);
@@ -111,6 +110,7 @@ export function ConfirmedView({ booking: initial }: { booking: BookingWithSalon 
         startsAt={b.startsAt}
         lines={lines}
         priceDa={b.priceDa}
+        priceFrom={b.priceFrom}
         payNote={
           state === 'dep'
             ? t('Reste {montant} sur place', { montant: formatDA(Math.max(0, b.priceDa - (b.depositAmount ?? 0))) })

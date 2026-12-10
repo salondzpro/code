@@ -56,7 +56,7 @@ export function ServiceDetail() {
               {sv.categoryId ? ` · ${categoryLabel(sv.categoryId)}` : ''}
             </p>
           </div>
-          <span className="text-[1.429rem] font-semibold tracking-[-0.5px]"><PromoPrice salonId={s.id} serviceId={sv.id} priceDa={sv.priceDa} /></span>
+          <span className="text-[1.429rem] font-semibold tracking-[-0.5px]"><PromoPrice salonId={s.id} serviceId={sv.id} priceDa={sv.priceDa} from={sv.priceFrom} /></span>
         </div>
         {sv.description && <p className="p text-[0.857rem]">{sv.description}</p>}
         {photos.length > 1 && (
@@ -90,7 +90,7 @@ export function ServiceDetail() {
             L'ancienne adresse (`?services=`) n'était lue par personne : il fallait la recocher. */}
         <Button icon={ICONE.reserver}
           onClick={() => {
-            writeDraft(s.slug, { serviceIds: [sv.id] });
+            writeDraft(s.slug, { serviceIds: [sv.id], optionIds: [] });
             navigate(`/s/${s.slug}/reserver/quand`);
           }}
         >

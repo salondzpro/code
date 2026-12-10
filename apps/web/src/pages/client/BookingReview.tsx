@@ -10,15 +10,15 @@ import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { Ban, X } from 'lucide-react';
-import type { BookingWithSalon } from '@salondz/types';
+import type { BookingWithSalon, Service } from '@salondz/types';
 import { ApiError, useBookingStanding, useCreateBooking, useLoyaltyPrograms, useMe, useMyLoyaltyAt, usePromos, useSalon } from '@salondz/api-client';
-import { loyaltyDiscount, promoDiscount } from '@salondz/constants';
+import { loyaltyDiscount, promoDiscount, formatPrix } from '@salondz/constants';
 import { PromoCodeField } from '@/components/Loyalty';
 import { depositFor, formatDA, formatLocale } from '@salondz/constants';
 import { formatDuration } from '@/lib/format';
 import { phoneDZ } from '@salondz/validation';
 import { groupLocalDigits, phoneDigits } from '@/lib/authFlow';
-import { clearDraft, readDraft, writeDraft } from '@/lib/bookingDraft';
+import { chosenOptions, clearDraft, readDraft, writeDraft } from '@/lib/bookingDraft';
 import { BottomSheet, Button, Dim, Field, I, Input, Segmented, Textarea } from '@/components/ui';
 import { ConfirmedView } from './BookingConfirmed';
 import { ErrorMessage } from '@/components/ErrorMessage';
@@ -93,7 +93,10 @@ export function BookingReview() {
   if (!s) return <ErrorMessage error={new Error('Salon introuvable')} />;
 
   const chosen = draft.serviceIds.map((id) => s.services.find((x) => x.id === id)).filter(Boolean);
-  const price = chosen.reduce((a, x) => a + (x?.priceDa ?? 0), 0);
+  // Suppléments cochés sur « Quand ? » (migration 0076) : comptés dans le total et le versement.
+  const options = chosenOptions(chosen as Service[], draft.optionIds);
+  const price = chosen.reduce((a, x) => a + (x?.priceDa ?? 0), 0) + options.reduce((a, o) => a + o.priceDa, 0);
+  const priceFrom = chosen.some((x) => x?.priceFrom);
   const deposit = depositFor(price, s.depositMode ?? 'off', s.depositValue ?? 0);
   const cannotBook = !forOther && !!standing.data && !standing.data.canBook;
   const compteComplet = !!profil?.fullName && !!profil?.phone;
@@ -131,6 +134,7 @@ export function BookingReview() {
         origin: bookingOrigin(s.id),
         beneficiary,
         promoCode: !forOther && promoCode ? promoCode : undefined,
+        optionIds: options.length ? options.map((o) => o.id) : undefined,
       });
       clearDraft(slug);
       // Même entrée d'historique, nouvelle adresse : un rechargement rouvre la confirmation.
@@ -195,12 +199,18 @@ export function BookingReview() {
                 {sv!.name}
                 <small>{formatDuration(sv!.durationMinutes)}</small>
               </span>
-              <b dir="ltr">{formatDA(sv!.priceDa)}</b>
+              <b dir="ltr">{formatPrix(sv!.priceDa, sv!.priceFrom)}</b>
               {chosen.length > 1 && (
                 <button type="button" className="rcp-x" aria-label={t('Supprimer')} onClick={() => retirer(sv!.id)}>
                   <I icon={X} size={16} />
                 </button>
               )}
+            </li>
+          ))}
+          {options.map((o) => (
+            <li key={o.id}>
+              <span className="min-w-0">+ {o.name}</span>
+              <b dir="ltr">{formatDA(o.priceDa)}</b>
             </li>
           ))}
           {promoOff > 0 && (
@@ -221,7 +231,7 @@ export function BookingReview() {
         </ul>
         <div className="rcp-total">
           <span>{t('Total')}</span>
-          <b dir="ltr">{formatDA(total)}</b>
+          <b dir="ltr">{formatPrix(total, priceFrom)}</b>
         </div>
         {deposit != null && (
           <p className="rcp-dep">

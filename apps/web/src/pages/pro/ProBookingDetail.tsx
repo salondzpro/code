@@ -25,8 +25,7 @@ import {
   ceilToStep,
   nowTimeDZ,
   SALON_CANCEL_REASONS_FR,
-  reasonOptions,
-} from '@salondz/constants';
+  reasonOptions, formatPrix } from '@salondz/constants';
 import {
   XCircle,
 } from 'lucide-react';
@@ -44,6 +43,7 @@ import { originLabel } from '@/lib/pageView';
 import { PageLoading } from '@/components/PageLoading';
 import { SlotSuggestions } from '@/components/SlotSuggestions';
 import { t } from '@/i18n';
+import { bookingLines } from '@/lib/bookingLines';
 
 export function ProBookingDetail() {
   const { id = '' } = useParams();
@@ -91,16 +91,7 @@ export function ProBookingDetail() {
   const active = b.status === 'pending' || b.status === 'confirmed';
   const past = new Date(b.startsAt).getTime() < Date.now();
   const late = active && isLate(b.startsAt);
-  const lines = b.items?.length
-    ? b.items
-    : [
-        {
-          id: b.id,
-          serviceName: b.serviceName,
-          durationMinutes: b.durationMinutes,
-          priceDa: b.priceDa,
-        },
-      ];
+  const lines = bookingLines(b);
   const initials = b.clientName
     .split(' ')
     .map((p, i) => (i === 0 ? p : `${p.charAt(0)}.`))
@@ -155,7 +146,7 @@ export function ProBookingDetail() {
             <span className="pl-bk-svn">{lines.length > 1 ? t('Total') : t('Prix')}</span>
             {depositPayNote(b) && <span className="pl-bk-svm">{depositPayNote(b)}</span>}
           </span>
-          <b className="pl-pk-prix" dir="ltr">{formatDA(b.priceDa)}</b>
+          <b className="pl-pk-prix" dir="ltr">{formatPrix(b.priceDa, b.priceFrom)}</b>
         </div>
         {(originLabel(b.origin) || b.bookedByName) && (
           <p className="pl-pk-note">{b.bookedByName ? `${t('Réservé par')} ${b.bookedByName}` : originLabel(b.origin)}</p>

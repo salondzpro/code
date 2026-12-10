@@ -160,7 +160,7 @@ export function Salon() {
    * brouillon d'un seul élément, en écrasant ce qu'il contenait, et enchaîne sur l'horaire.
    */
   const chooseService = (id: string) => {
-    writeDraft(slug, { serviceIds: [id] });
+    writeDraft(slug, { serviceIds: [id], optionIds: [] });
     navigate(`/s/${slug}/reserver/quand`);
   };
   /**
@@ -353,7 +353,7 @@ export function Salon() {
                         <span className="pl-sv-n">{sv.name}</span>
                         <div className="pl-sv-r">
                           <span dir="ltr" className="min-w-0">
-                            <b><PromoPrice salonId={s.id} serviceId={sv.id} priceDa={sv.priceDa} /></b>
+                            <b><PromoPrice salonId={s.id} serviceId={sv.id} priceDa={sv.priceDa} from={sv.priceFrom} /></b>
                             <span className="pl-dot" aria-hidden>•</span>
                             {formatDuration(sv.durationMinutes)}
                           </span>

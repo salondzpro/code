@@ -14,7 +14,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, ty
 import { useNavigate } from 'react-router';
 import { CalendarClock, Check, Eye, MoreHorizontal, X } from 'lucide-react';
 import { useProBookingMutations } from '@salondz/api-client';
-import { formatDA, formatTimeDZ, relativeDayLabelDZ, toLocalDateKey } from '@salondz/constants';
+import { formatTimeDZ, relativeDayLabelDZ, toLocalDateKey, formatPrix } from '@salondz/constants';
 import type { BookingWithStaff } from '@salondz/types';
 import { BottomSheet, Button, Dim, I, StatusBadge } from './ui';
 import { DepositChip } from './DepositReview';
@@ -222,7 +222,7 @@ export function RequestCard({
               <span className="rp-s">
                 {b.serviceName}
                 {showStaff && b.staff?.displayName ? ` · ${b.staff.displayName}` : ''} ·{' '}
-                <span dir="ltr">{formatDA(b.priceDa)}</span>
+                <span dir="ltr">{formatPrix(b.priceDa, b.priceFrom)}</span>
               </span>
               {showDeposit && <DepositChip booking={b} />}
             </span>
@@ -333,7 +333,7 @@ export function TimelineRow({
             </span>
           </span>
           <span className="flex flex-none flex-col items-end gap-1">
-            <span className="text-[1rem] font-semibold">{formatDA(b.priceDa)}</span>
+            <span className="text-[1rem] font-semibold">{formatPrix(b.priceDa, b.priceFrom)}</span>
             {(b.status !== 'confirmed' || state === 'done') && <StatusBadge status={b.status} />}
           </span>
         </span>

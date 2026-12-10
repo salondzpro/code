@@ -6,7 +6,7 @@
 import { useNavigate } from 'react-router';
 import { Camera, ChevronRight, Plus, Tags } from 'lucide-react';
 import { useProSalon, useProServiceMutations } from '@salondz/api-client';
-import { formatDA, groupServices } from '@salondz/constants';
+import { groupServices, formatPrix } from '@salondz/constants';
 import { formatDuration } from '@/lib/format';
 import { Button, I, Img, SectionLabel, TopBar } from '@/components/ui';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
@@ -82,7 +82,7 @@ export function ProServices() {
                         {sv.name}
                       </span>
                       <span className="sv-sub block text-[1rem] text-muted">
-                        {formatDA(sv.priceDa)} · {formatDuration(sv.durationMinutes)}
+                        {formatPrix(sv.priceDa, sv.priceFrom)} · {formatDuration(sv.durationMinutes)}
                         {sv.isActive ? '' : ` · ${t('masquée')}`}
                       </span>
                     </span>

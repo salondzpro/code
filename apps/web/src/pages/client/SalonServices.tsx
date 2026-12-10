@@ -37,7 +37,7 @@ export function SalonServices() {
                   {formatDuration(sv.durationMinutes)}
                   {photos.length ? ` · ${photos.length} photo${photos.length > 1 ? 's' : ''}` : ''}
                 </span>
-                <span className="mt-1.5 block text-[1rem] font-semibold"><PromoPrice salonId={s.id} serviceId={sv.id} priceDa={sv.priceDa} /></span>
+                <span className="mt-1.5 block text-[1rem] font-semibold"><PromoPrice salonId={s.id} serviceId={sv.id} priceDa={sv.priceDa} from={sv.priceFrom} /></span>
               </span>
               <I icon={ChevronRight} size={20} className="text-disabled" />
             </Link>

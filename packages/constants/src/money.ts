@@ -1,3 +1,4 @@
+import { tr } from './i18n';
 /** Devise unique de l'application : Dinar Algérien. Jamais d'euros. */
 export const CURRENCY_CODE = 'DZD' as const;
 export const CURRENCY_SYMBOL = 'DA' as const;
@@ -25,4 +26,12 @@ export function formatPriceRange(min: number, max: number): string {
 /** "à partir de 800 DA" */
 export function formatFromPrice(min: number): string {
   return `à partir de ${formatDA(min)}`;
+}
+
+/**
+ * Prix d'une prestation ou d'un rendez-vous (migration 0076) : « à partir de 1 500 DA » quand le prix
+ * est un minimum, sinon le prix seul. UNE définition pour tous les écrans.
+ */
+export function formatPrix(priceDa: number, from?: boolean | null): string {
+  return from ? tr('à partir de {prix}', { prix: formatDA(priceDa) }) : formatDA(priceDa);
 }

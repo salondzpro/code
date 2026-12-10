@@ -13,6 +13,7 @@ import {
 import { db } from '../../lib/supabase';
 import { badRequest, conflict, notFound, unwrap } from '../../lib/errors';
 import { BOOKING_WITH_STAFF_SELECT, getBookingWithStaff, mapBookingWithStaff } from '../../lib/queries';
+import { applyPriceOptions } from '../../lib/priceOptions';
 import { pushAfterBooking } from '../../lib/push';
 import { bookingReward, notifyStamp } from '../../lib/loyalty';
 import { bookingPromo } from '../../lib/promos';
@@ -187,6 +188,7 @@ const proBookingRoutes: FastifyPluginAsyncZod = async (app) => {
       p_enforce_rules: false,
     });
     const created = unwrap(res) as { id: string };
+    await applyPriceOptions(created.id, req.salon!.id, serviceIds);
     reply.status(201);
     return getBookingWithStaff(created.id);
   });

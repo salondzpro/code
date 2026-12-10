@@ -48,6 +48,7 @@ import { PageLoading } from '@/components/PageLoading';
 import { directionsUrl } from './Bookings';
 import { cibleCarte } from '@/lib/maps';
 import { t } from '@/i18n';
+import { bookingLines } from '@/lib/bookingLines';
 
 export function BookingDetail() {
   const { id = '' } = useParams();
@@ -92,16 +93,7 @@ export function BookingDetail() {
     b.salon.phone
       ? `https://wa.me/${b.salon.phone.replace(/\D/g, '')}`
       : null;
-  const lines = b.items?.length
-    ? b.items
-    : [
-        {
-          id: b.id,
-          serviceName: b.serviceName,
-          durationMinutes: b.durationMinutes,
-          priceDa: b.priceDa,
-        },
-      ];
+  const lines = bookingLines(b);
   const cancels = me.data?.standing?.cancellations ?? 0;
 
   if (done) {
@@ -161,12 +153,9 @@ export function BookingDetail() {
         cancelledBy={b.cancelledBy}
         cancellationKind={b.cancellationKind}
         startsAt={b.startsAt}
-        lines={
-          b.items?.length
-            ? b.items.map((it) => ({ id: it.id, name: it.serviceName, minutes: it.durationMinutes, priceDa: it.priceDa }))
-            : [{ id: b.id, name: b.serviceName, minutes: b.durationMinutes, priceDa: b.priceDa }]
-        }
+        lines={lines.map((l) => ({ id: l.id, name: l.serviceName, minutes: l.durationMinutes, priceDa: l.priceDa }))}
         priceDa={b.priceDa}
+        priceFrom={b.priceFrom}
         // Le pied ne parle du versement qu'une fois VALIDÉ : à faire, la carte du versement le dit ; demande close, rien.
         payNote={b.depositStatus === 'accepted' ? depositPayNote(b) : null}
         muted={!active}

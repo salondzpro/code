@@ -7,7 +7,7 @@
  */
 import type { ReactNode } from 'react';
 import type { BookingStatus, CancellationKind, CancelledBy } from '@salondz/constants';
-import { TIMEZONE, formatDA, formatLocale, formatTimeDZ } from '@salondz/constants';
+import { TIMEZONE, formatDA, formatLocale, formatPrix, formatTimeDZ } from '@salondz/constants';
 import { StatusBadge } from './ui';
 import { formatDuration } from '@/lib/format';
 import { t } from '@/i18n';
@@ -27,6 +27,7 @@ export function BookingSummary({
   startsAt,
   lines,
   priceDa,
+  priceFrom,
   payNote,
   extra,
   muted,
@@ -39,6 +40,8 @@ export function BookingSummary({
   startsAt: string;
   lines: SummaryLine[];
   priceDa: number;
+  /** Prix « à partir de » (migration 0076) : dit sur le total, ou sur la ligne unique. */
+  priceFrom?: boolean;
   /** Seulement pour un versement : « Versement de 500 DA à faire · reste 1 000 DA sur place ». */
   payNote?: string | null;
   /** Lignes propres à l'écran (pour qui, note, motif d'annulation). */
@@ -77,13 +80,13 @@ export function BookingSummary({
             <span className="pl-bk-svn">{l.name}</span>
             {l.minutes ? <span className="pl-bk-svm">{formatDuration(l.minutes)}</span> : null}
           </span>
-          <b dir="ltr">{formatDA(l.priceDa)}</b>
+          <b dir="ltr">{single ? formatPrix(l.priceDa, priceFrom) : formatDA(l.priceDa)}</b>
         </div>
       ))}
       {!single && (
         <div className="pl-sum-row pl-sum-sv">
           <span className="pl-bk-svn">{t('Total')}</span>
-          <b dir="ltr">{formatDA(priceDa)}</b>
+          <b dir="ltr">{formatPrix(priceDa, priceFrom)}</b>
         </div>
       )}
       {extra}

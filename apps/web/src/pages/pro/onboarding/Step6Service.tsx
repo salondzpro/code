@@ -2,15 +2,17 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { useProSalon, useProServiceMutations } from '@salondz/api-client';
-import { CATEGORY_BY_ID, categoriesForSalon, serviceTemplatesFor, type CategoryId } from '@salondz/constants';
+import { CATEGORY_BY_ID, categoriesForSalon, formatDA, serviceTemplatesFor, type CategoryId } from '@salondz/constants';
+import type { ServiceOption } from '@salondz/types';
 import { createServiceSchema } from '@salondz/validation';
 import { formatDuration } from '@/lib/format';
 import { errorText } from '@/components/ErrorMessage';
-import { Field, Input, Pill, Toggle } from '@/components/ui';
+import { Button, Field, I, IconButton, Input, Pill, Segmented, Toggle } from '@/components/ui';
+import { ICONE } from '@/lib/actionIcons';
 import { PickerField } from '@/components/Picker';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
-import { Tag } from 'lucide-react';
+import { Tag, X } from 'lucide-react';
 import { StepBar, StepSheet, StepTitle, stepPath } from './Shared';
 import { t } from '@/i18n';
 
@@ -32,6 +34,18 @@ export function Step6Service() {
   const [description] = useState(existing?.description ?? '');
   // L'activation vit ici (plus d'interrupteur dans la liste) ; un enregistrement ne réactive plus une prestation coupée.
   const [isActive, setIsActive] = useState(existing?.isActive ?? true);
+  // Prix « à partir de » et suppléments (migration 0076, demande d'une professionnelle).
+  const [priceFrom, setPriceFrom] = useState(existing?.priceFrom ?? false);
+  const [options, setOptions] = useState<ServiceOption[]>(existing?.options ?? []);
+  const [optName, setOptName] = useState('');
+  const [optPrice, setOptPrice] = useState('');
+  const addOption = () => {
+    const priceDa = Number(optPrice);
+    if (!optName.trim() || !(priceDa > 0)) return;
+    setOptions((l) => [...l, { id: crypto.randomUUID(), name: optName.trim(), priceDa }]);
+    setOptName('');
+    setOptPrice('');
+  };
   const [error, setError] = useState<string | null>(null);
 
   if (!salon) return <PageLoading />;
@@ -56,7 +70,7 @@ export function Step6Service() {
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
-    const parsed = createServiceSchema.safeParse({ name, durationMinutes: duration, priceDa: Number(price.replace(/\D/g, '')), categoryId: (categoryId || null) as CategoryId | null, groupName: group.trim() || null, description: description.trim() || undefined, isActive });
+    const parsed = createServiceSchema.safeParse({ name, durationMinutes: duration, priceDa: Number(price.replace(/\D/g, '')), categoryId: (categoryId || null) as CategoryId | null, groupName: group.trim() || null, description: description.trim() || undefined, isActive, priceFrom, options: optName.trim() && Number(optPrice) > 0 ? [...options, { id: crypto.randomUUID(), name: optName.trim(), priceDa: Number(optPrice) }] : options });
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? 'Vérifiez les champs.');
     setError(null);
     try {
@@ -96,8 +110,17 @@ export function Step6Service() {
         <Field label={t("Nom")} htmlFor="svc-name">
           <Input id="svc-name" lg className={name ? 'f' : ''} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={salon.genderTarget === 'men' ? t("Coupe + barbe") : t("Pose gel")} />
         </Field>
+        <Segmented
+          label={t('Type de prix')}
+          value={priceFrom ? 'from' : 'fixed'}
+          onChange={(v) => setPriceFrom(v === 'from')}
+          options={[
+            { value: 'fixed', label: t('Prix fixe') },
+            { value: 'from', label: t('À partir de') },
+          ]}
+        />
         <div className="g2">
-          <Field label={t("Prix")} htmlFor="svc-price">
+          <Field label={priceFrom ? t('Prix minimum') : t("Prix")} htmlFor="svc-price">
             <div className="relative">
               <Input id="svc-price" lg inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ''))} placeholder="2 500" className="!pe-12" />
               <span className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-[0.857rem]">DA</span>
@@ -153,6 +176,33 @@ export function Step6Service() {
             }}
           />
           {creating && <Input id="svc-group" lg className="mt-2" value={group} onChange={(e) => setGroup(e.target.value)} maxLength={40} placeholder={t("Nom de la nouvelle catégorie (ex. Soins de la barbe)")} aria-label={t("Nouvelle catégorie")} />}
+        </Field>
+        <Field label={t('Suppléments')} htmlFor="svc-opt-name">
+          {options.length > 0 && (
+            <div className="crd !gap-0 !py-1 mb-2">
+              {options.map((o) => (
+                <div key={o.id} className="li !py-3">
+                  <span className="min-w-0 flex-1 truncate text-[1rem] font-semibold">{o.name}</span>
+                  <span className="flex-none text-[1rem]" dir="ltr">+ {formatDA(o.priceDa)}</span>
+                  <IconButton aria-label={`${t('Supprimer')} ${o.name}`} onClick={() => setOptions((l) => l.filter((x) => x.id !== o.id))}>
+                    <I icon={X} size={16} />
+                  </IconButton>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="g2">
+            <Input id="svc-opt-name" lg value={optName} onChange={(e) => setOptName(e.target.value)} maxLength={40} placeholder={t('Avec motif')} aria-label={t('Nom du supplément')} />
+            <div className="relative">
+              <Input lg inputMode="numeric" value={optPrice} onChange={(e) => setOptPrice(e.target.value.replace(/\D/g, ''))} placeholder="500" className="!pe-12" aria-label={t('Prix du supplément')} />
+              <span className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-[0.857rem]">DA</span>
+            </div>
+          </div>
+          {(optName.trim() || optPrice) && (
+            <Button icon={ICONE.ajouter} variant="soft" sm className="mt-2" disabled={!optName.trim() || !Number(optPrice) || options.length >= 10} onClick={addOption}>
+              {t('Ajouter le supplément')}
+            </Button>
+          )}
         </Field>
         {existing && (
           <div className="crd !flex-row !items-center !gap-3 !py-3">

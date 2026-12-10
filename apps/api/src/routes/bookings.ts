@@ -19,6 +19,7 @@ import { camelize } from '../lib/mappers';
 import { BOOKING_WITH_SALON_SELECT, getBookingWithSalon, mapBookingWithSalon } from '../lib/queries';
 import { pushAfterBooking } from '../lib/push';
 import { applyPromo } from '../lib/loyalty';
+import { applyPriceOptions } from '../lib/priceOptions';
 import { notifySlotFreed } from '../lib/waitlist';
 import { clientFilter, clientStanding, type ClientRef } from '../lib/standing';
 import { readBookingGuard, recordAttempt, scoreAttempt, suspendForFraud } from '../lib/fraud';
@@ -173,6 +174,8 @@ const bookingRoutes: FastifyPluginAsyncZod = async (app) => {
       p_enforce_rules: true,
     });
     const created = unwrap(res) as { id: string };
+    // Prix « à partir de » et suppléments cochés (0076) : avant la notification poussée.
+    await applyPriceOptions(created.id, body.salonId, serviceIds, body.optionIds);
     // Qui a réservé : écrit juste après, la fonction SQL étant partagée avec la saisie du
     // pro. Ces deux colonnes ne déclenchent aucune notification (le déclencheur ne regarde
     // que le statut et l'horaire).

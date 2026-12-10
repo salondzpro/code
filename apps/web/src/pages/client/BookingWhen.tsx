@@ -21,14 +21,12 @@ import {
   TIMEZONE,
   addDaysToKey,
   dayOfWeekFromKey,
-  formatDA,
   formatLocale,
   formatTimeDZ,
   relativeDayLabelDZ,
-  toLocalDateKey,
-} from '@salondz/constants';
+  toLocalDateKey, formatDA, formatPrix } from '@salondz/constants';
 import type { SalonPublic } from '@salondz/types';
-import { readDraft, writeDraft } from '@/lib/bookingDraft';
+import { chosenOptions, readDraft, writeDraft } from '@/lib/bookingDraft';
 import { setGuestMarket } from '@/lib/useClientMarket';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -141,6 +139,11 @@ export function BookingWhen() {
   };
 
   const autres = s.services.filter((x) => !serviceIds.includes(x.id));
+  // Suppléments des prestations choisies (migration 0076) : cochés ou à ajouter. Ils ne changent pas la durée.
+  const optionIds = draft.optionIds ?? [];
+  const optionsPrises = chosenOptions(chosen, optionIds);
+  const optionsLibres = chosen.flatMap((sv) => sv.options ?? []).filter((o) => !optionIds.includes(o.id));
+  const majOptions = (ids: string[]) => setDraft(writeDraft(slug, { optionIds: ids }));
   // Limite du salon (bouclier, 26 nov. 2026) : 1 prestation par rendez-vous par défaut, réglable par le pro.
   const peutAjouter = serviceIds.length < (limites.data?.maxServices ?? 1);
 
@@ -157,7 +160,7 @@ export function BookingWhen() {
               {sv.name}
               <small>{formatDuration(sv.durationMinutes)}</small>
             </span>
-            <b dir="ltr">{formatDA(sv.priceDa)}</b>
+            <b dir="ltr">{formatPrix(sv.priceDa, sv.priceFrom)}</b>
             {chosen.length > 1 && (
               <button
                 type="button"
@@ -173,7 +176,35 @@ export function BookingWhen() {
             )}
           </li>
         ))}
+        {/* Suppléments cochés (migration 0076) : une ligne chacun, retirables avant le choix de l'heure. */}
+        {optionsPrises.map((o) => (
+          <li key={o.id}>
+            <span className="min-w-0">+ {o.name}</span>
+            <b dir="ltr">{formatDA(o.priceDa)}</b>
+            {!picked && (
+              <button type="button" className="rcp-x" aria-label={t('Supprimer')} onClick={() => majOptions(optionIds.filter((x) => x !== o.id))}>
+                <I icon={X} size={16} />
+              </button>
+            )}
+          </li>
+        ))}
       </ul>
+      {/* Suppléments proposés : même liste que « Ajouter une prestation ». */}
+      {!picked && optionsLibres.length > 0 && (
+        <ul className="rcp-lines rcp-pick">
+          {optionsLibres.map((o) => (
+            <li key={o.id}>
+              <span className="min-w-0">
+                {o.name}
+                <small dir="ltr">+ {formatDA(o.priceDa)}</small>
+              </span>
+              <button type="button" className="pl-link" onClick={() => majOptions([...optionIds, o.id])}>
+                {t('Ajouter')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {picked && (
         <button type="button" className="rcp-when rcp-when-b" onClick={() => setPicked(null)}>
           <span className="min-w-0">
@@ -199,7 +230,7 @@ export function BookingWhen() {
               <span className="min-w-0">
                 {sv.name}
                 <small dir="ltr">
-                  {formatDuration(sv.durationMinutes)} · {formatDA(sv.priceDa)}
+                  {formatDuration(sv.durationMinutes)} · {formatPrix(sv.priceDa, sv.priceFrom)}
                 </small>
               </span>
               <button

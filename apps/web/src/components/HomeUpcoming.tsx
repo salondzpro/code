@@ -14,7 +14,7 @@ import { ICONE } from '@/lib/actionIcons';
 import { Link } from 'react-router';
 import { Check, ChevronRight, X } from 'lucide-react';
 import type { useProBookingMutations } from '@salondz/api-client';
-import { formatDA, formatTimeDZ } from '@salondz/constants';
+import { formatTimeDZ, formatPrix } from '@salondz/constants';
 import type { BookingWithStaff, SalonOwnerView } from '@salondz/types';
 import { Button, I } from './ui';
 import { ClientContact } from './ClientContact';
@@ -91,7 +91,7 @@ export function HomeUpcoming({
               <span className="min-w-0 flex-1">
                 <span className="h13-n" dir="auto">{b.clientName}</span>
               </span>
-              {b.status === 'pending' ? <em>{t('À valider')}</em> : <span className="h13-p" dir="ltr">{formatDA(b.priceDa)}</span>}
+              {b.status === 'pending' ? <em>{t('À valider')}</em> : <span className="h13-p" dir="ltr">{formatPrix(b.priceDa, b.priceFrom)}</span>}
             </button>
           ))}
           {more > 0 && <span className="h13-more">{more === 1 ? t('+1 autre plus tard') : t('+{n} autres plus tard', { n: more })}</span>}
@@ -146,7 +146,7 @@ function NextCard({
             </span>
           </span>
           <b className="h13-price" dir="ltr">
-            {formatDA(b.priceDa)}
+            {formatPrix(b.priceDa, b.priceFrom)}
           </b>
         </span>
         {when.live && (

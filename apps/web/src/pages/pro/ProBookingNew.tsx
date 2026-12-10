@@ -37,8 +37,7 @@ import {
   isPastSlot,
   ceilToStep,
   nowTimeDZ,
-  isDeviceOnDZTime,
-} from '@salondz/constants';
+  isDeviceOnDZTime, formatPrix } from '@salondz/constants';
 import { phoneDZ } from '@salondz/validation';
 import { errorText } from '@/components/ErrorMessage';
 import {
@@ -465,7 +464,7 @@ export function ProBookingNew() {
                 <span className="nb-svc-n">{sv.name}</span>
                 <span className="nb-svc-m">
                   <span dir="ltr">{formatDuration(sv.durationMinutes)}</span> ·{' '}
-                  <span dir="ltr">{formatDA(sv.priceDa)}</span>
+                  <span dir="ltr">{formatPrix(sv.priceDa, sv.priceFrom)}</span>
                 </span>
                 {on && (
                   <span className="nb-svc-c" aria-hidden>

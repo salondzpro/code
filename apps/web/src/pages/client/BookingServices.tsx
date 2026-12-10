@@ -30,7 +30,7 @@ export function BookingServices() {
    * rendez-vous.
    */
   const chooseService = (id: string) => {
-    writeDraft(slug, { serviceIds: [id] });
+    writeDraft(slug, { serviceIds: [id], optionIds: [] });
     navigate(`/s/${slug}/reserver/quand`);
   };
 
@@ -55,7 +55,7 @@ export function BookingServices() {
   const pre = params.get('service');
   useEffect(() => {
     if (!pre || !s || !s.services.some((sv) => sv.id === pre)) return;
-    writeDraft(slug, { serviceIds: [pre] });
+    writeDraft(slug, { serviceIds: [pre], optionIds: [] });
     navigate(`/s/${slug}/reserver/quand`, { replace: true });
   }, [pre, s, slug, navigate]);
 
@@ -74,7 +74,7 @@ export function BookingServices() {
         <span className="block text-[1.143rem] font-semibold tracking-[-0.3px]">{sv.name}</span>
         <span className="mt-1 block text-[1rem] font-semibold">
           <span dir="ltr">
-            <PromoPrice salonId={s.id} serviceId={sv.id} priceDa={sv.priceDa} />
+            <PromoPrice salonId={s.id} serviceId={sv.id} priceDa={sv.priceDa} from={sv.priceFrom} />
             <span className="font-normal text-muted"> · {formatDuration(sv.durationMinutes)}</span>
           </span>
         </span>

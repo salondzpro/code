@@ -12,8 +12,7 @@ import {
   formatTimeDZ,
   toLocalDateKey,
   untilLabelFR,
-  formatLocale,
-} from '@salondz/constants';
+  formatLocale, formatPrix } from '@salondz/constants';
 import {
   CalendarClock,
   ChevronRight,
@@ -96,7 +95,7 @@ function UpcomingCard({ b, now }: { b: BookingWithSalon; now: number }) {
           <span className="pl-rdv-sv" dir="auto">
             {b.serviceName}
             <span className="pl-dot" aria-hidden>•</span>
-            <b dir="ltr">{formatDA(b.priceDa)}</b>
+            <b dir="ltr">{formatPrix(b.priceDa, b.priceFrom)}</b>
           </span>
         </span>
       </div>
@@ -141,7 +140,7 @@ function HistoryCard({ b }: { b: BookingWithSalon }) {
           <span className="pl-rdv-sv" dir="auto">
             {b.serviceName}
             <span className="pl-dot" aria-hidden>•</span>
-            <b dir="ltr">{formatDA(b.priceDa)}</b>
+            <b dir="ltr">{formatPrix(b.priceDa, b.priceFrom)}</b>
           </span>
         </span>
       </div>

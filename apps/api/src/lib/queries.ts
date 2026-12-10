@@ -14,13 +14,13 @@ import { maskSalonPhones } from './salonContact';
 
 export const PHOTO_COLS = 'id, salon_id, url, sort_order, kind';
 export const SERVICE_COLS =
-  'id, salon_id, name, description, duration_minutes, price_da, category_id, group_name, is_active, sort_order';
+  'id, salon_id, name, description, duration_minutes, price_da, category_id, group_name, is_active, sort_order, price_from, options';
 export const STAFF_COLS =
   'id, salon_id, user_id, display_name, phone, avatar_url, is_active, sort_order, all_services, deleted_at';
 export const STAFF_SELECT = `${STAFF_COLS}, staff_services(service_id)`;
 export const HOURS_COLS = 'id, salon_id, day_of_week, opens_at, closes_at, is_closed';
 export const BOOKING_COLS =
-  'id, salon_id, client_id, staff_id, service_id, service_name, duration_minutes, price_da, starts_at, ends_at, status, source, client_name, client_phone, notes, cancelled_at, cancelled_by, cancellation_reason, cancellation_kind, client_reschedules, booked_by, booked_by_name, deposit_amount, deposit_status, deposit_proof_type, deposit_submitted_at, deposit_reviewed_at, deposit_reject_reason, created_at, updated_at';
+  'id, salon_id, client_id, staff_id, service_id, service_name, duration_minutes, price_da, starts_at, ends_at, status, source, client_name, client_phone, notes, cancelled_at, cancelled_by, cancellation_reason, cancellation_kind, client_reschedules, booked_by, booked_by_name, deposit_amount, deposit_status, deposit_proof_type, deposit_submitted_at, deposit_reviewed_at, deposit_reject_reason, price_from, options, created_at, updated_at';
 
 export const SERVICE_PHOTO_COLS = 'id, url, sort_order';
 const FULL_SALON_SELECT = `${SALON_COLUMNS}, salon_photos(${PHOTO_COLS}), services(${SERVICE_COLS}, service_photos(${SERVICE_PHOTO_COLS})), staff(${STAFF_SELECT}), opening_hours(${HOURS_COLS})`;

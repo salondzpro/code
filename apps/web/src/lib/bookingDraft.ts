@@ -6,6 +6,8 @@
 export interface BookingDraft {
   slug: string;
   serviceIds: string[];
+  /** Suppléments cochés (migration 0076) ; seuls ceux des prestations choisies comptent. */
+  optionIds?: string[];
   date?: string;
   startsAt?: string;
   /** Membre choisi ; absent ou null = « n'importe qui » (le plus rapide). */
@@ -64,4 +66,13 @@ export function shortDuration(min: number): string {
   const h = Math.floor(min / 60);
   const m = min % 60;
   return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`;
+}
+
+/** Suppléments cochés qui appartiennent bien aux prestations choisies (UNE règle : « Quand ? » et « Confirmer »). */
+export function chosenOptions(
+  services: { options?: { id: string; name: string; priceDa: number }[] }[],
+  optionIds: string[] | undefined,
+): { id: string; name: string; priceDa: number }[] {
+  const ids = new Set(optionIds ?? []);
+  return services.flatMap((sv) => sv.options ?? []).filter((o) => ids.has(o.id));
 }

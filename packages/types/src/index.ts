@@ -119,6 +119,16 @@ export interface Service {
   sortOrder: number;
   /** Photos de la prestation (design « Prestations illustrées ») — présentes dans les vues salon. */
   photos?: ServicePhoto[];
+  /** Prix « à partir de » : `priceDa` est un minimum (migration 0076). */
+  priceFrom?: boolean;
+  /** Suppléments facultatifs cochés par la cliente en réservant (prix en plus, même durée). */
+  options?: ServiceOption[];
+}
+
+export interface ServiceOption {
+  id: UUID;
+  name: string;
+  priceDa: number;
 }
 
 export interface ServicePhoto {
@@ -200,6 +210,10 @@ export interface Booking {
   updatedAt: ISODateTime;
   /** Prestations cumulées (absent = une seule prestation, cf. serviceName). */
   items?: BookingItem[];
+  /** Pris sur un prix « à partir de » (migration 0076) : `priceDa` est un minimum. */
+  priceFrom?: boolean;
+  /** Suppléments retenus à la réservation (figés), déjà comptés dans `priceDa`. */
+  options?: ServiceOption[] | null;
   /** VERSEMENT (migration 0057) : montant demandé à la réservation, nul si aucun. */
   depositAmount?: number | null;
   depositStatus?: DepositStatus | null;

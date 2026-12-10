@@ -209,7 +209,7 @@ test('public : la fiche salon ne renvoie que les clés prévues', async () => {
     Object.keys(s.services[0]).sort(),
     [
       'categoryId', 'description', 'durationMinutes', 'groupName', 'id', 'isActive', 'name',
-      'photos', 'priceDa', 'salonId', 'sortOrder',
+      'options', 'photos', 'priceDa', 'priceFrom', 'salonId', 'sortOrder',
     ],
   );
   assert.deepEqual(Object.keys(s.staff[0]).sort(), ['avatarUrl', 'displayName', 'id']);
