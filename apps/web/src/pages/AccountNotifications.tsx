@@ -19,6 +19,7 @@ import { Megaphone,
   CalendarClock,
   CalendarPlus,
   CalendarX,
+  Heart,
   Inbox,
   Landmark,
   ReceiptText,
@@ -44,6 +45,8 @@ import { t } from '@/i18n';
 
 /** Une icône par type : le pro ou la cliente reconnaît la nature de l'événement avant de lire. */
 const ANNONCE = { icon: Megaphone, tone: 'bg-fill text-ink' };
+/** Un salon mis en favori : le cœur des cartes de la place de marché. */
+const FAVORI = { icon: Heart, tone: 'bg-fill text-ink' };
 const KIND: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   booking_created: { icon: CalendarPlus, tone: 'bg-fill text-ink' },
   booking_confirmed: { icon: CalendarCheck, tone: 'bg-ok/10 text-ok' },
@@ -167,7 +170,7 @@ function NotificationsBody({ onLeave }: { onLeave?: () => void }) {
           <div className="crd !gap-0 !py-1">
             {list.map((n) => {
               // Campagnes et nouveautés de la plateforme : le porte-voix, pas l'étoile de « terminé ».
-              const k = n.data?.kind === 'campaign' || n.data?.kind === 'news' ? ANNONCE : KIND[n.type] ?? KIND.booking_reminder;
+              const k = n.data?.kind === 'campaign' || n.data?.kind === 'news' ? ANNONCE : n.data?.kind === 'favorite' ? FAVORI : KIND[n.type] ?? KIND.booking_reminder;
               const fresh = !n.readAt || unseen.current?.has(n.id);
               return (
                 <button

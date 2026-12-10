@@ -50,6 +50,8 @@ export function pushTitle(type: string, audience: Public, titre: string, data?: 
   if (data?.kind === 'daily_recap') return titre;
   // Essai offert annoncé (6 déc. 2026) : ses emojis sont déjà dans le titre.
   if (data?.kind === 'plan_trial_gift') return titre;
+  // Un salon mis en favori (`lib/favoriteNotif.ts`) : un cœur, pas l'étoile des rendez-vous terminés.
+  if (data?.kind === 'favorite') return `❤️ ${titre}`;
   return `${emojiFor(type, audience)} ${titre}`;
 }
 

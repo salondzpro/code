@@ -20,6 +20,7 @@ import { camelize, snakeize } from '../lib/mappers';
 import { badRequest, unwrap, conflict, notFound } from '../lib/errors';
 import { loadOwnedSalon, noAccount } from '../plugins/auth';
 import { attachNextSlots } from '../lib/availability';
+import { notifierFavori } from '../lib/favoriteNotif';
 import { eraseClientAccount, eraseProAccount } from '../lib/moderation';
 import { clientStanding } from '../lib/standing';
 import {
@@ -416,10 +417,18 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
     '/me/favorites/:salonId',
     { schema: { params: z.object({ salonId: uuid }) } },
     async (req, reply) => {
-      const { error } = await db
+      const uid = req.user!.id;
+      const salonId = req.params.salonId;
+      // `ignoreDuplicates` : une ligne rendue = un favori NOUVEAU (un second toucher ne rend rien).
+      const { data, error } = await db
         .from('favorites')
-        .upsert({ user_id: req.user!.id, salon_id: req.params.salonId });
+        .upsert({ user_id: uid, salon_id: salonId }, { onConflict: 'user_id,salon_id', ignoreDuplicates: true })
+        .select('salon_id');
       if (error) throw error;
+      // Le pro l'apprend (`lib/favoriteNotif.ts`), sans faire attendre la cliente.
+      if (data && data.length > 0) {
+        void notifierFavori(req.log, uid, salonId).catch((err) => req.log.error({ err, salonId }, 'notification de favori'));
+      }
       reply.status(204);
       return null;
     },

@@ -48,6 +48,11 @@ const TITRES: Regle[] = [
   [/^Paiement reçu par (.+)$/, 'استلم $1 الدفع', 'Payment received by $1'],
   [/^Votre salon vous attend$/, 'صالونك في انتظارك', 'Your salon is waiting for you'],
   [/^Il ne manque que votre salon$/, 'لم يبقَ إلا صالونك', 'Only your salon is missing'],
+  // Favoris (`lib/favoriteNotif.ts`).
+  [/^Votre premier favori$/, 'أول إضافة إلى المفضلة', 'Your first favourite'],
+  [/^Nouveau favori$/, 'إضافة جديدة إلى المفضلة', 'New favourite'],
+  [/^Nouveaux favoris$/, 'إضافات جديدة إلى المفضلة', 'New favourites'],
+  [/^Déjà (\d+) favoris$/, 'بالفعل $1 إضافة إلى المفضلة', 'Already $1 favourites'],
 ];
 
 /** Messages complets (ancrés) : phrases sans données, ou presque. */
@@ -77,6 +82,27 @@ const CORPS: Regle[] = [
     /^Nom, adresse, et c’est en ligne\. Vos 3 mois de Max offerts vous attendent\.$/,
     'الاسم، العنوان، وينشر صالونك. أشهرك الثلاثة من Max المجانية في انتظارك.',
     'Name, address, and it’s online. Your 3 free months of Max are waiting.',
+  ],
+  // Favoris (`lib/favoriteNotif.ts`) : genre et pronom capturés en français, inutiles ailleurs.
+  [
+    /^(?:Une cliente|Un client) vient d’ajouter votre salon à ses favoris : (?:elle|il) vous retrouvera en un toucher pour réserver\.$/,
+    'أضاف أحد الزبائن صالونك إلى المفضلة: سيجدك بلمسة واحدة للحجز.',
+    'A client just added your salon to their favourites: they’ll find you in one tap to book.',
+  ],
+  [
+    /^(?:Une cliente|Un client) vient d’ajouter votre salon à ses favoris\. Vous êtes dans les favoris de (\d+) (?:clientes|clients)\.$/,
+    'أضاف أحد الزبائن صالونك إلى المفضلة. صالونك الآن في مفضلة $1 من الزبائن.',
+    'A client just added your salon to their favourites. You’re now a favourite of $1 clients.',
+  ],
+  [
+    /^(\d+) (?:clientes|clients) ont ajouté votre salon à leurs favoris\. Vous êtes dans les favoris de (\d+) (?:clientes|clients)\.$/,
+    'أضاف $1 من الزبائن صالونك إلى المفضلة. صالونك الآن في مفضلة $2 من الزبائن.',
+    '$1 clients added your salon to their favourites. You’re now a favourite of $2 clients.',
+  ],
+  [
+    /^Votre salon est dans les favoris de (\d+) (?:clientes|clients) sur Salon DZ : (?:elles|ils) vous retrouvent en un toucher pour réserver\.$/,
+    'صالونك في مفضلة $1 من الزبائن على Salon DZ: يجدونك بلمسة واحدة للحجز.',
+    'Your salon is a favourite of $1 clients on Salon DZ: they find you in one tap to book.',
   ],
   [/^Encore (\d+) points avant votre cadeau \((.+)\)\.$/, 'بقي $1 نقطة قبل هديتك ($2).', '$1 more points before your gift ($2).'],
   [/^Encore (\d+) visites? avant votre cadeau \((.+)\)\.$/, 'بقيت $1 زيارة قبل هديتك ($2).', '$1 more visit(s) before your gift ($2).'],
