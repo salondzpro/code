@@ -27,22 +27,24 @@ export function EncaisserSheet({ booking, onClose, onDone }: { booking: { id: st
             </div>
           </Field>
           <ErrorMessage error={setStatus.error} />
-          <Button
-            icon={ICONE.credit}
-            loading={setStatus.isPending}
-            disabled={!priceDa}
-            onClick={() =>
-              void setStatus
-                .mutateAsync({ id: booking.id, status: 'completed', priceDa })
-                .then(() => {
-                  onClose();
-                  onDone?.();
-                })
-                .catch(() => undefined)
-            }
-          >
-            {t('Encaisser')}
-          </Button>
+          <div className="sheet-cta">
+            <Button
+              icon={ICONE.credit}
+              loading={setStatus.isPending}
+              disabled={!priceDa}
+              onClick={() =>
+                void setStatus
+                  .mutateAsync({ id: booking.id, status: 'completed', priceDa })
+                  .then(() => {
+                    onClose();
+                    onDone?.();
+                  })
+                  .catch(() => undefined)
+              }
+            >
+              {t('Encaisser')}
+            </Button>
+          </div>
         </div>
       </BottomSheet>
     </>

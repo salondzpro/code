@@ -7637,6 +7637,15 @@ html[data-kb] #root {
     border-radius: var(--radius-sheet, 1.5rem) var(--radius-sheet, 1.5rem) 0 0;
     box-shadow: 0 56px 0 0 var(--color-surface);
   }
+  /* Le bouton principal d'une fenêtre reste collé au-dessus du clavier (`.sheet-cta`). */
+  html[data-kb] .sheet.modal .sheet-cta {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    background: var(--color-surface);
+  }
   html[data-kb] .h11-sheet-w {
     top: calc(var(--vv-top, 0px) + var(--safe-top, 0px) + 8px);
     bottom: auto;

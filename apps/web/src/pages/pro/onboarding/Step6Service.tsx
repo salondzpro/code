@@ -362,9 +362,11 @@ export function Step6Service() {
                   </div>
                 )}
               </Field>
-              <Button icon={optEdit ? ICONE.valider : ICONE.ajouter} disabled={!optName.trim() || !Number(optPrice)} onClick={addOption}>
-                {optEdit ? t('Enregistrer') : t('Ajouter')}
-              </Button>
+              <div className="sheet-cta">
+                <Button icon={optEdit ? ICONE.valider : ICONE.ajouter} disabled={!optName.trim() || !Number(optPrice)} onClick={addOption}>
+                  {optEdit ? t('Enregistrer') : t('Ajouter')}
+                </Button>
+              </div>
               {optEdit && (
                 <button
                   type="button"
