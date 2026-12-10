@@ -366,7 +366,18 @@ export function AccesCreer() {
   const parMail = params.get('mail') === '1' || !!(brouillon.name || brouillon.email || brouillon.digits) || !!initial || (fournisseurs.pret && !rapide);
   if (!parMail)
     return (
-      <AuthScreen enTete back={`${base}${q()}`} titre={role === 'pro' ? t('Créer mon espace professionnel') : t('Créer mon compte')}>
+      <AuthScreen
+        enTete
+        back={`${base}${q()}`}
+        titre={role === 'pro' ? t('Créer mon espace professionnel') : t('Créer mon compte')}
+        /* CGU collées en BAS de l'écran (10 déc. 2026, demande du propriétaire) : .pa-actions = margin-top auto. */
+        actions={
+          <p className="pa-note centre">
+            {t('En continuant, vous acceptez les')} <Link to="/cgu">{t('conditions d’utilisation')}</Link> {t('et la')}{' '}
+            <Link to="/confidentialite">{t('politique de confidentialité')}</Link>.
+          </p>
+        }
+      >
         <div className="pa-form pl-auth">
           {role === 'pro' && <Progression step={1} libelle />}
           <OAuthButtons role={role} next={next} />
@@ -374,10 +385,6 @@ export function AccesCreer() {
             <I icon={Mail} size={20} />
             {t('S’inscrire par e-mail')}
           </button>
-          <p className="pa-note centre">
-            {t('En continuant, vous acceptez les')} <Link to="/cgu">{t('conditions d’utilisation')}</Link> {t('et la')}{' '}
-            <Link to="/confidentialite">{t('politique de confidentialité')}</Link>.
-          </p>
           <Link to={`${base}${q()}`} className="pa-lien centre">
             {role === 'pro' ? t('Déjà inscrit ? Se connecter') : t('Se connecter')}
           </Link>
