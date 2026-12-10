@@ -3249,7 +3249,7 @@ html:root .btn:is(.ab-wa, .ab-wa-g) {
 @media (prefers-reduced-motion: reduce) { .enl-ok, .enl-notif { animation: none; } }
 
 /* ------------------------------------------------------------------ PORTES (10 déc. 2026)
-   salondz.com (`pages/Portes.tsx`) et la porte pro (`pages/pro/Commencer.tsx`) : minimalistes, le logo,
+   la porte pro (`pages/pro/Commencer.tsx`) — salondz.com est l'entrée de l'application depuis le 10 déc. (`SiteApp.tsx`) : minimalistes, le logo,
    une phrase ou un carrousel, les boutons en bas à portée de pouce. Boutons et notes = `.pa-*`. */
 .pt {
   min-height: 100dvh;
@@ -3469,4 +3469,155 @@ html:root .btn:is(.ab-wa, .ab-wa-g) {
 }
 .pt-points button[aria-selected='true'] {
   background: var(--color-ink);
+}
+/* ============================================================================================
+   LE SITE = L'APPLICATION (10 déc. 2026, demande du propriétaire : « uniformise, inspire-toi de
+   Salon DZ applicative »). `components/SiteApp.tsx` : salondz.com (entrée de l'application),
+   /home et /professionnels dans la colonne et avec les briques `.ch-*` de l'entrée. Ici, seulement
+   ce que l'entrée n'avait pas : sections, lignes d'information, tuiles des métiers, questions, pied.
+   ============================================================================================ */
+html:root .sa-hd-d {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+html:root .sa-logo {
+  display: flex;
+  color: var(--color-text);
+}
+html:root .sa-main {
+  flex: none;
+}
+html:root a.ch-card {
+  text-decoration: none;
+}
+html:root .ch-card.main .ch-ic {
+  background: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+}
+html:root .sa-sec {
+  margin-top: 36px;
+}
+html:root .sa-h2 {
+  margin: 0 0 14px;
+  font: 500 calc(22px * var(--fz, 1)) / 1.2 var(--font-display);
+  letter-spacing: -0.2px;
+  color: var(--color-text);
+}
+/* Lignes d'information : UNE carte blanche, lignes séparées d'un filet (comme les réglages). */
+html:root .sa-liste,
+html:root .sa-faq {
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+html:root .sa-ligne {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px 14px 14px;
+}
+html:root .sa-ligne + .sa-ligne,
+html:root .sa-faq details + details {
+  border-top: 1px solid var(--color-line);
+}
+html:root .sa-ligne .ch-txt b,
+html:root .sa-ligne .ch-txt small {
+  white-space: normal;
+}
+/* Métiers : les tuiles photo de « Vous êtes… », carrées. */
+html:root .sa-tuiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+html:root .sa-tuiles .ch-g {
+  aspect-ratio: 1 / 1;
+  text-decoration: none;
+}
+html:root .sa-tuiles .ch-g-l {
+  padding: 6px 14px;
+  font-size: calc(15px * var(--fz, 1));
+}
+/* Offres : la colonne du site garde les cartes empilées de « Mon abonnement », à toute largeur. */
+html:root .sa .ab-list {
+  display: flex;
+  flex-direction: column;
+}
+html:root .sa .ab-o > .btn {
+  width: 100%;
+  margin-top: 4px;
+}
+html:root .sa .ab-note {
+  margin: 12px 0 0;
+}
+/* Questions : lignes dépliables dans une carte blanche. */
+html:root .sa-faq {
+  margin-bottom: 14px;
+}
+html:root .sa-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  list-style: none;
+  font: 500 calc(15px * var(--fz, 1)) / 1.35 var(--font-sans);
+  color: var(--color-text);
+  cursor: pointer;
+}
+html:root .sa-faq summary::-webkit-details-marker {
+  display: none;
+}
+html:root .sa-faq summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-inline-end: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  opacity: 0.55;
+  transform: rotate(45deg);
+  transition: transform 160ms ease;
+}
+html:root .sa-faq details[open] summary::after {
+  transform: rotate(-135deg);
+}
+html:root .sa-faq p {
+  margin: 0;
+  padding: 0 16px 16px;
+  font: 400 calc(14px * var(--fz, 1)) / 1.5 var(--font-sans);
+  color: var(--color-muted);
+}
+html:root .sa-bas {
+  width: 100%;
+  max-width: 480px;
+  margin: 44px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-line);
+  text-align: center;
+}
+html:root .sa-bas nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+}
+html:root .sa-bas a {
+  font: 400 calc(13px * var(--fz, 1)) var(--font-sans);
+  color: var(--color-muted);
+  text-decoration: none;
+}
+html:root .sa-bas small {
+  display: block;
+  margin-top: 12px;
+  font: 400 calc(12px * var(--fz, 1)) var(--font-sans);
+  color: var(--color-muted);
+}
+/* L'en-tête suit la colonne (sur ordinateur, le logo et la langue ne partent plus aux bords). */
+html:root .ch-hd {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
 }

@@ -24,7 +24,8 @@ export function normaliserSource(v: string | null | undefined): AcqSource | null
 
 /**
  * CAMPAGNES PROFESSIONNELLES (9 déc. 2026, demande du propriétaire) — UNE convention pour toutes les pubs :
- *   https://salondz.com/app?source=<réseau>&c=<métier>[-<variante>]
+ *   https://salondz.com/?source=<réseau>&c=<métier>[-<variante>]   (salondz.com direct depuis le 10 déc. 2026 ;
+ *   les anciens liens /app?source= y renvoient toujours)
  * réseau ∈ RESEAUX_PRO, métier ∈ METIERS_CAMPAGNE (ex. `?source=tiktok&c=onglerie-v2`). La page /app retient
  * la provenance (premier contact, 30 jours), l'inscription la garde sur le COMPTE (`user_metadata.acq`), d'où
  * coût par inscription / salon créé / salon publié et délai clic → publication, par réseau et par métier.
@@ -52,7 +53,7 @@ export function metierDeCampagne(c: string | null | undefined): MetierCampagne |
 
 /** Lien officiel d'une campagne pro. */
 export const lienCampagnePro = (reseau: string, metier: string, variante = '') =>
-  `https://salondz.com/app?source=${encodeURIComponent(reseau)}&c=${encodeURIComponent(metier + (variante ? `-${variante}` : ''))}`;
+  `https://salondz.com/?source=${encodeURIComponent(reseau)}&c=${encodeURIComponent(metier + (variante ? `-${variante}` : ''))}`;
 
 /** Campagne nettoyée telle qu'elle est enregistrée (minuscules, chiffres, tirets ; 40 caractères). */
 export const campagnePropre = (c: string | null | undefined) => (c ?? '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);

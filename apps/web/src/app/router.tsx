@@ -27,7 +27,6 @@ import { ProfileSetup } from '@/pages/auth/ProfileSetup';
 import { Market } from '@/pages/auth/Market';
 import { ProWelcome } from '@/pages/pro/Welcome';
 import { ProCommencer } from '@/pages/pro/Commencer';
-import { Portes } from '@/pages/Portes';
 import { AccesCreer, AccesVous, AccesEmail, AccesEnvoye, AccesMotDePasse, AccesOubli, AccesWhatsApp } from '@/pages/auth/Acces';
 import { ClientWelcome } from '@/pages/auth/Welcome';
 // Client (design C-H / C-F)
@@ -290,7 +289,7 @@ export const router = createBrowserRouter([
             // (la page renvoie vers l'espace pro, absent de cette application).
             { path: '/home', element: APPLI === 'client' ? <Navigate to={MARCHE} replace /> : <Home /> },
             // Sur le site, salondz.com EST la page de présentation (14 nov. 2026).
-            ...(NATIF ? [] : [{ path: '/', element: <Portes /> }]),
+            ...(NATIF ? [] : [{ path: '/', element: <SearchLanding site /> }]),
             // Page d'accueil du site PROFESSIONNEL : sur le web, `/pro/bienvenue` y mène (14 nov. 2026).
             // Absente de l'application client (séparation stricte).
             ...(APPLI === 'client' ? [] : [{ path: '/professionnels', element: <ProSite /> }]),

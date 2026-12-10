@@ -325,7 +325,7 @@ function TunnelPros({ s }: { s: AudienceStats }) {
       )}
       <Parcours
         etapes={[
-          { nom: 'Page salondz.com/app', n: tp.landing ?? 0 },
+          { nom: 'Page salondz.com', n: tp.landing ?? 0 },
           { nom: '« Rejoindre » touché', n: tp.cta ?? 0 },
           { nom: 'Inscription commencée', n: tp.creer },
           { nom: 'Compte créé', n: tp.inscrit },

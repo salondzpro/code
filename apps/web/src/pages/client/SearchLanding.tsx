@@ -33,7 +33,11 @@ export const RECHERCHE_VUE = 'salondz:recherche:vu';
 
 type Etape = 'qui' | 'genre' | 'position';
 
-export function SearchLanding() {
+/**
+ * `site` (10 déc. 2026) : salondz.com s'ouvre sur CET écran, professionnels d'abord (carte encre
+ * « Je suis professionnel », puis « Je suis client » en carte blanche) ; compte `landing_page_view`.
+ */
+export function SearchLanding({ site = false }: { site?: boolean } = {}) {
   const navigate = useNavigate();
   const { market, setMarket } = useClientMarket();
   const [etape, setEtape] = useState<Etape>('qui');
@@ -41,6 +45,7 @@ export function SearchLanding() {
   const [enCours, setEnCours] = useState(false);
 
   useEffect(() => {
+    if (site) mesurer('landing_page_view');
     try {
       sessionStorage.setItem(RECHERCHE_VUE, '1');
     } catch {
@@ -83,6 +88,20 @@ export function SearchLanding() {
     : ['/site/ongles.webp', '/site/cils.webp', '/site/coiffure.webp'];
   const titreLigne = etape === 'genre' ? t('Vous êtes…') : null;
 
+  const cartePro = (
+    <button type="button" className={`ch-card${site ? ' main' : ''}`} onClick={pro}>
+      <span className="ch-free">{t('Gratuit')}</span>
+      <span className="ch-ic">
+        <I icon={Store} size={22} />
+      </span>
+      <span className="ch-txt">
+        <b>{t('Je suis professionnel')}</b>
+        <small>{t('Gérer mon salon et mes réservations')}</small>
+      </span>
+      <I icon={ChevronRight} size={20} className="ch-chev rtl:-scale-x-100" />
+    </button>
+  );
+
   return (
     <div className={`ch ch--${etape} h-app`}>
       <div className="ch-hd">
@@ -122,7 +141,8 @@ export function SearchLanding() {
             </h1>
             <p className="ch-sub">{t('Réservez votre salon en quelques secondes, 24h/24.')}</p>
             <div className="ch-cards">
-              <button type="button" className="ch-card main" onClick={client}>
+              {site && cartePro}
+              <button type="button" className={`ch-card${site ? '' : ' main'}`} onClick={client}>
                 <span className="ch-stack" aria-hidden>
                   {vignettes.map((v) => (
                     <img key={v} src={v} alt="" />
@@ -137,17 +157,7 @@ export function SearchLanding() {
                 </span>
                 <I icon={ChevronRight} size={20} className="ch-chev rtl:-scale-x-100" />
               </button>
-              <button type="button" className="ch-card" onClick={pro}>
-                <span className="ch-free">{t('Gratuit')}</span>
-                <span className="ch-ic">
-                  <I icon={Store} size={22} />
-                </span>
-                <span className="ch-txt">
-                  <b>{t('Je suis professionnel')}</b>
-                  <small>{t('Gérer mon salon et mes réservations')}</small>
-                </span>
-                <I icon={ChevronRight} size={20} className="ch-chev rtl:-scale-x-100" />
-              </button>
+              {!site && cartePro}
             </div>
           </>
         )}

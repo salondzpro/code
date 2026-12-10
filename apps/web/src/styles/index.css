@@ -1532,7 +1532,7 @@ body::before {
 /* Page de présentation (/home) — animations                           */
 /* ------------------------------------------------------------------ */
 /* Tout est en CSS et déclenché par une seule classe posée à l'entrée dans l'écran
-   (`lib/reveal.ts`). Aucune bibliothèque d'animation : à cette échelle, elles coûtent plus de
+   (ancien `lib/reveal.ts`, retiré le 10 déc. 2026 : ces règles ne servent plus). Aucune bibliothèque d'animation : à cette échelle, elles coûtent plus de
    kilo-octets que la page entière. Les transformations se limitent à `opacity` et `translate`,
    les deux seules propriétés qu'un navigateur anime sans recalculer la mise en page. */
 @layer components {

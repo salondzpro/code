@@ -3012,4 +3012,12 @@ export const ar: Record<string, string> = {
   "Vous êtes…": "أنت…",
   "Pose gel · Aujourd’hui · 14:30": "تركيب الجل · اليوم · 14:30",
   "Coupe et barbe · Aujourd’hui · 14:30": "قص الشعر واللحية · اليوم · 14:30",
+  "Pose gel · Samedi · 10:30": "جل · السبت · 10:30",
+  "Créer mon espace gratuit": "أنشئ مساحتي مجانًا",
+  "Questions fréquentes": "أسئلة شائعة",
+  "Votre beauté, réservée en 3 taps.": "جمالك، محجوز في 3 لمسات.",
+  "Télécharger l’application": "حمّل التطبيق",
+  "App Store · Google Play": "App Store · Google Play",
+  "Coupe": "قص الشعر",
+  "© 2026 Salon DZ · Fait en Algérie": "© 2026 Salon DZ · صُنع في الجزائر",
 };

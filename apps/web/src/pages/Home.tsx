@@ -1,28 +1,19 @@
 /**
- * `/` sur le site (et `/home`) — PAGE DE PRÉSENTATION CLIENTES. Refaite le 8 déc. 2026 d'après la
- * maquette validée par le propriétaire (« excellent ») : la recherche d'abord, l'univers des FEMMES
- * en premier et en plus grand (la majorité des clientes en Algérie), l'ONGLERIE en tête des métiers,
- * les hommes à côté. Photos : `public/site/` (vraies photos de photographes, Unsplash, sans marque).
- * Écrans : vraies captures de l'application (`public/home/`, `scripts/make-home-screens.mjs`).
- * Styles : `styles/site.css`. Aucun chiffre ni promesse inventés.
+ * `/home` — SITE DES CLIENTES, DANS L'ERGONOMIE DE L'APPLICATION (10 déc. 2026, demande du propriétaire :
+ * « uniformise, inspire-toi de Salon DZ applicative »). Remplace la page du 8 déc.
+ *
+ * Même colonne et mêmes briques que l'entrée de l'application (`SiteApp.tsx`, `.ch-*`) : photo de
+ * l'onglerie avec « Rendez-vous confirmé », titre Lora, carte encre « Trouver un salon » (entrée de
+ * l'application : Femme / Homme puis la place de marché), carte blanche vers l'application. Puis les
+ * métiers en tuiles photo (celles de « Vous êtes… »), FEMMES d'abord, l'onglerie en tête, et la porte
+ * des professionnels.
  */
-import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { ArrowRight, MapPin, Search } from 'lucide-react';
-import { useReveal } from '@/lib/reveal';
-import { Wordmark } from '@/components/Wordmark';
-import { StoreBadges } from '@/components/StoreBadges';
+import { Search, Smartphone, Store } from 'lucide-react';
+import { SiteCarte, SiteEcran, SitePhoto, SiteTitre } from '@/components/SiteApp';
 import { I } from '@/components/ui';
-import { ICONE } from '@/lib/actionIcons';
-import { Phone, SiteFooter, SiteNav, photo } from '@/components/SiteKit';
 import { t } from '@/i18n';
-import { MARCHE } from '@/lib/flavor';
-import { etape } from '@/lib/audience';
+import { Link } from 'react-router';
 
-/** Lien vers la place de marché, côté femmes ou hommes, avec une recherche. */
-const marche = (market: 'women' | 'men', q?: string) => `${MARCHE}?market=${market}${q ? `&q=${encodeURIComponent(q)}` : ''}`;
-
-/** Femmes : l'onglerie d'abord (demande du propriétaire, 7 déc. 2026). `q` = mots de la recherche. */
 const FEMMES = [
   { nom: 'Ongles', q: 'ongles', photo: 'ongles' },
   { nom: 'Nail art', q: 'nail art', photo: 'nail-art' },
@@ -34,284 +25,62 @@ const FEMMES = [
   { nom: 'Henné', q: 'henné', photo: 'henne' },
 ];
 const HOMMES = [
-  { nom: 'Coupe et dégradé', q: 'dégradé', photo: 'hommes-barbe' },
+  { nom: 'Coupe', q: 'coupe', photo: 'h-salon' },
   { nom: 'Barbe', q: 'barbe', photo: 'h-barbe' },
-  { nom: 'Barbiers', q: 'barbier', photo: 'h-salon' },
 ];
 
-const ETAPES = [
-  { titre: 'Un salon près de vous', texte: 'Les heures libres du jour, autour de vous.', ecran: 'client-accueil' },
-  { titre: 'Une heure, c’est réservé', texte: 'Prix en dinars, sans appeler.', ecran: 'client-quand' },
-  { titre: 'Un rappel avant', texte: '1 h puis 30 min avant le rendez-vous.', ecran: 'client-rdv' },
-];
+function Tuiles({ marche, liste }: { marche: 'women' | 'men'; liste: typeof FEMMES }) {
+  return (
+    <div className="sa-tuiles">
+      {liste.map((m) => (
+        <Link key={m.nom} className="ch-g" to={`/salons?market=${marche}&q=${encodeURIComponent(m.q)}`}>
+          <img className="ch-g-ph" src={`/site/${m.photo}.webp`} alt="" loading="lazy" />
+          <span className="ch-g-l">{t(m.nom)}</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export function Home() {
-  useReveal();
-  const navigate = useNavigate();
-  const [univers, setUnivers] = useState<'f' | 'h'>('f');
-  const [quoi, setQuoi] = useState('');
-  const [ou, setOu] = useState('');
-
-  const chercher = (e: FormEvent) => {
-    e.preventDefault();
-    // La recherche comprend le lieu tapé dans la saisie (« ongles oran ») : un seul champ suffit.
-    const q = `${quoi} ${ou}`.trim();
-    etape('recherche');
-    navigate(q ? `${MARCHE}?q=${encodeURIComponent(q)}` : MARCHE);
-  };
-  const metiers = univers === 'f' ? FEMMES : HOMMES;
-
   return (
-    <div className="sx">
-      <SiteNav
-        home="/"
-        links={
-          <>
-            <Link to={MARCHE}>{t('Salons')}</Link>
-            <Link to={marche('women')}>{t('Femmes')}</Link>
-            <Link to={marche('men')}>{t('Hommes')}</Link>
-            <Link to="/professionnels">{t('Professionnels')}</Link>
-          </>
-        }
-        action={
-          <Link to="/acces" className="sx-btn ink sm">
-            <I icon={ICONE.seConnecter} size={16} className="rtl:-scale-x-100" />
-            {t('Connexion')}
-          </Link>
-        }
-      />
-
-      {/* ------------------------------------------------------------------ Ouverture */}
-      <header className="sx-hero">
-        <div className="sx-w">
-          <div>
-            <h1 data-reveal className="sx-h1">
-              {t('Votre beauté,')}
-              <br />
-              <em>{t('réservée en 3 taps.')}</em>
-            </h1>
-            <p data-reveal style={{ ['--d' as string]: '80ms' }} className="sx-lead">
-              {t('Ongleries, coiffeuses, esthéticiennes et barbiers. Partout en Algérie, sans appeler.')}
-            </p>
-            <form data-reveal style={{ ['--d' as string]: '160ms' }} className="sx-search" onSubmit={chercher} role="search">
-              <label>
-                <I icon={Search} size={18} />
-                <span>
-                  <b>{t('Prestation')}</b>
-                  <input value={quoi} onChange={(e) => setQuoi(e.target.value)} placeholder={t('Ongles, coiffure, cils…')} enterKeyHint="search" />
-                </span>
-              </label>
-              <label>
-                <I icon={MapPin} size={18} />
-                <span>
-                  <b>{t('Où')}</b>
-                  <input value={ou} onChange={(e) => setOu(e.target.value)} placeholder={t('Alger, Oran, Béjaïa…')} enterKeyHint="search" />
-                </span>
-              </label>
-              <button type="submit" className="sx-btn ink">
-                <I icon={ICONE.explorer} size={18} />
-                {t('Rechercher')}
-              </button>
-            </form>
-            <div data-reveal style={{ ['--d' as string]: '240ms' }}>
-              <StoreBadges />
-            </div>
-            {/* Accès pro dès l'ouverture (8 déc. 2026, demande du propriétaire). */}
-            <Link data-reveal style={{ ['--d' as string]: '300ms' }} to="/professionnels" className="sx-pro-lien">
-              <I icon={ICONE.creerEspace} size={18} />
-              <span>
-                {t('Vous êtes professionnel de la beauté ?')} <b>{t('Découvrir Salon DZ Pro')}</b>
+    <SiteEcran connexion="/acces">
+      <SitePhoto photo="/site/ongles-salon.webp" titre={t('Rendez-vous confirmé')} detail={t('Pose gel · Aujourd’hui · 14:30')} />
+      <h1 className="ch-h1">{t('Votre beauté, réservée en 3 taps.')}</h1>
+      <div className="ch-cards">
+        <SiteCarte
+          main
+          to="/recherche"
+          titre={t('Trouver un salon')}
+          detail={t('Ongles, coiffure, cils…')}
+          visuel={
+            <span className="ch-stack" aria-hidden>
+              {['ongles', 'cils', 'coiffure'].map((v) => (
+                <img key={v} src={`/site/${v}.webp`} alt="" />
+              ))}
+              <span className="ch-stack-i">
+                <I icon={Search} size={13} strokeWidth={2.4} />
               </span>
-              <I icon={ArrowRight} size={16} className="rtl:-scale-x-100" />
-            </Link>
-          </div>
-          <div data-reveal style={{ ['--d' as string]: '120ms' }} className="sx-mosaic">
-            <figure>
-              <img src={photo('ongles-salon')} alt="" fetchPriority="high" decoding="async" />
-              <figcaption>{t('Ongles')}</figcaption>
-            </figure>
-            <figure>
-              <img src={photo('coiffure-ciseaux')} alt="" decoding="async" />
-              <figcaption>{t('Coiffure')}</figcaption>
-            </figure>
-            <figure>
-              <img src={photo('cils')} alt="" decoding="async" />
-              <figcaption>{t('Cils')}</figcaption>
-            </figure>
-          </div>
-        </div>
-      </header>
+            </span>
+          }
+        />
+        <SiteCarte href="/app?audience=client" icon={Smartphone} titre={t('Télécharger l’application')} detail={t('App Store · Google Play')} />
+      </div>
 
-      {/* ------------------------------------------------------------------ Deux univers, les femmes en grand */}
-      <section className="sx-sec" style={{ paddingTop: 0 }}>
-        <div className="sx-w">
-          <div className="sx-hd">
-            <h2 data-reveal className="sx-h2">
-              {t('Pour elle,')} <em>{t('pour lui.')}</em>
-            </h2>
-          </div>
-          <div className="sx-doors">
-            <Link data-reveal to={marche('women')} className="sx-door">
-              <img src={photo('femmes-brushing')} alt="" loading="lazy" decoding="async" />
-              <div>
-                <div>
-                  <h3>{t('Femmes')}</h3>
-                  <p>{t('Ongles, coiffure, cils, sourcils, soins')}</p>
-                </div>
-                <span className="go">
-                  <I icon={ArrowRight} size={18} className="rtl:-scale-x-100" />
-                </span>
-              </div>
-            </Link>
-            <Link data-reveal style={{ ['--d' as string]: '90ms' }} to={marche('men')} className="sx-door">
-              <img src={photo('hommes-barbe')} alt="" loading="lazy" decoding="async" />
-              <div>
-                <div>
-                  <h3>{t('Hommes')}</h3>
-                  <p>{t('Coupe, barbe, soins')}</p>
-                </div>
-                <span className="go">
-                  <I icon={ArrowRight} size={18} className="rtl:-scale-x-100" />
-                </span>
-              </div>
-            </Link>
-          </div>
-        </div>
+      <section className="sa-sec">
+        <SiteTitre>{t('Femmes')}</SiteTitre>
+        <Tuiles marche="women" liste={FEMMES} />
+      </section>
+      <section className="sa-sec">
+        <SiteTitre>{t('Hommes')}</SiteTitre>
+        <Tuiles marche="men" liste={HOMMES} />
       </section>
 
-      {/* ------------------------------------------------------------------ Les soins, par univers */}
-      <section className="sx-sec soft">
-        <div className="sx-w">
-          <div className="sx-hd">
-            <h2 data-reveal className="sx-h2">
-              {t('Tous les soins,')}
-              <br />
-              <em>{t('au même endroit.')}</em>
-            </h2>
-            <div className="sx-tabs" role="tablist">
-              <button type="button" role="tab" aria-selected={univers === 'f'} onClick={() => setUnivers('f')}>
-                {t('Femmes')}
-              </button>
-              <button type="button" role="tab" aria-selected={univers === 'h'} onClick={() => setUnivers('h')}>
-                {t('Hommes')}
-              </button>
-            </div>
-          </div>
-          <div className={`sx-grid${univers === 'h' ? ' trois' : ''}`}>
-            {metiers.map((m) => (
-              <Link key={m.nom} to={marche(univers === 'f' ? 'women' : 'men', m.q)} className="sx-met">
-                <img src={photo(m.photo)} alt="" loading="lazy" decoding="async" />
-                <b>{t(m.nom)}</b>
-              </Link>
-            ))}
-          </div>
+      <section className="sa-sec">
+        <div className="ch-cards">
+          <SiteCarte to="/professionnels" icon={Store} badge={t('Gratuit')} titre={t('Vous êtes professionnel ?')} detail={t('Découvrir Salon DZ Pro')} />
         </div>
       </section>
-
-      {/* ------------------------------------------------------------------ Trois gestes, trois vrais écrans */}
-      <section className="sx-sec">
-        <div className="sx-w">
-          <div className="sx-hd">
-            <h2 data-reveal className="sx-h2">
-              {t('Trouvez. Réservez.')}
-              <br />
-              <em>{t('C’est fait.')}</em>
-            </h2>
-          </div>
-          <div className="sx-steps">
-            {ETAPES.map((e, i) => (
-              <article key={e.ecran} data-reveal style={{ ['--d' as string]: `${i * 80}ms` }} className="sx-step">
-                <span className="n" dir="ltr">
-                  0{i + 1}
-                </span>
-                <h3 className="sx-h3">{t(e.titre)}</h3>
-                <p>{t(e.texte)}</p>
-                <Phone src={e.ecran} />
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------------ Les professionnels */}
-      <section className="sx-sec" style={{ paddingTop: 0 }}>
-        <div className="sx-w">
-          <div data-reveal className="sx-band">
-            <div className="t">
-              <Wordmark size={0.8} pro />
-              <h2 className="sx-h2">{t('Vous êtes du métier ?')}</h2>
-              <p className="sx-lead">{t('Vos clientes réservent seules, même pendant que vous travaillez.')}</p>
-              <p className="sx-who">
-                <span>{t('Ongleries')}</span>
-                <span>{t('Coiffeuses')}</span>
-                <span>{t('Esthéticiennes')}</span>
-                <span>{t('Instituts')}</span>
-                <span>{t('Barbiers')}</span>
-              </p>
-              <Link to="/professionnels" className="sx-btn white">
-                <I icon={ICONE.creerEspace} size={18} />
-                {t('Découvrir Salon DZ Pro')}
-              </Link>
-            </div>
-            <div className="ph">
-              <img src={photo('salon-arches')} alt="" loading="lazy" decoding="async" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------------ Fin : un geste */}
-      <section className="sx-sec sx-end" style={{ paddingTop: 'clamp(32px, 5vw, 64px)' }}>
-        <div className="sx-w">
-          <h2 data-reveal className="sx-h2">
-            {t('Votre prochain rendez-vous')} <em>{t('commence ici.')}</em>
-          </h2>
-          <div data-reveal style={{ ['--d' as string]: '80ms' }} className="row">
-            <Link to={MARCHE} className="sx-btn ink">
-              <I icon={ICONE.explorer} size={18} />
-              {t('Trouver un salon')}
-            </Link>
-            <StoreBadges />
-          </div>
-        </div>
-      </section>
-
-      <SiteFooter
-        colonnes={[
-          {
-            titre: 'Clientes',
-            liens: (
-              <>
-                <Link to={MARCHE}>{t('Trouver un salon')}</Link>
-                <Link to={marche('women')}>{t('Femmes')}</Link>
-                <Link to={marche('men')}>{t('Hommes')}</Link>
-                <a href="/app?audience=client">{t('Application')}</a>
-              </>
-            ),
-          },
-          {
-            titre: 'Professionnels',
-            liens: (
-              <>
-                <Link to="/professionnels">{t('Salon DZ Pro')}</Link>
-                <Link to="/professionnels#offres">{t('Offres')}</Link>
-                <Link to="/pro/acces/creer">{t('Créer mon espace')}</Link>
-              </>
-            ),
-          },
-          {
-            titre: 'Salon DZ',
-            liens: (
-              <>
-                <Link to="/aide">{t('Aide')}</Link>
-                <Link to="/cgu">{t('CGU')}</Link>
-                <Link to="/confidentialite">{t('Confidentialité')}</Link>
-                <Link to="/mentions-legales">{t('Mentions légales')}</Link>
-              </>
-            ),
-          },
-        ]}
-      />
-    </div>
+    </SiteEcran>
   );
 }

@@ -14,13 +14,12 @@
  */
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Check, Gift } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi, useProSalon } from '@salondz/api-client';
 import { PLAN_TRIAL_MONTHS, formatDA, formatDateShortDZ, planById, supportWhatsAppUrl, type PlanId } from '@salondz/constants';
 import { Screen } from '@/components/AppFrame';
 import { BottomSheet, Button, Dim, I, TopBar } from '@/components/ui';
-import { RANG, SupportWhatsApp, useOffres, usePlan } from '@/components/Plans';
+import { OffreCarte, RANG, SupportWhatsApp, useOffres, usePlan } from '@/components/Plans';
 import { WhatsAppLogo } from '@/components/BrandIcons';
 import { errorText } from '@/components/ErrorMessage';
 import { TrialReveal } from '@/components/TrialReveal';
@@ -233,35 +232,9 @@ export function ProPlan() {
           const actuel = p.id === id;
           const conseil = p.id === 'pro' && id === 'free';
           return (
-            <article key={p.id} className={`ab-o${actuel ? ' on' : ''}`}>
-              <div className="ab-hd">
-                <h3>{t(p.name)}</h3>
-                {actuel ? <span className="ab-chip on">{t('Votre offre')}</span> : conseil ? <span className="ab-chip">{t('Recommandé')}</span> : null}
-                <span className="ab-px" dir="ltr">
-                  <b>{formatDA(promo ? p.promo : p.price)}</b>
-                  <small>{t('/ mois')}</small>
-                </span>
-              </div>
-              <div className="ab-sub">
-                <span>{t(p.tagline)}</span>
-                {p.price > 0 && promo && <s dir="ltr">{formatDA(p.price)}</s>}
-              </div>
-              {plan.data?.trialAvailable && p.id !== 'free' && (
-                <span className="plan-gift">
-                  <I icon={Gift} size={15} />
-                  {t('{n} mois offerts', { n: trialMonths })}
-                </span>
-              )}
-              <ul>
-                {p.features.map((f) => (
-                  <li key={f} className={f.startsWith('Tout ') ? 'all' : ''}>
-                    <I icon={Check} size={15} strokeWidth={2.4} />
-                    {t(f)}
-                  </li>
-                ))}
-              </ul>
+            <OffreCarte key={p.id} plan={p} promo={promo} actuel={actuel} conseil={conseil} cadeau={plan.data?.trialAvailable ? trialMonths : undefined}>
               {action(p.id)}
-            </article>
+            </OffreCarte>
           );
         })}
       </div>

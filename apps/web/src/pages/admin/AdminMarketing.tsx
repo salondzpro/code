@@ -66,8 +66,9 @@ export function AdminMarketing() {
     .map(([k, v]) => ({ src: k.split('|')[0]!, c: k.split('|')[1] || '—', ...v }))
     .sort((a, b) => b.client + b.pro - (a.client + a.pro));
   const scripts = SCRIPTS.filter((s) => (cible === 'pros' ? s.cible === 'pros' : s.cible !== 'pros'));
-  // ADRESSE OFFICIELLE UNIQUE des campagnes (9 déc. 2026) : salondz.com/app, côté pros d'office.
-  const base = cible === 'pros' ? 'https://salondz.com/app?source=' : 'https://salondz.com/app?audience=client&source=';
+  // ADRESSE OFFICIELLE UNIQUE des campagnes : salondz.com DIRECT (10 déc. 2026, demande du propriétaire —
+  // « les réseaux sociaux redirigent vers salondz.com ») ; l'entrée propose pro puis client.
+  const base = 'https://salondz.com/?source=';
 
   return (
     <Screen gap={18} width="page">

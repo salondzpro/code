@@ -5,7 +5,7 @@
  * WhatsApp (`SUPPORT_WHATSAPP`) — le super admin pose ensuite l'offre dans `/admin/abonnements`.
  * Aussi : le tag d'offre du compte (`PlanTag`, « Free » pour Gratuit) et le bouton d'aide WhatsApp.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Check, CreditCard, Crown, Gift } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -206,6 +206,58 @@ export function PlanCards({
         {onPay ? t('Paiement sécurisé par carte CIB ou Edahabia. Les clientes ne paient jamais.') : t('Paiement par BaridiMob ou CCP. Les clientes ne paient jamais.')}
       </p>
     </div>
+  );
+}
+
+/** UNE offre, dessinée comme dans « Mon abonnement » (`.ab-o`) — partagée avec le site pro (10 déc. 2026). */
+export function OffreCarte({
+  plan: p,
+  promo,
+  actuel = false,
+  conseil = false,
+  cadeau,
+  children,
+}: {
+  plan: ReturnType<typeof useOffres>['plans'][number];
+  promo: boolean;
+  actuel?: boolean;
+  /** « Recommandé » (Pro pour un compte Gratuit, et sur le site). */
+  conseil?: boolean;
+  /** Nombre de mois offerts à afficher sur Pro et Max (essai encore ouvert). */
+  cadeau?: number;
+  /** Le ou les boutons de l'offre. */
+  children?: ReactNode;
+}) {
+  return (
+    <article className={`ab-o${actuel ? ' on' : ''}`}>
+      <div className="ab-hd">
+        <h3>{t(p.name)}</h3>
+        {actuel ? <span className="ab-chip on">{t('Votre offre')}</span> : conseil ? <span className="ab-chip">{t('Recommandé')}</span> : null}
+        <span className="ab-px" dir="ltr">
+          <b>{formatDA(promo ? p.promo : p.price)}</b>
+          <small>{t('/ mois')}</small>
+        </span>
+      </div>
+      <div className="ab-sub">
+        <span>{t(p.tagline)}</span>
+        {p.price > 0 && promo && <s dir="ltr">{formatDA(p.price)}</s>}
+      </div>
+      {cadeau && p.id !== 'free' ? (
+        <span className="plan-gift">
+          <I icon={Gift} size={15} />
+          {t('{n} mois offerts', { n: cadeau })}
+        </span>
+      ) : null}
+      <ul>
+        {p.features.map((f) => (
+          <li key={f} className={f.startsWith('Tout ') ? 'all' : ''}>
+            <I icon={Check} size={15} strokeWidth={2.4} />
+            {t(f)}
+          </li>
+        ))}
+      </ul>
+      {children}
+    </article>
   );
 }
 

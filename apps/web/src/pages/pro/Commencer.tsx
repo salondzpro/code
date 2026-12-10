@@ -24,7 +24,7 @@ import { t } from '@/i18n';
 
 type Ligne = { ic: ReactNode; titre: string; sous: string };
 
-const ECRANS: { titre: string; texte: string; lignes: Ligne[] }[] = [
+export const ECRANS: { titre: string; texte: string; lignes: Ligne[] }[] = [
   {
     titre: 'Un lien, partout',
     texte: 'Vos clientes réservent sans vous écrire.',
