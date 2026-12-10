@@ -7645,6 +7645,14 @@ html[data-kb] #root {
     margin-top: auto;
     padding-top: 0.5rem;
     background: var(--color-surface);
+    box-shadow: 0 1rem 0 0 var(--color-surface);
+  }
+  /* Clavier ouvert : plus de marge du bas (elle laissait le contenu défiler SOUS le bouton collé). */
+  html[data-kb] .sheet.modal {
+    padding-bottom: 0.5rem !important;
+  }
+  html[data-kb] .sheet.modal::after {
+    display: none;
   }
   html[data-kb] .h11-sheet-w {
     top: calc(var(--vv-top, 0px) + var(--safe-top, 0px) + 8px);
