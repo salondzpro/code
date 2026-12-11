@@ -343,6 +343,23 @@ export async function changeTrialPlan(salonId: string, plan: PlanId): Promise<Sa
   return writePlan(salonId, { plan, until: cur.until, note: cur.trial ? cur.note : 'Passé à Pro par le professionnel', ...(cur.trial ? { trial: true } : {}) });
 }
 
+/**
+ * Fin d'essai Max (11 déc. 2026, demande du propriétaire : pousser Max) : ce que l'IA lui a RAMENÉ,
+ * puis ce qu'il perd. Import à la demande : `moteur/marketing` dépend déjà de ce fichier.
+ */
+async function corpsFinEssaiMax(salonId: string): Promise<string> {
+  let n = 0;
+  try {
+    const { statsMarketing } = await import('./moteur/marketing');
+    n = (await statsMarketing(salonId, 90)).rendezVous;
+  } catch {
+    /* sans chiffre, la phrase générale */
+  }
+  return n > 0
+    ? `L’IA vous a ramené ${n} rendez-vous. Sans Max, elle arrête de relancer vos clientes.`
+    : 'Sans Max, l’IA arrête de relancer vos clientes. Rien n’est débité sans votre accord.';
+}
+
 /** Cron : rappels « votre essai se termine » 7 jours puis 1 jour avant. Rend le nombre envoyé. */
 export async function remindTrials(): Promise<number> {
   const today = new Date().toISOString().slice(0, 10);
@@ -367,7 +384,7 @@ export async function remindTrials(): Promise<number> {
         user_id: s.data.owner_id,
         type: 'booking_completed',
         title: palier === 1 ? `Votre essai ${nom} se termine demain` : `Votre essai ${nom} se termine dans ${jours} jours`,
-        body: `Gardez ${nom} en vous abonnant, ou revenez au Gratuit : rien n’est débité sans votre accord.`,
+        body: o.plan === 'salon' ? await corpsFinEssaiMax(salonId) : `Gardez ${nom} en vous abonnant, ou revenez au Gratuit : rien n’est débité sans votre accord.`,
         data: { kind: 'plan_trial', audience: 'pro', url: '/pro/abonnement', until: o.until },
         booking_id: null,
       });

@@ -69,6 +69,16 @@ const CORPS: Regle[] = [
     'Your salon moves to Max: featured, deposits, loyalty, promotions and team. Tap to discover.',
   ],
   [
+    /^L’IA vous a ramené (\d+) rendez-vous\. Sans Max, elle arrête de relancer vos clientes\.$/,
+    'جلب لك الذكاء الاصطناعي $1 موعدًا. بدون Max يتوقف عن تذكير زبوناتك.',
+    'AI brought you $1 appointments. Without Max, it stops following up with your clients.',
+  ],
+  [
+    /^Sans Max, l’IA arrête de relancer vos clientes\. Rien n’est débité sans votre accord\.$/,
+    'بدون Max يتوقف الذكاء الاصطناعي عن تذكير زبوناتك. لا يُخصم أي مبلغ دون موافقتك.',
+    'Without Max, AI stops following up with your clients. Nothing is charged without your consent.',
+  ],
+  [
     /^Gardez (Max|Pro) en vous abonnant, ou revenez au Gratuit : rien n’est débité sans votre accord\.$/,
     'احتفظ بـ $1 بالاشتراك، أو عد إلى المجاني: لا يُخصم أي مبلغ دون موافقتك.',
     'Keep $1 by subscribing, or go back to Free: nothing is charged without your consent.',

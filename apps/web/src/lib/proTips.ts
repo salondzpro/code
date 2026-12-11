@@ -57,6 +57,18 @@ export type ProTipsContext = {
 export const MAX_TIPS = 3;
 
 /** « 690 DA / mois » (tarif de lancement tant qu'il court, sinon le prix normal). */
+/** Le levier Max (11 déc. 2026) : l'IA qui remplit l'agenda, pour un compte Gratuit ou Pro. */
+const UPSELL_MAX = (): ProTip => ({
+  id: 'upsell-max',
+  upsell: true,
+  icon: Crown,
+  tag: `${t('Offre Max')} · ${prix('salon')}`,
+  title: t('L’IA remplit votre agenda'),
+  body: t('Elle relance chaque cliente au bon moment.'),
+  to: '/pro/abonnement',
+  action: t('Voir l’offre Max'),
+});
+
 function prix(id: 'pro' | 'salon'): string {
   const p = PLANS.find((x) => x.id === id)!;
   return t('{prix} / mois', { prix: formatDA(planPromoActive(toLocalDateKey()) ? p.promo : p.price) });
@@ -99,9 +111,10 @@ export function proTips(c: ProTipsContext): ProTip[] {
         icon: CalendarClock,
         tag: t('Essai Max'),
         title: fin <= 1 ? t('Votre essai Max finit demain') : t('Votre essai Max finit dans {n} jours', { n: fin }),
-        body: t('Gardez la fidélité, les promotions et le versement.'),
+        // 11 déc. 2026 : l'argument qui fait payer = l'IA qui s'arrête (Max), sinon les outils Pro.
+        body: c.plan === 'salon' ? t('Sans Max, l’IA arrête de relancer vos clientes.') : t('Gardez la fidélité, les promotions et le versement.'),
         to: '/pro/abonnement',
-        action: t('Garder mon offre'),
+        action: c.plan === 'salon' ? t('Garder Max') : t('Garder mon offre'),
       },
   );
   add(
@@ -175,21 +188,13 @@ export function proTips(c: ProTipsContext): ProTip[] {
       icon: Gift,
       tag: t('Offert'),
       title: t('3 mois de Max offerts'),
-      body: t('Fidélité, promotions, versement et équipe, sans payer.'),
+      body: t('L’IA relance vos clientes, plus fidélité et promotions, sans payer.'),
       to: '/pro/abonnement',
       action: t('Activer mon essai'),
     });
   } else if (plan === 'free') {
-    add({
-      id: 'upsell-pro',
-      upsell: true,
-      icon: Crown,
-      tag: `${t('Offre Pro')} · ${prix('pro')}`,
-      title: t('Faites revenir vos clientes'),
-      body: t('Fidélité, promotions et versement contre les absences.'),
-      to: '/pro/abonnement',
-      action: t('Voir l’offre Pro'),
-    });
+    // 11 déc. 2026 (demande du propriétaire : pousser Max) : on propose Max directement, argument IA.
+    add(UPSELL_MAX());
   }
   if (payant) {
     const leviers: ProTip[] = [];
@@ -198,8 +203,12 @@ export function proTips(c: ProTipsContext): ProTip[] {
     if (c.promosOn === false) leviers.push({ id: 'promos', icon: BadgePercent, tag: t('Inclus dans votre offre'), title: t('Remplissez vos heures creuses'), body: t('Une promotion, affichée avec le prix barré.'), to: '/pro/promotions', action: t('Créer') });
     // Un levier par jour, en tournant : la même idée ne revient pas chaque matin.
     if (leviers.length) add(leviers[c.dayIndex % leviers.length]);
-    if (plan === 'pro' && equipe)
-      add({ id: 'upsell-max', upsell: true, icon: Crown, tag: `${t('Offre Max')} · ${prix('salon')}`, title: t('Toute votre équipe en ligne'), body: t('Un agenda par personne, jusqu’à 8.'), to: '/pro/abonnement', action: t('Voir l’offre Max') });
+    if (plan === 'pro')
+      add(
+        equipe
+          ? { id: 'upsell-max', upsell: true, icon: Crown, tag: `${t('Offre Max')} · ${prix('salon')}`, title: t('Toute votre équipe en ligne'), body: t('Un agenda par personne, jusqu’à 8, et l’IA qui relance vos clientes.'), to: '/pro/abonnement', action: t('Voir l’offre Max') }
+          : UPSELL_MAX(),
+      );
   }
   add(c.showPhone === false && { id: 'phone', icon: Phone, tag: t('Votre page'), title: t('Affichez votre numéro'), body: t('Vos clientes vous appellent en un toucher.'), to: '/pro/profil/regles', action: t('Afficher') });
 
