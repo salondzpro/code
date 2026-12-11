@@ -14,6 +14,7 @@
  * webcam) : photo du QR code, ou saisie du numéro imprimé sous le QR (« KY99 8KAB XQ6R »).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
 import { Check, X } from 'lucide-react';
 import { useApi } from '@salondz/api-client';
@@ -65,7 +66,9 @@ export function ScanCardButton() {
       <button type="button" className="h12-bell h12-scan" aria-label={t('Scanner une carte de fidélité')} onClick={() => setOpen(true)}>
         <I icon={ICONE.scannerCarte} size={20} strokeWidth={1.8} />
       </button>
-      {open && <CardScanner onClose={() => setOpen(false)} />}
+      {/* Rendu À LA RACINE de la page (11 déc. 2026) : dans l'en-tête de l'accueil, qui a sa propre couche
+          d'affichage (`isolation`), le lien, « Demain » et la barre du bas passaient par-dessus le scanner. */}
+      {open && createPortal(<CardScanner onClose={() => setOpen(false)} />, document.body)}
     </>
   );
 }
@@ -176,6 +179,12 @@ export function CardScanner({ onClose }: { onClose: () => void }) {
       arreter();
     };
   }, [saisie, arreter, texteLu]);
+
+  // La page derrière ne défile plus tant que le scanner est ouvert.
+  useEffect(() => {
+    document.documentElement.classList.add('scn-ouvert');
+    return () => document.documentElement.classList.remove('scn-ouvert');
+  }, []);
 
   // Échap ferme.
   useEffect(() => {

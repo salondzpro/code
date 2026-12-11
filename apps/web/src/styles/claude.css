@@ -4157,7 +4157,9 @@ html:root .vt .sa-h2 {
   .h12-hd .h12-bell.h12-scan { display: flex; margin-inline-end: 0; }
 }
 
-.scn { position: fixed; inset: 0; z-index: 1200; overflow: hidden; background: #000; color: #fff; }
+/* Rendu dans <body> (portail) : rien de la page ne passe par-dessus ; la page derrière ne défile plus. */
+.scn { position: fixed; inset: 0; z-index: 1200; overflow: hidden; background: #000; color: #fff; overscroll-behavior: contain; touch-action: none; }
+html.scn-ouvert, html.scn-ouvert body { overflow: hidden; }
 .scn-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .scn.noir .scn-v { display: none; }
 .scn-cadre {
