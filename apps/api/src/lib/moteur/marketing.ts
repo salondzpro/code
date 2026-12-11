@@ -16,6 +16,7 @@ import { MARKETING_DEFAUT, MARKETING_REMISE_MIN, MARKETING_REMISE_PLAFOND, type 
 import { db } from '../supabase';
 import { dispatchPendingPush } from '../push';
 import { langueDe, type Langue } from '../notifI18n';
+import { salonsMax } from '../plans';
 
 const cle = (salonId: string) => `marketing:${salonId}`;
 
@@ -36,19 +37,26 @@ const lire = (v: unknown) => {
   }
 };
 
+/** Réglage ENREGISTRÉ du salon (ce que l'écran montre), sans tenir compte de l'offre. */
 export async function lireMarketingSalon(salonId: string): Promise<MarketingSalon> {
   const r = await db.from('app_settings').select('value').eq('key', cle(salonId)).maybeSingle();
   if (r.error) throw r.error;
   return normaliserMarketing(r.data ? lire(r.data.value) : null);
 }
 
-/** Réglages de tous les salons demandés ; un salon sans réglage = valeurs par défaut (inscrit, sans remise). */
+/** Hors offre Max, le moteur ne fait rien au nom du salon (le réglage reste gardé pour un retour à Max). */
+const COUPE: MarketingSalon = { ...MARKETING_DEFAUT, programme: false, remises: false };
+
+/** Réglages EFFECTIFS des salons demandés, pour le moteur : un salon Max sans réglage = valeurs par défaut
+ *  (inscrit, sans remise) ; un salon hors Max = coupé (MARKETING CIBLÉ IA = offre Max, 11 déc. 2026). */
 export async function lireMarketing(salonIds: string[]): Promise<Map<string, MarketingSalon>> {
   const out = new Map<string, MarketingSalon>(salonIds.map((id) => [id, normaliserMarketing(null)]));
   if (!salonIds.length) return out;
   const r = await db.from('app_settings').select('key, value').in('key', salonIds.map(cle));
   if (r.error) throw r.error;
   for (const row of r.data ?? []) out.set(String(row.key).slice('marketing:'.length), normaliserMarketing(lire(row.value)));
+  const max = await salonsMax(salonIds);
+  for (const id of salonIds) if (!max.has(id)) out.set(id, { ...COUPE, remiseMax: out.get(id)!.remiseMax });
   return out;
 }
 

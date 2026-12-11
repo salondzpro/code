@@ -7,14 +7,16 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { MARKETING_REMISE_MIN, MARKETING_REMISE_PLAFOND } from '@salondz/constants';
 import { ecrireMarketingSalon, lireMarketingSalon, statsMarketing } from '../../lib/moteur/marketing';
+import { readPlan, requirePlan } from '../../lib/plans';
 
 const proMarketingRoutes: FastifyPluginAsyncZod = async (app) => {
   app.addHook('preHandler', app.requireSalon);
 
   app.get('/marketing', async (req, reply) => {
     reply.header('Cache-Control', 'private, no-store');
-    const [reglage, stats] = await Promise.all([lireMarketingSalon(req.salon!.id), statsMarketing(req.salon!.id, 30)]);
-    return { ...reglage, stats };
+    const [reglage, stats, plan] = await Promise.all([lireMarketingSalon(req.salon!.id), statsMarketing(req.salon!.id, 30), readPlan(req.salon!.id)]);
+    // Marketing ciblé IA = offre Max (11 déc. 2026) : hors Max, le moteur ne fait rien (`lireMarketing`).
+    return { ...reglage, max: plan.plan === 'salon', stats };
   });
 
   app.put(
@@ -28,7 +30,10 @@ const proMarketingRoutes: FastifyPluginAsyncZod = async (app) => {
         }),
       },
     },
-    async (req) => ecrireMarketingSalon(req.salon!.id, req.body),
+    async (req) => {
+      if (req.body.programme || req.body.remises) await requirePlan(req.salon!.id, 'salon', 'Le marketing ciblé IA');
+      return ecrireMarketingSalon(req.salon!.id, req.body);
+    },
   );
 };
 

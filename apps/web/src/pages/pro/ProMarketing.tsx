@@ -16,6 +16,7 @@ import { Badge, I, SectionLabel, SettingRow, Toggle, TopBar } from '@/components
 import { PageLoading } from '@/components/PageLoading';
 import { ErrorMessage, errorText } from '@/components/ErrorMessage';
 import { ValueSheet } from '@/components/ValueSheet';
+import { PlanLock } from '@/components/Plans';
 import { ICONE } from '@/lib/actionIcons';
 import { CibleIA, EtincellesIA } from '@/lib/customIcons';
 import { t } from '@/i18n';
@@ -48,19 +49,22 @@ export function ProMarketing() {
     }
   };
   const s = m.stats;
+  // Marketing ciblé IA = offre Max (11 déc. 2026) : hors Max, tout est éteint et l'encart mène aux offres.
+  const actif = m.max !== false;
 
   return (
     <Screen bottom={NAV_PAD} gap={16}>
       <TopBar backTo="/pro/parametres" title={<TitreIA />} />
+      <PlanLock need="salon" what={t('Le marketing ciblé IA')} />
       <div className="lst">
         <SettingRow
           icon={CibleIA}
           className="ia-row"
           title={t('Relancer mes clientes')}
           sub={t('Au bon moment, selon le rythme de chaque cliente')}
-          right={<Toggle on={m.programme} onChange={(v) => void ecrire({ programme: v })} label={t('Relancer mes clientes')} disabled={save.isPending} />}
+          right={<Toggle on={actif && m.programme} onChange={(v) => void ecrire({ programme: v })} label={t('Relancer mes clientes')} disabled={save.isPending || !actif} />}
         />
-        {m.programme && (
+        {actif && m.programme && (
           <SettingRow
             icon={ICONE.promo}
             title={t('Offres ciblées')}
@@ -68,7 +72,7 @@ export function ProMarketing() {
             right={<Toggle on={m.remises} onChange={(v) => void ecrire({ remises: v })} label={t('Offres ciblées')} disabled={save.isPending} />}
           />
         )}
-        {m.programme && m.remises && (
+        {actif && m.programme && m.remises && (
           <SettingRow
             icon={ICONE.promo}
             title={t('Réduction maximale')}

@@ -13725,3 +13725,4 @@ html.pro-theme .ag9-hr span { color: var(--color-text); font-weight: 500; }
 .lst-r.ia-row .ia-spark { color: #ffc53d; stroke: #ffc53d; }
 .ia-titre { display: inline-flex; align-items: center; gap: 0.3rem; }
 .ia-titre svg { color: #f5a300; flex: none; }
+.ia-etinc { color: #f5a300; flex: none; margin-inline-start: 0.25rem; }

@@ -3,7 +3,7 @@
  * `{ plan, until, note, updatedAt }`. Sans ligne, le salon est en Découverte (`free`).
  * Seul le super admin l'écrit (`PUT /v1/admin/salons/:id/plan`) ; le pro le lit (`GET /v1/pro/plan`).
  */
-import { PLANS, PLAN_PROMO_END, PLAN_PROMO_UNLIMITED, PLAN_TEAM_MAX, PLAN_TRIAL_MONTHS, type PlanDef, type PlanId } from '@salondz/constants';
+import { PLANS, PLAN_FEATURE_MARKETING_IA, PLAN_PROMO_END, PLAN_PROMO_UNLIMITED, PLAN_TEAM_MAX, PLAN_TRIAL_MONTHS, type PlanDef, type PlanId } from '@salondz/constants';
 import { db } from './supabase';
 import { AppError } from './errors';
 
@@ -161,8 +161,23 @@ function cleanSettings(input: Partial<PlanSettings> | null | undefined): PlanSet
     promoEnd: typeof o.promoEnd === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.promoEnd) ? o.promoEnd : def.promoEnd,
     trialMonths: clampInt(o.trialMonths, 0, 24, def.trialMonths),
     teamMax: clampInt(o.teamMax, 1, 50, def.teamMax),
-    plans: { pro: cleanOverride(o.plans?.pro, def.plans.pro), salon: cleanOverride(o.plans?.salon, def.plans.salon) },
+    plans: { pro: cleanOverride(o.plans?.pro, def.plans.pro), salon: avecMarketingIA(cleanOverride(o.plans?.salon, def.plans.salon)) },
   };
+}
+
+/** Max promet TOUJOURS le marketing ciblé IA (11 déc. 2026), même avec des avantages réécrits par le super admin. */
+function avecMarketingIA(o: PlanOverride): PlanOverride {
+  if (o.features.includes(PLAN_FEATURE_MARKETING_IA)) return o;
+  const f = [...o.features];
+  f.splice(f[0]?.startsWith('Tout ') ? 1 : 0, 0, PLAN_FEATURE_MARKETING_IA);
+  return { ...o, features: f.slice(0, 12) };
+}
+
+/** Salons, parmi ceux demandés, qui ont l'offre Max (essai compris). */
+export async function salonsMax(salonIds: string[]): Promise<Set<string>> {
+  if (!salonIds.length) return new Set();
+  const plans = await readAllPlans();
+  return new Set(salonIds.filter((id) => plans.get(id)?.plan === 'salon'));
 }
 
 export async function readPlanSettings(): Promise<PlanSettings> {

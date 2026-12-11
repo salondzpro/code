@@ -76,7 +76,9 @@ export function Parametres() {
           title={<TitreIA />}
           sub={
             marketing.data
-              ? !marketing.data.programme
+              ? marketing.data.max === false
+                ? t('Offre Max')
+                : !marketing.data.programme
                 ? t('Désactivé')
                 : marketing.data.remises
                   ? t('Offres jusqu’à −{n} %', { n: marketing.data.remiseMax })

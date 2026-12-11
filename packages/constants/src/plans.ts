@@ -58,9 +58,15 @@ export const PLANS: PlanDef[] = [
     promo: 890,
     yearly: 8900,
     tagline: 'Salon avec une équipe',
-    features: ['Tout Pro', 'Équipe : jusqu’à 8 personnes', 'Un agenda par personne', 'En tête de votre ville'],
+    features: ['Tout Pro', 'Marketing ciblé IA', 'Équipe : jusqu’à 8 personnes', 'Un agenda par personne', 'En tête de votre ville'],
   },
 ];
+
+/**
+ * MARKETING CIBLÉ IA = OFFRE MAX (11 déc. 2026, demande du propriétaire). Avantage affiché dans Max
+ * (avec ses étincelles, `Plans.tsx`) ET verrouillé par le serveur (`lib/moteur/marketing.ts`).
+ */
+export const PLAN_FEATURE_MARKETING_IA = 'Marketing ciblé IA';
 
 /** Essai offert à chaque nouveau professionnel : mois de Max gratuits, une fois par salon (6 déc. 2026). */
 export const PLAN_TRIAL_MONTHS = 3;

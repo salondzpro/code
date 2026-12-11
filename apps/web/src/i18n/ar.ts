@@ -3055,6 +3055,7 @@ export const ar: Record<string, string> = {
   "Suggestions personnalisées": "اقتراحات مخصصة",
   "Marketing ciblé": "تسويق موجّه",
   "Marketing ciblé IA": "تسويق موجّه بالذكاء الاصطناعي",
+  "Le marketing ciblé IA": "التسويق الموجّه بالذكاء الاصطناعي",
   "Relancer mes clientes": "تذكير زبوناتي",
   "Au bon moment, selon le rythme de chaque cliente": "في الوقت المناسب، حسب إيقاع كل زبونة",
   "Offres ciblées": "عروض موجّهة",

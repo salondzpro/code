@@ -14,6 +14,8 @@ export interface ProMarketing {
   programme: boolean;
   remises: boolean;
   remiseMax: number;
+  /** Offre Max (essai compris) : sans elle, le marketing ciblé IA ne tourne pas (11 déc. 2026). */
+  max?: boolean;
   stats: { jours: number; relancees: number; rendezVous: number; realises: number; chiffre: number; offresEnvoyees: number; offresUtilisees: number };
 }
 export type ServicePromoInput = Omit<ServicePromo, 'id'> & { id?: string };

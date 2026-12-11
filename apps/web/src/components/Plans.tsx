@@ -10,9 +10,10 @@ import { Link } from 'react-router';
 import { Check, CreditCard, Crown, Gift } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useApi, usePublicPlans } from '@salondz/api-client';
-import { PLANS, PLAN_PROMO_END, PLAN_PROMO_UNLIMITED, PLAN_TRIAL_MONTHS, formatDA, planById, supportWhatsAppUrl, type PlanId } from '@salondz/constants';
+import { PLANS, PLAN_FEATURE_MARKETING_IA, PLAN_PROMO_END, PLAN_PROMO_UNLIMITED, PLAN_TRIAL_MONTHS, formatDA, planById, supportWhatsAppUrl, type PlanId } from '@salondz/constants';
 import { WhatsAppLogo } from './BrandIcons';
 import { I } from './ui';
+import { EtincellesIA } from '@/lib/customIcons';
 import { t } from '@/i18n';
 
 /** Jours restants du tarif de lancement (0 = dernier jour, null = terminé). */
@@ -160,6 +161,7 @@ export function PlanCards({
                   <li key={f}>
                     <I icon={Check} size={16} strokeWidth={2.4} />
                     {t(f)}
+                    {f === PLAN_FEATURE_MARKETING_IA && <I icon={EtincellesIA} size={14} className="ia-etinc" />}
                   </li>
                 ))}
               </ul>
@@ -253,6 +255,7 @@ export function OffreCarte({
           <li key={f} className={f.startsWith('Tout ') ? 'all' : ''}>
             <I icon={Check} size={15} strokeWidth={2.4} />
             {t(f)}
+                    {f === PLAN_FEATURE_MARKETING_IA && <I icon={EtincellesIA} size={14} className="ia-etinc" />}
           </li>
         ))}
       </ul>
