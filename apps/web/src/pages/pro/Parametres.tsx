@@ -4,10 +4,12 @@
  * « Rendez-vous » du tiroir. « Équipe » n'est proposée en avant qu'à partir de deux personnes ; une
  * indépendante la trouve sous « Travailler à plusieurs ».
  */
-import { CalendarClock, CalendarOff, Clock, Landmark, Megaphone, Store, UserCircle, Users } from 'lucide-react';
+import { CalendarClock, CalendarOff, Clock, Landmark, Store, UserCircle, Users } from 'lucide-react';
 import { formatDA, loyaltyHeadline } from '@salondz/constants';
 import { useProLoyalty, useProMarketing, useProSalon } from '@salondz/api-client';
 import { ICONE } from '@/lib/actionIcons';
+import { CibleIA } from '@/lib/customIcons';
+import { TitreIA } from '@/pages/pro/ProMarketing';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageHead, SettingRow } from '@/components/ui';
 import { QuickCloseButton } from '@/components/QuickClose';
@@ -51,8 +53,9 @@ export function Parametres() {
         />
         <SettingRow
           to="/pro/marketing"
-          icon={Megaphone}
-          title={t('Marketing ciblé')}
+          icon={CibleIA}
+          className="ia-row"
+          title={<TitreIA />}
           sub={
             marketing.data
               ? !marketing.data.programme

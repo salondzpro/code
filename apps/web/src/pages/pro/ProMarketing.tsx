@@ -7,17 +7,28 @@
  * clientes (interrupteur), offres ciblées (interrupteur), réduction maximale (choix rapides dans une
  * fenêtre du bas) — puis ce que Salon DZ lui a ramené sur 30 jours.
  */
-import { BellRing, CalendarCheck, Megaphone, Wallet } from 'lucide-react';
+import { BellRing, CalendarCheck, Wallet } from 'lucide-react';
 import { useProMarketing, useSaveProMarketing } from '@salondz/api-client';
 import { MARKETING_REMISE_MIN, MARKETING_REMISE_PLAFOND, formatDA } from '@salondz/constants';
 import { useState } from 'react';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
-import { Badge, SectionLabel, SettingRow, Toggle, TopBar } from '@/components/ui';
+import { Badge, I, SectionLabel, SettingRow, Toggle, TopBar } from '@/components/ui';
 import { PageLoading } from '@/components/PageLoading';
 import { ErrorMessage, errorText } from '@/components/ErrorMessage';
 import { ValueSheet } from '@/components/ValueSheet';
 import { ICONE } from '@/lib/actionIcons';
+import { CibleIA, EtincellesIA } from '@/lib/customIcons';
 import { t } from '@/i18n';
+
+/** « Marketing ciblé IA ✨ » : le titre et ses étincelles dessinées (Paramètres + en-tête de la page). */
+export function TitreIA() {
+  return (
+    <span className="ia-titre">
+      {t('Marketing ciblé IA')}
+      <I icon={EtincellesIA} size={15} />
+    </span>
+  );
+}
 
 export function ProMarketing() {
   const q = useProMarketing();
@@ -40,10 +51,11 @@ export function ProMarketing() {
 
   return (
     <Screen bottom={NAV_PAD} gap={16}>
-      <TopBar backTo="/pro/parametres" title={t('Marketing ciblé')} />
+      <TopBar backTo="/pro/parametres" title={<TitreIA />} />
       <div className="lst">
         <SettingRow
-          icon={Megaphone}
+          icon={CibleIA}
+          className="ia-row"
           title={t('Relancer mes clientes')}
           sub={t('Au bon moment, selon le rythme de chaque cliente')}
           right={<Toggle on={m.programme} onChange={(v) => void ecrire({ programme: v })} label={t('Relancer mes clientes')} disabled={save.isPending} />}

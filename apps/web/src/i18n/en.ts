@@ -3066,6 +3066,7 @@ export const en: Record<string, string> = {
   "Supprimer ce supplément": "Delete this add-on",
   "Suggestions personnalisées": "Personalised suggestions",
   "Marketing ciblé": "Targeted marketing",
+  "Marketing ciblé IA": "AI targeted marketing",
   "Relancer mes clientes": "Bring my clients back",
   "Au bon moment, selon le rythme de chaque cliente": "At the right time, based on each client's rhythm",
   "Offres ciblées": "Targeted offers",

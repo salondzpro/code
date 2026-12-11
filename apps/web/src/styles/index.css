@@ -13716,3 +13716,12 @@ html.pro-theme .ag9-hr span { color: var(--color-text); font-weight: 500; }
   letter-spacing: 0.4em;
   font-variant-numeric: tabular-nums;
 }
+
+/* ==========================================================================
+   MARKETING CIBLÉ IA (11 déc. 2026, demande du propriétaire) : la seule ligne des Paramètres en
+   tuile NOIRE, étincelle ambrée — elle se remarque sans halo ni dégradé (aplats seulement).
+   ========================================================================== */
+.lst-r.ia-row .ico { background: var(--color-ink); color: var(--color-on-ink); }
+.lst-r.ia-row .ia-spark { color: #ffc53d; stroke: #ffc53d; }
+.ia-titre { display: inline-flex; align-items: center; gap: 0.3rem; }
+.ia-titre svg { color: #f5a300; flex: none; }

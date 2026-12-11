@@ -49,3 +49,31 @@ export const BulleWhatsApp = createLucideIcon('bulle-whatsapp', [
   ['path', { d: 'M7.9 20A9 9 0 1 0 4 16.1L2.5 21.5Z', key: 'bulle' }],
   ['path', { d: 'M9.2 8.6c.3-.5.9-.5 1.1 0l.5 1.2c.1.3 0 .6-.2.8l-.4.4c.5 1 1.3 1.8 2.3 2.3l.4-.4c.2-.2.5-.3.8-.2l1.2.5c.5.2.5.8 0 1.1-.6.5-1.4.7-2.1.4a7 7 0 0 1-3.9-3.9c-.3-.8-.1-1.6.3-2.2Z', key: 'combine' }],
 ]);
+
+/**
+ * MARKETING CIBLÉ IA (11 déc. 2026, demande du propriétaire : « une icône spéciale, que les pros se
+ * disent wow »). Une cible ouverte en haut à droite, une flèche qui part du centre vers une étincelle
+ * pleine : « l'IA vise la bonne cliente ». L'étincelle porte la classe `ia-spark` pour prendre sa
+ * propre couleur dans la tuile noire (`.ia-row`, index.css).
+ */
+export const CibleIA = createLucideIcon('cible-ia', [
+  ['path', { d: 'M10 6a8 8 0 1 0 8 8', key: 'cercle' }],
+  ['path', { d: 'M10 10a4 4 0 1 0 4 4', key: 'anneau' }],
+  ['path', { d: 'm10 14 4.2-4.2', key: 'fleche' }],
+  [
+    'path',
+    {
+      d: 'M18.5 1.5c.35 2.1 1.9 3.65 4 4-2.1.35-3.65 1.9-4 4-.35-2.1-1.9-3.65-4-4 2.1-.35 3.65-1.9 4-4Z',
+      key: 'etincelle',
+      className: 'ia-spark',
+      fill: 'currentColor',
+    },
+  ],
+]);
+
+/** Étincelles « ✨ » dessinées (jamais l'émoji du téléphone) : une grande, deux petites, pleines. */
+export const EtincellesIA = createLucideIcon('etincelles-ia', [
+  ['path', { d: 'M10 3c.6 3.6 3.4 6.4 7 7-3.6.6-6.4 3.4-7 7-.6-3.6-3.4-6.4-7-7 3.6-.6 6.4-3.4 7-7Z', key: 'grande', fill: 'currentColor' }],
+  ['path', { d: 'M19 2c.2 1.3 1.2 2.3 2.5 2.5-1.3.2-2.3 1.2-2.5 2.5-.2-1.3-1.2-2.3-2.5-2.5 1.3-.2 2.3-1.2 2.5-2.5Z', key: 'petite-1', fill: 'currentColor' }],
+  ['path', { d: 'M19 15.5c.2 1.2 1.1 2.1 2.3 2.3-1.2.2-2.1 1.1-2.3 2.3-.2-1.2-1.1-2.1-2.3-2.3 1.2-.2 2.1-1.1 2.3-2.3Z', key: 'petite-2', fill: 'currentColor' }],
+]);
