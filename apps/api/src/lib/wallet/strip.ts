@@ -49,6 +49,8 @@ export interface StripInput {
   threshold: number;
   progress: number;
   gift: boolean;
+  /** Décor saisonnier (`saisonWallet` dans index.ts) : flocons, éclats dorés, « Bonnes fêtes ». */
+  saison: 'fetes' | null;
 }
 
 // ------------------------------------------------------------------------------- police (atlas)
@@ -234,27 +236,123 @@ function png(w: number, h: number, rgb: Uint8Array): Buffer {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 
+
+// ------------------------------------------------------------------------------- les fêtes
+/** Gris-bleu des flocons et or doux des éclats : seulement en saison (`saison: 'fetes'`). */
+const NEIGE: Rgb = [176, 190, 212];
+const OR: Rgb = [201, 168, 106];
+
+/** Un flocon à six branches, chaque branche avec deux petites ramures. */
+function flocon(px: Px, cx: number, cy: number, r: number, color: Rgb, alpha: number) {
+  const e = Math.max(0.9, r * 0.13);
+  const box: [number, number, number, number] = [cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1];
+  const traits: Sdf[] = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3 - Math.PI / 2;
+    const bx = cx + Math.cos(a) * r;
+    const by = cy + Math.sin(a) * r;
+    traits.push(trait(cx, cy, bx, by, e));
+    const mx = cx + Math.cos(a) * r * 0.58;
+    const my = cy + Math.sin(a) * r * 0.58;
+    for (const s of [-1, 1]) {
+      const b = a + (s * Math.PI) / 4;
+      traits.push(trait(mx, my, mx + Math.cos(b) * r * 0.36, my + Math.sin(b) * r * 0.36, e));
+    }
+  }
+  const union: Sdf = (x, y) => {
+    let d = 1e9;
+    for (const t of traits) d = Math.min(d, t(x, y));
+    return d;
+  };
+  const s = px.scale;
+  for (let y = Math.max(0, Math.floor(box[1] * s)); y < Math.min(px.h, Math.ceil(box[3] * s)); y++) {
+    for (let x = Math.max(0, Math.floor(box[0] * s)); x < Math.min(px.w, Math.ceil(box[2] * s)); x++) {
+      const cov = Math.max(0, Math.min(1, 0.5 - union((x + 0.5) / s, (y + 0.5) / s) * s));
+      if (cov > 0) blend(px, x, y, color, cov * alpha);
+    }
+  }
+}
+
+/** Un éclat à quatre pointes (étoile fine). */
+function eclat(px: Px, cx: number, cy: number, r: number, color: Rgb, alpha: number) {
+  const box: [number, number, number, number] = [cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1];
+  const d: Sdf = (x, y) => {
+    const ax = Math.abs(x - cx) / r;
+    const ay = Math.abs(y - cy) / r;
+    // Astroïde : |x|^0.5 + |y|^0.5 = 1, en distance approchée (points).
+    return (Math.sqrt(ax) + Math.sqrt(ay) - 1) * r * 0.5;
+  };
+  const s = px.scale;
+  for (let y = Math.max(0, Math.floor(box[1] * s)); y < Math.min(px.h, Math.ceil(box[3] * s)); y++) {
+    for (let x = Math.max(0, Math.floor(box[0] * s)); x < Math.min(px.w, Math.ceil(box[2] * s)); x++) {
+      const cov = Math.max(0, Math.min(1, 0.5 - d((x + 0.5) / s, (y + 0.5) / s) * s));
+      if (cov > 0) blend(px, x, y, color, cov * alpha);
+    }
+  }
+}
+
+/** Décor des fêtes : flocons et éclats dans les marges, jamais sous le texte (positions fixes, en points). */
+type Zone = [number, number, number, number];
+const dehors = (x: number, y: number, r: number, zones: Zone[]) => zones.every(([x0, y0, x1, y1]) => x + r + 4 < x0 || x - r - 4 > x1 || y + r + 4 < y0 || y - r - 4 > y1);
+function fetes(px: Px, zones: Zone[]) {
+  const flocons: [number, number, number, number][] = [
+    [24, 26, 8, 0.85], [58, 112, 5, 0.6], [16, 84, 4.5, 0.55], [92, 18, 4, 0.5],
+    [350, 30, 9, 0.85], [320, 116, 5.5, 0.6], [360, 92, 4, 0.5], [286, 14, 4, 0.45],
+  ];
+  for (const [x, y, r, a] of flocons) if (dehors(x, y, r, zones)) flocon(px, x, y, r, NEIGE, a);
+  const eclats: [number, number, number, number][] = [
+    [44, 52, 4.5, 0.9], [332, 58, 5, 0.9], [76, 128, 3, 0.7], [300, 128, 3.2, 0.7], [118, 12, 2.6, 0.6],
+  ];
+  for (const [x, y, r, a] of eclats) if (dehors(x, y, r, zones)) eclat(px, x, y, r, OR, a);
+  // Neige fine : quelques points.
+  const points: [number, number][] = [[38, 132], [104, 120], [140, 8], [236, 10], [262, 134], [344, 132], [8, 120], [368, 12]];
+  for (const [x, y] of points) {
+    if (!dehors(x, y, 1.3, zones)) continue;
+    const box: [number, number, number, number] = [x - 2, y - 2, x + 2, y + 2];
+    forme(px, disque(x, y, 1.3), NEIGE, box);
+  }
+}
+
+/** Plus grande taille (de `max` à `min`) à laquelle `text` tient dans `utile`. */
+function taille(text: string, max: number, min: number, utile: number): number {
+  let s = max;
+  while (s > min && largeur(text, s) > utile) s -= 1;
+  return s;
+}
+
 export function renderStrip(p: StripInput, scale: number): Buffer {
   const px: Px = { w: STRIP_W * scale, h: STRIP_H * scale, scale, data: new Uint8Array(STRIP_W * STRIP_H * scale * scale * 3) };
   fond(px);
 
-  // Titre : une taille commune aux deux lignes, la plus grande qui tient (28 → 19 points), puis « … ».
-  const utile = STRIP_W - MARGE * 2;
-  let size = 28;
-  while (size > 19 && (largeur(p.title, size) > utile || largeur(p.subtitle, size) > utile)) size -= 1;
-  const l1 = tenir(p.title, size, utile);
-  const l2 = p.subtitle ? tenir(p.subtitle, size, utile) : '';
-  const ligne = size * 1.06;
-  const lignes = l2 ? 2 : 1;
-  const hTexte = lignes * ligne;
+  // Titre : le nom du salon le plus grand possible (28 → 19 points) ; la ligne grise jamais plus
+  // grande que lui (24 → 16). Au-delà, « … ».
+  const utile = STRIP_W - MARGE * 2 - (p.saison ? 40 : 0);
+  const s1 = taille(p.title, 28, 19, utile);
+  const s2 = p.subtitle ? Math.min(s1, taille(p.subtitle, 24, 16, utile)) : 0;
+  const l1 = tenir(p.title, s1, utile);
+  const l2 = p.subtitle ? tenir(p.subtitle, s2, utile) : '';
+  const sur = p.saison === 'fetes' ? 'Bonnes fêtes' : '';
+  const hSur = sur ? 17 : 0;
+  const hTexte = s1 * 1.06 + (l2 ? s2 * 1.12 : 0);
   const hTampons = p.mode ? 26 : 0;
-  const ecart = p.mode ? 14 : 0;
-  const top = (STRIP_H - (hTexte + ecart + hTampons)) / 2;
-  const base1 = top + size * 0.86;
-  ecrire(px, l1, STRIP_W / 2, base1, size, C.encre);
-  if (l2) ecrire(px, l2, STRIP_W / 2, base1 + ligne, size, C.gris);
+  const ecart = p.mode ? 12 : 0;
+  const top = (STRIP_H - (hSur + hTexte + ecart + hTampons)) / 2;
+  if (p.saison === 'fetes') {
+    // Le décor contourne ce qui se lit : lignes de texte et rangée des tampons (ou barre).
+    const centre = (w: number, y0: number, y1: number): Zone => [(STRIP_W - w) / 2, y0, (STRIP_W + w) / 2, y1];
+    const zones: Zone[] = [centre(largeur(l1, s1), top + hSur, top + hSur + s1 * 1.06)];
+    if (l2) zones.push(centre(largeur(l2, s2), top + hSur + s1 * 1.06, top + hSur + hTexte));
+    const nT = p.threshold + 1;
+    const largeurTampons =
+      p.mode === 'points' ? Math.min(240, utile - 38) + 38 : nT * Math.min(26, (STRIP_W - MARGE * 2 - (nT - 1) * 8) / nT) + (nT - 1) * 8;
+    if (p.mode) zones.push(centre(largeurTampons, top + hSur + hTexte + ecart - 2, top + hSur + hTexte + ecart + hTampons + 2));
+    fetes(px, zones);
+  }  if (sur) ecrire(px, sur, STRIP_W / 2, top + 11, 12.5, OR);
+  const base1 = top + hSur + s1 * 0.86;
+  ecrire(px, l1, STRIP_W / 2, base1, s1, C.encre);
+  if (l2) ecrire(px, l2, STRIP_W / 2, base1 + s1 * 0.2 + s2 * 0.98, s2, C.gris);
 
-  const cy = top + hTexte + ecart + hTampons / 2;
+  const cy = top + hSur + hTexte + ecart + hTampons / 2;
   if (p.mode === 'points') {
     const r = 13;
     const largeurBarre = Math.min(240, utile - 2 * r - 12);
@@ -276,7 +374,7 @@ export function renderStrip(p: StripInput, scale: number): Buffer {
   } else if (p.mode === 'visits') {
     const n = p.threshold + 1; // le dernier rond porte le cadeau
     const ecartT = 8;
-    const diam = Math.min(26, (utile - (n - 1) * ecartT) / n);
+    const diam = Math.min(26, (STRIP_W - MARGE * 2 - (n - 1) * ecartT) / n);
     const r = diam / 2;
     const total = n * diam + (n - 1) * ecartT;
     for (let i = 0; i < n; i++) {
@@ -294,7 +392,10 @@ export function renderStrip(p: StripInput, scale: number): Buffer {
         forme(px, disque(cx, cy, r), C.encre, box);
         coche(px, cx, cy, r);
       } else {
+        // Tampon à venir : pointillés et son NUMÉRO (on compte sans réfléchir : « encore 2 »).
         forme(px, anneau(cx, cy, r - 0.75, 1.5), C.trait, box, { cx, cy, n: Math.max(8, Math.round(r * 0.9)) });
+        const fs = Math.max(8, r * 0.85);
+        ecrire(px, String(i + 1), cx, cy + fs * 0.36, fs, C.gris);
       }
     }
   }
@@ -304,7 +405,7 @@ export function renderStrip(p: StripInput, scale: number): Buffer {
 const cache = new Map<string, Buffer>();
 /** Bandeau mis en cache (clé : tout ce qui se voit, et l'échelle). */
 export function strip(p: StripInput, scale: number): Buffer {
-  const k = JSON.stringify([p.title, p.subtitle, p.mode, p.threshold, p.gift ? 'g' : p.progress, scale]);
+  const k = JSON.stringify([p.title, p.subtitle, p.mode, p.threshold, p.gift ? 'g' : p.progress, p.saison, scale]);
   let b = cache.get(k);
   if (!b) {
     b = renderStrip(p, scale);

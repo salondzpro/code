@@ -126,6 +126,8 @@ export interface PassContent {
   codeUntil: string | null;
   next: { startsAt: string; label: string } | null;
   message: { text: string; at: string } | null;
+  /** Décor saisonnier du bandeau. */
+  saison: 'fetes' | null;
 }
 
 const MESSAGE_KEY = (salonId: string) => `wallet_message:${salonId}`;
@@ -226,6 +228,7 @@ export async function passContent(pass: PassRow): Promise<PassContent> {
     codeUntil,
     next: nextAt ? { startsAt: nextAt, label: rdvLabel(nextAt) } : null,
     message,
+    saison: saisonWallet(),
   };
 }
 
@@ -241,11 +244,39 @@ export function contentHash(c: PassContent): string {
     r: c.next?.startsAt ?? null,
     m: c.message?.at ?? null,
     v: PASS_DESIGN,
+    s: c.saison,
   };
   return createHash('sha256').update(JSON.stringify(visible)).digest('hex').slice(0, 32);
 }
 /** À augmenter quand l'apparence de la carte change : toutes les cartes se redemandent. */
-const PASS_DESIGN = 2;
+const PASS_DESIGN = 3;
+
+/**
+ * DÉCOR DES FÊTES (11 déc. 2026, demande du propriétaire : « un peu de Noël ») : flocons, éclats dorés
+ * et « Bonnes fêtes » sur le bandeau, du 1er décembre au 7 janvier (heure d'Alger). Le cron allume et
+ * éteint le décor sur toutes les cartes (`walletSaison`) : rien à faire chaque année.
+ */
+export function saisonWallet(now: Date = new Date()): 'fetes' | null {
+  const [m, d] = new Intl.DateTimeFormat('en-CA', { month: 'numeric', day: 'numeric', timeZone: 'Africa/Algiers' })
+    .formatToParts(now)
+    .filter((x) => x.type === 'month' || x.type === 'day')
+    .map((x) => Number(x.value));
+  return m === 12 || (m === 1 && d! <= 7) ? 'fetes' : null;
+}
+
+/** Cron : la saison a changé depuis le dernier passage → toutes les cartes se redessinent. */
+export async function walletSaison(log: FastifyBaseLogger): Promise<number> {
+  const now = saisonWallet() ?? 'aucune';
+  const k = 'wallet_saison';
+  const r = await db.from('app_settings').select('value').eq('key', k).maybeSingle();
+  if (r.data?.value === now) return 0;
+  const salons = await db.from('wallet_passes').select('salon_id').limit(10000);
+  if (salons.error) throw salons.error;
+  let n = 0;
+  for (const s of new Set((salons.data ?? []).map((x) => x.salon_id as string))) n += await refreshSalonPasses(log, s);
+  await db.from('app_settings').upsert({ key: k, value: now, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  return n;
+}
 
 // --------------------------------------------------------------------------------- Apple : pass.json
 // Couleurs de la VITRINE (11 déc. 2026, demande du propriétaire) : fond gris très clair raccordé au
@@ -258,9 +289,13 @@ const dateMois = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numer
 /** Ce que dit le bandeau : le salon à l'encre, le cadeau en gris. */
 function bandeau(c: PassContent): StripInput {
   const p = c.program;
+  // La phrase grise dit ce qu'il RESTE à faire (« Plus que 2 visites pour −20 % ») : c'est elle qui
+  // fait revenir. Programme pas encore commencé : la règle du salon. Cadeau gagné : jusqu'à quand.
   let subtitle = 'Carte de fidélité';
+  const reste = c.threshold - c.progress;
   if (p && c.gift) subtitle = c.giftExpiresAt ? `${loyaltyReward(p)} offert jusqu’au ${dateMois(c.giftExpiresAt)}` : `${loyaltyReward(p)} offert`;
-  else if (p && p.mode !== 'promo') subtitle = loyaltyHeadline(p);
+  else if (p && p.mode === 'visits') subtitle = c.progress === 0 ? loyaltyHeadline(p) : reste === 1 ? `Plus qu’une visite pour ${loyaltyReward(p)}` : `Plus que ${reste} visites pour ${loyaltyReward(p)}`;
+  else if (p && p.mode === 'points') subtitle = c.progress === 0 ? loyaltyHeadline(p) : `Plus que ${reste} points pour ${loyaltyReward(p)}`;
   else if (p && c.code) subtitle = `${loyaltyReward(p)} avec le code ${c.code}`;
   return {
     title: ecrivable(c.salon.name) ? c.salon.name : 'Carte de fidélité',
@@ -269,6 +304,7 @@ function bandeau(c: PassContent): StripInput {
     threshold: c.threshold,
     progress: c.progress,
     gift: c.gift,
+    saison: c.saison,
   };
 }
 
@@ -283,7 +319,7 @@ export function applePassJson(c: PassContent, pass: PassRow) {
           key: 'progress',
           label: p.mode === 'points' ? 'POINTS' : 'PASSAGES',
           value: c.gift ? 'Cadeau' : `${c.progress}/${c.threshold}`,
-          ...(c.gift ? {} : { changeMessage: 'Votre carte : %@' }),
+          ...(c.gift ? {} : { changeMessage: p.mode === 'points' ? 'Vos points : %@' : 'Visite enregistrée : %@' }),
           textAlignment: 'PKTextAlignmentRight',
         }
       : c.code
