@@ -24,11 +24,26 @@ export function isNotFound(error: unknown): boolean {
 
 /** Message FR lisible pour n'importe quelle erreur (ApiError, Supabase, Error). */
 export function errorText(error: unknown): string {
+  // Champ refusé : le serveur dit LEQUEL et, dans une liste, « Ligne N : … » (11 déc. 2026).
+  if (error instanceof ApiError && error.code === 'VALIDATION_ERROR' && error.message && error.message !== 'Données invalides') return t(error.message);
   if (error instanceof ApiError) return (FALLBACKS[error.code] ? t(FALLBACKS[error.code]!) : '') || error.message || t('Une erreur est survenue.');
   if (error && typeof error === 'object' && 'message' in error && typeof (error as { message: unknown }).message === 'string') {
     return (error as { message: string }).message;
   }
   return t('Une erreur est survenue.');
+}
+
+/**
+ * LIGNE EN FAUTE d'une liste envoyée d'un bloc (`/services/5/priceDa` → 5, compté depuis 0), ou null.
+ * Règle du projet (11 déc. 2026) : une erreur sur une ligne se montre SUR la ligne (`.ligne-err`),
+ * pas seulement en bas de l'écran.
+ */
+export function ligneEnErreur(error: unknown): number | null {
+  if (!(error instanceof ApiError) || !Array.isArray(error.details)) return null;
+  const chemin = String((error.details[0] as { path?: string } | undefined)?.path ?? '');
+  const parts = chemin.split('/').filter(Boolean);
+  const i = parts.findIndex((x) => /^\d+$/.test(x));
+  return i >= 0 && i < parts.length - 1 ? Number(parts[i]) : null;
 }
 
 export function errorDetails(error: unknown): string[] {

@@ -30,6 +30,11 @@ Ce sont des instructions, pas des recommandations : elles s'appliquent à TOUT d
 - **Cohérence graphique** : charte actuelle de Salon DZ strictement respectée sur tous les écrans et supports (règle n° 1).
 - **Responsive** : chaque interface adaptée intelligemment à Android, iOS, tablette et ordinateur selon l'espace concerné.
 
+## ERREURS : DIRE QUOI CORRIGER, ET OÙ — RÈGLE N° 3 bis (11 déc. 2026, demande du propriétaire)
+- Jamais « Données invalides » / « Certaines informations sont invalides » seuls : le serveur nomme le champ en français (`messageValidation` + `PAR_CHAMP` dans `apps/api/src/app.ts` — nouveau champ = une entrée) et, dans une LISTE, commence par « Ligne N : ». `errorText` affiche cette phrase.
+- Une erreur qui porte sur UNE LIGNE d'une liste se montre SUR la ligne : classe `.ligne-err` + phrase `.ligne-err-t` (fin de `claude.css`), défilement jusqu'à la première, compte en bas (« 2 prestations à corriger, signalées en rouge. »). Contrôler chaque ligne AVANT l'envoi ; envoi ligne par ligne = `Promise.allSettled`, jamais un échec global muet. Ligne d'un envoi groupé : `ligneEnErreur(err)` (`components/ErrorMessage.tsx`). Modèle : `pages/pro/onboarding/StepServices.tsx`.
+- Une ligne cochée mais incomplète n'est jamais ignorée en silence : elle est signalée.
+
 ## SÉPARATION STRICTE DES APPLICATIONS CLIENT ET PRO — RÈGLE N° 4 (16 nov. 2026, demande du propriétaire)
 - **Deux applications indépendantes** : Salon DZ (comptes CLIENTS seulement) et Salon DZ Pro (comptes PROFESSIONNELS seulement). Le rôle d'un compte est fixé à l'inscription par le portail emprunté et ne change JAMAIS (`POST /me/role` ne fait que reconfirmer ; `POST /pro/salon` refuse un compte client).
 - **Refus sans indice** : un compte de l'autre type voit seulement « Aucun compte client associé à ces identifiants. » ou « Aucun compte professionnel associé à ces identifiants. » — jamais de mention de l'autre compte, jamais de bascule ni de lien vers l'autre espace (`components/CompteRefuse.tsx`, `AccesMotDePasse`, gardes, `WelcomeBack`).

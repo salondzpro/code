@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   nettoyerEmail,
+  CATEGORY_IDS,
   BOOKING_SOURCES,
   BOOKING_STATUSES,
   GENDER_TARGETS,
@@ -85,7 +86,11 @@ export const createSalonSchema = z.object({
   lat: z.number().min(-90).max(90).optional(),
   lng: z.number().min(-180).max(180).optional(),
   genderTarget: z.enum(GENDER_TARGETS).default('unisex'),
-  categoryIds: z.array(p.categoryId).min(1).max(6),
+  /**
+   * Spécialités du salon : TOUTES celles de ses prestations (11 déc. 2026 : plafonnées à 6, une pro à
+   * plusieurs métiers — piercing, épilation, coiffure… — ne pouvait pas mettre son salon en ligne).
+   */
+  categoryIds: z.array(p.categoryId).min(1, 'Choisissez au moins une spécialité.').max(CATEGORY_IDS.length).transform((l) => [...new Set(l)]),
   logoUrl: p.httpUrl.nullable().optional(),
   zone: p.shortText(80).nullable().optional(),
 });

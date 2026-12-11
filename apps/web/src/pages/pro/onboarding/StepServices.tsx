@@ -82,6 +82,8 @@ export function StepServices() {
   const [ajout, setAjout] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Faute PAR LIGNE (clé de la prestation → phrase), montrée sur la ligne elle-même (11 déc. 2026). */
+  const [fautes, setFautes] = useState<Record<string, string>>({});
 
   const metiers = metierIds.map((id) => metierPro(market, id)).filter((m): m is MetierPro => !!m);
   const metier = metiers[0] ?? null;
@@ -178,24 +180,59 @@ export function StepServices() {
   // Une prestation repliée mais cochée (puis repliée) reste comptée.
   const cochees = [...depart, ...autres, ...customs].map((r) => ({ ...r, ...edits[r.key] })).filter((r) => r.on);
   const chosen = cochees.filter((r) => r.priceDa > 0);
-  const set = (key: string, patch: Partial<Row>) => setEdits((e) => ({ ...e, [key]: { ...e[key], ...patch } }));
+  const set = (key: string, patch: Partial<Row>) => {
+    setEdits((e) => ({ ...e, [key]: { ...e[key], ...patch } }));
+    // La personne corrige la ligne : sa faute disparaît aussitôt.
+    setFautes((f) => {
+      if (!f[key]) return f;
+      const { [key]: _, ...reste } = f;
+      return reste;
+    });
+  };
+  /** Montre les lignes en faute : message en bas avec le compte, défilement jusqu'à la première. */
+  const signaler = (f: Record<string, string>) => {
+    setFautes(f);
+    // Une ligne en faute dans les prestations repliées : on déplie pour qu'elle se voie.
+    if (autres.some((r) => f[r.key])) setOuvert(true);
+    const n = Object.keys(f).length;
+    setError(n === 1 ? t('1 prestation à corriger, signalée en rouge.') : t('{n} prestations à corriger, signalées en rouge.', { n }));
+    const premiere = Object.keys(f)[0];
+    if (premiere) requestAnimationFrame(() => document.getElementById(`obs-${premiere}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  };
   const catsMetiers = [...new Set(metiers.flatMap((m) => m.categories))];
   const catsAjout = (catsMetiers.length ? catsMetiers : categoriesForMarket(market).map((c) => c.id)) as CategoryId[];
   const autresNom = seulAutres ? t('Voir les prestations types') : t('{n} autres prestations', { n: autres.length });
 
   const goLive = async () => {
     setError(null);
+    setFautes({});
+    // 1. Contrôle de CHAQUE ligne cochée avant tout envoi : une ligne cochée sans prix n'est plus
+    //    ignorée en silence, elle est signalée.
+    const avant: Record<string, string> = {};
+    for (const r of cochees) {
+      if (r.name.trim().length < 2) avant[r.key] = t('Indiquez le nom de la prestation.');
+      else if (!(r.priceDa > 0)) avant[r.key] = t('Indiquez un prix, ou décochez cette prestation.');
+      else if (r.minutes < 5 || r.minutes > 8 * 60) avant[r.key] = t('Durée invalide : entre 5 minutes et 8 heures.');
+    }
+    if (Object.keys(avant).length) return signaler(avant);
     setBusy(true);
     try {
       // EN PARALLÈLE (22 nov. 2026, audit : une à une, la mise en ligne prenait plusieurs secondes sur
-      // un réseau lent) ; l'ordre du catalogue suit celui de la liste grâce à `sortOrder`.
+      // un réseau lent) ; l'ordre du catalogue suit celui de la liste grâce à `sortOrder`. Chaque ligne
+      // a son propre résultat : celle que le serveur refuse est marquée, les autres sont gardées (et
+      // ne seront pas recréées au prochain essai, filtre par nom).
       const base0 = salon.services.length;
       const aCreer = chosen.filter((r) => !salon.services.some((s) => s.name.toLowerCase() === r.name.toLowerCase()));
-      await Promise.all(
+      const res = await Promise.allSettled(
         aCreer.map((r, i) =>
           create.mutateAsync({ name: r.name, durationMinutes: r.minutes, priceDa: r.priceDa, categoryId: r.categoryId, isActive: true, sortOrder: base0 + i, ...(r.priceFrom ? { priceFrom: true } : {}) }),
         ),
       );
+      const refus: Record<string, string> = {};
+      res.forEach((x, i) => {
+        if (x.status === 'rejected') refus[aCreer[i]!.key] = errorText(x.reason);
+      });
+      if (Object.keys(refus).length) return signaler(refus);
       // Spécialités du salon = celles des prestations cochées (le métier choisi), jamais les 6 d'office.
       const specialites = [...new Set(chosen.map((r) => r.categoryId))];
       if (!salon.isPublished) await updateSalon.mutateAsync({ isPublished: true, ...(specialites.length ? { categoryIds: specialites } : {}) });
@@ -234,7 +271,7 @@ export function StepServices() {
       {lignes.length > 0 && (
         <div className="lst obs">
           {lignes.map((r) => (
-            <div key={r.key} className={`obs-r${r.on ? ' on' : ''}`}>
+            <div key={r.key} id={`obs-${r.key}`} className={`obs-r${r.on ? ' on' : ''}${fautes[r.key] ? ' ligne-err' : ''}`}>
               <button type="button" className="obs-t" role="checkbox" aria-checked={r.on} onClick={() => set(r.key, { on: !r.on })}>
                 <span className="obs-c" aria-hidden>
                   {r.on && <I icon={Check} size={14} strokeWidth={2.8} />}
@@ -269,6 +306,11 @@ export function StepServices() {
                 <button type="button" className="obs-x" aria-label={`${t('Retirer')} · ${r.name}`} onClick={() => setCustoms((c) => c.filter((x) => x.key !== r.key))}>
                   <I icon={X} size={16} />
                 </button>
+              )}
+              {fautes[r.key] && (
+                <p className="ligne-err-t" role="alert">
+                  {fautes[r.key]}
+                </p>
               )}
             </div>
           ))}

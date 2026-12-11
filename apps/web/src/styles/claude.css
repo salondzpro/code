@@ -3872,3 +3872,10 @@ html:root .vt .sa-h2 {
   font-weight: 600;
   letter-spacing: -0.035em;
 }
+
+/* LIGNE EN FAUTE (11 déc. 2026, demande du propriétaire : « signaler directement la ligne concernée,
+   partout ») : liseré de danger à gauche de la ligne et sa phrase dessous, sur toute la largeur.
+   À poser sur toute ligne d'une liste dont l'envoi a été refusé (`ligneEnErreur` dans ErrorMessage). */
+.ligne-err { box-shadow: inset 3px 0 0 var(--color-danger); background: color-mix(in srgb, var(--color-danger) 6%, transparent); }
+[dir='rtl'] .ligne-err { box-shadow: inset -3px 0 0 var(--color-danger); }
+.ligne-err-t { order: 9; flex-basis: 100%; margin: -4px 0 10px; padding-inline-start: 46px; font-size: calc(13px * var(--fz, 1)); font-weight: 500; color: var(--color-danger); line-height: 1.35; }

@@ -36,3 +36,11 @@ test('une vraie adresse fausse reste refusée, en français', () => {
   assert.ok(!r.success);
   assert.equal(r.error.issues[0]?.message, 'Adresse e-mail invalide.');
 });
+
+test('un salon à plusieurs métiers peut avoir plus de 6 spécialités (mise en ligne)', async () => {
+  const { updateSalonSchema } = await import('./schemas');
+  const { CATEGORY_IDS } = await import('../../constants/src/categories');
+  const r = updateSalonSchema.safeParse({ isPublished: true, categoryIds: [...CATEGORY_IDS.slice(0, 9), CATEGORY_IDS[0]] });
+  assert.ok(r.success);
+  assert.equal(r.data.categoryIds?.length, 9);
+});
