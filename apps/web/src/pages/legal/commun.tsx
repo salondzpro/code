@@ -1,7 +1,7 @@
 /** Données communes des pages légales, dans toutes les langues (identité de l'éditeur, contacts). */
-export const UPDATED = '14 novembre 2026';
-export const UPDATED_AR = '14 نوفمبر 2026';
-export const UPDATED_EN = '14 November 2026';
+export const UPDATED = '12 décembre 2026';
+export const UPDATED_AR = '12 ديسمبر 2026';
+export const UPDATED_EN = '12 December 2026';
 export const SUPPORT = 'support@salondz.com';
 export const CONTACT = 'contact@salondz.com';
 export const PRO_MAIL = 'pro@salondz.com';

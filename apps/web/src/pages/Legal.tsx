@@ -125,6 +125,15 @@ function TermsFr() {
         contenus publiés par les Professionnels (photos, descriptions) restent leur propriété ; ils accordent à l'Éditeur le droit de les
         afficher sur la Plateforme et dans ses aperçus de partage, pour la durée de leur présence sur la Plateforme.
       </p>
+      <p>
+        Sont notamment interdits, sans autorisation écrite de l'Éditeur : copier ou imiter l'identité visuelle de Salon DZ (logo,
+        couleurs, typographies, icônes, écrans), son ergonomie, ses parcours, ses textes ou ses fonctionnalités ; extraire ses données
+        par robot, script ou outil d'intelligence artificielle ; utiliser la Plateforme, son code ou ses captures pour entraîner ou
+        guider une intelligence artificielle ; accéder à la Plateforme ou à son API autrement que par le site et les applications
+        officiels, ou en contournant ses protections. Ces faits exposent leur auteur à des poursuites civiles et pénales (contrefaçon,
+        atteinte aux systèmes de traitement automatisé de données, articles 394 bis et suivants du code pénal). Les accès sont
+        journalisés à des fins de sécurité.
+      </p>
       <h2>9. Disponibilité et responsabilité</h2>
       <ul>
         <li>L'Éditeur met tout en œuvre pour assurer un accès continu à la Plateforme, sans garantir l'absence d'interruption (maintenance, incident, réseau). L'accès peut être suspendu pour maintenance.</li>

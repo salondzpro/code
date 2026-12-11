@@ -82,6 +82,14 @@ export function Terms() {
         remains their property; they grant the Publisher the right to display it on the Platform and in its share previews for as long as it
         is on the Platform.
       </p>
+      <p>
+        In particular, the following are prohibited without the Publisher's written permission: copying or imitating the Salon DZ visual
+        identity (logo, colours, typefaces, icons, screens), its user experience, flows, texts or features; extracting its data by robot,
+        script or artificial intelligence tool; using the Platform, its code or screenshots to train or prompt an artificial intelligence;
+        accessing the Platform or its API other than through the official website and apps, or by circumventing its protections. Such acts
+        expose their author to civil and criminal proceedings (infringement, unlawful access to automated data processing systems, Articles
+        394 bis et seq. of the Algerian Penal Code). Access is logged for security purposes.
+      </p>
       <h2>9. Availability and liability</h2>
       <ul>
         <li>The Publisher does its best to ensure continuous access to the Platform, without guaranteeing that there will be no interruption (maintenance, incident, network). Access may be suspended for maintenance.</li>

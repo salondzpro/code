@@ -60,6 +60,12 @@ const SITE_HEADERS = [
   { path: '/*', name: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { path: '/*', name: 'X-Frame-Options', value: 'DENY' },
   { path: '/*', name: 'Permissions-Policy', value: 'geolocation=(self), camera=(self), microphone=()' },
+  // ANTI-COPIE PAR IA (12 déc. 2026) : avis de propriété lisible (llms.txt, ai.txt) et réservation TDM.
+  { path: '/*', name: 'X-Robots-Tag', value: 'noai, noimageai' },
+  { path: '/*', name: 'tdm-reservation', value: '1' },
+  { path: '/llms.txt', name: 'Content-Type', value: 'text/plain; charset=utf-8' },
+  { path: '/ai.txt', name: 'Content-Type', value: 'text/plain; charset=utf-8' },
+  { path: '/.well-known/tdmrep.json', name: 'Content-Type', value: 'application/json' },
 ];
 
 // Réécritures du site : les pages salon passent par l'API qui renvoie le même index.html enrichi des

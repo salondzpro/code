@@ -193,6 +193,18 @@ services:
       - path: /*
         name: Permissions-Policy
         value: geolocation=(self), camera=(self), microphone=()
+      - path: /*
+        name: X-Robots-Tag
+        value: noai, noimageai
+      - path: /*
+        name: tdm-reservation
+        value: "1"
+      - path: /llms.txt
+        name: Content-Type
+        value: text/plain; charset=utf-8
+      - path: /ai.txt
+        name: Content-Type
+        value: text/plain; charset=utf-8
     envVars:
       - key: NODE_VERSION
         value: "22"

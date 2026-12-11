@@ -36,6 +36,7 @@ import internalRoutes from './routes/internal';
 import proMarketingRoutes from './routes/pro/marketing';
 import walletRoutes from './routes/wallet';
 import { mesurerLatence } from './lib/latence';
+import { protegerContreIA } from './lib/robotsIA';
 
 /**
  * Phrase française pour le premier champ refusé (11 déc. 2026, demande du propriétaire : « signaler
@@ -117,6 +118,8 @@ export async function buildApp(): Promise<App> {
     credentials: false,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   });
+  // Avant tout le reste : un assistant d'IA déclaré est refusé avec l'avis de propriété (lib/robotsIA.ts).
+  protegerContreIA(app);
   await app.register(etag);
   await app.register(authPlugin);
   // Après l'authentification : une clé d'idempotence appartient à la personne qui l'a posée, et il
