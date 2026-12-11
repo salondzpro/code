@@ -37,6 +37,7 @@ import { HomeUpcoming } from '@/components/HomeUpcoming';
 import { DispoSheet } from '@/components/DispoSheet';
 import { ProStoryRail } from '@/components/ProStories';
 import { QuickCloseBanner } from '@/components/QuickClose';
+import { ScanCardButton } from '@/components/CardScanner';
 import { PageHorsLigne } from '@/components/PageHorsLigne';
 import { StoryCard } from '@/components/StoryCard';
 import { NotificationsSheet } from '@/pages/AccountNotifications';
@@ -170,6 +171,8 @@ export function ProHome() {
               </Link>
             </span>
           </div>
+          {/* Scanner la carte Wallet d'une cliente au comptoir (11 déc. 2026) → sa fiche. */}
+          <ScanCardButton />
           <button type="button" className="h12-bell" aria-label={nonLues ? `${t('Notifications')} · ${nonLues}` : t('Notifications')} onClick={() => setBell(true)}>
             <I icon={Bell} size={20} strokeWidth={1.8} />
             {nonLues > 0 && <i aria-hidden />}

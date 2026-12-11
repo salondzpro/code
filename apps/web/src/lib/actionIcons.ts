@@ -11,6 +11,10 @@
  * et on l'ajoute ici — jamais une icône approximative.
  */
 import {
+  ScanQrCode,
+  Keyboard,
+  Flashlight,
+  ImageUp,
   CircleArrowDown,
   CircleArrowUp,
   Gift,
@@ -162,6 +166,11 @@ export const ICONE = {
   plusTard: Clock3,
   // Programme fidélité
   fidelite: CarteFidelite,
+  // Carte Wallet de la cliente scannée au comptoir (11 déc. 2026)
+  scannerCarte: ScanQrCode,
+  saisirNumero: Keyboard,
+  lampe: Flashlight,
+  photoQr: ImageUp,
   // Promotions et crédit client
   promo: BadgePercent,
   credit: HandCoins,
