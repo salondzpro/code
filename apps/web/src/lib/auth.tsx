@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router';
 import type { Session, User } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiError, queryKeys } from '@salondz/api-client';
-import { demoAccountFor, type UserRole } from '@salondz/constants';
+import { demoAccountFor, nettoyerEmail, type UserRole } from '@salondz/constants';
 import { api } from './api';
 import { preuve } from './antibot';
 import { supabase } from './supabase';
@@ -118,7 +118,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Connexion PAR L'API (23 nov. 2026, anti-robots) : preuve de travail + verrou après trop
   // d'essais sur une adresse ; la session rendue est posée ici.
   const signInWithPassword = useCallback(async (email: string, password: string, proofFor?: string) => {
-    const sujet = (proofFor ?? email).trim().toLowerCase();
+    email = nettoyerEmail(email);
+    const sujet = nettoyerEmail(proofFor ?? email);
     const res = await api.auth.login({ email, password, ...(proofFor ? { proofFor: sujet } : {}), ...(await preuve(sujet)) });
     const { error } = await supabase.auth.setSession({ access_token: res.accessToken, refresh_token: res.refreshToken });
     if (error) throw error;
@@ -129,6 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Compte créé par l'API. Professionnel : elle envoie le lien de confirmation (nos e-mails, pas
       // le SMTP de Supabase), pas de session avant le clic. Cliente avec nom et genre (14 nov. 2026) :
       // le compte est ouvert d'office, on se connecte aussitôt avec le mot de passe saisi.
+      email = nettoyerEmail(email);
       const acq = provenance();
       const res = await api.auth.signup({ email, password, role, next, ...(extra ?? {}), ...(acq ? { acq } : {}), ...(await preuve(email)) });
       if (!res?.opened) return false;
@@ -349,6 +351,13 @@ export function describeAuthError(err: unknown): { kind: AuthErrorKind; text: st
     if (err.status === 429) return { kind: 'rate', text: t("Trop de tentatives. Réessayez dans quelques minutes.") };
     if (err.code === 'PRO_EMAIL_EXISTS') return { kind: 'exists', text: t(PRO_EMAIL_EXISTS_TEXT) };
     if (err.code === 'PRO_PHONE_EXISTS') return { kind: 'exists', text: t('Ce numéro a déjà un compte professionnel Salon DZ. Connectez-vous avec l’adresse de ce compte.') };
+    // Champ refusé par le serveur : la phrase dit lequel, l'erreur s'affiche sous ce champ (11 déc. 2026).
+    if (err.code === 'VALIDATION_ERROR') {
+      const champ = String((err.details as { path?: string }[] | undefined)?.[0]?.path ?? '').replace(/^\//, '').split('/')[0];
+      const kind: AuthErrorKind = champ === 'email' || champ === 'proofFor' ? 'email' : champ === 'password' ? 'password' : 'other';
+      const texte = err.message && err.message !== 'Données invalides' ? err.message : 'Certaines informations sont invalides. Vérifiez puis réessayez.';
+      return { kind, text: t(texte) };
+    }
     return { kind: API_KINDS[err.code] ?? 'other', text: err.message || 'Une erreur est survenue. Réessayez.' };
   }
   const e = err as { code?: string; message?: string; status?: number } | null;

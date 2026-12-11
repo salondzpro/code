@@ -45,3 +45,4 @@ export * from './proMessages';
 export * from './notifModels';
 export * from './metiers';
 export * from './moteur';
+export * from './email';

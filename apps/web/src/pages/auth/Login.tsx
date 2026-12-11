@@ -11,8 +11,10 @@ import { Navigate, useSearchParams } from 'react-router';
 import { readAuthFlow } from '@/lib/authFlow';
 import { useAuth } from '@/lib/auth';
 import { HOME, PRO_ONLY } from '@/lib/flavor';
+import { emailValide } from '@salondz/constants';
 
-export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Même format que le serveur (`emailValide`, zod) : ce que l'écran accepte, l'API l'accepte. */
+export const EMAIL_RE = { test: (adresse: string) => emailValide(adresse) };
 
 export function Login() {
   const { session } = useAuth();

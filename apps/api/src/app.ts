@@ -36,6 +36,24 @@ import internalRoutes from './routes/internal';
 import proMarketingRoutes from './routes/pro/marketing';
 import { mesurerLatence } from './lib/latence';
 
+/** Phrase française pour le premier champ refusé ; un message déjà en français (schéma) est repris tel quel. */
+function messageValidation(champ: string, brut: string | undefined): string {
+  const anglais = !brut || /^(Invalid|Required|Expected|String |Number |Array |Too |Unrecognized|Custom)/.test(brut);
+  if (!anglais) return brut;
+  const parChamp: Record<string, string> = {
+    email: 'Adresse e-mail invalide.',
+    proofFor: 'Adresse e-mail invalide.',
+    password: 'Mot de passe trop court : 8 caractères au minimum.',
+    phone: 'Numéro algérien invalide : 9 chiffres après +213.',
+    fullName: 'Indiquez votre prénom et votre nom.',
+    name: 'Indiquez un nom.',
+    code: 'Code invalide.',
+    challenge: 'Vérification de sécurité expirée. Réessayez.',
+    nonce: 'Vérification de sécurité expirée. Réessayez.',
+  };
+  return parChamp[champ] ?? 'Certaines informations sont invalides. Vérifiez puis réessayez.';
+}
+
 export type App = FastifyInstance;
 
 export async function buildApp(): Promise<App> {
@@ -90,10 +108,14 @@ export async function buildApp(): Promise<App> {
 
   app.setErrorHandler((err, req, reply) => {
     if (hasZodFastifySchemaValidationErrors(err)) {
+      // Un message qui dit QUOI corriger (11 déc. 2026 : « Données invalides » seul a bloqué une
+      // inscription pro sans que la personne sache quel champ reprendre). Chemins seulement au journal.
+      const champs = err.validation.map((v) => v.instancePath.replace(/^\//, '').split('/')[0] ?? '');
+      req.log.warn({ route: req.routeOptions?.url, champs, messages: err.validation.map((v) => v.message) }, 'validation refusée');
       return reply.status(400).send({
         error: {
           code: 'VALIDATION_ERROR',
-          message: 'Données invalides',
+          message: messageValidation(champs[0] ?? '', err.validation[0]?.message),
           details: err.validation.map((v) => ({ path: v.instancePath, message: v.message })),
         },
       });

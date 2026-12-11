@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  nettoyerEmail,
   BOOKING_SOURCES,
   BOOKING_STATUSES,
   GENDER_TARGETS,
@@ -482,12 +483,17 @@ export const registerPushTokenSchema = z.object({
 });
 
 // ---------- Auth ----------
+/**
+ * Adresse e-mail tapée par une personne : nettoyée (`nettoyerEmail`, caractères invisibles des claviers
+ * de téléphone, point final…) PUIS contrôlée, avec un message français (11 déc. 2026).
+ */
+const emailSaisi = z.preprocess((v) => (typeof v === 'string' ? nettoyerEmail(v) : v), z.string().email('Adresse e-mail invalide.'));
 export const emailOtpRequestSchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
+  email: emailSaisi,
   role: z.enum(USER_ROLES).optional(),
 });
 export const emailOtpVerifySchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
+  email: emailSaisi,
   token: z
     .string()
     .trim()
@@ -497,22 +503,26 @@ export const emailOtpVerifySchema = z.object({
 /** Connexion de démonstration (comptes à accès direct, sans SMS). */
 /** Chemin de retour dans l'application après un lien e-mail (relatif, jamais une URL externe). */
 const nextPath = z.string().trim().max(300).regex(/^\/(?!\/)/, 'Chemin invalide').default('/');
+/** Chemin de retour d'une INSCRIPTION : un chemin inattendu ramène à l'accueil, il ne bloque jamais la création du compte. */
+const nextPathSouple = nextPath.catch('/');
 /** Inscription par e-mail : compte créé côté API, lien de confirmation envoyé par nos soins. */
 export const emailSignupSchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
-  password: z.string().min(8).max(200),
+  email: emailSaisi,
+  password: z.string().min(8, 'Mot de passe trop court : 8 caractères au minimum.').max(200, 'Mot de passe trop long.'),
   role: z.enum(USER_ROLES).default('client'),
-  next: nextPath,
+  next: nextPathSouple,
   /**
    * INSCRIPTION CLIENTE DIRECTE (14 nov. 2026, demande du propriétaire) : nom + « femme / homme »
    * donnés sur le même écran que l'adresse et le mot de passe ; le compte s'ouvre aussitôt.
    */
-  fullName: z.string().trim().min(2).max(80).optional(),
-  gender: z.enum(['male', 'female']).optional(),
+  fullName: z.string().trim().max(200).transform((v) => v.replace(/\s+/g, ' ').slice(0, 80)).pipe(z.string().min(2, 'Indiquez votre prénom et votre nom.')).optional(),
+  gender: z.enum(['male', 'female']).optional().catch(undefined),
   /** Numéro algérien, avec ou sans le 0 du début (17 nov. 2026) : obligatoire à l'écran, contrôlé ici. */
   phone: p.phoneDZ.optional(),
   /** Provenance de campagne retenue sur l'appareil (23 nov. 2026) : compteur seulement, rien sur la personne. */
-  acq: z.object({ src: z.string().trim().max(30), c: z.string().trim().max(40).optional(), at: z.number().int().positive().optional() }).optional(),
+  acq: z.object({ src: z.string().trim().max(30), c: z.string().trim().max(40).optional(), at: z.number().int().positive().optional() })
+    .optional()
+    .catch(undefined),
   /** Preuve anti-robots (`GET /auth/challenge`, `apps/api/src/lib/antibot.ts`). */
   challenge: z.string().max(200).optional(),
   nonce: z.string().max(32).optional(),
@@ -520,7 +530,7 @@ export const emailSignupSchema = z.object({
 export type EmailSignupInput = z.infer<typeof emailSignupSchema>;
 /** Lien de connexion, renvoi de confirmation, mot de passe oublié : une adresse (+ retour). */
 export const emailLinkSchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
+  email: emailSaisi,
   next: nextPath,
   /** Portail d'où part la demande (client ou pro) : un lien n'ouvre jamais l'autre application. */
   role: z.enum(USER_ROLES).optional(),
@@ -531,7 +541,7 @@ export const emailLinkSchema = z.object({
 export type EmailLinkInput = z.infer<typeof emailLinkSchema>;
 /** Vérification d'une adresse AVANT l'inscription (dès la première étape) : libre, ou déjà prise. */
 export const emailCheckSchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
+  email: emailSaisi,
   role: z.enum(USER_ROLES).default('client'),
   /** Preuve anti-robots (`GET /auth/challenge`, `apps/api/src/lib/antibot.ts`). */
   challenge: z.string().max(200).optional(),
@@ -539,9 +549,9 @@ export const emailCheckSchema = z.object({
 });
 /** Connexion par mot de passe via l'API (anti-robots, 23 nov. 2026). `proofFor` : l'adresse tapée (la preuve vaut aussi pour ses adresses internes). */
 export const passwordLoginSchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
+  email: emailSaisi,
   password: z.string().min(1).max(200),
-  proofFor: z.string().trim().toLowerCase().email().optional(),
+  proofFor: emailSaisi.optional(),
   /** Preuve anti-robots (`GET /auth/challenge`, `apps/api/src/lib/antibot.ts`). */
   challenge: z.string().max(200).optional(),
   nonce: z.string().max(32).optional(),
@@ -564,7 +574,7 @@ export const authGoQuerySchema = z.object({
 /** Compte de démonstration : par adresse e-mail (accès direct) ou, pour l'application mobile, ancien numéro + code fixe. */
 export const devLoginSchema = z
   .object({
-    email: z.string().trim().toLowerCase().email().optional(),
+    email: emailSaisi.optional(),
     phone: p.phoneDZ.optional(),
     code: z.string().trim().min(1).max(8).optional(),
   })

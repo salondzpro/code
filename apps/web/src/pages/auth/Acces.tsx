@@ -30,7 +30,7 @@ import { useFournisseursEtat } from '@/lib/oauth';
 import { navigateurIntegre } from '@/lib/appLinks';
 import { VisageFemme, VisageHomme } from '@/components/GenderFaces';
 import { PhoneDZField, afficherNumero, numeroConnexion, numeroDZ, type PaysTel } from '@/components/PhoneDZField';
-import { demoAccountForCredentials } from '@salondz/constants';
+import { demoAccountForCredentials, nettoyerEmail } from '@salondz/constants';
 import { describeAuthError, useAuth, type AuthErrorKind } from '@/lib/auth';
 import { readAuthFlow, writeAuthFlow } from '@/lib/authFlow';
 import { api } from '@/lib/api';
@@ -80,7 +80,7 @@ function useParcours() {
   const { role, base, ouverture, defaut } = usePortail();
   const flow = readAuthFlow();
   const next = params.get('next') ?? (flow?.role === role ? flow.next : null) ?? defaut;
-  const email = (params.get('email') ?? (flow?.role === role ? flow.identifier : '') ?? '').trim().toLowerCase();
+  const email = nettoyerEmail(params.get('email') ?? (flow?.role === role ? flow.identifier : '') ?? '');
   const q = (extra: Record<string, string> = {}) => {
     const p = new URLSearchParams({ next, ...extra });
     return `?${p.toString()}`;
@@ -117,7 +117,7 @@ export function AccesEmail() {
 
   if (session && !enCours.current) return <Navigate to={retour(next)} replace />;
 
-  const adresse = () => email.trim().toLowerCase();
+  const adresse = () => nettoyerEmail(email);
   const destination = () => retour(estCheminPro(next) === (role === 'pro') ? next : role === 'pro' ? '/pro' : MARCHE);
 
   const connecter = async (e: FormEvent) => {
@@ -325,7 +325,7 @@ export function AccesCreer() {
    */
   const [existe, setExiste] = useState(false);
   const verifierAdresse = async () => {
-    const mail = email.trim().toLowerCase();
+    const mail = nettoyerEmail(email);
     if (!EMAIL_RE.test(mail)) return;
     try {
       const r = await api.auth.emailCheck({ email: mail, role, ...(await preuve(mail)) });
@@ -394,7 +394,7 @@ export function AccesCreer() {
 
   const creer = async (e: FormEvent) => {
     e.preventDefault();
-    const mail = email.trim().toLowerCase();
+    const mail = nettoyerEmail(email);
     const phone = numeroDZ(digits);
     if (name.trim().length < 2) return setError({ kind: 'form', text: t('Indiquez votre prénom et votre nom.') });
     if (!phone) return setError({ kind: 'phone', text: t('Numéro algérien invalide : 9 chiffres après +213.') });
@@ -487,7 +487,7 @@ export function AccesCreer() {
         </Field>
         {existe && (
           <AuthError texte={t('Vous avez déjà un compte avec cette adresse.')}>
-            <LinkButton to={`${base}${q({ email: email.trim().toLowerCase() })}`} sm icon={ICONE.seConnecter}>
+            <LinkButton to={`${base}${q({ email: nettoyerEmail(email) })}`} sm icon={ICONE.seConnecter}>
               {t('Se connecter')}
             </LinkButton>
           </AuthError>
@@ -538,7 +538,7 @@ export function AccesCreer() {
         {error && error.kind !== 'phone' && (
           <AuthError texte={error.text}>
             {error.kind === 'exists' && (
-              <LinkButton to={`${base}${q({ email: email.trim().toLowerCase() })}`} sm icon={ICONE.seConnecter}>
+              <LinkButton to={`${base}${q({ email: nettoyerEmail(email) })}`} sm icon={ICONE.seConnecter}>
                 {t('Se connecter')}
               </LinkButton>
             )}
@@ -548,7 +548,7 @@ export function AccesCreer() {
           {busy ? t('Création…') : t('Créer mon compte')}
         </button>
         {/* UNE action par écran (9 déc. 2026) : la connexion n'est plus un second gros bouton, un lien suffit. */}
-        <Link to={`${base}${q(email.trim() ? { email: email.trim().toLowerCase() } : {})}`} className="pa-lien centre">
+        <Link to={`${base}${q(email.trim() ? { email: nettoyerEmail(email) } : {})}`} className="pa-lien centre">
           {role === 'pro' ? t('Déjà inscrit ? Se connecter') : t('Se connecter')}
         </Link>
       </form>
@@ -667,7 +667,7 @@ export function AccesOubli() {
 
   const envoyer = async (e: FormEvent) => {
     e.preventDefault();
-    const id = email.trim().toLowerCase();
+    const id = nettoyerEmail(email);
     if (!EMAIL_RE.test(id)) return setError(t('Adresse e-mail invalide.'));
     setBusy(true);
     setError(null);
