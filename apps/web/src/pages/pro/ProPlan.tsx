@@ -230,7 +230,7 @@ export function ProPlan() {
       <div className="ab-list">
         {plans.map((p) => {
           const actuel = p.id === id;
-          const conseil = p.id === 'pro' && id === 'free';
+          const conseil = p.id === 'salon' && id !== 'salon';
           return (
             <OffreCarte key={p.id} plan={p} promo={promo} actuel={actuel} conseil={conseil} cadeau={plan.data?.trialAvailable ? trialMonths : undefined}>
               {action(p.id)}

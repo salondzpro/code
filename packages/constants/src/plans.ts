@@ -57,7 +57,8 @@ export const PLANS: PlanDef[] = [
     price: 1500,
     promo: 890,
     yearly: 8900,
-    tagline: 'Salon avec une équipe',
+    // 11 déc. 2026 (demande du propriétaire : pousser Max) : l'IA en avant, plus « avec une équipe » (95 % de solos).
+    tagline: 'Votre agenda rempli par l’IA',
     features: ['Tout Pro', 'Marketing ciblé IA', 'Équipe : jusqu’à 8 personnes', 'Un agenda par personne', 'En tête de votre ville'],
   },
 ];

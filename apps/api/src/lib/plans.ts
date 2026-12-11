@@ -167,6 +167,8 @@ function cleanSettings(input: Partial<PlanSettings> | null | undefined): PlanSet
 
 /** Max promet TOUJOURS le marketing ciblé IA (11 déc. 2026), même avec des avantages réécrits par le super admin. */
 function avecMarketingIA(o: PlanOverride): PlanOverride {
+  // L'ancien sous-titre « Salon avec une équipe » éloignait les indépendants de Max : remplacé partout.
+  if (o.tagline === 'Salon avec une équipe') o = { ...o, tagline: overrideFrom('salon').tagline };
   if (o.features.includes(PLAN_FEATURE_MARKETING_IA)) return o;
   const f = [...o.features];
   f.splice(f[0]?.startsWith('Tout ') ? 1 : 0, 0, PLAN_FEATURE_MARKETING_IA);

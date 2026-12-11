@@ -2506,6 +2506,7 @@ export const en: Record<string, string> = {
   "Stories et vidéo illimitées": "Unlimited stories and video",
   "Support WhatsApp prioritaire": "Priority WhatsApp support",
   "Salon avec une équipe": "Salon with a team",
+  "Votre agenda rempli par l’IA": "Your calendar filled by AI",
   "Tout Pro, pour toute l’équipe": "Everything in Pro, for the whole team",
   "Jusqu’à 8 agendas": "Up to 8 calendars",
   "En tête de votre ville": "Top of your city",

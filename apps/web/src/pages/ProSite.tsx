@@ -98,7 +98,7 @@ export function ProSite() {
         <SiteTitre>{t('Offres')}</SiteTitre>
         <div className="ab-list">
           {plans.map((p) => (
-            <OffreCarte key={p.id} plan={p} promo={promo} conseil={p.id === 'pro'} cadeau={trialMonths}>
+            <OffreCarte key={p.id} plan={p} promo={promo} conseil={p.id === 'salon'} cadeau={trialMonths}>
               {p.id === 'free' ? (
                 <LinkButton to={creer} variant="g" icon={ICONE.creerEspace}>
                   {t('Commencer gratuitement')}

@@ -2492,6 +2492,7 @@ export const ar: Record<string, string> = {
   "Stories et vidéo illimitées": "ستوريات وفيديو غير محدودة",
   "Support WhatsApp prioritaire": "دعم واتساب ذو أولوية",
   "Salon avec une équipe": "صالون مع فريق",
+  "Votre agenda rempli par l’IA": "أجندتك ممتلئة بفضل الذكاء الاصطناعي",
   "Tout Pro, pour toute l’équipe": "كل مزايا Pro لكل الفريق",
   "Jusqu’à 8 agendas": "حتى 8 أجندات",
   "En tête de votre ville": "في أعلى نتائج مدينتك",

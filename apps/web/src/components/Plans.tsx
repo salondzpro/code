@@ -123,10 +123,10 @@ export function PlanCards({
             salon: salonName ? ` — ${salonName}` : '',
           });
           return (
-            <article key={p.id} className={`plan-card${p.id === 'pro' ? ' top' : ''}${actuel ? ' on' : ''}`}>
+            <article key={p.id} className={`plan-card${p.id === 'salon' ? ' top' : ''}${actuel ? ' on' : ''}`}>
               <div className="plan-hd">
                 <h3>{t(p.name)}</h3>
-                {p.id === 'pro' && <span className="plan-pop">{t('Recommandé')}</span>}
+                {p.id === 'salon' && <span className="plan-pop">{t('Recommandé')}</span>}
                 {actuel && <span className="plan-cur">{t('Votre offre')}</span>}
               </div>
               {gift && p.id !== 'free' && (
@@ -223,7 +223,7 @@ export function OffreCarte({
   plan: ReturnType<typeof useOffres>['plans'][number];
   promo: boolean;
   actuel?: boolean;
-  /** « Recommandé » (Pro pour un compte Gratuit, et sur le site). */
+  /** « Recommandé » (Max pour tout compte qui ne l'a pas, et sur le site — 11 déc. 2026). */
   conseil?: boolean;
   /** Nombre de mois offerts à afficher sur Pro et Max (essai encore ouvert). */
   cadeau?: number;
