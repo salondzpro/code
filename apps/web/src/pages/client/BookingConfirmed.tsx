@@ -130,7 +130,7 @@ export function ConfirmedView({ booking: initial }: { booking: BookingWithSalon 
         </a>
       </div>
       {/* Carte de fidélité dans Apple Wallet (11 déc. 2026) : tampons, prochain rendez-vous, QR code. */}
-      {state !== 'no' && <WalletCard salonId={b.salonId} salonName={b.salon.name} />}
+      {state !== 'no' && <WalletCard salonId={b.salonId} salonName={b.salon.name} startsAt={b.startsAt} />}
       {/* Passation vers l'application (façon Uber) : la carte ici, et une fenêtre une fois par réservation. */}
       <AppHandoffCard />
       <AppHandoffSheet bookingId={b.id} />

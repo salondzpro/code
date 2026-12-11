@@ -4039,18 +4039,107 @@ html:root .vt .sa-h2 {
   .rs-tuile, .rs-t, .rs-p, .rs-sheet .rs-champ, .rs-sheet .rs-act, .rs-btn { animation: none; }
 }
 /* ==========================================================================
-   CARTE WALLET (11 déc. 2026, `components/WalletPass.tsx`) — « Ajouter à Apple Wallet » sur la
-   confirmation et dans « Ma fidélité ». Le badge garde ses couleurs (marque d'Apple / de Google,
-   comme les logos des stores) ; la carte qui l'entoure suit la charte.
+   CARTE WALLET (11 déc. 2026, `components/WalletPass.tsx`) — sur la confirmation, la cliente VOIT
+   la carte qu'elle ajoute (demande du propriétaire : « anime très bien, pour que le client comprenne,
+   ultra designé ») : titre en deux tons de la vitrine, réplique de la carte Wallet (mêmes halos, même
+   écriture, mêmes tampons) qui entre en 3D, tampons qui se posent un à un, rappel du rendez-vous qui
+   descend comme sur l'écran verrouillé, puis le badge. Une seule fois, quand le bloc arrive à l'écran
+   (`.go`) ; ensuite la carte flotte à peine. Rien ne bouge sous `prefers-reduced-motion`.
+   Le badge garde ses couleurs (marque d'Apple / de Google, comme les logos des stores).
    ========================================================================== */
-.wl-card { display: flex; flex-direction: column; gap: 12px; }
-.wl-head { display: flex; align-items: center; gap: 10px; }
-.wl-head b { font-size: calc(15px * var(--fz, 1)); font-weight: 600; color: var(--color-text); }
-.wl-ic { width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--color-info-bg); color: var(--color-info-fg); display: grid; place-items: center; flex: none; }
+.wl-card { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 22px !important; overflow: hidden; }
+.wl-titre { margin: 0; text-align: center; font: 600 calc(25px * var(--fz, 1)) / 1.06 var(--font-vitrine); letter-spacing: -0.045em; color: var(--color-ink); }
+.wl-titre > span { display: block; }
+.wl-titre .g { color: var(--vitrine-gris); }
+.wl-s { margin: 0; max-width: 30ch; text-align: center; font: 400 calc(14.5px * var(--fz, 1)) / 1.4 var(--font-vitrine); letter-spacing: -0.01em; color: var(--vitrine-texte); }
+
+.wl-scene { position: relative; width: 100%; max-width: 320px; padding-top: 58px; perspective: 900px; }
+.wl-notif { position: absolute; top: 0; left: 8px; right: 8px; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 18px; background: rgb(28 28 32 / 0.8); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 10px 26px -12px rgb(0 0 0 / 0.4); color: #fff; opacity: 0; transform: translateY(-16px) scale(0.96); }
+.wl-notif-ic { width: 30px; height: 30px; border-radius: 8px; background: var(--color-ink); display: grid; place-items: center; flex: none; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
+.wl-notif b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13px / 1.25 var(--font-sans); color: #fff; }
+.wl-notif small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12.5px / 1.3 var(--font-sans); color: rgb(255 255 255 / 0.82); }
+.wl-notif em { align-self: flex-start; font: 400 11px / 1.6 var(--font-sans); font-style: normal; color: rgb(255 255 255 / 0.6); }
+
+/* La réplique de la carte : fond de la vraie carte, ombre d'objet posé. */
+.wl-pass { position: relative; overflow: hidden; border-radius: 16px; background: var(--wallet-fond); box-shadow: 0 22px 44px -22px rgb(29 29 32 / 0.45), 0 2px 8px rgb(29 29 32 / 0.08), inset 0 0 0 1px rgb(255 255 255 / 0.7); transform-origin: 50% 100%; opacity: 0; transform: translateY(46px) rotateX(32deg) scale(0.92); }
+.wl-p-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 8px; }
+.wl-p-logo { display: inline-flex; align-items: center; gap: 7px; color: var(--color-ink); }
+.wl-p-hf { display: flex; flex-direction: column; align-items: flex-end; }
+:is(.wl-p-hf, .wl-p-bas) small { font: 600 9.5px / 1.2 var(--font-sans); letter-spacing: 0.05em; color: var(--vitrine-texte); }
+.wl-p-hf b { font: 500 17px / 1.15 var(--font-sans); color: var(--color-ink); }
+.wl-p-bande {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 14px 16px;
+  isolation: isolate;
+}
+/* Les halos, fondus en haut et en bas : aucune couture avec l'en-tête ni le pied (comme la vraie carte). */
+.wl-p-bande::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(closest-side, var(--vitrine-halo-beige), transparent) -28% 100% / 72% 130% no-repeat,
+    radial-gradient(closest-side, var(--vitrine-halo-gris), transparent) 128% -30% / 72% 120% no-repeat,
+    radial-gradient(closest-side, var(--vitrine-halo-sable), transparent) 62% 150% / 60% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+.wl-p-fetes { margin-bottom: 3px; font: 600 10.5px / 1 var(--font-vitrine); font-style: normal; letter-spacing: -0.01em; color: var(--wallet-or); }
+.wl-fl { position: absolute; color: var(--wallet-neige); }
+.wl-fl.f1 { top: 9px; left: 12px; width: 17px; }
+.wl-fl.f2 { top: 34px; right: 13px; width: 14px; }
+.wl-fl.f3 { bottom: 10px; left: 14px; width: 10px; }
+.wl-p-nom { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 23px / 1.06 var(--font-vitrine); letter-spacing: -0.048em; color: var(--color-ink); }
+.wl-p-sous { max-width: 100%; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 16px / 1.15 var(--font-vitrine); letter-spacing: -0.04em; color: var(--vitrine-gris); }
+.wl-p-tampons { display: flex; gap: 6px; margin-top: 12px; }
+.wl-p-tampons:has(.wl-st:nth-child(9)) { gap: 4px; }
+.wl-st { width: 23px; height: 23px; flex: none; display: grid; place-items: center; border-radius: var(--radius-pill); border: 1.5px dashed color-mix(in srgb, var(--vitrine-gris) 70%, transparent); color: var(--vitrine-gris); font: 600 10px / 1 var(--font-vitrine); }
+.wl-p-tampons:has(.wl-st:nth-child(9)) .wl-st { width: 19px; height: 19px; }
+.wl-st.on { border: 0; background: var(--color-ink); color: #fff; transform: scale(0); }
+.wl-st.kdo { border: 1.5px solid var(--color-ink); color: var(--color-ink); }
+.wl-st.kdo.ok { border: 0; background: var(--color-ok); color: #fff; }
+.wl-p-barre { display: flex; align-items: center; gap: 10px; width: 80%; margin-top: 12px; }
+.wl-p-barre > i { position: relative; flex: 1; height: 7px; overflow: hidden; border-radius: var(--radius-pill); background: rgb(29 29 32 / 0.1); }
+.wl-p-barre > i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: inherit; background: var(--color-ink); transform: scaleX(0); transform-origin: left; }
+.wl-p-bas { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 10px 14px 13px; }
+.wl-p-bas b { display: block; font: 500 14.5px / 1.3 var(--font-sans); color: var(--color-ink); }
+.wl-p-qr { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 7px; background: #fff; color: var(--color-ink); box-shadow: 0 0 0 1px rgb(29 29 32 / 0.08); }
+
+.wl-titre, .wl-s, .wl-act { opacity: 0; transform: translateY(8px); }
+.wl-card.go .wl-titre { animation: wl-monte 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.wl-card.go .wl-pass { animation: wl-entre 0.95s cubic-bezier(0.2, 0.9, 0.25, 1) 0.12s forwards, wl-flotte 6s ease-in-out 2.6s infinite; }
+.wl-card.go .wl-st.on { animation: wl-tampon 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) calc(0.9s + var(--i) * 0.16s) forwards; }
+.wl-card.go .wl-st.kdo.ok { animation: wl-tampon 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 1.9s both; }
+.wl-card.go .wl-st.next { animation: wl-suivant 1.2s ease-in-out 2.2s 2; }
+.wl-card.go .wl-p-barre > i::after { animation: wl-barre 1.1s cubic-bezier(0.3, 0.8, 0.3, 1) 0.9s forwards; }
+.wl-card.go .wl-notif { animation: wl-notif 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) 1.8s forwards; }
+.wl-card.go .wl-s { animation: wl-monte 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s forwards; }
+.wl-card.go .wl-act { animation: wl-monte 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s forwards; }
+.wl-card.go .wl-badge { animation: wl-appel 0.8s ease-in-out 2.7s 1; }
+@keyframes wl-monte { to { opacity: 1; transform: none; } }
+@keyframes wl-entre { 0% { opacity: 0; transform: translateY(46px) rotateX(32deg) scale(0.92); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes wl-flotte { 0%, 100% { transform: none; } 50% { transform: translateY(-4px) rotateX(3deg); } }
+@keyframes wl-tampon { 0% { transform: scale(0) rotate(-30deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes wl-suivant { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+@keyframes wl-barre { to { transform: scaleX(1); } }
+@keyframes wl-notif { to { opacity: 1; transform: none; } }
+@keyframes wl-appel { 0%, 100% { transform: none; } 40% { transform: translateY(-3px) scale(1.035); } }
+
 .wl-act { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.wl-badge { display: block; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; -webkit-tap-highlight-color: transparent; transition: opacity 0.15s ease, transform 0.15s ease; }
-.wl-badge:active { transform: scale(0.97); }
+.wl-badge { display: block; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; -webkit-tap-highlight-color: transparent; transition: opacity 0.15s ease; }
+.wl-badge:active { opacity: 0.7; }
 .wl-badge[aria-busy='true'] { opacity: 0.55; }
 .wl-svg { height: 48px; width: auto; display: block; }
 .wl-err { font-size: calc(13px * var(--fz, 1)); color: var(--color-danger); text-align: center; }
-@media (prefers-reduced-motion: reduce) { .wl-badge { transition: none; } }
+/* Dans « Ma fidélité », le badge seul : visible d'emblée (pas d'animation d'arrivée). */
+.fid-card .wl-act { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .wl-card, .wl-card * { animation: none !important; }
+  .wl-pass, .wl-notif, .wl-titre, .wl-s, .wl-act, .wl-st.on { opacity: 1; transform: none; }
+  .wl-p-barre > i::after { transform: none; }
+  .wl-badge { transition: none; }
+}

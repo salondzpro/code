@@ -93,6 +93,10 @@
   --vitrine-halo-sable: rgb(246 236 226 / 0.8);
   --vitrine-gris: #9d9da4; /* seconde ligne des titres */
   --vitrine-texte: #6e6e76; /* surtitre et phrase */
+  /* Carte Wallet (11 déc. 2026) : fond de la vraie carte, décor des fêtes (1er déc. → 7 janv.). */
+  --wallet-fond: #f6f6f8;
+  --wallet-or: #c9a86a;
+  --wallet-neige: #b0bed4;
 
   /* ---------------------------------------------------------------- Arrondis (racine 14 px) */
   --radius-card: 1rem; /* 14 px */

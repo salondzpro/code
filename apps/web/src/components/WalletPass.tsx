@@ -13,13 +13,13 @@
  * Badges : Apple et Google imposent LEURS badges. Ceux-ci les reproduisent (version française) ; à
  * remplacer par les fichiers officiels du compte développeur si l'un d'eux le demande.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, Gift, QrCode } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
-import { useApi, useLoyaltyPrograms, useWalletAvailable } from '@salondz/api-client';
-import { I } from './ui';
-import { LoyaltyBadge } from './Loyalty';
+import { useApi, useLoyaltyPrograms, useMyLoyaltyAt, useWalletAvailable } from '@salondz/api-client';
+import { loyaltyHeadline, loyaltyReward } from '@salondz/constants';
+import { Wordmark } from './Wordmark';
 import { errorText } from './ErrorMessage';
-import { ICONE } from '@/lib/actionIcons';
 import { mobileOS, navigateurIntegre, ouvrirNavigateur } from '@/lib/appLinks';
 import { openExternal } from '@/lib/openExternal';
 import { t } from '@/i18n';
@@ -100,28 +100,183 @@ export function AddToWalletButton({ salonId, className = '' }: { salonId: string
   );
 }
 
+/** Le décor des fêtes, aux mêmes dates que la vraie carte (`saisonWallet` côté serveur). */
+function enFetes(now = new Date()): boolean {
+  const [m, d] = new Intl.DateTimeFormat('en-CA', { month: 'numeric', day: 'numeric', timeZone: 'Africa/Algiers' })
+    .formatToParts(now)
+    .filter((x) => x.type === 'month' || x.type === 'day')
+    .map((x) => Number(x.value));
+  return m === 12 || (m === 1 && d! <= 7);
+}
+
+/** « sam. 12 déc. · 09:15 », heure d'Alger (comme sur la vraie carte). */
+function rdvCourt(iso: string): string {
+  const d = new Date(iso);
+  const jour = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Algiers' }).format(d);
+  const heure = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Algiers' }).format(d);
+  return `${jour} · ${heure}`;
+}
+
 /**
- * La carte « Carte de fidélité » de la confirmation : nom du salon, programme s'il y en a un, et le
- * badge. Rien du tout là où aucun portefeuille n'est proposé.
+ * La carte de la confirmation (11 déc. 2026, demande du propriétaire : « anime très bien, pour que la
+ * cliente comprenne, ultra designé »). Au lieu d'un badge seul, la cliente VOIT ce qu'elle ajoute :
+ *   1. un titre en deux tons, comme les visuels de la vitrine ;
+ *   2. la carte elle-même, reproduite (logo, nom du salon, ce qu'il reste à faire, tampons, prochain
+ *      rendez-vous, QR code), qui entre en 3D, puis ses tampons qui se posent un à un ;
+ *   3. le rappel du rendez-vous qui descend au-dessus, comme sur l'écran verrouillé ;
+ *   4. le badge d'ajout.
+ * L'animation part quand le bloc arrive à l'écran, une seule fois ; ensuite la carte flotte à peine.
+ * Sous `prefers-reduced-motion`, tout est posé d'emblée. Rien du tout là où aucun portefeuille n'existe.
  */
-export function WalletCard({ salonId, salonName }: { salonId: string; salonName: string }) {
+export function WalletCard({ salonId, salonName, startsAt }: { salonId: string; salonName: string; startsAt?: string }) {
   const choice = useWalletChoice();
   const programs = useLoyaltyPrograms();
+  const mine = useMyLoyaltyAt(salonId, !!choice);
+  const ref = useRef<HTMLElement | null>(null);
+  const [go, setGo] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || go) return;
+    if (typeof IntersectionObserver === 'undefined') return setGo(true);
+    const io = new IntersectionObserver(
+      (e) => {
+        if (e.some((x) => x.isIntersecting)) {
+          setGo(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [go, choice]);
   if (!choice) return null;
-  const program = programs.data?.find((p) => p.salonId === salonId);
+
+  const program = programs.data?.find((p) => p.salonId === salonId) ?? null;
+  const etat = mine.data ?? null;
+  const progress = etat?.progress ?? 0;
+  const gift = !!etat?.giftAvailable;
+  const reste = (program?.threshold ?? 0) - progress;
+  const sous = !program
+    ? t('Carte de fidélité')
+    : gift
+      ? t('{recompense} offert', { recompense: loyaltyReward(program) })
+      : program.mode === 'promo'
+        ? t('{recompense} avec votre code', { recompense: loyaltyReward(program) })
+        : progress === 0
+          ? loyaltyHeadline(program)
+          : program.mode === 'points'
+            ? t('Plus que {n} points pour {recompense}', { n: reste, recompense: loyaltyReward(program) })
+            : reste === 1
+              ? t('Plus qu’une visite pour {recompense}', { recompense: loyaltyReward(program) })
+              : t('Plus que {n} visites pour {recompense}', { n: reste, recompense: loyaltyReward(program) });
+  const entete =
+    program && program.mode !== 'promo'
+      ? { label: program.mode === 'points' ? t('POINTS') : t('PASSAGES'), value: gift ? t('Cadeau') : `${progress}/${program.threshold}` }
+      : program
+        ? { label: t('CODE PROMO'), value: loyaltyReward(program) }
+        : null;
+  const fetes = enFetes();
+  const tampons = program?.mode === 'visits' ? Math.min(program.threshold, 10) : 0;
+
   return (
-    <div className="crd wl-card">
-      <div className="wl-head">
-        <span className="wl-ic" aria-hidden>
-          <I icon={ICONE.fidelite} size={18} strokeWidth={2} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <b className="block truncate">{t('Ma carte {salon}', { salon: salonName })}</b>
-          {program && <LoyaltyBadge program={program} className="mt-1" />}
-        </span>
+    <section ref={(n) => void (ref.current = n)} className={`crd wl-card${go ? ' go' : ''}`} aria-label={t('Carte de fidélité')}>
+      <h2 className="wl-titre">
+        <span>{t('Votre carte fidélité')}</span>
+        <span className="g">{choice === 'apple' ? t('dans Apple Wallet.') : t('dans Google Wallet.')}</span>
+      </h2>
+
+      <div className="wl-scene" aria-hidden>
+        {startsAt && (
+          <div className="wl-notif">
+            <span className="wl-notif-ic">
+              <Wordmark forme="symbole" size={0.32} light />
+            </span>
+            <span className="min-w-0 flex-1">
+              <b>{salonName}</b>
+              <small>{t('Rendez-vous {quand}', { quand: rdvCourt(startsAt) })}</small>
+            </span>
+            <em>{t('maintenant')}</em>
+          </div>
+        )}
+
+        <div className="wl-pass">
+          <div className="wl-p-tete">
+            <span className="wl-p-logo">
+              <Wordmark forme="symbole" size={0.42} />
+              <Wordmark forme="nom" size={0.56} />
+            </span>
+            {entete && (
+              <span className="wl-p-hf">
+                <small>{entete.label}</small>
+                <b dir="ltr">{entete.value}</b>
+              </span>
+            )}
+          </div>
+
+          <div className="wl-p-bande">
+            {fetes && (
+              <>
+                <Flocon className="wl-fl f1" />
+                <Flocon className="wl-fl f2" />
+                <Flocon className="wl-fl f3" />
+                <i className="wl-p-fetes">{t('Bonnes fêtes')}</i>
+              </>
+            )}
+            <b className="wl-p-nom">{salonName}</b>
+            <span className="wl-p-sous">{sous}</span>
+            {program?.mode === 'visits' && (
+              <span className="wl-p-tampons">
+                {Array.from({ length: tampons + 1 }, (_, i) => {
+                  const cadeau = i === tampons;
+                  const fait = !cadeau && (i < progress || gift);
+                  const prochain = !cadeau && !fait && i === progress;
+                  return (
+                    <i
+                      key={i}
+                      className={`wl-st${fait ? ' on' : ''}${cadeau ? ' kdo' : ''}${cadeau && gift ? ' ok' : ''}${prochain ? ' next' : ''}`}
+                      style={{ ['--i' as string]: i }}
+                    >
+                      {cadeau ? <Gift size={12} strokeWidth={2.2} /> : fait ? <Check size={12} strokeWidth={3} /> : <span>{i + 1}</span>}
+                    </i>
+                  );
+                })}
+              </span>
+            )}
+            {program?.mode === 'points' && (
+              <span className="wl-p-barre">
+                <i style={{ ['--p' as string]: `${gift ? 100 : Math.round((progress / Math.max(1, program.threshold)) * 100)}%` }} />
+                <span className={`wl-st kdo${gift ? ' ok' : ''}`}>
+                  <Gift size={12} strokeWidth={2.2} />
+                </span>
+              </span>
+            )}
+          </div>
+
+          <div className="wl-p-bas">
+            <span className="min-w-0">
+              <small>{t('PROCHAIN RENDEZ-VOUS')}</small>
+              <b>{startsAt ? rdvCourt(startsAt) : t('À réserver')}</b>
+            </span>
+            <span className="wl-p-qr">
+              <QrCode size={26} strokeWidth={1.6} />
+            </span>
+          </div>
+        </div>
       </div>
+
+      <p className="wl-s">{t('Tampons, cadeau et rappel du rendez-vous sur votre écran verrouillé.')}</p>
       <AddToWalletButton salonId={salonId} />
-    </div>
+    </section>
+  );
+}
+
+/** Flocon à six branches (décor des fêtes de l'aperçu). */
+function Flocon({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+      <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 5.5l-2-2M12 5.5l2-2M12 18.5l-2 2M12 18.5l2 2" />
+    </svg>
   );
 }
 
