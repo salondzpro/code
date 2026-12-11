@@ -17,7 +17,6 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { RECHERCHE_VUE } from './SearchLanding';
 import { Pencil, Search } from 'lucide-react';
 import { SearchFlow } from '@/components/SearchFlow';
-import { MarketSwitch } from '@/components/MarketSwitch';
 import { pagesItems, useSalonSearchInfinite } from '@salondz/api-client';
 import { LoadMore } from '@/components/LoadMore';
 import {
@@ -27,7 +26,7 @@ import {
 import { useLocationPrefs } from '@/lib/clientPrefs';
 import { guestMarket, useClientMarket } from '@/lib/useClientMarket';
 import { useAuth } from '@/lib/auth';
-import { I, Pill, Skeleton } from '@/components/ui';
+import { I, Pill, Segmented, Skeleton } from '@/components/ui';
 import { SearchTools } from '@/components/SearchTools';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { SalonListCard } from '@/components/SalonListCard';
@@ -130,7 +129,16 @@ export function Marketplace() {
       </div>
       <div className="mk-head">
         <h2>{t('Sélectionnez un professionnel')}</h2>
-        <MarketSwitch market={market} onChange={(m) => m !== market && setMarket(m)} />
+        <Segmented
+          className="mk-genre"
+          label={t('Sélectionnez un professionnel')}
+          value={market}
+          onChange={(m) => m !== market && setMarket(m)}
+          options={[
+            { value: 'women', label: t('Femmes') },
+            { value: 'men', label: t('Hommes') },
+          ]}
+        />
       </div>
       {flow && (
         <SearchFlow
