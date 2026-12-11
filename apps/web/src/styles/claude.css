@@ -2520,6 +2520,7 @@ html:root .mk-head p {
 html:root .mk-genre {
   gap: 24px;
   margin-top: 4px;
+border: 0;  border-bottom: 1px solid var(--color-line);  border-radius: 0;
 }
 html:root .mk-genre > button {
   min-height: 44px;
