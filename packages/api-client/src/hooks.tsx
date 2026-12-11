@@ -1080,6 +1080,31 @@ export const useProLoyaltyClients = (enabled = true) => {
 };
 
 // ---------------------------------------------------------------------------------------------
+// Cartes Wallet (11 déc. 2026) : Apple Wallet, Google Wallet quand il sera ouvert.
+// ---------------------------------------------------------------------------------------------
+export const useWalletAvailable = () => {
+  const { api } = useApi();
+  return useQuery({ queryKey: ['wallet', 'available'], queryFn: () => api.public.walletAvailable(), staleTime: 10 * 60_000, retry: false });
+};
+/** Liens d'ajout de MA carte chez un salon (la carte est créée au premier appel). */
+export const useWalletPass = (salonId: string | undefined, enabled = true) => {
+  const { api } = useApi();
+  return useQuery({ queryKey: ['me', 'wallet', salonId], queryFn: () => api.me.walletPass(salonId!), enabled: enabled && !!salonId, staleTime: 10 * 60_000, retry: false });
+};
+export const useProWallet = (enabled = true) => {
+  const { api } = useApi();
+  return useQuery({ queryKey: ['pro', 'wallet'], queryFn: () => api.pro.wallet(), enabled, retry: false });
+};
+export function useSendWalletMessage() {
+  const { api } = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (text: string) => api.pro.walletMessage(text),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['pro', 'wallet'] }),
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
 // Promotions sur les prestations et crédit client (18 nov. 2026).
 // ---------------------------------------------------------------------------------------------
 export const usePromos = () => {

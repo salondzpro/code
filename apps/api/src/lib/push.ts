@@ -382,6 +382,8 @@ export async function dispatchPendingPush(log: FastifyBaseLogger, bookingId?: st
 /** Fire-and-forget après une mutation de réservation (ne bloque pas la réponse HTTP). */
 export function pushAfterBooking(log: FastifyBaseLogger, bookingId: string): void {
   dispatchPendingPush(log, bookingId).catch((err) => log.error({ err, bookingId }, 'push dispatch failed'));
+  // Carte Wallet de la cliente chez ce salon (prochain rendez-vous, tampons) : jamais bloquant.
+  void import('./wallet').then((m) => m.walletAfterBooking(log, bookingId)).catch((err) => log.warn({ err, bookingId }, 'wallet'));
 }
 
 /**

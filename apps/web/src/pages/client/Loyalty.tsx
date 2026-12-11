@@ -7,6 +7,7 @@ import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { EmptyState, LinkButton, Skeleton, TopBar } from '@/components/ui';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { LoyaltyCardView } from '@/components/Loyalty';
+import { AddToWalletButton } from '@/components/WalletPass';
 import { ICONE } from '@/lib/actionIcons';
 import { MARCHE } from '@/lib/flavor';
 import { t } from '@/i18n';
@@ -41,9 +42,13 @@ export function Loyalty() {
             giftExpiresAt={c.giftExpiresAt}
             title={c.salon.name}
             action={
-              <LinkButton to={`/s/${c.salon.slug}`} variant={c.giftAvailable ? undefined : 'g'} sm icon={ICONE.reserver}>
-                {c.giftAvailable ? t('Réserver et profiter du cadeau') : t('Réserver')}
-              </LinkButton>
+              <>
+                <LinkButton to={`/s/${c.salon.slug}`} variant={c.giftAvailable ? undefined : 'g'} sm icon={ICONE.reserver}>
+                  {c.giftAvailable ? t('Réserver et profiter du cadeau') : t('Réserver')}
+                </LinkButton>
+                {/* La même carte dans Apple Wallet (iPhone) : elle se met à jour à chaque visite. */}
+                <AddToWalletButton salonId={c.salon.id} />
+              </>
             }
           />
         ))

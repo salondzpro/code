@@ -9,6 +9,7 @@ import { formatDA } from '@salondz/constants';
 import { Button, I, TopBar } from '@/components/ui';
 import { AppHandoffCard, AppHandoffSheet } from '@/components/AppHandoff';
 import { BookingSummary } from '@/components/BookingSummary';
+import { WalletCard } from '@/components/WalletPass';
 import { ICONE } from '@/lib/actionIcons';
 import { directionsUrl } from './Bookings';
 import { Screen } from '@/components/AppFrame';
@@ -128,6 +129,8 @@ export function ConfirmedView({ booking: initial }: { booking: BookingWithSalon 
           <I icon={ICONE.itineraire} size={18} /> {t('Itinéraire')}
         </a>
       </div>
+      {/* Carte de fidélité dans Apple Wallet (11 déc. 2026) : tampons, prochain rendez-vous, QR code. */}
+      {state !== 'no' && <WalletCard salonId={b.salonId} salonName={b.salon.name} />}
       {/* Passation vers l'application (façon Uber) : la carte ici, et une fenêtre une fois par réservation. */}
       <AppHandoffCard />
       <AppHandoffSheet bookingId={b.id} />

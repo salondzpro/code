@@ -4038,3 +4038,19 @@ html:root .vt .sa-h2 {
 @media (prefers-reduced-motion: reduce) {
   .rs-tuile, .rs-t, .rs-p, .rs-sheet .rs-champ, .rs-sheet .rs-act, .rs-btn { animation: none; }
 }
+/* ==========================================================================
+   CARTE WALLET (11 déc. 2026, `components/WalletPass.tsx`) — « Ajouter à Apple Wallet » sur la
+   confirmation et dans « Ma fidélité ». Le badge garde ses couleurs (marque d'Apple / de Google,
+   comme les logos des stores) ; la carte qui l'entoure suit la charte.
+   ========================================================================== */
+.wl-card { display: flex; flex-direction: column; gap: 12px; }
+.wl-head { display: flex; align-items: center; gap: 10px; }
+.wl-head b { font-size: calc(15px * var(--fz, 1)); font-weight: 600; color: var(--color-text); }
+.wl-ic { width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--color-info-bg); color: var(--color-info-fg); display: grid; place-items: center; flex: none; }
+.wl-act { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.wl-badge { display: block; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; -webkit-tap-highlight-color: transparent; transition: opacity 0.15s ease, transform 0.15s ease; }
+.wl-badge:active { transform: scale(0.97); }
+.wl-badge[aria-busy='true'] { opacity: 0.55; }
+.wl-svg { height: 48px; width: auto; display: block; }
+.wl-err { font-size: calc(13px * var(--fz, 1)); color: var(--color-danger); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .wl-badge { transition: none; } }

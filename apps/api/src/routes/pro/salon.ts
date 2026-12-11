@@ -300,7 +300,10 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
         throw badRequest('INVALID_PROMO_CODE', 'Le code promo compte 3 à 12 lettres ou chiffres, sans espace.');
       }
       if (req.body.enabled) await requirePlan(req.salon!.id, 'pro', 'Le programme fidélité');
-      return writeLoyalty(req.log, { id: req.salon!.id, name: req.salon!.name, slug: req.salon!.slug }, req.body);
+      const saved = await writeLoyalty(req.log, { id: req.salon!.id, name: req.salon!.name, slug: req.salon!.slug }, req.body);
+      // Les cartes Wallet des clientes affichent le programme : elles se mettent à jour (jamais bloquant).
+      void import('../../lib/wallet').then((m) => m.refreshSalonPasses(req.log, req.salon!.id)).catch((err) => req.log.warn({ err }, 'wallet programme'));
+      return saved;
     },
   );
   /** Promotions sur les prestations (18 nov. 2026). */

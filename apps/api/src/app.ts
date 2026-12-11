@@ -34,6 +34,7 @@ import proReviewRoutes from './routes/pro/reviews';
 import adminRoutes from './routes/admin';
 import internalRoutes from './routes/internal';
 import proMarketingRoutes from './routes/pro/marketing';
+import walletRoutes from './routes/wallet';
 import { mesurerLatence } from './lib/latence';
 
 /**
@@ -214,6 +215,7 @@ export async function buildApp(): Promise<App> {
   await app.register(proBlockRoutes, { prefix: '/v1/pro' });
   await app.register(proBookingRoutes, { prefix: '/v1/pro' });
   await app.register(proMarketingRoutes, { prefix: '/v1/pro' });
+  await app.register(walletRoutes, { prefix: '/v1' });
   await app.register(adminRoutes, { prefix: '/v1/admin' });
   await app.register(internalRoutes, { prefix: '/internal' });
 

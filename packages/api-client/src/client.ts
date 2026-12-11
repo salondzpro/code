@@ -19,6 +19,20 @@ export interface ProMarketing {
   stats: { jours: number; relancees: number; rendezVous: number; realises: number; chiffre: number; offresEnvoyees: number; offresUtilisees: number };
 }
 export type ServicePromoInput = Omit<ServicePromo, 'id'> & { id?: string };
+/** Ma carte Wallet chez un salon : `null` quand le portefeuille n'est pas proposé. */
+export interface WalletPassLinks {
+  serial: string;
+  apple: string | null;
+  google: string | null;
+}
+/** Cartes Wallet d'un salon (côté pro). */
+export interface ProWallet {
+  cards: number;
+  devices: number;
+  message: { text: string; at: string } | null;
+  /** Date du prochain message possible (un par semaine), `null` si dès maintenant. */
+  nextMessageAt: string | null;
+}
 export type LoyaltyInput = Pick<LoyaltyProgram, 'enabled' | 'mode' | 'threshold' | 'rewardKind' | 'rewardValue' | 'minSpend' | 'giftMonths' | 'code'>;
 export type PromoCheck = { valid: true; program: LoyaltyPublic } | { valid: false; reason: 'invalid' | 'used' };
 import type {
@@ -592,6 +606,8 @@ export function createApiClient(opts: ApiClientOptions) {
         get<{ summary: string | null }>(`/salons/${salonId}/reviews/summary`, { locale }, false),
       /** Fidélité : programmes actifs (icône sur les cartes des salons). */
       loyaltyPrograms: () => get<LoyaltyPublic[]>('/loyalty/programs', undefined, false),
+      /** Cartes Wallet : quels boutons proposer (Apple, Google). */
+      walletAvailable: () => get<{ apple: boolean; google: boolean }>('/wallet/available', undefined, false),
       /** Offres (prix et conditions) telles que réglées par le super admin. */
       plans: () => get<PublicPlans>('/plans', undefined, false),
       /** Promotions en cours sur les prestations, tous salons. */
@@ -636,6 +652,8 @@ export function createApiClient(opts: ApiClientOptions) {
       favorites: () => get<{ items: SalonSummary[] }>('/me/favorites'),
       /** Fidélité : toutes mes cartes, et ma carte chez un salon (`null` sans programme). */
       loyalty: () => get<LoyaltyCard[]>('/me/loyalty'),
+      /** Ma carte Wallet chez un salon : liens « Ajouter à Apple Wallet / Google Wallet » (créée au besoin). */
+      walletPass: (salonId: string) => post<WalletPassLinks>(`/me/wallet/${salonId}`),
       /** Crédits en cours chez les salons (gel des informations du compte). */
       credits: () => get<ClientCredit[]>('/me/credits'),
       loyaltyAt: (salonId: string) => get<(LoyaltyState & { program: LoyaltyPublic }) | null>(`/me/loyalty/${salonId}`),
@@ -711,6 +729,10 @@ export function createApiClient(opts: ApiClientOptions) {
       saveLoyalty: (body: LoyaltyInput) => put<LoyaltyProgram & { announced: number }>('/pro/loyalty', body),
       bookingLoyalty: (id: string) => get<BookingLoyalty>(`/pro/bookings/${id}/loyalty`),
       loyaltyClients: () => get<LoyaltyClientRow[]>('/pro/loyalty/clients'),
+      /** Cartes Wallet du salon : nombre, appareils, dernier message. */
+      wallet: () => get<ProWallet>('/pro/wallet'),
+      walletMessage: (text: string) => post<ProWallet & { sentTo: number }>('/pro/wallet/message', { text }),
+      walletScan: (serial: string) => get<{ clientKey: string; name: string }>(`/pro/wallet/scan/${encodeURIComponent(serial)}`),
       promos: () => get<ServicePromo[]>('/pro/promos'),
       savePromos: (body: ServicePromoInput[]) => put<ServicePromo[]>('/pro/promos', body),
       marketing: () => get<ProMarketing>('/pro/marketing'),

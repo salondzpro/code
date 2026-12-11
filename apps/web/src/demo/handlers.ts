@@ -862,6 +862,9 @@ const loyaltyOf = (c: Ctx, salonId: string): LoyaltyProgram => {
 const loyaltyPublic = (salonId: string, p: LoyaltyProgram) => ({ salonId, mode: p.mode, threshold: p.threshold, rewardKind: p.rewardKind, rewardValue: p.rewardValue, minSpend: p.minSpend, giftMonths: p.giftMonths });
 const loyaltyVisits = (c: Ctx, salonId: string, clientId: string) =>
   c.w.bookings.filter((b) => b.salonId === salonId && b.clientId === clientId && b.status === 'completed' && b.source === 'online').map((b) => ({ at: b.startsAt, amount: b.priceDa }));
+// Cartes Wallet (11 déc. 2026) : aucune vraie carte en démonstration, le bouton n'apparaît pas.
+on('GET', '/wallet/available', () => ok({ apple: false, google: false }));
+on('GET', '/pro/wallet', () => ok({ cards: 0, devices: 0, message: null, nextMessageAt: null }));
 on('GET', '/loyalty/programs', (c) => ok(c.w.salons.map((s) => [s.id, loyaltyOf(c, s.id)] as const).filter(([, p]) => p.enabled).map(([id, p]) => loyaltyPublic(id, p))));
 on('GET', '/pro/loyalty', (c) => ok(loyaltyOf(c, ownedSalon(c).id)));
 on('PUT', '/pro/loyalty', (c) => {

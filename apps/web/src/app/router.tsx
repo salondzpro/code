@@ -108,6 +108,7 @@ const Revenue = lazyNamed(() => import('@/pages/pro/Revenue'), 'Revenue');
 const AgendaPro = lazyNamed(() => import('@/pages/pro/AgendaPro'), 'AgendaPro');
 const Clients = lazyNamed(() => import('@/pages/pro/Clients'), 'Clients');
 const ClientDetail = lazyNamed(() => import('@/pages/pro/ClientDetail'), 'ClientDetail');
+const CarteScan = lazyNamed(() => import('@/pages/CarteScan'), 'CarteScan');
 const ProServices = lazyNamed(() => import('@/pages/pro/ProServices'), 'ProServices');
 const ProCategories = lazyNamed(() => import('@/pages/pro/ProCategories'), 'ProCategories');
 const ProReviews = lazyNamed(() => import('@/pages/pro/ProReviews'), 'ProReviews');
@@ -417,6 +418,8 @@ export const router = createBrowserRouter([
           { path: 'journal', element: <AdminAudit /> },
         ],
       },
+      // QR code des cartes Wallet : scanné par le pro → fiche de la cliente (11 déc. 2026).
+      { path: '/carte/:serial', element: <CarteScan /> },
       // Lien court des étiquettes : `salondz.com/<slug>` → page du salon (`/s/<slug>`).
       ...(PRO_ONLY ? [] : [{ path: '/app', element: <AppRedirect /> }, { path: '/telecharger', element: <AppRedirect /> }, { path: '/:slug', element: <RootSlug /> }]),
       { path: '*', element: <NotFound /> },

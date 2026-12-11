@@ -24,6 +24,7 @@ import { PageLoading } from '@/components/PageLoading';
 import { errorText } from '@/components/ErrorMessage';
 import { LoyaltyCardView } from '@/components/Loyalty';
 import { ValueSheet } from '@/components/ValueSheet';
+import { WalletProSection } from '@/components/WalletProSection';
 import { ICONE } from '@/lib/actionIcons';
 import { t } from '@/i18n';
 
@@ -181,6 +182,9 @@ export function ProLoyalty() {
           )}
         </>
       )}
+
+      {/* Cartes Apple Wallet des clientes (11 déc. 2026) : nombre et message sur l'écran verrouillé. */}
+      <WalletProSection />
 
       {sheet === 'seuil' && (
         <ValueSheet
