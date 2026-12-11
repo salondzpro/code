@@ -32,7 +32,7 @@ import { config } from '../../config';
 import { db } from '../supabase';
 import { readLoyalty } from '../loyalty';
 import { buildPkpass, type PassSigner } from './pkpass';
-import { strip } from './strip';
+import { ecrivable, strip, type StripInput } from './strip';
 import { WALLET_IMAGES } from './images';
 import { APPLE_WWDR_G4 } from './wwdr';
 
@@ -245,46 +245,65 @@ export function contentHash(c: PassContent): string {
   return createHash('sha256').update(JSON.stringify(visible)).digest('hex').slice(0, 32);
 }
 /** À augmenter quand l'apparence de la carte change : toutes les cartes se redemandent. */
-const PASS_DESIGN = 1;
+const PASS_DESIGN = 2;
 
 // --------------------------------------------------------------------------------- Apple : pass.json
+// Couleurs de la VITRINE (11 déc. 2026, demande du propriétaire) : fond gris très clair raccordé au
+// bandeau, encre pour les valeurs, gris de la vitrine pour les libellés.
 const ENCRE = 'rgb(29, 29, 32)'; // --color-ink
-const GRIS = 'rgb(106, 103, 95)'; // --color-muted
-const BLANC = 'rgb(255, 255, 255)';
+const GRIS = 'rgb(110, 110, 118)'; // --vitrine-texte
+const FOND = 'rgb(246, 246, 248)'; // = fond du bandeau (strip.ts)
+const dateMois = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Africa/Algiers' }).format(new Date(iso));
+
+/** Ce que dit le bandeau : le salon à l'encre, le cadeau en gris. */
+function bandeau(c: PassContent): StripInput {
+  const p = c.program;
+  let subtitle = 'Carte de fidélité';
+  if (p && c.gift) subtitle = c.giftExpiresAt ? `${loyaltyReward(p)} offert jusqu’au ${dateMois(c.giftExpiresAt)}` : `${loyaltyReward(p)} offert`;
+  else if (p && p.mode !== 'promo') subtitle = loyaltyHeadline(p);
+  else if (p && c.code) subtitle = `${loyaltyReward(p)} avec le code ${c.code}`;
+  return {
+    title: ecrivable(c.salon.name) ? c.salon.name : 'Carte de fidélité',
+    subtitle,
+    mode: p && p.mode !== 'promo' ? p.mode : null,
+    threshold: c.threshold,
+    progress: c.progress,
+    gift: c.gift,
+  };
+}
 
 export function applePassJson(c: PassContent, pass: PassRow) {
   const lien = `${webOrigin()}${shortSalonPath(c.salon.slug)}`;
   const p = c.program;
+  // En-tête : la progression ; sa notification seulement tant que le cadeau n'est pas gagné
+  // (le cadeau a la sienne, champ `reward`). Wallet lit le `changeMessage` de la NOUVELLE carte.
   const header =
     p && p.mode !== 'promo'
       ? {
           key: 'progress',
           label: p.mode === 'points' ? 'POINTS' : 'PASSAGES',
           value: c.gift ? 'Cadeau' : `${c.progress}/${c.threshold}`,
-          changeMessage: 'Votre carte : %@',
+          ...(c.gift ? {} : { changeMessage: 'Votre carte : %@' }),
           textAlignment: 'PKTextAlignmentRight',
         }
       : c.code
         ? { key: 'progress', label: 'CODE', value: c.code, textAlignment: 'PKTextAlignmentRight' }
         : null;
-  const secondary: object[] = [];
-  if (p) {
-    secondary.push(
-      c.gift
-        ? { key: 'reward', label: 'CADEAU GAGNÉ', value: c.giftExpiresAt ? `${loyaltyReward(p)} jusqu’au ${dateCourte(c.giftExpiresAt)}` : loyaltyReward(p), changeMessage: 'Cadeau débloqué : %@' }
-        : c.code
-          ? { key: 'reward', label: 'CODE PROMO', value: `${loyaltyReward(p)}${c.codeUntil ? ` jusqu’au ${dateCourte(c.codeUntil)}` : ''}` }
-          : { key: 'reward', label: 'CADEAU', value: loyaltyHeadline(p) },
-    );
-  }
-  secondary.push({ key: 'next', label: 'PROCHAIN RENDEZ-VOUS', value: c.next?.label ?? 'Réserver sur Salon DZ', textAlignment: p ? 'PKTextAlignmentRight' : 'PKTextAlignmentLeft' });
-  const auxiliary = c.holder ? [{ key: 'holder', label: 'TITULAIRE', value: c.holder }, { key: 'number', label: 'N° DE CARTE', value: formatSerial(c.serial), textAlignment: 'PKTextAlignmentRight' }] : [];
+  // DEUX champs sous le bandeau : Wallet les écrit plus grand quand ils ne se partagent pas la ligne.
+  const secondary: object[] = [{ key: 'next', label: 'PROCHAIN RENDEZ-VOUS', value: c.next?.label ?? 'À réserver' }];
+  if (c.holder) secondary.push({ key: 'holder', label: 'TITULAIRE', value: c.holder, textAlignment: 'PKTextAlignmentRight' });
   const back: object[] = [
     // Le message du salon : son changement s'affiche sur l'écran verrouillé.
     { key: 'news', label: 'Message du salon', value: c.message?.text ?? '—', changeMessage: '%@' },
   ];
   if (p) {
     const cond = loyaltyCondition(p);
+    back.push({
+      key: 'reward',
+      label: c.gift ? 'Cadeau gagné' : 'Votre cadeau',
+      value: c.gift ? `${loyaltyReward(p)}${cond ? ` ${cond}` : ''}${c.giftExpiresAt ? `, jusqu’au ${dateCourte(c.giftExpiresAt)}` : ''}` : c.code ? `${loyaltyReward(p)} avec le code ${c.code}${c.codeUntil ? `, jusqu’au ${dateCourte(c.codeUntil)}` : ''}` : loyaltyHeadline(p),
+      ...(c.gift ? { changeMessage: 'Cadeau débloqué : %@' } : {}),
+    });
     back.push({
       key: 'rules',
       label: 'Programme fidélité',
@@ -293,6 +312,7 @@ export function applePassJson(c: PassContent, pass: PassRow) {
   }
   back.push({ key: 'book', label: 'Réserver', value: sansProtocole(lien), attributedValue: `<a href="${lien}">${sansProtocole(lien)}</a>` });
   if (c.salon.address || c.salon.city) back.push({ key: 'address', label: 'Adresse', value: [c.salon.address, c.salon.city].filter(Boolean).join(', ') });
+  back.push({ key: 'number', label: 'N° de carte', value: formatSerial(c.serial) });
   back.push({ key: 'cards', label: 'Mes cartes', value: 'salondz.com/fidelite', attributedValue: `<a href="${webOrigin()}/fidelite">salondz.com/fidelite</a>` });
 
   const json: Record<string, unknown> = {
@@ -304,20 +324,22 @@ export function applePassJson(c: PassContent, pass: PassRow) {
     webServiceURL: `${apiOrigin()}/v1/wallet/apple`,
     organizationName: c.salon.name,
     description: `Carte de fidélité ${c.salon.name}`,
-    logoText: c.salon.name,
     foregroundColor: ENCRE,
     labelColor: GRIS,
-    backgroundColor: BLANC,
+    backgroundColor: FOND,
     sharingProhibited: true,
     barcodes: [{ format: 'PKBarcodeFormatQR', message: `${webOrigin()}/carte/${pass.serial}`, messageEncoding: 'iso-8859-1', altText: formatSerial(pass.serial) }],
     storeCard: {
       headerFields: header ? [header] : [],
       primaryFields: [],
       secondaryFields: secondary,
-      auxiliaryFields: auxiliary,
+      auxiliaryFields: [],
       backFields: back,
     },
   };
+  // Le logo dit « SALON DZ » ; le nom du salon est dans le bandeau. Un nom que la police de la
+  // vitrine ne sait pas écrire (arabe) reste à côté du logo, dans la police du téléphone.
+  if (!ecrivable(c.salon.name)) json.logoText = c.salon.name;
   if (c.salon.lat != null && c.salon.lng != null) {
     json.locations = [{ latitude: c.salon.lat, longitude: c.salon.lng, relevantText: c.gift ? `Votre cadeau vous attend chez ${c.salon.name}` : `Votre carte ${c.salon.name}` }];
     json.maxDistance = 300;
@@ -329,15 +351,12 @@ export function applePassJson(c: PassContent, pass: PassRow) {
 function images(c: PassContent): Record<string, Buffer> {
   const out: Record<string, Buffer> = {};
   for (const [n, b64] of Object.entries(WALLET_IMAGES)) out[n] = Buffer.from(b64, 'base64');
-  if (c.program && c.program.mode !== 'promo') {
-    const s = { mode: c.program.mode, threshold: c.threshold, progress: c.progress, gift: c.gift } as const;
-    out['strip.png'] = strip(s, 1);
-    out['strip@2x.png'] = strip(s, 2);
-    out['strip@3x.png'] = strip(s, 3);
-  }
+  const s = bandeau(c);
+  out['strip.png'] = strip(s, 1);
+  out['strip@2x.png'] = strip(s, 2);
+  out['strip@3x.png'] = strip(s, 3);
   return out;
 }
-
 /** Le fichier .pkpass d'une carte (contenu recalculé à l'instant). */
 export async function applePkpass(pass: PassRow): Promise<{ file: Buffer; content: PassContent }> {
   if (!signer) throw new Error('Apple Wallet non configuré');
