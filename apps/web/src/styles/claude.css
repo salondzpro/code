@@ -3879,3 +3879,8 @@ html:root .vt .sa-h2 {
 .ligne-err { box-shadow: inset 3px 0 0 var(--color-danger); background: color-mix(in srgb, var(--color-danger) 6%, transparent); }
 [dir='rtl'] .ligne-err { box-shadow: inset -3px 0 0 var(--color-danger); }
 .ligne-err-t { order: 9; flex-basis: 100%; margin: -4px 0 10px; padding-inline-start: 46px; font-size: calc(13px * var(--fz, 1)); font-weight: 500; color: var(--color-danger); line-height: 1.35; }
+/* Clignotement de la ligne en faute après un envoi refusé (`lib/montrerFaute.ts`) : 3 pulsations. */
+@keyframes ligne-clignote { 0%, 100% { background: color-mix(in srgb, var(--color-danger) 6%, transparent); } 50% { background: color-mix(in srgb, var(--color-danger) 22%, transparent); } }
+.ligne-clignote { animation: ligne-clignote 0.6s ease-in-out 3; }
+.ligne-err .obs-p:has(input:placeholder-shown), .ligne-err .obs-p:has(input[value='']) { box-shadow: 0 0 0 1.5px var(--color-danger); }
+@media (prefers-reduced-motion: reduce) { .ligne-clignote { animation: none; } }

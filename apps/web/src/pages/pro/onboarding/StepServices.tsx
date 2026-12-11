@@ -35,6 +35,7 @@ import { PageLoading } from '@/components/PageLoading';
 import { errorText } from '@/components/ErrorMessage';
 import { clearProDraft } from '@/lib/proDraft';
 import { etape } from '@/lib/audience';
+import { montrerFaute } from '@/lib/montrerFaute';
 import { StepBar, StepSheet, StepTitle } from './Shared';
 import { t } from '@/i18n';
 
@@ -190,14 +191,19 @@ export function StepServices() {
     });
   };
   /** Montre les lignes en faute : message en bas avec le compte, défilement jusqu'à la première. */
-  const signaler = (f: Record<string, string>) => {
+  const signaler = (f: Record<string, string>, champ: Record<string, 'prix' | 'duree'> = {}) => {
     setFautes(f);
     // Une ligne en faute dans les prestations repliées : on déplie pour qu'elle se voie.
     if (autres.some((r) => f[r.key])) setOuvert(true);
     const n = Object.keys(f).length;
     setError(n === 1 ? t('1 prestation à corriger, signalée en rouge.') : t('{n} prestations à corriger, signalées en rouge.', { n }));
     const premiere = Object.keys(f)[0];
-    if (premiere) requestAnimationFrame(() => document.getElementById(`obs-${premiere}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    // Après le rendu (la ligne a pu être dépliée) : défiler, faire clignoter, curseur dans le champ fautif.
+    if (premiere)
+      window.setTimeout(() => {
+        const c = champ[premiere];
+        montrerFaute(document.getElementById(`obs-${premiere}`), c ? document.getElementById(`obs-${c}-${premiere}`) : null);
+      }, 60);
   };
   const catsMetiers = [...new Set(metiers.flatMap((m) => m.categories))];
   const catsAjout = (catsMetiers.length ? catsMetiers : categoriesForMarket(market).map((c) => c.id)) as CategoryId[];
@@ -209,12 +215,18 @@ export function StepServices() {
     // 1. Contrôle de CHAQUE ligne cochée avant tout envoi : une ligne cochée sans prix n'est plus
     //    ignorée en silence, elle est signalée.
     const avant: Record<string, string> = {};
+    const champAvant: Record<string, 'prix' | 'duree'> = {};
     for (const r of cochees) {
       if (r.name.trim().length < 2) avant[r.key] = t('Indiquez le nom de la prestation.');
-      else if (!(r.priceDa > 0)) avant[r.key] = t('Indiquez un prix, ou décochez cette prestation.');
-      else if (r.minutes < 5 || r.minutes > 8 * 60) avant[r.key] = t('Durée invalide : entre 5 minutes et 8 heures.');
+      else if (!(r.priceDa > 0)) {
+        avant[r.key] = t('Indiquez un prix, ou décochez cette prestation.');
+        champAvant[r.key] = 'prix';
+      } else if (r.minutes < 5 || r.minutes > 8 * 60) {
+        avant[r.key] = t('Durée invalide : entre 5 minutes et 8 heures.');
+        champAvant[r.key] = 'duree';
+      }
     }
-    if (Object.keys(avant).length) return signaler(avant);
+    if (Object.keys(avant).length) return signaler(avant, champAvant);
     setBusy(true);
     try {
       // EN PARALLÈLE (22 nov. 2026, audit : une à une, la mise en ligne prenait plusieurs secondes sur
@@ -229,10 +241,17 @@ export function StepServices() {
         ),
       );
       const refus: Record<string, string> = {};
+      const champRefus: Record<string, 'prix' | 'duree'> = {};
       res.forEach((x, i) => {
-        if (x.status === 'rejected') refus[aCreer[i]!.key] = errorText(x.reason);
+        if (x.status !== 'rejected') return;
+        const cle = aCreer[i]!.key;
+        refus[cle] = errorText(x.reason);
+        // Le serveur dit le champ refusé : le curseur va dedans.
+        const chemin = String(((x.reason as { details?: { path?: string }[] })?.details ?? [])[0]?.path ?? '');
+        if (chemin.includes('priceDa')) champRefus[cle] = 'prix';
+        else if (chemin.includes('durationMinutes')) champRefus[cle] = 'duree';
       });
-      if (Object.keys(refus).length) return signaler(refus);
+      if (Object.keys(refus).length) return signaler(refus, champRefus);
       // Spécialités du salon = celles des prestations cochées (le métier choisi), jamais les 6 d'office.
       const specialites = [...new Set(chosen.map((r) => r.categoryId))];
       if (!salon.isPublished) await updateSalon.mutateAsync({ isPublished: true, ...(specialites.length ? { categoryIds: specialites } : {}) });
@@ -281,6 +300,7 @@ export function StepServices() {
                 </span>
               </button>
               <select
+                id={`obs-duree-${r.key}`}
                 className="obs-d"
                 dir="ltr"
                 value={r.minutes}
@@ -295,6 +315,7 @@ export function StepServices() {
               </select>
               <label className="obs-p" dir="ltr">
                 <input
+                  id={`obs-prix-${r.key}`}
                   inputMode="numeric"
                   value={r.priceDa || ''}
                   aria-label={`${t('Prix')} · ${r.custom ? r.name : t(r.name)}`}
