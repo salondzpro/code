@@ -17,6 +17,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { RECHERCHE_VUE } from './SearchLanding';
 import { Pencil, Search } from 'lucide-react';
 import { SearchFlow } from '@/components/SearchFlow';
+import { MarketSwitch } from '@/components/MarketSwitch';
 import { pagesItems, useSalonSearchInfinite } from '@salondz/api-client';
 import { LoadMore } from '@/components/LoadMore';
 import {
@@ -83,7 +84,6 @@ export function Marketplace() {
   const [flow, setFlow] = useState(false);
   const quoi = q || (category ? categoryLabel(category) : t('Tous les salons'));
   const lieu = prefs.label === 'Ma position' ? t('Autour de moi') : prefs.label;
-  const swapMarket = () => setMarket(market === 'men' ? 'women' : 'men');
 
   const all = pagesItems(query.data);
   // « Ouvert maintenant » se filtre côté client : l'état d'ouverture est déjà dans chaque carte.
@@ -130,9 +130,7 @@ export function Marketplace() {
       </div>
       <div className="mk-head">
         <h2>{t('Sélectionnez un professionnel')}</h2>
-        <button type="button" onClick={swapMarket} className={market === 'men' ? 'mk-to-women' : 'mk-to-men'}>
-          {market === 'men' ? t('Voir Pour Femmes') : t('Voir Pour Hommes')}
-        </button>
+        <MarketSwitch market={market} onChange={(m) => m !== market && setMarket(m)} />
       </div>
       {flow && (
         <SearchFlow
