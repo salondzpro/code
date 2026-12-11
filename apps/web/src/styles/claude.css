@@ -1019,7 +1019,7 @@ html:root .plan-bf {
 
 /* Fonds doux passés du beige au BLANC (25 nov. 2026, demande du propriétaire) : les éléments qui ne
    tenaient que par leur fond beige gardent leur forme par le trait fin de la charte. */
-html:root :is(.h11-b.soft, .btn.g, .btn.soft, .seg, .cl-tag, .h13-tag, .h13-time, .av, .cp-count, .plan-card.on) {
+html:root :is(.h11-b.soft, .btn.g, .btn.soft, .cl-tag, .h13-tag, .h13-time, .av, .cp-count, .plan-card.on) {
   border: 1px solid var(--color-line);
 }
 
@@ -2520,7 +2520,6 @@ html:root .mk-head p {
 html:root .mk-genre {
   gap: 24px;
   margin-top: 4px;
-border: 0;  border-bottom: 1px solid var(--color-line);  border-radius: 0;
 }
 html:root .mk-genre > button {
   min-height: 44px;
