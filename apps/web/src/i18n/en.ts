@@ -3082,4 +3082,12 @@ export const en: Record<string, string> = {
   "Offres jusqu’à −{n} %": "Offers up to −{n}%",
   "Offre Salon DZ : −{pct} %": "Salon DZ offer: −{pct}%",
   "Votre offre −{pct} %": "Your offer −{pct}%",
+  "nom d'utilisateur": "username",
+  "Compte {reseau}": "{reseau} account",
+  "Vos réseaux sociaux": "Your social media",
+  "Vos clientes vous suivent depuis votre page.": "Your clients follow you from your page.",
+  "Réseaux sociaux": "Social media",
+  "Afficher sur ma page": "Show on my page",
+  "Réseau affiché": "Account shown",
+  "Masqués sur ma page": "Hidden on my page",
 };

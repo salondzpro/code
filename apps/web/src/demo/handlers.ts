@@ -33,6 +33,10 @@ import {
   REVIEW_SUMMARY_MIN_REVIEWS,
   DEFAULT_LABEL_SETTINGS,
   normalizeLabelSocials,
+  nettoyerCompte,
+  reseauAffiche,
+  type ReseauPage,
+  type ReseauxPro,
   normalizeLabelStyle,
   PENDING_REQUEST_TTL_HOURS,
   depositFor,
@@ -803,6 +807,26 @@ on('PUT', '/pro/label-socials', (c) => {
   demoSocials.set(ownedSalon(c).id, v);
   return ok(v);
 });
+// Réseaux sociaux (11 déc. 2026) : mêmes comptes que l'étiquette ; la fenêtre de fin d'inscription ne s'ouvre pas en démonstration.
+const demoReseauxPage = new Map<string, { visible: boolean; reseau: ReseauPage; demande: boolean }>();
+const demoReseaux = (salonId: string): ReseauxPro => {
+  const socials = demoSocials.get(salonId) ?? normalizeLabelSocials([]);
+  const compte = (id: string) => socials.find((x) => x.id === id)?.handle ?? '';
+  return { instagram: compte('instagram'), snapchat: compte('snapchat'), ...(demoReseauxPage.get(salonId) ?? { visible: true, reseau: 'instagram', demande: true }) };
+};
+on('GET', '/pro/reseaux', (c) => ok(demoReseaux(ownedSalon(c).id)));
+on('PUT', '/pro/reseaux', (c) => {
+  const id = ownedSalon(c).id;
+  const b = c.body as Partial<ReseauxPro>;
+  const avant = demoReseaux(id);
+  const socials = (demoSocials.get(id) ?? normalizeLabelSocials([])).map((x) =>
+    (x.id === 'instagram' || x.id === 'snapchat') && typeof b[x.id] === 'string' ? { ...x, handle: nettoyerCompte(b[x.id] as string), shown: true } : x,
+  );
+  demoSocials.set(id, normalizeLabelSocials(socials));
+  demoReseauxPage.set(id, { visible: b.visible ?? avant.visible, reseau: b.reseau ?? avant.reseau, demande: true });
+  return ok(demoReseaux(id));
+});
+on('GET', '/salons/:id/reseau', (_c, p) => ok({ reseau: reseauAffiche(demoReseaux(p.id!)) }));
 // PROGRAMME FIDÉLITÉ (18 nov. 2026) : les deux salons de démonstration en ont un d'office (passages chez
 // le barbier, points chez l'institut), pour le voir partout. Mêmes règles que l'API (`loyaltyState`).
 // Gardé dans le navigateur : le réglage du pro doit se voir côté cliente après un rechargement.

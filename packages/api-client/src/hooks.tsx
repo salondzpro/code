@@ -915,6 +915,34 @@ export function useSaveContactSettings() {
     onSuccess: (data) => qc.setQueryData(['pro', 'contact-settings'], data),
   });
 }
+/** Réseaux sociaux du pro (11 déc. 2026). */
+export const useProReseaux = (enabled = true) => {
+  const { api } = useApi();
+  return useQuery({ queryKey: ['pro', 'reseaux'], queryFn: () => api.pro.reseaux(), staleTime: 60_000, enabled });
+};
+export function useSaveProReseaux() {
+  const { api } = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Parameters<typeof api.pro.saveReseaux>[0]) => api.pro.saveReseaux(body),
+    onSuccess: (data) => {
+      qc.setQueryData(['pro', 'reseaux'], data);
+      // Mêmes comptes que l'atelier des étiquettes et « Ma pub ».
+      void qc.invalidateQueries({ queryKey: ['pro', 'label-socials'] });
+      void qc.invalidateQueries({ queryKey: ['salon', 'reseau'] });
+    },
+  });
+}
+/** Réseau social montré sur la page d'un salon. */
+export const useSalonReseau = (salonId: string | undefined) => {
+  const { api } = useApi();
+  return useQuery({
+    queryKey: ['salon', 'reseau', salonId],
+    queryFn: async () => (await api.public.reseau(salonId!)).reseau,
+    staleTime: 60_000,
+    enabled: !!salonId,
+  });
+};
 export const useSalonBookingLimits = (salonId: string | undefined) => {
   const { api } = useApi();
   return useQuery({

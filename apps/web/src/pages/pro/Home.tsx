@@ -10,6 +10,7 @@
  */
 import { PlanTag, usePlan } from '@/components/Plans';
 import { TrialReveal, essaiDejaVu } from '@/components/TrialReveal';
+import { ReseauxDemande } from '@/components/Reseaux';
 import { useActingAs } from '@/lib/actingAs';
 import { Link, useSearchParams } from 'react-router';
 import { WhatsAppGlyph } from '@/components/BrandIcons';
@@ -22,6 +23,7 @@ import {
   useProBookings,
   useProPageStats,
   useProPendingBookings,
+  useProReseaux,
   useProSalon,
   useSeenOnDisplay,
   useUnreadNotifications,
@@ -73,6 +75,10 @@ export function ProHome() {
     setRevealFerme(true);
     if (cadeau) setParams((p) => (p.delete('cadeau'), p), { replace: true });
   };
+  // RÉSEAUX SOCIAUX (11 déc. 2026) : demandés UNE fois, une fois dans son espace, après le cadeau d'essai.
+  const reseaux = useProReseaux(!!salon && !pilotage);
+  const [reseauxFerme, setReseauxFerme] = useState(false);
+  const demanderReseaux = !!salon && !pilotage && !revealMode && !reseauxFerme && reseaux.data?.demande === false;
   const today = toLocalDateKey();
   const week = weekKeys(today);
   const todayList = useProBookings({ from: today, to: today, limit: 50 }, !!salon);
@@ -265,6 +271,7 @@ export function ProHome() {
       )}
       {bell && <NotificationsSheet onClose={() => setBell(false)} />}
       {peek && <BookingPeekSheet id={peek} onClose={() => setPeek(null)} />}
+      {demanderReseaux && <ReseauxDemande onClose={() => setReseauxFerme(true)} />}
       {revealMode && salon && <TrialReveal salonId={salon.id} mode={revealMode} until={planInfo?.until} onClose={fermerReveal} />}
     </Screen>
   );

@@ -1,4 +1,4 @@
-import type { BookingGuard, ClientCredit, CreditFile, CreditKind, LabelSettings, LabelSocial, LabelStyle, LoyaltyCard, LoyaltyClientRow, LoyaltyProgram, LoyaltyPublic, LoyaltyState, PlanDef, SalonCreditRow, SalonPromos, ServicePromo } from '@salondz/constants';
+import type { ReseauPublic, ReseauxPro, BookingGuard, ClientCredit, CreditFile, CreditKind, LabelSettings, LabelSocial, LabelStyle, LoyaltyCard, LoyaltyClientRow, LoyaltyProgram, LoyaltyPublic, LoyaltyState, PlanDef, SalonCreditRow, SalonPromos, ServicePromo } from '@salondz/constants';
 
 /** Fidélité d'un rendez-vous (fenêtre du pro) : la récompense à offrir, s'il y en a une. */
 export interface BookingLoyalty {
@@ -577,6 +577,8 @@ export function createApiClient(opts: ApiClientOptions) {
       salon: (slug: string) => get<SalonPublic>(`/salons/${encodeURIComponent(slug)}`),
       /** Limites du salon pour réserver en ligne (prestations par rendez-vous, rendez-vous à venir). */
       bookingLimits: (salonId: string) => get<BookingGuard>(`/salons/${salonId}/booking-limits`, undefined, false),
+      /** Réseau social affiché sur la page du salon (un seul), ou `null`. */
+      reseau: (salonId: string) => get<{ reseau: ReseauPublic | null }>(`/salons/${salonId}/reseau`, undefined, false),
       availability: (salonId: string, q: AvailabilityQuery) =>
         get<AvailabilityResponse>(`/salons/${salonId}/availability`, q as Query, false),
       /** Visite de la page d'un salon (compteur anonyme, jamais bloquant). */
@@ -689,6 +691,9 @@ export function createApiClient(opts: ApiClientOptions) {
       /** Numéro visible par les clients (26 nov. 2026). */
       contactSettings: () => get<{ showPhone: boolean }>('/pro/contact-settings'),
       saveContactSettings: (body: { showPhone: boolean }) => put<{ showPhone: boolean }>('/pro/contact-settings', body),
+      /** Réseaux sociaux (Instagram, Snapchat) et bouton de la page publique (11 déc. 2026). */
+      reseaux: () => get<ReseauxPro>('/pro/reseaux'),
+      saveReseaux: (body: Partial<ReseauxPro>) => put<ReseauxPro>('/pro/reseaux', body),
       /** Paiement de l'abonnement en ligne (Chargily Pay, 26 nov. 2026). */
       planPrices: () =>
         get<{ available: boolean; pro: Record<'1' | '12', number>; salon: Record<'1' | '12', number> }>('/pro/plan/prices'),

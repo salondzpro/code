@@ -32,7 +32,9 @@ import {
   useToggleFavorite,
   type ReviewSort,
   useBookingStanding,
+  useSalonReseau,
 } from '@salondz/api-client';
+import { BoutonReseau } from '@/components/Reseaux';
 import {
   DAY_LABELS_FR,
   WEEK_DAYS,
@@ -142,6 +144,7 @@ export function Salon() {
   useEffect(() => {
     if (salonId) recordPageView(salonId, (src) => api.public.pageView(salonId, src));
   }, [salonId, api]);
+  const reseau = useSalonReseau(salonId).data;
   const favs = useFavorites(!!session);
   const standing = useBookingStanding(salon.data?.id ?? '', !!session);
   const cannotBook = !!standing.data && !standing.data.canBook;
@@ -268,6 +271,9 @@ export function Salon() {
               <OpeningStatus status={status} />
             </button>
           </div>
+
+          {/* Réseau social du pro (11 déc. 2026) : un seul, choisi par lui ; masquable dans ses Paramètres. */}
+          {reseau && <BoutonReseau reseau={reseau} />}
 
           {/* Carte fidélité du salon (18 nov. 2026) : les tampons du client s'il est connecté, sinon
               la carte vierge (avec le tampon offert) — ce qu'il gagne à réserver ici. */}

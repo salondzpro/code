@@ -9,6 +9,7 @@ import {
   LABEL_FONTS,
   LABEL_LOCALES,
   LABEL_SOCIAL_IDS,
+  RESEAUX_PAGE,
   LABEL_SOCIAL_MAX,
   LABEL_TAGLINE_MAX,
 } from '@salondz/constants';
@@ -31,6 +32,7 @@ import { loadOwnerView } from '../../lib/queries';
 import { bookingsOutsideHours } from '../../lib/hours';
 import { loadOwnedSalon, noAccount } from '../../plugins/auth';
 import { readLabelSocials, readLabelStyle, writeLabelSocials, writeLabelStyle } from '../../lib/labelSettings';
+import { ecrireReseaux, lireReseaux } from '../../lib/reseaux';
 import { proClientsClose, readLoyalty, writeLoyalty } from '../../lib/loyalty';
 import { readPromos, writePromos } from '../../lib/promos';
 import { readBookingGuard, saveBookingGuard } from '../../lib/fraud';
@@ -249,6 +251,27 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (req) => writeLabelSocials(req.salon!.id, req.body),
+  );
+  // RÉSEAUX SOCIAUX (11 déc. 2026) : Instagram / Snapchat, bouton de la page publique (`lib/reseaux.ts`).
+  app.get('/reseaux', { preHandler: app.requireSalon }, async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-cache');
+    return lireReseaux(req.salon!.id);
+  });
+  app.put(
+    '/reseaux',
+    {
+      preHandler: app.requireSalon,
+      schema: {
+        body: z.object({
+          instagram: z.string().trim().max(120).optional(),
+          snapchat: z.string().trim().max(120).optional(),
+          visible: z.boolean().optional(),
+          reseau: z.enum(RESEAUX_PAGE).optional(),
+          demande: z.boolean().optional(),
+        }),
+      },
+    },
+    async (req) => ecrireReseaux(req.salon!.id, req.body),
   );
   // PROGRAMME FIDÉLITÉ (18 nov. 2026) : carte à tampons réglée par le pro, gardée dans app_settings.
   app.get('/loyalty', { preHandler: app.requireSalon }, async (req, reply) => {

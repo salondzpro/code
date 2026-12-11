@@ -46,3 +46,4 @@ export * from './notifModels';
 export * from './metiers';
 export * from './moteur';
 export * from './email';
+export * from './reseaux';

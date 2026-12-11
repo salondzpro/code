@@ -3070,4 +3070,12 @@ export const ar: Record<string, string> = {
   "Offres jusqu’à −{n} %": "عروض حتى ‎−{n}%",
   "Offre Salon DZ : −{pct} %": "عرض Salon DZ: ‎−{pct}%",
   "Votre offre −{pct} %": "عرضك ‎−{pct}%",
+  "nom d'utilisateur": "اسم المستخدم",
+  "Compte {reseau}": "حساب {reseau}",
+  "Vos réseaux sociaux": "حساباتك على مواقع التواصل",
+  "Vos clientes vous suivent depuis votre page.": "زبوناتك يتابعنك من صفحتك.",
+  "Réseaux sociaux": "مواقع التواصل",
+  "Afficher sur ma page": "إظهار في صفحتي",
+  "Réseau affiché": "الحساب المعروض",
+  "Masqués sur ma page": "مخفية في صفحتي",
 };

@@ -20,6 +20,7 @@ import { db } from '../lib/supabase';
 import { camelize } from '../lib/mappers';
 import { badRequest, notFound, unwrap } from '../lib/errors';
 import { readBookingGuard } from '../lib/fraud';
+import { reseauPublic } from '../lib/reseaux';
 import { readShowPhone } from '../lib/salonContact';
 import { loadPublicBySlug } from '../lib/queries';
 import { getReviewSummary } from '../lib/reviewSummary';
@@ -368,6 +369,14 @@ const publicRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get('/salons/:id/booking-limits', { schema: { params: z.object({ id: uuid }) } }, async (req, reply) => {
     reply.header('Cache-Control', 'public, no-cache');
     return readBookingGuard(req.params.id);
+  });
+
+  /** Réseau social du salon (11 déc. 2026) : un seul, choisi par le pro, ou `null` (masqué, vide). */
+  app.get('/salons/:id/reseau', { schema: { params: z.object({ id: uuid }) } }, async (req, reply) => {
+    reply.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
+    const { data } = await db.from('salons').select('is_visible').eq('id', req.params.id).maybeSingle();
+    if (!data?.is_visible) return { reseau: null };
+    return { reseau: await reseauPublic(req.params.id) };
   });
 
   app.get(

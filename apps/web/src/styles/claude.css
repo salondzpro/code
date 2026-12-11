@@ -3880,3 +3880,161 @@ html:root .vt .sa-h2 {
 .ligne-clignote { animation: ligne-clignote 0.6s ease-in-out 3; }
 .ligne-err .obs-p:has(input:placeholder-shown), .ligne-err .obs-p:has(input[value='']) { box-shadow: 0 0 0 1.5px var(--color-danger); }
 @media (prefers-reduced-motion: reduce) { .ligne-clignote { animation: none; } }
+
+/* ------------------------------------------------------------------------------------------------
+   RÉSEAUX SOCIAUX (11 déc. 2026, demande du propriétaire) — `components/Reseaux.tsx`.
+   Fenêtre de fin d'inscription : les deux logos arrivent en se croisant puis flottent doucement,
+   les champs montent l'un après l'autre. Bouton de la page du salon : carte blanche à trait, logo,
+   @compte. Couleurs de MARQUE (Instagram, Snapchat) seulement dans les logos. Aplats, aucun halo.
+   ------------------------------------------------------------------------------------------------ */
+.rs-sheet { gap: 14px; }
+.rs-logos {
+  position: relative;
+  height: 92px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 6px;
+}
+.rs-tuile {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}
+.rs-tuile.ig {
+  transform: translateX(-26px) rotate(-8deg);
+  animation: rs-ig 0.8s cubic-bezier(0.25, 1.35, 0.4, 1) 0.1s both, rs-flotte-g 4.2s ease-in-out 1s infinite;
+}
+.rs-tuile.sc {
+  border: 0;
+  background: none;
+  margin-inline-start: -14px;
+  transform: translateX(26px) rotate(8deg);
+  animation: rs-sc 0.8s cubic-bezier(0.25, 1.35, 0.4, 1) 0.25s both, rs-flotte-d 4.2s ease-in-out 1.15s infinite;
+}
+.rs-tuile.sc svg { border-radius: 18px; }
+.rs-t {
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: calc(22px * var(--fz, 1));
+  font-weight: 500;
+  color: var(--color-text);
+  animation: rs-monte 0.5s ease 0.45s both;
+}
+.rs-p {
+  text-align: center;
+  font-size: calc(15px * var(--fz, 1));
+  color: var(--color-muted);
+  margin-top: -8px;
+  animation: rs-monte 0.5s ease 0.55s both;
+}
+.rs-champs { display: flex; flex-direction: column; gap: 10px; }
+.rs-sheet .rs-champ { animation: rs-monte 0.5s ease both; animation-delay: calc(0.65s + var(--i, 0) * 0.1s); }
+.rs-sheet .rs-act { animation: rs-monte 0.5s ease 0.9s both; }
+.rs-champ {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 14px 8px 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-input);
+  cursor: text;
+  transition: border-color 0.2s ease;
+}
+.rs-champ:focus-within { border-color: var(--color-ink); }
+.rs-champ-logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--color-fill);
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.rs-snapchat .rs-champ-logo { background: none; }
+.rs-snapchat .rs-champ-logo svg { width: 2.5rem !important; height: 2.5rem !important; border-radius: 11px; }
+.rs-champ:focus-within .rs-champ-logo { transform: scale(1.1) rotate(-6deg); }
+.rs-champ-txt { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.rs-champ-nom { font-size: calc(12px * var(--fz, 1)); color: var(--color-muted); }
+.rs-champ-ligne { display: flex; align-items: center; gap: 1px; }
+.rs-at { font-weight: 600; color: var(--color-text); }
+.rs-champ input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 16px; /* 16 px : iOS ne zoome pas sur le champ */
+  font-weight: 600;
+  color: var(--color-text);
+}
+.rs-champ input::placeholder { color: var(--color-subtle); font-weight: 400; }
+
+/* Bouton de la page du salon (et son aperçu dans les Paramètres). */
+.rs-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+  animation: rs-monte 0.45s ease both;
+}
+.rs-btn:hover { border-color: var(--color-line-strong); }
+.rs-btn:active { transform: scale(0.97); }
+.rs-btn-logo {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  overflow: hidden;
+}
+.rs-snapchat .rs-btn-logo { background: none; }
+.rs-btn-txt { display: flex; flex-direction: column; line-height: 1.2; }
+.rs-btn-nom { font-size: calc(12px * var(--fz, 1)); color: var(--color-muted); }
+.rs-btn-compte { font-size: calc(15px * var(--fz, 1)); font-weight: 600; }
+.rs-btn-fl { color: var(--color-muted); transition: transform 0.2s ease; }
+.rs-btn:hover .rs-btn-fl { transform: translate(2px, -2px); }
+.pl-id + .rs-btn { margin-top: -2px; }
+.rs-apercu { display: flex; justify-content: center; padding: 18px 12px; border-radius: var(--radius-card); background: var(--color-fill); }
+.rs-btn.apercu { align-self: center; }
+
+@keyframes rs-ig {
+  0% { opacity: 0; transform: translate(-90px, 30px) rotate(-40deg) scale(0.5); }
+  100% { opacity: 1; transform: translateX(-26px) rotate(-8deg); }
+}
+@keyframes rs-sc {
+  0% { opacity: 0; transform: translate(90px, 30px) rotate(40deg) scale(0.5); }
+  100% { opacity: 1; transform: translateX(26px) rotate(8deg); }
+}
+@keyframes rs-flotte-g {
+  0%, 100% { transform: translateX(-26px) rotate(-8deg); }
+  50% { transform: translate(-26px, -6px) rotate(-5deg); }
+}
+@keyframes rs-flotte-d {
+  0%, 100% { transform: translateX(26px) rotate(8deg); }
+  50% { transform: translate(26px, -6px) rotate(11deg); }
+}
+@keyframes rs-monte {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs-tuile, .rs-t, .rs-p, .rs-sheet .rs-champ, .rs-sheet .rs-act, .rs-btn { animation: none; }
+}
