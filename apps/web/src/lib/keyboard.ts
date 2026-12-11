@@ -54,6 +54,11 @@ export function watchKeyboard(): void {
     root.style.setProperty('--kb', open ? `${covered + barre}px` : '0px');
     root.style.setProperty('--vv-top', `${Math.round(vv.offsetTop)}px`);
     root.style.setProperty('--vv-h', `${Math.round(vv.height - (open ? barre : 0))}px`);
+    // MESURES BRUTES (11 déc. 2026) : hauteur réellement recouverte par le clavier et hauteur visible,
+    // SANS supposer de barre d'iOS. Les fenêtres du bas s'y posent : elles suivent le vrai clavier,
+    // quel que soit le téléphone, son système, l'orientation ou la taille de l'écran.
+    root.style.setProperty('--kb-reel', open ? `${covered}px` : '0px');
+    root.style.setProperty('--vv-h-reel', `${Math.round(vv.height)}px`);
     root.toggleAttribute('data-kb', open);
     // Le clavier arrive quand il veut : c'est son arrivée qui déclenche, avec un temps pour la mise en page.
     if (open && !wasOpen) window.setTimeout(reveal, 60);
