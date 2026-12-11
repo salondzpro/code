@@ -142,6 +142,7 @@ const AdminBookings = lazyNamed(() => import('@/pages/admin/AdminBookings'), 'Ad
 const AdminAudit = lazyNamed(() => import('@/pages/admin/AdminBookings'), 'AdminAudit');
 const AdminReports = lazyNamed(() => import('@/pages/admin/AdminReports'), 'AdminReports');
 const AdminLabels = lazyNamed(() => import('@/pages/admin/AdminLabels'), 'AdminLabels');
+const AdminTheme = lazyNamed(() => import('@/pages/admin/AdminTheme'), 'AdminTheme');
 const AdminNews = lazyNamed(() => import('@/pages/admin/AdminNews'), 'AdminNews');
 const AdminCampaigns = lazyNamed(() => import('@/pages/admin/AdminCampaigns'), 'AdminCampaigns');
 const AdminHealth = lazyNamed(() => import('@/pages/admin/AdminHealth'), 'AdminHealth');
@@ -407,6 +408,7 @@ export const router = createBrowserRouter([
           { path: 'rendez-vous', element: <AdminBookings /> },
           { path: 'signalements', element: <AdminReports /> },
           { path: 'etiquettes', element: <AdminLabels /> },
+          { path: 'theme', element: <AdminTheme /> },
           { path: 'conseils', element: <AdminNews /> },
           { path: 'notifications', element: <AdminCampaigns /> },
           { path: 'abonnements', element: <AdminPlans /> },

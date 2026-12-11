@@ -4219,3 +4219,42 @@ html:root .vt .sa-h2 {
 @media (prefers-reduced-motion: reduce) {
   .scn-cadre, .scn-trouve { animation: none; transition: none; }
 }
+/* ==========================================================================
+   NOËL DANS L'ESPACE PRO (11 déc. 2026, `components/Neige.tsx`, thème de saison réglé par le super
+   admin dans /admin/theme ; classe `theme-noel` posée sur <html> par `lib/proTheme.ts`, espace pro
+   seulement). Trois touches, pas plus : neige fine dans le haut de l'accueil (elle s'efface avant la
+   liste des rendez-vous et ne capte jamais le doigt), « · Bonnes fêtes » en or après la date, et un
+   petit flocon doré posé sur le rond de l'Agenda. Rien ne tombe sous `prefers-reduced-motion`.
+   ========================================================================== */
+html.theme-noel .neige {
+  position: absolute;
+  top: -40px;
+  left: -16px;
+  right: -16px;
+  height: 260px;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 50%, transparent);
+  mask-image: linear-gradient(#000 50%, transparent);
+}
+.neige > i { position: absolute; top: -14px; left: var(--x); width: var(--s); height: var(--s); border-radius: var(--radius-pill); background: var(--wallet-neige); opacity: min(1, calc(var(--o) + 0.2)); animation: neige-tombe var(--d) linear var(--t) infinite; }
+.neige > i.fl { background: none; color: var(--wallet-neige); }
+.neige > i.fl svg { display: block; width: 100%; height: 100%; }
+@keyframes neige-tombe { from { transform: translate3d(0, 0, 0) rotate(0deg); } to { transform: translate3d(var(--dx), 290px, 0) rotate(160deg); } }
+html.theme-noel .h12-fetes { display: block; margin-top: 1px; font-weight: 600; color: var(--noel-or); }
+html.theme-noel.espace-pro .nvb .nvc::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 19px;
+  height: 19px;
+  border-radius: var(--radius-pill);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8843f' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 5.5l-2-2M12 5.5l2-2M12 18.5l-2 2M12 18.5l2 2'/%3E%3C/svg%3E") center / 13px no-repeat;
+  box-shadow: 0 1px 5px rgb(20 20 22 / 0.2);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .neige { display: none; }
+}

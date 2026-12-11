@@ -15,13 +15,14 @@
 import { acquisitionPro, ecrireDepense } from '../lib/acquisitionPro';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { ADMIN_CAN_VIEW_CONTACTS_TEST, BOOKING_STATUSES, LABEL_TEMPLATE_IDS } from '@salondz/constants';
+import { ADMIN_CAN_VIEW_CONTACTS_TEST, BOOKING_STATUSES, LABEL_TEMPLATE_IDS, themeActif } from '@salondz/constants';
 import { phoneDZ, uuid } from '@salondz/validation';
 import { db } from '../lib/supabase';
 import { badRequest, notFound, unwrap } from '../lib/errors';
 import { camelize, snakeize } from '../lib/mappers';
 import { loadOwnerView } from '../lib/queries';
 import { trace } from '../lib/audit';
+import { readThemeMode, writeThemeMode } from '../lib/theme';
 import { readLabelSettings, readLabelSocials, readLabelStyle, writeLabelSettings } from '../lib/labelSettings';
 import { addProNews, notifyProsOfNews, readProNews, removeProNews } from '../lib/proNews';
 import { cancelCampaign, createCampaign, notifyPerson, previewAudience, readCampaigns, runCampaign, testCampaign } from '../lib/campaigns';
@@ -699,6 +700,20 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     },
   );
 
+  // ------------------------------------------------------------------ thème de saison (11 déc. 2026)
+  // Automatique (Noël du 1er déc. au 7 janv.), original ou Noël : espace pro ET cartes Wallet.
+  app.get('/theme', async (_req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    const mode = await readThemeMode();
+    return { mode, theme: themeActif(mode) };
+  });
+  app.put('/theme', { preHandler: app.requireOwner, schema: { body: z.object({ mode: z.enum(['auto', 'original', 'noel']) }) } }, async (req) => {
+    await writeThemeMode(req.body.mode);
+    await trace(req, 'theme_update', 'platform', null, req.body.mode);
+    // Les cartes Wallet suivent tout de suite (en arrière-plan : la réponse n'attend pas Apple).
+    void import('../lib/wallet').then((m) => m.walletSaison(req.log)).catch((err) => req.log.warn({ err }, 'wallet thème'));
+    return { mode: req.body.mode, theme: themeActif(req.body.mode) };
+  });
   // ------------------------------------------------------------------ conseils & nouveautés pour les pros (20 nov. 2026)
   // Publiés en tête du rond « Conseil » de l'accueil pro ; `notify` prévient tous les professionnels (📣).
   app.get('/news', async (_req, reply) => {

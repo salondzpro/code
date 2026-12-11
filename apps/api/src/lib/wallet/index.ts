@@ -31,6 +31,7 @@ import {
 import { config } from '../../config';
 import { db } from '../supabase';
 import { readLoyalty } from '../loyalty';
+import { themeCourant } from '../theme';
 import { buildPkpass, type PassSigner } from './pkpass';
 import { ecrivable, strip, type StripInput } from './strip';
 import { WALLET_IMAGES } from './images';
@@ -228,7 +229,7 @@ export async function passContent(pass: PassRow): Promise<PassContent> {
     codeUntil,
     next: nextAt ? { startsAt: nextAt, label: rdvLabel(nextAt) } : null,
     message,
-    saison: saisonWallet(),
+    saison: await saisonWallet(),
   };
 }
 
@@ -253,28 +254,26 @@ const PASS_DESIGN = 3;
 
 /**
  * DÉCOR DES FÊTES (11 déc. 2026, demande du propriétaire : « un peu de Noël ») : flocons, éclats dorés
- * et « Bonnes fêtes » sur le bandeau, du 1er décembre au 7 janvier (heure d'Alger). Le cron allume et
- * éteint le décor sur toutes les cartes (`walletSaison`) : rien à faire chaque année.
+ * et « Bonnes fêtes » sur le bandeau. Il suit le THÈME DE SAISON choisi par le super admin (/admin/theme,
+ * `lib/theme.ts`) : automatique (1er déc. → 7 janv.), original ou Noël. Le cron, et l'enregistrement du
+ * réglage, redessinent toutes les cartes quand le thème actif change (`walletSaison`).
  */
-export function saisonWallet(now: Date = new Date()): 'fetes' | null {
-  const [m, d] = new Intl.DateTimeFormat('en-CA', { month: 'numeric', day: 'numeric', timeZone: 'Africa/Algiers' })
-    .formatToParts(now)
-    .filter((x) => x.type === 'month' || x.type === 'day')
-    .map((x) => Number(x.value));
-  return m === 12 || (m === 1 && d! <= 7) ? 'fetes' : null;
+export async function saisonWallet(): Promise<'fetes' | null> {
+  return (await themeCourant()) === 'noel' ? 'fetes' : null;
 }
 
-/** Cron : la saison a changé depuis le dernier passage → toutes les cartes se redessinent. */
+/** Le thème actif a changé depuis le dernier passage → toutes les cartes se redessinent. */
 export async function walletSaison(log: FastifyBaseLogger): Promise<number> {
-  const now = saisonWallet() ?? 'aucune';
+  const now = (await saisonWallet()) ?? 'aucune';
   const k = 'wallet_saison';
   const r = await db.from('app_settings').select('value').eq('key', k).maybeSingle();
   if (r.data?.value === now) return 0;
+  // Posé AVANT le travail : deux passages rapprochés (cron + réglage) ne redessinent pas deux fois.
+  await db.from('app_settings').upsert({ key: k, value: now, updated_at: new Date().toISOString() }, { onConflict: 'key' });
   const salons = await db.from('wallet_passes').select('salon_id').limit(10000);
   if (salons.error) throw salons.error;
   let n = 0;
   for (const s of new Set((salons.data ?? []).map((x) => x.salon_id as string))) n += await refreshSalonPasses(log, s);
-  await db.from('app_settings').upsert({ key: k, value: now, updated_at: new Date().toISOString() }, { onConflict: 'key' });
   return n;
 }
 

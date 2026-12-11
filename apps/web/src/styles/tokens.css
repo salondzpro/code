@@ -97,6 +97,8 @@
   --wallet-fond: #f6f6f8;
   --wallet-or: #c9a86a;
   --wallet-neige: #b0bed4;
+  /* Noël dans l'espace pro (thème de saison) : or lisible sur fond blanc (« Bonnes fêtes »). */
+  --noel-or: #a8843f;
 
   /* ---------------------------------------------------------------- Arrondis (racine 14 px) */
   --radius-card: 1rem; /* 14 px */

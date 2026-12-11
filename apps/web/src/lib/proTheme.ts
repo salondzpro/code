@@ -13,6 +13,7 @@
  */
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
+import { useTheme } from '@salondz/api-client';
 import { NATIF, PRO_ONLY } from './flavor';
 
 export function useProTheme() {
@@ -20,13 +21,16 @@ export function useProTheme() {
   // L'administration porte le thème aussi (14 nov. 2026) : même famille que les espaces pro et client.
   // Les pages de présentation gardent leur propre style ; sur le site, la racine en est une.
   const on = !(pathname === '/home' || pathname === '/professionnels' || (!NATIF && pathname === '/'));
+  const pro = PRO_ONLY || pathname === '/pro' || pathname.startsWith('/pro/');
+  // Thème de saison (11 déc. 2026) : décor de Noël de l'espace pro, réglé par le super admin (/admin/theme).
+  const noel = useTheme(pro).data?.theme === 'noel';
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('pro-theme', on);
     // L'espace client reçoit en plus ses propres réglages (cartes, champs) : `client-theme`.
-    const pro = PRO_ONLY || pathname === '/pro' || pathname.startsWith('/pro/');
     root.classList.toggle('client-theme', on && !pro);
     // Espace pro : textes +15 % (14 nov. 2026), `--fz` dans `index.css`.
     root.classList.toggle('espace-pro', pro);
-  }, [on, pathname]);
+    root.classList.toggle('theme-noel', pro && noel);
+  }, [on, pro, noel]);
 }

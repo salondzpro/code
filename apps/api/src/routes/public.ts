@@ -38,6 +38,8 @@ import {
 import { attachNextSlots } from '../lib/availability';
 import { optionsMinutes } from '../lib/priceOptions';
 import { activePrograms } from '../lib/loyalty';
+import { readThemeMode } from '../lib/theme';
+import { themeActif } from '@salondz/constants';
 import { activePromos } from '../lib/promos';
 import { audienceBody, recordAudience } from '../lib/audience';
 
@@ -58,6 +60,12 @@ const publicRoutes: FastifyPluginAsyncZod = async (app) => {
     reply.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
     const plans = await readAllPlans();
     return (await activePromos()).filter((x) => planRank(plans, x.salonId) >= 1);
+  });
+  /** Thème de saison (11 déc. 2026) : `noel` ou `original`, d'après le réglage du super admin et la date. */
+  app.get('/theme', async (_req, reply) => {
+    reply.header('Cache-Control', 'public, max-age=300');
+    const mode = await readThemeMode();
+    return { theme: themeActif(mode), mode };
   });
   app.get('/loyalty/programs', async (_req, reply) => {
     reply.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');

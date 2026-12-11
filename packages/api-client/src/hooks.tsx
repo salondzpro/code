@@ -722,7 +722,26 @@ export function useSaveLabelStyle() {
     onSuccess: (data) => qc.setQueryData(['pro', 'label-style'], data),
   });
 }
-export const useAdminLabelSettings = (enabled = true) => {
+/** Thème de saison : `noel` ou `original` (11 déc. 2026). */
+export const useTheme = (enabled = true) => {
+  const { api } = useApi();
+  return useQuery({ queryKey: ['theme'], queryFn: () => api.public.theme(), staleTime: 5 * 60_000, retry: false, enabled });
+};
+export const useAdminTheme = (enabled = true) => {
+  const { api } = useApi();
+  return useQuery({ queryKey: ['admin', 'theme'], queryFn: () => api.admin.theme(), enabled });
+};
+export function useSaveAdminTheme() {
+  const { api } = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (mode: Parameters<typeof api.admin.saveTheme>[0]) => api.admin.saveTheme(mode),
+    onSuccess: (data) => {
+      qc.setQueryData(['admin', 'theme'], data);
+      qc.setQueryData(['theme'], data);
+    },
+  });
+}export const useAdminLabelSettings = (enabled = true) => {
   const { api } = useApi();
   return useQuery({ queryKey: ['admin', 'label-settings'], queryFn: () => api.admin.labelSettings(), staleTime: 30_000, enabled });
 };

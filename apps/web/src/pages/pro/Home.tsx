@@ -38,6 +38,7 @@ import { DispoSheet } from '@/components/DispoSheet';
 import { ProStoryRail } from '@/components/ProStories';
 import { QuickCloseBanner } from '@/components/QuickClose';
 import { ScanCardButton } from '@/components/CardScanner';
+import { Neige, useThemeNoel } from '@/components/Neige';
 import { PageHorsLigne } from '@/components/PageHorsLigne';
 import { StoryCard } from '@/components/StoryCard';
 import { NotificationsSheet } from '@/pages/AccountNotifications';
@@ -153,15 +154,21 @@ export function ProHome() {
   const ps = pageStats.data;
   const maxViews = Math.max(1, ...(ps?.byDay.map((d) => d.views) ?? [1]));
 
+  const noel = useThemeNoel();
   return (
     <Screen bottom={NAV_PAD} gap={16} className="h12 h12-claude">
       <header
         className={`h12-top${fondSalon ? ' photo' : ''}`}
         style={fondSalon ? { ['--fond-salon' as string]: `url("${fondSalon}")` } : undefined}
       >
+        {/* Noël (thème de saison réglé par le super admin) : neige fine dans l'en-tête, « Bonnes fêtes ». */}
+        {noel && <Neige />}
         <div className="h12-hd">
           <div className="min-w-0 flex-1">
-            <span className="h12-date">{dateLine}</span>
+            <span className="h12-date">
+              {dateLine}
+              {noel && <span className="h12-fetes">{t('Bonnes fêtes')}</span>}
+            </span>
             <span className="h12-hi flex items-center gap-2">
               <span className="truncate">
                 {t('Bonjour')} {firstName}

@@ -1,4 +1,4 @@
-import type { ReseauPublic, ReseauxPro, BookingGuard, ClientCredit, CreditFile, CreditKind, LabelSettings, LabelSocial, LabelStyle, LoyaltyCard, LoyaltyClientRow, LoyaltyProgram, LoyaltyPublic, LoyaltyState, PlanDef, SalonCreditRow, SalonPromos, ServicePromo } from '@salondz/constants';
+import type { ThemeActif, ThemeMode, ReseauPublic, ReseauxPro, BookingGuard, ClientCredit, CreditFile, CreditKind, LabelSettings, LabelSocial, LabelStyle, LoyaltyCard, LoyaltyClientRow, LoyaltyProgram, LoyaltyPublic, LoyaltyState, PlanDef, SalonCreditRow, SalonPromos, ServicePromo } from '@salondz/constants';
 
 /** Fidélité d'un rendez-vous (fenêtre du pro) : la récompense à offrir, s'il y en a une. */
 export interface BookingLoyalty {
@@ -608,6 +608,8 @@ export function createApiClient(opts: ApiClientOptions) {
       loyaltyPrograms: () => get<LoyaltyPublic[]>('/loyalty/programs', undefined, false),
       /** Cartes Wallet : quels boutons proposer (Apple, Google). */
       walletAvailable: () => get<{ apple: boolean; google: boolean }>('/wallet/available', undefined, false),
+      /** Thème de saison (Noël ou original) : réglage du super admin + date. */
+      theme: () => get<{ theme: ThemeActif; mode: ThemeMode }>('/theme', undefined, false),
       /** Offres (prix et conditions) telles que réglées par le super admin. */
       plans: () => get<PublicPlans>('/plans', undefined, false),
       /** Promotions en cours sur les prestations, tous salons. */
@@ -888,6 +890,8 @@ export function createApiClient(opts: ApiClientOptions) {
         post<void>(`/admin/reports/${id}/close`, { outcome, note }),
       /** Modèles d'étiquettes proposés aux professionnels (réglage de la plateforme, niveau owner pour écrire). */
       labelSettings: () => get<LabelSettings>('/admin/label-settings'),
+      theme: () => get<{ theme: ThemeActif; mode: ThemeMode }>('/admin/theme'),
+      saveTheme: (mode: ThemeMode) => put<{ theme: ThemeActif; mode: ThemeMode }>('/admin/theme', { mode }),
       /** Conseils & nouveautés pour les professionnels (20 nov. 2026). */
       news: () => get<{ items: ProNewsItem[] }>('/admin/news'),
       /** Abonnements de tous les salons (20 nov. 2026). */

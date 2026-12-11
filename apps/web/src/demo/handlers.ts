@@ -41,6 +41,7 @@ import {
   PENDING_REQUEST_TTL_HOURS,
   depositFor,
   loyaltyCloseness,
+  themeActif,
   loyaltyDiscount,
   loyaltyReward,
   loyaltyState,
@@ -864,6 +865,8 @@ const loyaltyVisits = (c: Ctx, salonId: string, clientId: string) =>
   c.w.bookings.filter((b) => b.salonId === salonId && b.clientId === clientId && b.status === 'completed' && b.source === 'online').map((b) => ({ at: b.startsAt, amount: b.priceDa }));
 // Cartes Wallet (11 déc. 2026) : aucune vraie carte en démonstration, le bouton n'apparaît pas.
 on('GET', '/wallet/available', () => ok({ apple: false, google: false }));
+// Thème de saison : la démonstration suit les dates (automatique).
+on('GET', '/theme', () => ok({ theme: themeActif('auto'), mode: 'auto' }));
 on('GET', '/pro/wallet', () => ok({ cards: 0, devices: 0, message: null, nextMessageAt: null }));
 on('GET', '/loyalty/programs', (c) => ok(c.w.salons.map((s) => [s.id, loyaltyOf(c, s.id)] as const).filter(([, p]) => p.enabled).map(([id, p]) => loyaltyPublic(id, p))));
 on('GET', '/pro/loyalty', (c) => ok(loyaltyOf(c, ownedSalon(c).id)));
