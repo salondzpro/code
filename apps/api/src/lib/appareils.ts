@@ -25,6 +25,7 @@
 import type { FastifyRequest } from 'fastify';
 import { db } from './supabase';
 import { AppError } from './errors';
+import { alerterTentative } from './alerteFraude';
 
 export const DEVICE_BLOCKED_MESSAGE = 'L’accès à Salon DZ est refusé sur cet appareil.';
 const deviceBlocked = () => new AppError(403, 'DEVICE_BLOCKED', DEVICE_BLOCKED_MESSAGE);
@@ -40,6 +41,7 @@ interface Ban {
   ips: string[];
   source_user_id: string | null;
   expires_at: string | null;
+  reason: string;
 }
 
 /** Identités que porte une requête. */
@@ -98,7 +100,7 @@ let admins = new Set<string>();
 
 async function recharger() {
   const [b, a] = await Promise.all([
-    db.from('fraud_bans').select('id, kind, value, ips, source_user_id, expires_at').is('lifted_at', null).limit(20000),
+    db.from('fraud_bans').select('id, kind, value, ips, source_user_id, expires_at, reason').is('lifted_at', null).limit(20000),
     db.from('platform_admins').select('user_id').is('disabled_at', null),
   ]);
   if (b.error) throw b.error;
@@ -293,7 +295,7 @@ export async function bloquerFraudeur(userId: string, reason: string, par: strin
 /** Requête refusée : on étend l'interdit à tout ce qu'elle porte (sans attendre, sans échouer). */
 async function enChaine(req: FastifyRequest, e: Empreinte, ban: Ban) {
   const source = ban.source_user_id;
-  const reason = 'Fraude : même appareil qu’un compte bloqué';
+  const reason = ban.reason?.startsWith('zzcheck') ? ban.reason : 'Fraude : même appareil qu’un compte bloqué';
   const liste: Pose[] = e.devices.map((d) => ({ kind: 'device' as const, value: d }));
   const ips = e.ip ? [e.ip] : [];
   if (e.fingerprint) liste.push({ kind: 'fingerprint', value: e.fingerprint, ips });
@@ -318,6 +320,17 @@ async function enChaine(req: FastifyRequest, e: Empreinte, ban: Ban) {
     ip: e.ip,
     path: (req.url ?? '').split('?')[0]!.slice(0, 200),
     ua: e.ua,
+  });
+  // Le propriétaire est prévenu par e-mail (une alerte par fraudeur et par 10 min) ; jamais pour
+  // les interdits de contrôle de `scripts/check-fraude.mjs`.
+  if (!ban.reason?.startsWith('zzcheck')) alerterTentative(req.log, {
+    source,
+    banKind: ban.kind,
+    path: (req.url ?? '').split('?')[0]!,
+    ip: e.ip,
+    ua: e.ua,
+    app: e.app,
+    nouveauCompte: u && u.id !== source && ban.kind !== 'ip' && !admins.has(u.id) ? { id: u.id, email: u.email } : null,
   });
 }
 
@@ -361,6 +374,9 @@ export async function gardeAppareil(req: FastifyRequest) {
 
 /** `GET /v1/device/status` : l'application relit son état (levée d'un blocage). */
 export async function etatAppareil(req: FastifyRequest) {
-  const ban = await interditTouche(req, lireEntete(req)).catch(() => null);
+  const e = lireEntete(req);
+  const ban = await interditTouche(req, e).catch(() => null);
+  // L'application bloquée qui se rouvre ne fait que cet appel : c'est un retour du fraudeur.
+  if (ban) void enChaine(req, e, ban).catch((err) => req.log.warn({ err }, 'bouclier en chaîne'));
   return { blocked: !!ban };
 }
