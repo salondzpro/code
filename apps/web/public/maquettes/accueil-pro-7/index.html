@@ -52,13 +52,37 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 .hd .r{display:flex;gap:10px;padding-bottom:2px}
 .rb{position:relative;width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
 .rb em{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--ink);color:#fff;font-size:11px;font-weight:600;font-style:normal;display:grid;place-items:center;border:2px solid #fff}
-.stories{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:16px -16px 0;padding:0 16px 4px}
+.stories{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:16px -16px 0;padding:4px 16px 6px}
 .stories::-webkit-scrollbar{display:none}
-.so{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:68px;font-size:12px;color:var(--mut)}
-.so .c{position:relative;width:66px;height:66px;border-radius:50%;padding:3px;box-shadow:inset 0 0 0 2px var(--ink);display:grid;place-items:center}
-.so.vu .c{box-shadow:inset 0 0 0 1px var(--line)}
-.so .c span{width:58px;height:58px;border-radius:50%;background:center/cover;display:grid;place-items:center;color:#fff}
-.so .c .add{position:absolute;right:-1px;bottom:-1px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;border:2px solid #fff}
+.so{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px;width:70px;font-size:12px;color:var(--txt);opacity:0;transform:translateY(10px) scale(.9);animation:soIn .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 80ms + 100ms)}
+.so.vu{color:var(--sub)}
+.so .c{position:relative;width:70px;height:70px;border-radius:50%;display:grid;place-items:center}
+.so .c::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 210deg,#f0b89a,#e98fb0,#b8a6ee,#9fc0f2,#f0b89a);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));animation:tour 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 80ms + 250ms)}
+.so.vu .c::before{background:#dcdce1;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1.5px))}
+.so .c>span:first-child{width:62px;height:62px;border-radius:50%;background:center/cover;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 2.5px #fff;overflow:hidden}
+.so .ph-f{filter:saturate(1.1) contrast(1.04)}
+.so .c .add{position:absolute;right:-1px;bottom:-1px;width:23px;height:23px;border-radius:50%;background:var(--glass);color:#fff;display:grid;place-items:center;border:2.5px solid #fff;box-shadow:var(--gsh)}
+.so .c .nw{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-size:9px;font-weight:600;letter-spacing:.02em;background:var(--glass);color:#fff;border-radius:7px;padding:2px 6px;border:2px solid #fff}
+.so:active .c{transform:scale(.92);transition:transform .15s}
+@keyframes soIn{to{opacity:1;transform:none}}
+@keyframes tour{from{transform:rotate(-180deg);opacity:0}to{transform:none;opacity:1}}
+/* lecteur de story */
+.sv{position:absolute;inset:0;z-index:70;background:#111;color:#fff;display:none;flex-direction:column;padding:60px 16px 40px;animation:svIn .35s cubic-bezier(.2,.8,.2,1)}
+.sv.on{display:flex}
+@keyframes svIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.sv .pb{display:flex;gap:4px}.sv .pb i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.sv .pb i b{display:block;height:100%;width:0;background:#fff}
+.sv.on .pb i:first-child b{animation:pb 4s linear forwards}
+@keyframes pb{to{width:100%}}
+.sv .hd2{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;font-weight:500}
+.sv .hd2 span{width:32px;height:32px;border-radius:50%;background:center/cover #333}
+.sv .hd2 button{margin-left:auto;color:#fff}
+.sv .bd{flex:1;margin-top:16px;border-radius:22px;background:center/cover #222;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;position:relative;overflow:hidden}
+.sv .bd::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.sv .bd>*{position:relative}
+.sv .bd h4{font-family:var(--serif);font-size:28px;line-height:34px;font-weight:500}
+.sv .bd p{font-size:14px;opacity:.85;margin-top:6px}
+.sv .bd .go{margin-top:16px;height:48px;border-radius:24px;background:#fff;color:var(--txt);font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
+@media (prefers-reduced-motion:reduce){.so,.so .c::before,.sv{animation:none;opacity:1;transform:none}}
 .h{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 10px}
 .h b{font-family:var(--serif);font-size:20px;font-weight:500}
 .h button{font-size:13.5px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
@@ -138,7 +162,7 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
   <figure><figcaption>En faisant défiler</figcaption><div class="phw" data-s="560"></div></figure>
 </div>
 <div class="notes">
-  <div><b>Écriture Salon DZ</b>Lora pour « Bonjour Katia », les titres, les noms, les heures et les chiffres ; Poppins pour le reste ; texte brun foncé.</div>
+  <div><b>Stories améliorées</b>Anneau en dégradé pêche, rose et lavande pour ce qui n'est pas vu (gris une fois vu), ronds qui apparaissent un à un et anneau qui fait un tour, badge « NOUVEAU » sur Ma pub ; touchez une story : elle s'ouvre en plein écran avec sa barre de progression.</div><div><b>Écriture Salon DZ</b>Lora pour « Bonjour Katia », les titres, les noms, les heures et les chiffres ; Poppins pour le reste ; texte brun foncé.</div>
   <div><b>Cartes Salon DZ</b>Blanches, trait fin, coins de 14 px, sans ombre ; boutons en verre foncé ou blancs à trait ; ronds WhatsApp / SMS / Appel ; vert olive et terre cuite.</div>
   <div><b>Rappel sur la carte</b>« Envoyer le rappel » (WhatsApp) directement sur la carte du prochain rendez-vous : plus besoin de la page Rappels.</div><div><b>Votre lien, utile</b>Statut « En ligne », Copier d'un toucher, puis WhatsApp (envoyer le lien), Instagram (mettre en bio), Affiche QR (à imprimer) et le grand bouton « Remplir mes 4 créneaux libres ».</div><div><b>Barre du bas</b>Capsule blanche sans texte, onglet actif en pilule blanche surélevée, Agenda en grand rond de verre foncé au centre. Rappels laisse sa place à Clientes (fichier clientes).</div><div><b>Ma journée et À valider retirées</b>Les demandes restent dans l'onglet Demandes (avec leur compteur) ; l'accueil va de la prochaine cliente au lien.</div>
   <div><b>D'où viennent vos clientes</b>Petites barres verticales côte à côte, le chiffre au-dessus, le logo dessous : Salon DZ, Instagram, Lien, Code QR, Snapchat. Elles montent l'une après l'autre à l'affichage.</div>
@@ -158,11 +182,11 @@ const screen = () => `<div class="scr"><div class="bga"><i></i><i></i></div><div
 <div class="scroll">
   <div class="hd"><div><div class="d">Samedi 12 décembre · <em>Bonnes fêtes</em></div><h2>Bonjour Katia</h2></div><div class="r"><button class="rb" ${T('Scanner une carte de fidélité')}>${ic('ScanLine', 20, 2)}</button><button class="rb" ${T('Notifications')}>${ic('Bell', 20, 2)}<em>2</em></button></div></div>
   <div class="stories">
-    <button class="so" ${T('Votre story : vos créneaux du jour')}><span class="c"><span style="background-image:url(/site/ongles-salon.webp)"></span><span class="add">${ic('Plus', 12, 3)}</span></span>Ma story</button>
-    <button class="so" ${T('Ma pub')}><span class="c"><span style="background-image:url(/site/nail-art.webp)">${ic('Play', 20, 2.4, 'fill="currentColor"')}</span></span>Ma pub</button>
-    <button class="so" ${T('Conseil')}><span class="c"><span style="background:#1d1d20">${ic('Lightbulb', 24, 2)}</span></span>Conseil</button>
-    <button class="so vu" ${T('Nouveautés')}><span class="c"><span style="background:#fff;color:#2f2c28;border:1px solid #ececef">${ic('Sparkles', 22, 2)}</span></span>Nouveautés</button>
-    <button class="so vu" ${T('Fidélité')}><span class="c"><span style="background:#fff;color:#2f2c28;border:1px solid #ececef">${ic('Gift', 22, 2)}</span></span>Fidélité</button>
+    <button class="so" style="--i:0" data-sv="story"><span class="c"><span class="ph-f" style="background-image:url(/site/ongles-salon.webp)"></span><span class="add">${ic('Plus', 12, 3)}</span></span>Ma story</button>
+    <button class="so" style="--i:1" data-sv="pub"><span class="c"><span class="ph-f" style="background-image:url(/site/nail-art.webp)">${ic('Play', 20, 2.4, 'fill="currentColor"')}</span><span class="nw">NOUVEAU</span></span>Ma pub</button>
+    <button class="so" style="--i:2" data-sv="conseil"><span class="c"><span style="background:#1d1d20">${ic('Lightbulb', 24, 2)}</span></span>Conseil</button>
+    <button class="so vu" style="--i:3" data-sv="news"><span class="c"><span style="background:#fff;color:#2f2c28">${ic('Sparkles', 22, 2)}</span></span>Nouveautés</button>
+    <button class="so vu" style="--i:4" data-sv="fid"><span class="c"><span style="background:#fff;color:#2f2c28">${ic('Gift', 22, 2)}</span></span>Fidélité</button>
   </div>
   <div class="h"><b>4 rendez-vous aujourd'hui</b><button ${T("Ouvre l'agenda")}>Agenda</button></div>
   <div class="card rdv"><div class="t"><span class="lbl">Prochain rendez-vous</span><span>Dans 25 min</span></div>
@@ -185,6 +209,7 @@ const screen = () => `<div class="scr"><div class="bga"><i></i><i></i></div><div
 </div>
 <button class="cta" ${T('Nouveau rendez-vous')}>${ic('Plus', 19, 2.2)}Nouveau rendez-vous</button>
 <nav class="nav"><button class="on" aria-label="Accueil">${ic('LayoutGrid', 25, 2, 'fill="currentColor"')}</button><button aria-label="Demandes" ${T('Demandes')}>${ic('Inbox', 25, 1.9)}<em>2</em></button><button class="ag" aria-label="Agenda" ${T('Agenda')}>${ic('CalendarDays', 26, 2)}</button><button aria-label="Clientes" ${T('Clientes (fichier clientes)')}>${ic('Users', 25, 1.9)}</button><button aria-label="Plus" ${T('Plus : Rappels, réglages…')}>${ic('Menu', 25, 1.9)}</button></nav>
+<div class="sv"><div class="pb"><i><b></b></i><i><b></b></i><i><b></b></i></div><div class="hd2"><span></span><b class="svt"></b><button data-close aria-label="Fermer">${ic('X', 22, 2)}</button></div><div class="bd"><h4></h4><p></p><button class="go"></button></div></div>
 <div class="hi"></div><div class="toast"></div></div>`;
 document.querySelectorAll('.phw').forEach((w) => {
   w.innerHTML = `<div class="ph">${screen()}</div>`;
@@ -192,6 +217,19 @@ document.querySelectorAll('.phw').forEach((w) => {
   requestAnimationFrame(() => (root.querySelector('.scroll').scrollTop = +w.dataset.s));
   root.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t || (b.closest('nav') ? 'Autre page (inchangée)' : null); if (!t) return; const el = root.querySelector('.toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1600); });
 });
+const SV = {
+  story: ['Ma story', '/site/ongles-salon.webp', "Aujourd'hui, 4 créneaux libres", '15:30 · 17:00 · 17:30 · 18:00 — prête pour Instagram et Snapchat.', 'Publier ma story'],
+  pub: ['Ma pub', '/site/nail-art.webp', 'Votre nouvelle vidéo est prête', 'Vos prestations et vos prix à jour, en 20 secondes.', 'Partager la vidéo'],
+  conseil: ['Conseil 1/3', '', 'Partagez vos créneaux avant midi', 'Les clientes réservent surtout entre 11 h et 14 h.', 'Partager mes créneaux'],
+  news: ['Nouveautés', '', 'Carte de fidélité dans Wallet', 'Vos clientes gardent leur carte dans leur téléphone.', 'Découvrir'],
+  fid: ['Fidélité', '', '6e visite offerte', 'Activez la carte à tampons pour faire revenir vos clientes.', 'Activer'],
+};
+document.addEventListener('click', (e) => {
+  const so = e.target.closest('[data-sv]');
+  const root = e.target.closest('.scr');
+  if (so && root) { e.stopPropagation(); const [t, img, h, p, go] = SV[so.dataset.sv]; const v = root.querySelector('.sv'); v.querySelector('.svt').textContent = t; v.querySelector('.hd2 span').style.backgroundImage = img ? `url(${img})` : ''; v.querySelector('.bd').style.backgroundImage = img ? `url(${img})` : ''; v.querySelector('h4').textContent = h; v.querySelector('p').textContent = p; v.querySelector('.go').textContent = go; v.classList.remove('on'); void v.offsetWidth; v.classList.add('on'); so.classList.add('vu'); clearTimeout(v._t); v._t = setTimeout(() => v.classList.remove('on'), 4200); }
+  if (e.target.closest('[data-close]')) e.target.closest('.sv').classList.remove('on');
+}, true);
 function fit() { document.querySelectorAll('.phw').forEach((w) => { const s = Math.min(.92, (innerWidth - 32) / 410); w.querySelector('.ph').style.transform = `scale(${s})`; w.style.width = `${410 * s}px`; w.style.height = `${864 * s}px`; }); }
 fit(); addEventListener('resize', fit);
 </script>
