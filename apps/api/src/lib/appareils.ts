@@ -116,9 +116,9 @@ async function recharger() {
 async function interdits(): Promise<Map<string, Ban>> {
   if (Date.now() - chargeA > 30_000 || !chargeA) {
     chargement ??= recharger().finally(() => (chargement = null));
-    // Premier chargement : on attend. Ensuite on sert la copie en mémoire pendant la relecture.
-    if (!chargeA) await chargement.catch(() => undefined);
-    else void chargement.catch(() => undefined);
+    // On attend la relecture (une requête toutes les 30 s, ~20 ms) : un interdit tout neuf
+    // s'applique dès la requête suivante. Base lente : au plus 1,5 s, puis la copie en mémoire.
+    await Promise.race([chargement.catch(() => undefined), new Promise((ok) => setTimeout(ok, 1500))]);
   }
   return bans;
 }
