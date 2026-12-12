@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Modèle vidéo · Créneaux du jour (12 déc. 2026)</title>
+<!-- PLANCHE À VALIDER (12 déc. 2026, v7) — accueil /pro : fond léger, stories, cartes et écriture de Salon DZ
+     (Lora / Poppins, texte #2f2c28, trait #ececef, verre foncé, olive / terre cuite), « Ma journée » retirée,
+     « D'où viennent vos clientes » en barres par provenance (celles suivies par Ma page). Rien n'est codé. -->
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(/fonts/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:400 600;src:url(/fonts/lora-400-600.woff2) format("woff2")}
+:root{--txt:#2f2c28;--mut:#6a675f;--sub:#8f8d86;--line:#ececef;--ink:#1d1d20;--glass:rgba(18,18,21,.9);--gsh:inset 0 0 0 1px rgba(255,255,255,.12),0 8px 22px -10px rgba(20,20,22,.45);--ok:#5f8a4e;--no:#c6613f;--noline:#ecc9bb;--gold:#a8822e;--serif:Lora,Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97)}
+body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoothing:antialiased;background:#fafafb;overflow-x:hidden}
+.bgf{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bgf i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45}
+.bgf i:nth-child(1){width:520px;height:620px;left:-300px;top:25%;background:#f1d9c6}
+.bgf i:nth-child(2){width:520px;height:620px;right:-300px;top:15%;background:#d8ddf1}
+.hero{text-align:center;padding:52px 20px 6px}
+.hero small{font-size:14px;color:var(--mut)}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(30px,6vw,46px);line-height:1.15;margin-top:10px}
+.hero p{font-size:15px;line-height:23px;color:var(--mut);margin:12px auto 0;max-width:560px}
+.stage{display:flex;gap:34px;justify-content:center;flex-wrap:wrap;padding:30px 16px 36px}
+.stage figure{text-align:center}
+.stage figcaption{font-size:13px;color:var(--mut);margin-bottom:12px}
+.phw{position:relative;margin:0 auto}
+.ph{position:absolute;top:0;left:0;width:410px;height:864px;border-radius:60px;background:#111;padding:10px;transform-origin:0 0;box-shadow:0 40px 80px -40px rgba(20,20,40,.45)}
+.notes{max-width:980px;margin:0 auto;padding:0 16px 90px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.notes div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:20px;color:var(--mut)}
+.notes b{display:block;color:var(--txt);font-weight:500;font-size:15px;margin-bottom:3px}
+
+/* ============ vidéo 9:16 (360 × 640) */
+.vw{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 16px 10px}
+.stg{position:relative;width:360px;height:640px;border-radius:28px;overflow:hidden;background:#fbfaf8;box-shadow:0 40px 80px -40px rgba(20,20,40,.45);transform-origin:top center}
+.stg *{position:absolute}
+.pg{top:12px;left:14px;right:14px;height:3px;border-radius:2px;background:rgba(47,44,40,.12);z-index:9}.pg i{left:0;top:0;bottom:0;background:#2f2c28;border-radius:2px}
+.ph1{inset:0;background:url(/site/ongles-salon.webp) center/cover}
+.ph1v{inset:0;background:rgba(18,16,14,.35)}
+.t1{left:28px;right:28px;bottom:120px;color:#fff;font-family:var(--serif);font-size:44px;line-height:48px;font-weight:500}
+.t1s{left:28px;bottom:86px;color:#fff;font-size:15px;opacity:.9}
+.card{left:24px;right:24px;top:118px;height:404px;border-radius:24px;background:#fff;box-shadow:0 30px 60px -36px rgba(20,20,40,.35),0 0 0 1px #ececef}
+.k1{left:50px;top:150px;font-size:13px;letter-spacing:.14em;color:#8f8d86}
+.d1{left:48px;top:174px;font-family:var(--serif);font-size:46px;line-height:56px;font-weight:500;color:#2f2c28}
+.d2{left:50px;top:236px;font-size:15px;color:#6a675f}
+.chip{width:124px;height:56px;border-radius:28px;border:2px solid #1d1d20;display:grid;place-items:center;font-size:22px;font-weight:600;color:#1d1d20;font-variant-numeric:tabular-nums;background:#fff}
+.n1{left:50px;top:440px;font-size:15px;color:#6a675f}
+.n1 b{position:static;color:#2f2c28;font-weight:600}
+.pr{left:24px;right:24px;height:74px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #ececef,0 18px 34px -26px rgba(20,20,40,.35);display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.pr span,.pr b{position:static}.pr span{font-family:var(--serif);font-size:22px;color:#2f2c28}.pr b{font-size:18px;font-weight:600;color:#2f2c28}
+.tp{left:28px;top:150px;font-family:var(--serif);font-size:34px;line-height:40px;color:#2f2c28}
+.end{inset:0;background:#1d1d20}
+.e1{left:0;right:0;top:150px;text-align:center;color:#fff;font-family:var(--serif);font-size:38px;line-height:44px}
+.e2{left:0;right:0;top:250px;text-align:center;color:#fff;font-size:18px;font-weight:500}
+.qr{left:110px;top:300px;width:140px;height:140px;border-radius:18px;background:#fff;padding:12px}
+.qr svg{position:static}
+.lg{left:0;right:0;bottom:44px;display:flex;justify-content:center;opacity:.8}
+.lg svg{position:static}
+.ctl{display:flex;gap:10px}
+.ctl button{height:46px;padding:0 20px;border-radius:23px;background:rgba(18,18,21,.9);color:#fff;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px}
+.ctl button.o{background:#fff;color:#2f2c28;border:1px solid #ececef}
+.sb2{max-width:1200px;margin:0 auto;padding:30px 16px 20px}
+.sb2 h2{font-family:var(--serif);font-weight:500;font-size:22px;text-align:center}
+.strip{display:flex;gap:16px;overflow-x:auto;padding:18px 4px;justify-content:safe center}
+.strip figure{flex:none;text-align:left;width:180px}
+.strip .mini{width:180px;height:320px;position:relative;overflow:hidden;border-radius:16px}
+.strip .mini .stg{transform:scale(.5);transform-origin:0 0;box-shadow:none}
+.strip figcaption{font-size:12.5px;color:#6a675f;margin-top:8px;line-height:17px}
+.strip figcaption b{display:block;color:#2f2c28;font-weight:500;font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="bgf"><i></i><i></i></div>
+<section class="hero"><small>Ma pub · modèle de vidéo 1</small><h1>« Créneaux du jour »</h1><p>15 secondes, format story. Elle se refait chaque jour avec les créneaux libres du salon, pour remplir l'agenda.</p></section>
+<div class="vw"><div class="stg" id="v"></div><div class="ctl"><button id="jouer">Rejouer</button><button class="o" id="pause">Pause</button></div></div>
+<section class="sb2"><h2>La vidéo, scène par scène</h2><div class="strip" id="strip"></div></section>
+<div class="notes">
+  <div><b>Données réelles</b>Photo du salon, nom, ville, créneaux libres du jour, deux prestations et leurs prix, lien court et vrai code QR : tout vient de la page du salon.</div>
+  <div><b>Style Salon DZ</b>Lora pour les titres et les heures, Poppins pour le reste, fond clair, verre foncé pour la fin. Pas de zoom de caméra, pas d'effet artificiel : des fondus et des glissements doux.</div>
+  <div><b>À décider</b>La musique (douce, sans paroles), la durée (15 ou 20 s), et si la fin montre le code QR ou seulement le lien.</div>
+</div>
+<script>
+const QRP = {"vb":"0 0 29 29","paths":["<path stroke=\"#111114\" d=\"M0 0.5h7m2 0h1m1 0h1m1 0h2m4 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m4 0h3m3 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m3 0h1m3 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h5m1 0h1m1 0h5m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h2m2 0h1m2 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m4 0h1M0 8.5h1m1 0h5m2 0h1m2 0h6m1 0h1m2 0h5M2 9.5h1m1 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h7m3 0h1M1 10.5h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2M2 11.5h2m1 0h1m3 0h4m6 0h5m1 0h1m1 0h1M0 12.5h1m4 0h3m1 0h1m5 0h5m5 0h2M0 13.5h1m1 0h1m2 0h1m2 0h6m2 0h4m1 0h4m3 0h1M1 14.5h7m2 0h2m1 0h4m3 0h1m3 0h3M0 15.5h6m1 0h1m1 0h1m2 0h2m2 0h1m3 0h2m1 0h1m3 0h1M0 16.5h1m1 0h2m2 0h4m4 0h1m1 0h2m1 0h1m5 0h2M0 17.5h3m4 0h2m2 0h2m5 0h3m1 0h3m1 0h1m1 0h1M0 18.5h1m1 0h1m2 0h5m1 0h2m2 0h4m1 0h5m1 0h1M0 19.5h1m1 0h3m5 0h2m2 0h2m2 0h5m1 0h1m2 0h1M0 20.5h1m4 0h2m1 0h2m1 0h1m4 0h2m1 0h6m1 0h3M8 21.5h1m4 0h2m1 0h1m1 0h1m1 0h1m3 0h5M0 22.5h7m2 0h7m3 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m1 0h4m1 0h2m2 0h2m3 0h1m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h4m2 0h5m1 0h1M0 25.5h1m1 0h3m1 0h1m1 0h1m4 0h1m2 0h1m1 0h4m3 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m4 0h1m1 0h2m1 0h1m2 0h7M0 27.5h1m5 0h1m2 0h1m1 0h2m1 0h3m3 0h1m1 0h2m1 0h1m1 0h1M0 28.5h7m1 0h1m1 0h1m4 0h3m1 0h1m1 0h2m1 0h3\"/>"]};
+const qr = (s) => `<svg width="${s}" height="${s}" viewBox="${QRP.vb}" shape-rendering="crispEdges">${QRP.paths.join('')}</svg>`;
+const S = (w, c) => `<svg width="${w}" viewBox="0 0 296 211"><path fill="${c}" d="M231 0H79A55 48.4 0 0 0 24 48.4A55 48.4 0 0 0 79 96.8H220A44.8 44.5 0 0 1 264.8 141.3A44.8 44.5 0 0 1 220 185.8H0L25.2 211H220A76 67.9 0 0 0 296 143.1A76 67.9 0 0 0 220 75.2H79A29.8 28 0 0 1 49.2 47.2A29.8 28 0 0 1 79 19.2H240.5L243 12Z"/></svg>`;
+const D = 15;
+const SL = ['15:30', '17:00', '17:30', '18:00'];
+const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+const win = (t, a, b, fi = .5, fo = .5) => Math.min(ease((t - a) / fi), 1 - ease((t - (b - fo)) / fo));
+function scene(t) {
+  const h = [];
+  const o1 = win(t, 0, 3.2, .6, .6);
+  if (o1 > 0) h.push(`<div class="ph1" style="opacity:${o1}"></div><div class="ph1v" style="opacity:${o1}"></div><div class="t1" style="opacity:${ease((t - .4) / .7) * o1};transform:translateY(${(1 - ease((t - .4) / .7)) * 18}px)">Katia beauty</div><div class="t1s" style="opacity:${ease((t - .9) / .7) * o1}">Onglerie · Alger</div>`);
+  const o2 = win(t, 2.8, 9.6, .6, .5);
+  if (o2 > 0) {
+    h.push(`<div class="card" style="opacity:${o2};transform:translateY(${(1 - ease((t - 2.8) / .7)) * 30}px)"></div><div class="k1" style="opacity:${o2}">CRÉNEAUX LIBRES</div><div class="d1" style="opacity:${o2}">Aujourd'hui</div><div class="d2" style="opacity:${o2}">Samedi 12 décembre</div>`);
+    SL.forEach((s, i) => { const a = ease((t - 4 - i * .55) / .45); const x = 50 + (i % 2) * 136, y = 288 + Math.floor(i / 2) * 70; h.push(`<div class="chip" style="left:${x}px;top:${y}px;opacity:${a * o2};transform:scale(${.85 + .15 * a})">${s}</div>`); });
+    h.push(`<div class="n1" style="opacity:${ease((t - 6.6) / .5) * o2}"><b>4 créneaux</b> encore libres</div>`);
+  }
+  const o3 = win(t, 9.4, 12.6, .5, .5);
+  if (o3 > 0) {
+    h.push(`<div class="tp" style="opacity:${o3}">Vos prestations</div>`);
+    [['Pose gel', '2 000 DA'], ['Remplissage', '1 200 DA'], ['Semi-permanent', '1 000 DA']].forEach(([n, p], i) => { const a = ease((t - 9.8 - i * .4) / .5); h.push(`<div class="pr" style="top:${236 + i * 88}px;opacity:${a * o3};transform:translateX(${(1 - a) * 40}px)"><span>${n}</span><b>${p}</b></div>`); });
+  }
+  const o4 = ease((t - 12.4) / .6);
+  if (o4 > 0) h.push(`<div class="end" style="opacity:${o4}"></div><div class="e1" style="opacity:${o4}">Réservez<br>en 1 minute</div><div class="e2" style="opacity:${ease((t - 12.9) / .5)}">salondz.com/katia-beauty</div><div class="qr" style="opacity:${ease((t - 13.3) / .5)}">${qr(116)}</div><div class="lg" style="opacity:${ease((t - 13.6) / .5) * .8}">${S(46, '#fff')}</div>`);
+  h.push(`<div class="pg"><i style="width:${(t / D) * 100}%"></i></div>`);
+  return h.join('');
+}
+const v = document.getElementById('v');
+let t0 = performance.now(), pause = false, tp = 0;
+function loop(now) { if (!pause) { const t = ((now - t0) / 1000); if (t <= D) v.innerHTML = scene(t); else v.innerHTML = scene(D); } requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+document.getElementById('jouer').onclick = () => { t0 = performance.now(); pause = false; document.getElementById('pause').textContent = 'Pause'; };
+document.getElementById('pause').onclick = (e) => { if (!pause) { tp = performance.now(); pause = true; e.target.textContent = 'Reprendre'; } else { t0 += performance.now() - tp; pause = false; e.target.textContent = 'Pause'; } };
+const SC = [[1.6, 'Le salon', 'Photo du salon, nom et ville'], [3.8, "Aujourd'hui", 'Le jour et la date'], [7.2, 'Les créneaux', 'Les heures libres apparaissent une à une'], [11.2, 'Les prix', 'Deux ou trois prestations et leur prix'], [14.6, 'Réserver', 'Lien court, code QR, logo Salon DZ']];
+document.getElementById('strip').innerHTML = SC.map(([t, n, d], i) => `<figure><div class="mini"><div class="stg">${scene(t)}</div></div><figcaption><b>${i + 1} · ${n}</b>${d}</figcaption></figure>`).join('');
+function fit() { const s = Math.min(1, (innerWidth - 32) / 360); v.style.transform = `scale(${s})`; v.parentNode.style.marginBottom = `${(s - 1) * 640}px`; }
+fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>
