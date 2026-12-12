@@ -770,6 +770,18 @@ export function useReportReview() {
   });
 }
 
+/** Bouclier anti-fraude : ce qu'il sait d'un compte. */
+export function useAdminProfileFraud(id: string, enabled = true) {
+  const { api } = useApi();
+  return useQuery({ queryKey: [...queryKeys.admin.all, 'fraud', id], queryFn: () => api.admin.profileFraud(id), enabled: enabled && !!id });
+}
+
+/** Bouclier anti-fraude : interdits, multi-comptes, tentatives refusées. */
+export function useAdminFraud() {
+  const { api } = useApi();
+  return useQuery({ queryKey: [...queryKeys.admin.all, 'fraud'], queryFn: () => api.admin.fraud(), staleTime: 15_000 });
+}
+
 export function useAdminActions() {
   const { api } = useApi();
   const qc = useQueryClient();
@@ -782,6 +794,14 @@ export function useAdminActions() {
     }),
     unsuspendSalon: useMutation({
       mutationFn: ({ id, reason }: { id: string; reason?: string }) => api.admin.unsuspendSalon(id, reason),
+      onSuccess: fait,
+    }),
+    banProfile: useMutation({
+      mutationFn: ({ id, reason }: { id: string; reason: string }) => api.admin.banProfile(id, reason),
+      onSuccess: fait,
+    }),
+    liftFraudBan: useMutation({
+      mutationFn: ({ id, reason }: { id: string; reason: string }) => api.admin.liftFraudBan(id, reason),
       onSuccess: fait,
     }),
     suspendProfile: useMutation({

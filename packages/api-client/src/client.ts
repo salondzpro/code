@@ -138,6 +138,38 @@ export interface ApiClientOptions {
    * (`NO_CLIENT_ACCOUNT` / `NO_PRO_ACCOUNT`). Absent sur le site, qui sert les deux portails.
    */
   app?: 'client' | 'pro';
+  /**
+   * Identité de l'appareil pour le bouclier anti-fraude (11 déc. 2026), envoyée en
+   * `X-Salondz-Device` à CHAQUE requête, publique comprise.
+   */
+  device?: () => Promise<string> | string;
+  /** Appareil refusé par le bouclier (403 `DEVICE_BLOCKED`). */
+  onBlocked?: () => void;
+}
+
+/** Bouclier anti-fraude des appareils (11 déc. 2026). */
+export interface FraudBan {
+  id: string;
+  kind: 'device' | 'fingerprint' | 'user' | 'email' | 'phone' | 'ip';
+  value: string;
+  reason: string;
+  sourceUserId?: string | null;
+  createdAt: string;
+  expiresAt: string | null;
+  ips?: string[];
+}
+export interface AdminProfileFraud {
+  banned: boolean;
+  interdits: FraudBan[];
+  appareils: { device: string; fingerprint: string | null; ips: string[]; app: string | null; ua: string | null; firstSeen: string; lastSeen: string; hits: number }[];
+  sessions: { ip: string | null; userAgent: string | null; createdAt: string }[];
+  voisins: { userKey: string; device: string; lastSeen: string }[];
+}
+export interface AdminFraud {
+  interdits: FraudBan[];
+  multi: { device: string; comptes: number; userIds: string[]; lastSeen: string; ip: string | null; app: string | null }[];
+  tentatives: { id: number; at: string; userId: string | null; devices: string[]; ip: string | null; path: string | null; ua: string | null }[];
+  noms: Record<string, string | null>;
 }
 
 type Query = Record<string, string | number | boolean | undefined | null>;
@@ -468,6 +500,10 @@ export function createApiClient(opts: ApiClientOptions) {
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (init.body !== undefined) headers['Content-Type'] = 'application/json';
     if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
+    if (opts.device) {
+      const d = await Promise.resolve(opts.device()).catch(() => '');
+      if (d) headers['X-Salondz-Device'] = d;
+    }
     if (init.auth !== false) {
       const token = await opts.getAccessToken();
       if (token) headers.Authorization = `Bearer ${token}`;
@@ -509,6 +545,7 @@ export function createApiClient(opts: ApiClientOptions) {
     if (!res.ok) {
       const body = json as ApiErrorBody | null;
       if (res.status === 401) opts.onUnauthorized?.();
+      if (res.status === 403 && body?.error?.code === 'DEVICE_BLOCKED') opts.onBlocked?.();
       throw new ApiError(
         res.status,
         body?.error?.code ?? 'HTTP_ERROR',
@@ -950,6 +987,12 @@ export function createApiClient(opts: ApiClientOptions) {
       control: (id: string) => post<AdminControl>(`/admin/salons/${id}/control`),
       /** En sortir : le jeton meurt seul à son échéance, cet appel ne fait que dater la sortie au journal. */
       endControl: (id: string) => post<void>(`/admin/salons/${id}/control/end`),
+      /** Bouclier anti-fraude : bloquer un fraudeur, son compte et ses appareils. */
+      banProfile: (id: string, reason: string) =>
+        post<{ interdits: number; email: string | null; phone: string | null; appareils: number; ips: string[] }>(`/admin/profiles/${id}/ban`, { reason }),
+      profileFraud: (id: string) => get<AdminProfileFraud>(`/admin/profiles/${id}/fraud`),
+      fraud: () => get<AdminFraud>('/admin/fraud'),
+      liftFraudBan: (id: string, reason: string) => post<{ ok: true }>(`/admin/fraud/bans/${id}/lift`, { reason }),
       suspendProfile: (id: string, reason: string) =>
         post<{ id: string; suspendedAt: string | null; suspendedReason: string | null }>(`/admin/profiles/${id}/suspend`, { reason }),
       unsuspendProfile: (id: string, reason?: string) =>

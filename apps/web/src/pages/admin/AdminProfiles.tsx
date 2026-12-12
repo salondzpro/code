@@ -18,6 +18,7 @@ import { Avatar, Badge, Button, Field, I, Input, Pill, Skeleton, StatusBadge, To
 import { Screen } from '@/components/AppFrame';
 import { ReasonSheet } from './ReasonSheet';
 import { NotifierCompte } from './NotifierCompte';
+import { FraudeCompte } from './FraudeCompte';
 import { LOCALES, t } from '@/i18n';
 
 /** En français, zéro et un restent au singulier. */
@@ -224,6 +225,8 @@ export function AdminProfile() {
           </Button>
         )}
       </div>
+
+      <FraudeCompte id={p.id} owner={moi.data?.level === 'owner'} />
 
       {moi.data?.level === 'owner' && (p.role === 'client' || p.role === 'pro') && (
         <>

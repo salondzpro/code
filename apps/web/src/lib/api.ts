@@ -4,6 +4,7 @@ import { supabase } from './supabase';
 import { isDemo } from '@/demo/session';
 import { actingAsToken } from './actingAs';
 import { APPLI } from './flavor';
+import { enteteAppareil, marquerBloque } from './appareil';
 
 export const api = createApiClient({
   baseUrl: env.apiUrl,
@@ -11,6 +12,10 @@ export const api = createApiClient({
   // Séparation stricte (16 nov. 2026) : chaque application s'annonce, le serveur refuse tout compte
   // de l'autre côté. Le site, qui sert les deux portails, ne s'annonce pas.
   app: APPLI ?? undefined,
+  // Bouclier anti-fraude (11 déc. 2026) : identité de l'appareil sur chaque requête, et écran
+  // « Accès refusé » sur un appareil bloqué (`components/AppareilBloque.tsx`).
+  device: () => (isDemo() ? '' : enteteAppareil()),
+  onBlocked: () => marquerBloque(true),
   /**
    * Démonstration : tout est servi dans le navigateur (aucune requête ne part). Le moteur
    * (monde, règles, routeur) est chargé À LA DEMANDE : un visiteur ordinaire ne télécharge

@@ -11,7 +11,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, Navigate, useLocation } from 'react-router';
-import { Activity, ChartNoAxesColumn, TrendingUp, BellRing, CalendarSearch, Clapperboard, Crown, ChevronRight, ContactRound, Flag, LayoutGrid, LockKeyhole, LogOut, Menu, Megaphone, Palette, QrCode, ScrollText, ShieldCheck, Store } from 'lucide-react';
+import { Activity, ChartNoAxesColumn, TrendingUp, BellRing, CalendarSearch, Clapperboard, Crown, ChevronRight, ContactRound, Flag, LayoutGrid, LockKeyhole, LogOut, Menu, Megaphone, Palette, QrCode, ScrollText, ShieldAlert, ShieldCheck, Store } from 'lucide-react';
 import { ApiError, useAdminMe } from '@salondz/api-client';
 import { useAuth } from '@/lib/auth';
 import { Button, I } from '@/components/ui';
@@ -38,6 +38,7 @@ const NAV: { to: string; label: string; icon: typeof Store; end?: boolean; owner
   { to: '/admin/etiquettes', label: 'Étiquettes', icon: QrCode, section: 'Outils' },
   { to: '/admin/theme', label: 'Thème', icon: Palette, section: 'Outils' },
   { to: '/admin/equipe', label: 'Équipe', icon: ShieldCheck, owner: true, section: 'Sécurité' },
+  { to: '/admin/fraude', label: 'Fraude', icon: ShieldAlert, section: 'Sécurité' },
   { to: '/admin/journal', label: 'Journal', icon: ScrollText, section: 'Sécurité' },
 ];
 

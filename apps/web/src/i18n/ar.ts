@@ -3086,4 +3086,6 @@ export const ar: Record<string, string> = {
   "Afficher sur ma page": "إظهار في صفحتي",
   "Réseau affiché": "الحساب المعروض",
   "Masqués sur ma page": "مخفية في صفحتي",
+  "Accès refusé": "تم رفض الدخول",
+  "L’accès à Salon DZ est refusé sur cet appareil.": "تم رفض الدخول إلى Salon DZ على هذا الجهاز.",
 };

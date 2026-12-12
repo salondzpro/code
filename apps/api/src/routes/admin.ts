@@ -12,6 +12,7 @@
  *   • rien ne se supprime : on suspend, on masque, on rétablit. La seule exception est la
  *     suppression d'un compte à la demande de son titulaire, réservée au niveau `owner`.
  */
+import { bloquerFraudeur, rafraichirInterdits } from '../lib/appareils';
 import { acquisitionPro, ecrireDepense } from '../lib/acquisitionPro';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
@@ -523,6 +524,81 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     reply.status(204);
     return null;
   });
+
+  /**
+   * BLOQUER UN FRAUDEUR ET SES APPAREILS (11 déc. 2026, `lib/appareils.ts`) : compte suspendu,
+   * salon masqué, sessions fermées, et interdits sur son adresse, son numéro, ses appareils, ses
+   * empreintes et ses adresses IP. Tout nouveau compte né de ces appareils se bloque en chaîne.
+   */
+  app.post(
+    '/profiles/:id/ban',
+    { preHandler: app.requireOwner, schema: { params: z.object({ id: uuid }), body: z.object({ reason: motif }) } },
+    async (req) => {
+      const r = await bloquerFraudeur(req.params.id, req.body.reason, req.admin!.id);
+      await trace(req, 'profile_banned', 'profile', req.params.id, req.body.reason);
+      return r;
+    },
+  );
+
+  /** Ce que le bouclier sait d'un compte : interdits actifs, appareils, adresses IP, comptes voisins. */
+  app.get('/profiles/:id/fraud', { schema: { params: z.object({ id: uuid }) } }, async (req) => {
+    const id = req.params.id;
+    const [interdits, appareils, sessions] = await Promise.all([
+      db.from('fraud_bans').select('id, kind, value, created_at, expires_at, reason').eq('source_user_id', id).is('lifted_at', null).order('created_at'),
+      db.from('device_sightings').select('device, fingerprint, ips, app, ua, first_seen, last_seen, hits').eq('user_key', id).order('last_seen', { ascending: false }),
+      db.rpc('fraud_user_sessions', { p_user: id }),
+    ]);
+    const banni = await db.from('fraud_bans').select('id').eq('kind', 'user').eq('value', id).is('lifted_at', null).maybeSingle();
+    // Autres comptes vus sur les mêmes appareils : le multi-compte se lit ici.
+    const devices = ((appareils.data ?? []) as { device: string }[]).map((a) => a.device);
+    const voisins = devices.length
+      ? await db.from('device_sightings').select('user_key, device, last_seen').in('device', devices).neq('user_key', id).neq('user_key', '00000000-0000-0000-0000-000000000000')
+      : { data: [] };
+    return {
+      banned: !!banni.data,
+      interdits: camelize(interdits.data ?? []),
+      appareils: camelize(appareils.data ?? []),
+      sessions: camelize(sessions.data ?? []),
+      voisins: camelize(voisins.data ?? []),
+    };
+  });
+
+  /** Tableau du bouclier : interdits, appareils à plusieurs comptes, tentatives refusées. */
+  app.get('/fraud', async () => {
+    const [interdits, multi, tentatives] = await Promise.all([
+      db.from('fraud_bans').select('id, kind, value, reason, source_user_id, created_at, expires_at, ips').is('lifted_at', null).order('created_at', { ascending: false }).limit(300),
+      db.rpc('fraud_multi_accounts', { p_min: 2 }),
+      db.from('fraud_events').select('id, at, user_id, devices, ip, path, ua').order('at', { ascending: false }).limit(100),
+    ]);
+    const sources = [...new Set(((interdits.data ?? []) as { source_user_id: string | null }[]).map((b) => b.source_user_id).filter(Boolean))] as string[];
+    const noms = sources.length ? await db.from('profiles').select('id, full_name').in('id', sources) : { data: [] };
+    return {
+      interdits: camelize(interdits.data ?? []),
+      multi: camelize(multi.data ?? []),
+      tentatives: camelize(tentatives.data ?? []),
+      noms: Object.fromEntries(((noms.data ?? []) as { id: string; full_name: string | null }[]).map((n) => [n.id, n.full_name])),
+    };
+  });
+
+  /** Lever un interdit (erreur, appareil revendu…). Le compte se rétablit à part (suspension). */
+  app.post(
+    '/fraud/bans/:id/lift',
+    { preHandler: app.requireOwner, schema: { params: z.object({ id: uuid }), body: z.object({ reason: motif }) } },
+    async (req) => {
+      const res = await db
+        .from('fraud_bans')
+        .update({ lifted_at: new Date().toISOString(), lifted_by: req.admin!.id, lift_reason: req.body.reason })
+        .eq('id', req.params.id)
+        .is('lifted_at', null)
+        .select('id')
+        .maybeSingle();
+      if (res.error) throw res.error;
+      if (!res.data) throw notFound('Interdit');
+      rafraichirInterdits();
+      await trace(req, 'fraud_ban_lifted', 'fraud_ban', req.params.id, req.body.reason);
+      return { ok: true };
+    },
+  );
 
   /** Suspendre un client : plus de réservation EN LIGNE, sur toute la place de marché. */
   app.post(

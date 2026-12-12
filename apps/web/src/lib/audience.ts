@@ -51,6 +51,9 @@ function vid(): string {
   return v;
 }
 
+/** Identifiant de cet appareil, repris par le bouclier anti-fraude (`lib/appareil.ts`). */
+export const identifiantVisiteur = (): string => vid();
+
 /** Session : renouvelée après 30 min sans activité ; sa provenance est fixée à son ouverture. */
 let sessionMemoire: { id: string; src: string; vu: number } | null = null;
 function session(): { id: string; src: string } {

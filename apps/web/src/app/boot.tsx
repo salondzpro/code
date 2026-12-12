@@ -12,14 +12,18 @@ import { api } from '../lib/api';
 import { queryClient } from '../lib/query-client';
 import { AuthProvider } from '../lib/auth';
 import { router } from './router';
+import { AppareilBloque } from '../components/AppareilBloque';
+import { preparerAppareil } from '../lib/appareil';
 
 export function render(): void {
+  void preparerAppareil();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <ApiProvider api={api}>
           <AuthProvider>
             <RouterProvider router={router} />
+            <AppareilBloque />
           </AuthProvider>
         </ApiProvider>
       </QueryClientProvider>

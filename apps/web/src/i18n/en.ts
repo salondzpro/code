@@ -3098,4 +3098,6 @@ export const en: Record<string, string> = {
   "Afficher sur ma page": "Show on my page",
   "Réseau affiché": "Account shown",
   "Masqués sur ma page": "Hidden on my page",
+  "Accès refusé": "Access denied",
+  "L’accès à Salon DZ est refusé sur cet appareil.": "Access to Salon DZ is denied on this device.",
 };

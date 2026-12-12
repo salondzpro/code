@@ -37,6 +37,7 @@ import proMarketingRoutes from './routes/pro/marketing';
 import walletRoutes from './routes/wallet';
 import { mesurerLatence } from './lib/latence';
 import { protegerContreIA } from './lib/robotsIA';
+import { etatAppareil, gardeAppareil } from './lib/appareils';
 
 /**
  * Phrase française pour le premier champ refusé (11 déc. 2026, demande du propriétaire : « signaler
@@ -117,11 +118,21 @@ export async function buildApp(): Promise<App> {
     // Authentification par jeton Bearer : aucun cookie, donc pas de credentials.
     credentials: false,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    // Chaque requête porte des en-têtes propres (`X-Salondz-Device`…) : la vérification préalable
+    // du navigateur est gardée 2 h au lieu d'être refaite toutes les 5 s sur un réseau 4G.
+    maxAge: 7200,
   });
   // Avant tout le reste : un assistant d'IA déclaré est refusé avec l'avis de propriété (lib/robotsIA.ts).
   protegerContreIA(app);
   await app.register(etag);
   await app.register(authPlugin);
+  // Bouclier anti-fraude des appareils (11 déc. 2026, `lib/appareils.ts`) : après l'authentification
+  // (le compte compte parmi les identités), avant tout le reste.
+  app.addHook('onRequest', gardeAppareil);
+  app.get('/v1/device/status', async (req, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    return etatAppareil(req);
+  });
   // Après l'authentification : une clé d'idempotence appartient à la personne qui l'a posée, et il
   // faut donc savoir qui elle est. Avant les routes : le garde doit pouvoir rejouer une réponse
   // sans que la route ne s'exécute une seconde fois.
