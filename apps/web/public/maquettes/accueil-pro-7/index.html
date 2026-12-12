@@ -107,6 +107,15 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 @keyframes monte{to{transform:scaleY(1)}}
 @keyframes vu{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.col .bar i{animation:none;transform:none}.col em{animation:none;opacity:1}}
+.rap{margin-right:auto;height:42px;padding:0 14px;border-radius:21px;background:var(--glass);color:#fff;box-shadow:var(--gsh);font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px}
+.rdv .f{align-items:center}
+.enl{height:24px;padding:0 9px;border-radius:12px;background:#e7eedf;color:#4b6e3d;font-size:12px;font-weight:500;display:inline-flex;align-items:center}
+.lien .lk{margin-top:0}
+.dest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.dest button{border:1px solid var(--line);border-radius:12px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff}
+.dest .lg{width:38px;height:38px;border-radius:50%;background:#f7f7f8;display:grid;place-items:center;margin-bottom:4px}
+.dest b{font-size:13.5px;font-weight:500}
+.dest small{font-size:11.5px;color:var(--sub)}
 .li{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;text-align:left}
 .li .ri{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
 .li>div{flex:1}.li b{display:block;font-size:15px;font-weight:500}.li small{font-size:13px;color:var(--sub)}
@@ -131,7 +140,7 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 <div class="notes">
   <div><b>Écriture Salon DZ</b>Lora pour « Bonjour Katia », les titres, les noms, les heures et les chiffres ; Poppins pour le reste ; texte brun foncé.</div>
   <div><b>Cartes Salon DZ</b>Blanches, trait fin, coins de 14 px, sans ombre ; boutons en verre foncé ou blancs à trait ; ronds WhatsApp / SMS / Appel ; vert olive et terre cuite.</div>
-  <div><b>Barre du bas</b>Capsule blanche sans texte, onglet actif en pilule blanche surélevée, Agenda en grand rond de verre foncé au centre. Rappels laisse sa place à Clientes (fichier clientes) ; Rappels passe dans Plus.</div><div><b>Ma journée et À valider retirées</b>Les demandes restent dans l'onglet Demandes (avec leur compteur) ; l'accueil va de la prochaine cliente au lien.</div>
+  <div><b>Rappel sur la carte</b>« Envoyer le rappel » (WhatsApp) directement sur la carte du prochain rendez-vous : plus besoin de la page Rappels.</div><div><b>Votre lien, utile</b>Statut « En ligne », Copier d'un toucher, puis WhatsApp (envoyer le lien), Instagram (mettre en bio), Affiche QR (à imprimer) et le grand bouton « Remplir mes 4 créneaux libres ».</div><div><b>Barre du bas</b>Capsule blanche sans texte, onglet actif en pilule blanche surélevée, Agenda en grand rond de verre foncé au centre. Rappels laisse sa place à Clientes (fichier clientes).</div><div><b>Ma journée et À valider retirées</b>Les demandes restent dans l'onglet Demandes (avec leur compteur) ; l'accueil va de la prochaine cliente au lien.</div>
   <div><b>D'où viennent vos clientes</b>Petites barres verticales côte à côte, le chiffre au-dessus, le logo dessous : Salon DZ, Instagram, Lien, Code QR, Snapchat. Elles montent l'une après l'autre à l'affichage.</div>
 </div>
 <script>
@@ -158,10 +167,17 @@ const screen = () => `<div class="scr"><div class="bga"><i></i><i></i></div><div
   <div class="h"><b>4 rendez-vous aujourd'hui</b><button ${T("Ouvre l'agenda")}>Agenda</button></div>
   <div class="card rdv"><div class="t"><span class="lbl">Prochain rendez-vous</span><span>Dans 25 min</span></div>
     <div class="m"><span class="tbx"><b>14:00</b><small>14:45</small></span><div><span class="nm">Sarah B.</span><span class="ps">Pose gel · 45 min</span></div><span class="pr">2 000 DA</span></div>
-    <div class="f"><button class="ci" ${T('WhatsApp')}>${wa(21)}</button><button class="ci sms" ${T('SMS')}>${ic('Send', 15, 2)}<small>SMS</small></button><button class="ci" ${T('Appel')}>${ic('Phone', 17, 2)}</button></div></div>
-  <div class="card" style="margin-top:16px"><span class="lab">Votre lien de réservation</span>
-    <div class="lk"><b>salondz.com/katia-beauty</b></div>
-    <div class="bts"><button class="bt o" ${T('Lien copié')}>${ic('Copy', 18, 2)}Copier</button><button class="bt dk" ${T('Code QR')}>${ic('QrCode', 18, 2)}Code QR</button><button class="bt o full" ${T('Partager mes disponibilités')}>${ic('CalendarClock', 18, 2)}Partager mes disponibilités</button></div></div>
+    <div class="f"><button class="rap" ${T('Rappel envoyé à Sarah B. par WhatsApp')}>${wa(17, '#fff')}Envoyer le rappel</button><button class="ci sms" ${T('SMS')}>${ic('Send', 15, 2)}<small>SMS</small></button><button class="ci" ${T('Appel')}>${ic('Phone', 17, 2)}</button></div></div>
+  <div class="h"><b>Votre lien de réservation</b><span class="enl">En ligne</span></div>
+  <div class="card lien">
+    <div class="lk"><b>salondz.com/katia-beauty</b><button class="ci" ${T('Lien copié')} aria-label="Copier">${ic('Copy', 17, 2)}</button></div>
+    <div class="dest">
+      <button ${T('WhatsApp : lien prêt à envoyer à vos clientes')}><span class="lg">${wa(22)}</span><b>WhatsApp</b><small>Envoyer le lien</small></button>
+      <button ${T('Lien copié pour votre bio Instagram')}><span class="lg">${ig(21)}</span><b>Instagram</b><small>Mettre en bio</small></button>
+      <button ${T('Affiche QR à imprimer')}><span class="lg">${ic('QrCode', 20, 2)}</span><b>Affiche QR</b><small>À imprimer</small></button>
+    </div>
+    <button class="bt dk" style="margin-top:12px" ${T('Vos 4 créneaux libres, prêts à partager')}>${ic('CalendarClock', 18, 2)}Remplir mes 4 créneaux libres</button>
+  </div>
   <div class="h"><b>Ma page</b><button ${T('Ouvre Ma page')}>Cette semaine</button></div>
   <div class="card"><div class="kp"><div><b>13</b><span>visites</span></div><i></i><div><b>3</b><span>réservations</span></div></div>
     <div class="src"><b>D'où viennent vos clientes</b><div class="cols">${SRC.map(([n, icn, v, r, court], i) => `<div class="col" style="--i:${i}"><em>${v}</em><span class="bar" style="--h:${Math.round(18 + (v / 5) * 64)}px"><i></i></span><span class="lg">${icn}</span><small>${court}</small></div>`).join('')}</div></div></div>
