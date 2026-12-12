@@ -11,6 +11,7 @@
 import { PlanTag, usePlan } from '@/components/Plans';
 import { TrialReveal, essaiDejaVu } from '@/components/TrialReveal';
 import { ReseauxDemande } from '@/components/Reseaux';
+import { PhotosDemande, vitrineADemander } from '@/components/PhotosDemande';
 import { useActingAs } from '@/lib/actingAs';
 import { Link, useSearchParams } from 'react-router';
 import { WhatsAppGlyph } from '@/components/BrandIcons';
@@ -81,6 +82,16 @@ export function ProHome() {
   const reseaux = useProReseaux(!!salon && !pilotage);
   const [reseauxFerme, setReseauxFerme] = useState(false);
   const demanderReseaux = !!salon && !pilotage && !revealMode && !reseauxFerme && reseaux.data?.demande === false;
+  // VOTRE VITRINE (12 déc. 2026) : photo de profil, couverture, réalisations — à l'ouverture de l'application,
+  // tant qu'il en manque une, APRÈS les fenêtres ci-dessus et jamais dans la même ouverture qu'elles.
+  const planPret = usePlan(!!salon).isFetched;
+  const [vitrine, setVitrine] = useState<'?' | 'oui' | 'non'>('?');
+  useEffect(() => {
+    if (vitrine !== '?' || !salon) return;
+    if (pilotage) return setVitrine('non');
+    if (!planPret || !reseaux.isFetched || revealMode || demanderReseaux) return;
+    setVitrine(!revealFerme && !reseauxFerme && vitrineADemander(salon) ? 'oui' : 'non');
+  }, [vitrine, salon, pilotage, planPret, reseaux.isFetched, revealMode, demanderReseaux, revealFerme, reseauxFerme]);
   const today = toLocalDateKey();
   const week = weekKeys(today);
   const todayList = useProBookings({ from: today, to: today, limit: 50 }, !!salon);
@@ -282,6 +293,7 @@ export function ProHome() {
       {bell && <NotificationsSheet onClose={() => setBell(false)} />}
       {peek && <BookingPeekSheet id={peek} onClose={() => setPeek(null)} />}
       {demanderReseaux && <ReseauxDemande onClose={() => setReseauxFerme(true)} />}
+      {vitrine === 'oui' && salon && <PhotosDemande salon={salon} onClose={() => setVitrine('non')} />}
       {revealMode && salon && <TrialReveal salonId={salon.id} mode={revealMode} until={planInfo?.until} onClose={fermerReveal} />}
     </Screen>
   );
