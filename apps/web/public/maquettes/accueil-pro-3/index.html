@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Maquette · Accueil Pro, trois directions inédites (12 déc. 2026)</title>
+<!--
+  PLANCHE À VALIDER (12 déc. 2026, v3) — refonte de /pro « de A à Z », identité et expérience inédites.
+  Création indépendante datée : aucun écran tiers (mew3id, monday, JOMO, Iconly…) n'a servi de modèle pour
+  ces trois directions ; elles partent du métier (pro seule, mains prises, coup d'œil de deux secondes) et
+  du logo Salon DZ (le « S » à barres horizontales). Rien n'est codé avant validation.
+  Prénoms des clientes = exemples ; prestations et prix = prestations types de la plateforme.
+-->
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(/fonts/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:400 600;src:url(/fonts/lora-400-600.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400;src:url(/fonts/inter-400.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:500;src:url(/fonts/inter-500.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;src:url(/fonts/inter-600.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:700;src:url(/fonts/inter-700.woff2) format("woff2")}
+@font-face{font-family:Jakarta;font-weight:400 800;src:url(/fonts/jakarta-latin.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body{font-family:Poppins,system-ui,sans-serif;background:#efeeeb;color:#211f1c;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 16px 90px}
+h1{font-family:Lora,serif;font-weight:500;font-size:30px;line-height:36px}
+.lede{margin-top:8px;font-size:14px;line-height:21px;color:#6a675f;max-width:780px}
+.prin{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin-top:18px}
+.prin div{background:#fff;border:1px solid #e6e4df;border-radius:14px;padding:12px 14px;font-size:13px;line-height:19px;color:#6a675f}
+.prin b{display:block;color:#211f1c;font-weight:500;font-size:14px;margin-bottom:2px}
+.dirs{display:flex;gap:30px;flex-wrap:wrap;margin-top:34px;align-items:flex-start;justify-content:center}
+.dir{width:min(100%,410px)}
+.dir h2{font-family:Lora,serif;font-weight:500;font-size:24px;display:flex;align-items:baseline;gap:10px}
+.dir h2 i{font-style:normal;font-family:Poppins;font-size:12px;font-weight:600;color:#fff;background:#211f1c;border-radius:6px;padding:2px 7px}
+.dir>p{font-size:13.5px;line-height:20px;color:#6a675f;margin:6px 0 14px;min-height:60px}
+.dir ul{margin-top:14px;display:grid;gap:6px}
+.dir li{list-style:none;font-size:13px;line-height:18px;color:#6a675f;display:flex;gap:8px}
+.dir li::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:#c9c6bf;margin-top:7px}
+.dir li b{color:#211f1c;font-weight:500}
+.phw{position:relative;margin:0 auto}
+.ph{position:absolute;top:0;left:0;width:410px;height:864px;border-radius:56px;background:#0e0e11;padding:10px;transform-origin:0 0;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.scr{position:relative;width:390px;height:844px;overflow:hidden;border-radius:46px;isolation:isolate}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000;z-index:33}
+.sb{position:absolute;top:0;left:0;right:0;height:52px;z-index:32;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 44px;font:600 16px Inter,sans-serif;pointer-events:none}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.hi{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;z-index:45}
+.toast{position:absolute;top:58px;left:50%;transform:translate(-50%,-12px);opacity:0;background:#211f1c;color:#fff;font:500 13px Poppins;padding:9px 15px;border-radius:20px;z-index:60;transition:.3s;white-space:nowrap;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.dec{margin-top:40px;display:grid;gap:10px;max-width:820px}
+.dec div{background:#fff;border:1px solid #e6e4df;border-radius:14px;padding:14px 16px;font-size:14px;line-height:21px}
+.dec span{color:#6a675f}
+button:active{transform:scale(.97)}
+
+/* =========================================================== A · LE FIL (le temps qui coule) */
+.A{background:#fbfaf7;color:#1c1a17;font-family:Inter,sans-serif}
+.A .sb{color:#1c1a17}.A .hi{background:#1c1a17}
+.A .scroll{padding:60px 22px 120px}
+.C .fade{position:absolute;top:0;left:0;right:0;height:62px;background:linear-gradient(#ece9e4 60%,rgba(236,233,228,0));z-index:31;pointer-events:none}.B .fade{position:absolute;top:0;left:0;right:0;height:52px;background:#0f0f10;z-index:31;pointer-events:none}
+.A .fade{position:absolute;top:0;left:0;right:0;height:62px;background:linear-gradient(#fbfaf7 60%,rgba(251,250,247,0));z-index:31;pointer-events:none}
+.A-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8a857b;letter-spacing:.01em}
+.A-top .ic{display:flex;gap:18px;color:#1c1a17}
+.A-top .ic span{position:relative}
+.A-top .ic em{position:absolute;top:-5px;right:-8px;font:600 10px Inter;font-style:normal;color:#fff;background:#b8741a;border-radius:8px;padding:1px 5px}
+.A-hi{font-family:Lora,serif;font-weight:500;font-size:34px;line-height:40px;margin-top:16px;letter-spacing:-.01em}
+.A-sum{font-family:Lora,serif;font-size:19px;line-height:27px;color:#5d5850;margin-top:4px}
+.A-sum b{color:#1c1a17;font-weight:500}
+.A-sum u{text-decoration:none;color:#b8741a}
+.A-wait{margin-top:22px;border-top:1px solid #e9e5dc}
+.A-wait .r{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e9e5dc}
+.A-wait .t{font:500 13px Inter;color:#b8741a;width:62px;flex:none;line-height:16px}
+.A-wait .n{flex:1;min-width:0;font-size:15px;font-weight:500;line-height:20px}
+.A-wait .n small{display:block;font-size:12.5px;color:#8a857b;font-weight:400}
+.A-wait .y,.A-wait .x{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.A-wait .y{background:#1c1a17;color:#fff}.A-wait .x{border:1px solid #ddd8cd;color:#8a857b}
+.A-h{font:600 11px Inter;letter-spacing:.08em;color:#8a857b;margin:30px 0 12px;display:flex;justify-content:space-between}
+.A-h button{font:500 12px Inter;letter-spacing:0;color:#1c1a17;text-decoration:underline;text-underline-offset:3px}
+.fil{position:relative;padding-left:74px}
+.fil::before{content:"";position:absolute;left:62px;top:6px;bottom:6px;width:1.5px;background:#e3ded3}
+.st{position:relative;padding:4px 0 18px}
+.st .h{position:absolute;left:-74px;top:0;width:50px;text-align:right;font-family:Lora,serif;font-size:17px;line-height:24px;font-variant-numeric:tabular-nums}
+.st::before{content:"";position:absolute;left:-16px;top:8px;width:9px;height:9px;border-radius:50%;background:#fbfaf7;border:1.5px solid #c8c2b5}
+.st .nm{font-size:15px;font-weight:500;line-height:20px}
+.st .pr{font-size:12.5px;color:#8a857b;line-height:18px}
+.st.done{opacity:.45}.st.done .nm{text-decoration:line-through;text-decoration-color:#c8c2b5}
+.st.next::before{width:13px;height:13px;left:-18px;top:6px;background:#1c1a17;border-color:#1c1a17}
+.st.next .nm{font-family:Lora,serif;font-size:24px;line-height:30px;font-weight:500}
+.st.next .pr{font-size:13.5px}
+.st .in{display:inline-block;margin-top:8px;font:600 12px Inter;color:#b8741a}
+.st .acts{display:flex;gap:8px;margin-top:10px}
+.st .acts button{height:38px;padding:0 13px;border-radius:19px;border:1px solid #ddd8cd;font:500 13px Inter;display:flex;align-items:center;gap:7px}
+.st .acts button.k{background:#1c1a17;color:#fff;border-color:#1c1a17}
+.st.wait::before{border-color:#b8741a;background:#f6ead7}
+.st.wait .pr b{color:#b8741a;font-weight:600}
+.st.gap::before{border-style:dashed;background:transparent}
+.st.gap .nm{font-weight:400;color:#8a857b;font-size:14px}
+.st.gap button{font:500 13px Inter;color:#1c1a17;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
+.now{position:relative;height:0;margin:0 0 18px}
+.now::before{content:"";position:absolute;left:-14px;right:0;top:0;height:1.5px;background:#c2410c}
+.now span{position:absolute;left:-74px;top:-9px;width:50px;text-align:right;font:600 12px Inter;color:#c2410c}
+.A-link{font-family:Lora,serif;font-size:22px;line-height:28px;font-weight:500;word-break:break-all}
+.A-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #e9e5dc;border-bottom:1px solid #e9e5dc;margin-top:14px}
+.A-row button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 0;font:500 12px Inter}
+.A-row button+button{border-left:1px solid #e9e5dc}
+.A-wk{font-family:Lora,serif;font-size:19px;line-height:27px;color:#5d5850}
+.A-wk b{color:#1c1a17;font-weight:500}
+.spark{margin-top:12px}
+.A-more button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 0;border-bottom:1px solid #e9e5dc;font-size:14.5px;font-weight:500;text-align:left}
+.A-more small{display:block;font-size:12.5px;color:#8a857b;font-weight:400}
+.A-nav{position:absolute;left:0;right:0;bottom:0;height:86px;background:rgba(251,250,247,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid #e9e5dc;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 8px 0;z-index:40}
+.A-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font:500 11px Inter;color:#9b968c;position:relative;padding-top:8px}
+.A-nav button.on{color:#1c1a17}
+.A-nav button.on::before{content:"";position:absolute;top:-9px;left:30%;right:30%;height:2px;background:#1c1a17}
+.A-nav em{position:absolute;top:2px;left:calc(50% + 6px);font:600 10px Inter;font-style:normal;color:#fff;background:#b8741a;border-radius:8px;padding:1px 5px}
+
+/* =========================================================== B · RAYURES (le S du logo devient le système) */
+.B{background:#fff;color:#0f0f10;font-family:Inter,sans-serif}
+.B .sb{color:#fff}.B .hi{background:#0f0f10}
+.B-hd{background:#0f0f10;color:#fff;padding:60px 20px 22px;position:relative;overflow:hidden}
+.B-hd .stripes{position:absolute;right:-30px;top:44px;width:190px;opacity:.12}
+.B-hd .d{font:500 12px Inter;letter-spacing:.06em;color:#9a9a9f}
+.B-hd .g{font:700 30px/34px Inter;letter-spacing:-.03em;margin-top:8px}
+.B-hd .tl{display:flex;gap:8px;margin-top:16px}
+.B-hd .tl button{height:36px;padding:0 12px;border-radius:4px;background:#1f1f22;color:#fff;font:500 12.5px Inter;display:flex;align-items:center;gap:7px}
+.B-hd .tl button em{font-style:normal;background:#fff;color:#0f0f10;font-weight:700;border-radius:3px;padding:0 5px;font-size:11px}
+.B-body{padding:0 20px 120px}
+.B-lab{display:flex;justify-content:space-between;align-items:baseline;font:700 11px Inter;letter-spacing:.1em;color:#0f0f10;margin:24px 0 10px;padding-bottom:8px;border-bottom:2px solid #0f0f10}
+.B-lab span{font-weight:500;letter-spacing:0;color:#77777c;font-size:12px}
+.B-next{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:end}
+.B-next .t{font:700 54px/50px Inter;letter-spacing:-.05em;font-variant-numeric:tabular-nums;grid-row:span 2}
+.B-next .n{font:600 18px/22px Inter;letter-spacing:-.01em}
+.B-next .p{font:400 13px Inter;color:#77777c}
+.B-next .in{grid-column:1/-1;margin-top:10px;height:8px;background:#ececee;position:relative}
+.B-next .in i{position:absolute;left:0;top:0;bottom:0;background:#0f0f10}
+.B-next .in span{position:absolute;right:0;top:12px;font:600 12px Inter}
+.B-acts{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px;margin-top:30px}
+.B-acts button{height:44px;border-radius:4px;border:1.5px solid #0f0f10;font:600 13px Inter;display:flex;align-items:center;justify-content:center;gap:7px}
+.B-acts button.k{background:#0f0f10;color:#fff}
+.gantt{position:relative;margin-top:4px}
+.gr{display:grid;grid-template-columns:44px 1fr;align-items:center;height:30px}
+.gr b{font:600 12px Inter;font-variant-numeric:tabular-nums;color:#0f0f10}
+.gr .tr{position:relative;height:100%;border-bottom:1px solid #f1f1f2}
+.gr .bar{position:absolute;top:6px;height:18px;background:#0f0f10}.gr .lb{position:absolute;top:6px;font:600 11px/18px Inter;color:#0f0f10;white-space:nowrap;padding-left:5px}.gr .lb.done{color:#9a9a9f}.gr .lb.free{color:#77777c;font-weight:500}
+.gr .bar.done{background:#d7d7da}
+.gr .bar.wait{background:repeating-linear-gradient(135deg,#0f0f10 0 3px,#fff 3px 6px);color:transparent;outline:1.5px solid #0f0f10}
+.gr .bar.free{background:none;outline:1.5px dashed #b4b4b9;color:#77777c;outline-offset:-1.5px}
+.gnow{position:absolute;top:-6px;bottom:0;width:2px;background:#e11d1d;z-index:2}
+.gnow span{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font:700 10px Inter;color:#e11d1d}
+.gax{display:grid;grid-template-columns:44px 1fr;margin-top:4px}
+.gax div{display:flex;justify-content:space-between;font:500 10px Inter;color:#9a9a9f}
+.B-wait .r{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid #ececee}
+.B-wait .n{font:600 14.5px/19px Inter}.B-wait .n small{display:block;font:400 12.5px Inter;color:#77777c}
+.B-wait button{width:40px;height:40px;border-radius:4px;display:grid;place-items:center;border:1.5px solid #0f0f10}
+.B-wait button.y{background:#0f0f10;color:#fff}
+.B-link{background:#0f0f10;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 14px;height:52px;font:600 15px Inter;letter-spacing:-.01em}
+.B-link button{width:40px;height:40px;display:grid;place-items:center;background:#fff;color:#0f0f10;border-radius:3px}
+.B-sh{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.B-sh button{height:66px;border:1.5px solid #0f0f10;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 12px Inter}
+.hb{display:grid;grid-template-columns:22px 1fr 22px;align-items:center;gap:8px;height:20px}
+.hb span{font:600 11px Inter;color:#77777c}.hb.on span{color:#0f0f10}
+.hb i{display:block;height:10px;background:#d7d7da}.hb.on i{background:#0f0f10}
+.hb em{font:600 11px Inter;font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.B-kp{display:flex;gap:24px;margin-bottom:12px}
+.B-kp b{font:700 36px/38px Inter;letter-spacing:-.04em;display:block}
+.B-kp span{font:500 12px Inter;color:#77777c}
+.B-more button{display:flex;justify-content:space-between;align-items:center;width:100%;height:50px;border-bottom:1px solid #ececee;font:600 14px Inter;text-align:left}
+.B-more small{font:500 12px Inter;color:#77777c}
+.B-nav{position:absolute;left:0;right:0;bottom:0;height:84px;background:#0f0f10;display:grid;grid-template-columns:repeat(5,1fr);z-index:40;padding-top:10px}
+.B-nav button{display:flex;flex-direction:column;align-items:center;gap:5px;color:#7d7d82;font:500 10.5px Inter;position:relative}
+.B-nav button.on{color:#fff}
+.B-nav button.on::before{content:"";position:absolute;top:-10px;left:28%;right:28%;height:3px;background:#fff}
+.B-nav em{position:absolute;top:-4px;left:calc(50% + 5px);font:700 10px Inter;font-style:normal;background:#fff;color:#0f0f10;border-radius:3px;padding:0 4px}
+.B .hi{background:#fff;z-index:46}
+
+/* =========================================================== C · COMPTOIR (les tickets du salon) */
+.C{background:#ece9e4;color:#1d1b18;font-family:Jakarta,Poppins,sans-serif}
+.C .sb{color:#1d1b18}.C .hi{background:#1d1b18}
+.C .scroll{padding:58px 16px 130px}
+.C-top{display:flex;justify-content:space-between;align-items:center}
+.C-top .g{font:700 24px/30px Jakarta;letter-spacing:-.02em}
+.C-top .g small{display:block;font:500 13px Jakarta;color:#7b766d;letter-spacing:0}
+.C-top .r{display:flex;gap:8px}
+.C-top .r button{width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;position:relative}
+.C-top .r em{position:absolute;top:-4px;right:-4px;font:700 10px Jakarta;font-style:normal;background:#1d1b18;color:#fff;border-radius:7px;padding:1px 5px}
+.tk-st{position:relative;margin-top:18px;height:236px}
+.tk{position:absolute;left:0;right:0;top:0;height:200px;background:#fff;border-radius:18px;display:grid;grid-template-columns:92px 1fr;
+  -webkit-mask:radial-gradient(circle 11px at 92px 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 11px at 92px 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle 11px at 92px 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 11px at 92px 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.tk.b2{transform:translateY(18px) scale(.94);opacity:.7;z-index:1}.tk.b3{transform:translateY(34px) scale(.88);opacity:.45;z-index:0}
+.tk.f{z-index:2}
+.tk .stub{border-right:2px dashed #e4e0d8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tk .stub b{font:800 26px/28px Jakarta;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tk .stub small{font:600 12px Jakarta;color:#7b766d}
+.tk .stub em{font-style:normal;margin-top:10px;font:700 11px Jakarta;color:#fff;background:#1d1b18;border-radius:6px;padding:3px 7px}
+.tk .bd{padding:18px 16px 14px;display:flex;flex-direction:column}
+.tk .bd .k{font:700 11px Jakarta;letter-spacing:.06em;color:#7b766d}
+.tk .bd .n{font:800 22px/27px Jakarta;letter-spacing:-.02em;margin-top:4px}
+.tk .bd .p{font:500 13px Jakarta;color:#7b766d}
+.tk .bd .pr{font:700 15px Jakarta;margin-top:6px}
+.tk .bd .a{display:flex;gap:8px;margin-top:auto}
+.tk .bd .a button{width:42px;height:42px;border-radius:12px;background:#f2efea;display:grid;place-items:center}
+.tk .bd .a button.k{flex:1;width:auto;background:#1d1b18;color:#fff;font:700 13px Jakarta;gap:7px;display:flex;justify-content:center;align-items:center}
+.C-cnt{display:flex;justify-content:center;gap:5px;margin-top:-6px}
+.C-cnt i{width:22px;height:4px;border-radius:2px;background:#cfcac1}.C-cnt i.on{background:#1d1b18}
+.C-h{display:flex;justify-content:space-between;align-items:baseline;margin:26px 4px 10px;font:800 17px Jakarta;letter-spacing:-.01em}
+.C-h button{font:600 13px Jakarta;color:#7b766d}
+.C-wait{display:grid;gap:8px}
+.C-wait .r{background:#fff;border-radius:16px;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px}
+.C-wait .tm{width:52px;height:52px;border-radius:12px;background:#fbf3e3;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.C-wait .tm b{font:800 15px Jakarta;color:#8a5a12}.C-wait .tm small{font:600 10px Jakarta;color:#a9792f}
+.C-wait .n{flex:1;min-width:0;font:700 15px/19px Jakarta}.C-wait .n small{display:block;font:500 12.5px Jakarta;color:#7b766d}
+.C-wait button{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.C-wait .y{background:#1d1b18;color:#fff}.C-wait .x{background:#f2efea;color:#7b766d}
+.C-free{background:#fff;border-radius:18px;padding:14px}
+.C-free .ch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px}
+.C-free .ch span{flex:none;height:36px;padding:0 13px;border-radius:12px;background:#f2efea;display:grid;place-items:center;font:700 14px Jakarta;font-variant-numeric:tabular-nums}
+.C-free .top{display:flex;justify-content:space-between;align-items:center;font:700 15px Jakarta}
+.C-free .top button{height:34px;padding:0 12px;border-radius:10px;background:#1d1b18;color:#fff;font:700 12.5px Jakarta}
+.card-v{position:relative;background:#1d1b18;color:#fff;border-radius:20px;padding:18px;display:grid;grid-template-columns:1fr 92px;gap:14px;overflow:hidden}
+.card-v .s{position:absolute;left:-30px;bottom:-40px;width:200px;opacity:.07}
+.card-v .k{font:600 11px Jakarta;letter-spacing:.08em;color:#a7a299}
+.card-v .u{font:800 18px/23px Jakarta;letter-spacing:-.01em;margin-top:6px;word-break:break-all}
+.card-v .q{background:#fff;border-radius:12px;padding:8px;width:92px;height:92px}
+.card-v .bt{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:relative}
+.card-v .bt button{height:40px;border-radius:11px;background:#2c2a26;font:700 12.5px Jakarta;display:flex;align-items:center;justify-content:center;gap:6px}
+.C-st{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.C-st div{background:#fff;border-radius:18px;padding:14px}
+.C-st b{font:800 32px/36px Jakarta;letter-spacing:-.03em;display:block}
+.C-st span{font:600 12.5px Jakarta;color:#7b766d}
+.C-st svg{display:block;margin-top:8px}
+.C-more{background:#fff;border-radius:18px;padding:2px 14px}
+.C-more button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;text-align:left;font:700 14px Jakarta}
+.C-more button+button{border-top:1px solid #f0ede8}
+.C-more i{width:38px;height:38px;border-radius:11px;background:#f2efea;display:grid;place-items:center;flex:none}
+.C-more small{display:block;font:500 12px Jakarta;color:#7b766d}
+.C-more span{flex:1}
+.C-dock{position:absolute;left:16px;right:16px;bottom:26px;height:68px;border-radius:22px;background:#fff;display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;align-items:center;z-index:40;box-shadow:0 12px 30px -14px rgba(29,27,24,.35)}
+.C-dock button{display:flex;flex-direction:column;align-items:center;gap:3px;font:700 10.5px Jakarta;color:#a29d93;position:relative}
+.C-dock button.on{color:#1d1b18}
+.C-dock em{position:absolute;top:-4px;left:calc(50% + 4px);font:700 10px Jakarta;font-style:normal;background:#1d1b18;color:#fff;border-radius:7px;padding:1px 5px}
+.C-dock .s{width:62px;height:62px;border-radius:20px;background:#1d1b18;color:#fff;display:grid;place-items:center;margin-top:-30px;box-shadow:0 0 0 5px #ece9e4}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Accueil Pro : trois directions inédites</h1>
+  <p class="lede">Repartir de zéro, sans aucun écran d'une autre application sous les yeux. Trois façons originales de montrer la même chose à une professionnelle seule, entre deux clientes. Mêmes fonctions qu'aujourd'hui, logo inchangé, aplats seulement. Faites défiler chaque téléphone.</p>
+  <div class="prin">
+    <div><b>Le métier d'abord</b>Ce qu'elle doit savoir en 2 secondes : qui arrive, ce qui l'attend, comment remplir les trous.</div>
+    <div><b>Notre propre signe</b>Le « S » à barres du logo devient un motif, une grille ou un bouton selon la direction.</div>
+    <div><b>Pas de gabarit</b>Ni tableau de bord à cartes, ni carrousel, ni barre flottante : rien de ce qu'on voit partout.</div>
+    <div><b>Daté et tracé</b>Chaque planche est enregistrée et datée dans l'historique du projet.</div>
+  </div>
+
+  <div class="dirs">
+    <section class="dir">
+      <h2><i>A</i>Le Fil</h2>
+      <p>La journée se lit comme une phrase puis comme un fil qui descend : le passé s'efface, une ligne marque l'heure, la prochaine cliente s'ouvre en grand. Éditorial, calme, haut de gamme.</p>
+      <div class="phw" data-k="A"></div>
+      <ul>
+        <li><span><b>Résumé en phrase</b> : « 3 clientes encore aujourd'hui, la prochaine dans 25 min. »</span></li>
+        <li><span><b>Le fil</b> : terminé barré, maintenant en ligne orange brûlé, créneau libre en pointillé avec « Proposer ».</span></li>
+        <li><span>Lora + Inter, papier blanc cassé, une seule couleur : le safran.</span></li>
+      </ul>
+    </section>
+    <section class="dir">
+      <h2><i>B</i>Rayures</h2>
+      <p>Les barres du « S » deviennent tout le système : la journée en barres de durée, la semaine en barres, les boutons en blocs nets. Noir et blanc, graphique, très affirmé.</p>
+      <div class="phw" data-k="B"></div>
+      <ul>
+        <li><span><b>Planning en barres</b> : chaque cliente est une barre de sa durée ; le rouge marque maintenant.</span></li>
+        <li><span><b>Prochaine en très grand</b> avec une jauge du temps qui reste.</span></li>
+        <li><span>Inter grasse, angles presque droits, aucun gris de décor.</span></li>
+      </ul>
+    </section>
+    <section class="dir">
+      <h2><i>C</i>Comptoir</h2>
+      <p>Comme les tickets de passage d'un salon : la cliente du moment est un ticket détachable, les suivantes empilées dessous. Le lien devient une carte de visite avec son code QR. Chaleureux et tactile.</p>
+      <div class="phw" data-k="C"></div>
+      <ul>
+        <li><span><b>Ticket</b> : talon avec l'heure, corps avec la cliente et une action principale.</span></li>
+        <li><span><b>Carte de visite</b> : lien, vrai QR, Copier / Disponibilités / Story.</span></li>
+        <li><span>Plus Jakarta Sans, sable clair, et le « S » du logo en bouton Agenda.</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="dec">
+    <div><b>Choisissez une direction</b> <span>(ou un mélange, par exemple le fil de A avec la carte de visite de C). Je la développe ensuite écran par écran : états, fenêtres, composants, avant de toucher au code.</span></div>
+  </div>
+</main>
+
+<script>
+const IC = {"LayoutGrid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"></rect>","Inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"></polyline><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"></path>","CalendarDays":"<path d=\"M8 2v4\"></path><path d=\"M16 2v4\"></path><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"></rect><path d=\"M3 10h18\"></path><path d=\"M8 14h.01\"></path><path d=\"M12 14h.01\"></path><path d=\"M16 14h.01\"></path><path d=\"M8 18h.01\"></path><path d=\"M12 18h.01\"></path><path d=\"M16 18h.01\"></path>","Send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"></path><path d=\"m21.854 2.147-10.94 10.939\"></path>","Menu":"<path d=\"M4 12h16\"></path><path d=\"M4 18h16\"></path><path d=\"M4 6h16\"></path>","ScanLine":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"></path><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"></path><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"></path><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"></path><path d=\"M7 12h10\"></path>","Bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"></path><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"></path>","Copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"></rect><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"></path>","QrCode":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"></rect><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"></rect><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"></rect><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"></path><path d=\"M21 21v.01\"></path><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"></path><path d=\"M3 12h.01\"></path><path d=\"M12 3h.01\"></path><path d=\"M12 16v.01\"></path><path d=\"M16 12h1\"></path><path d=\"M21 12v.01\"></path><path d=\"M12 21v-1\"></path>","CalendarClock":"<path d=\"M16 14v2.2l1.6 1\"></path><path d=\"M16 2v4\"></path><path d=\"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5\"></path><path d=\"M3 10h5\"></path><path d=\"M8 2v4\"></path><circle cx=\"16\" cy=\"16\" r=\"6\"></circle>","Phone":"<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"></path>","Play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"></path>","Lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"></path><path d=\"M9 18h6\"></path><path d=\"M10 22h4\"></path>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"></path>","ChevronDown":"<path d=\"m6 9 6 6 6-6\"></path>","ArrowRight":"<path d=\"M5 12h14\"></path><path d=\"m12 5 7 7-7 7\"></path>","ArrowUpRight":"<path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path>","Check":"<path d=\"M20 6 9 17l-5-5\"></path>","X":"<path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path>","Crown":"<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\"></path><path d=\"M5 21h14\"></path>","Globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"></path><path d=\"M2 12h20\"></path>","Lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"></rect><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"></path>","Clock":"<path d=\"M12 6v6l4 2\"></path><circle cx=\"12\" cy=\"12\" r=\"10\"></circle>","Plus":"<path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path>","Share2":"<circle cx=\"18\" cy=\"5\" r=\"3\"></circle><circle cx=\"6\" cy=\"12\" r=\"3\"></circle><circle cx=\"18\" cy=\"19\" r=\"3\"></circle><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"></line><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"></line>","ImagePlus":"<path d=\"M16 5h6\"></path><path d=\"M19 2v6\"></path><path d=\"M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5\"></path><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"></path><circle cx=\"9\" cy=\"9\" r=\"2\"></circle>","Sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"></path><path d=\"M20 2v4\"></path><path d=\"M22 4h-4\"></path><circle cx=\"4\" cy=\"20\" r=\"2\"></circle>","TrendingUp":"<path d=\"M16 7h6v6\"></path><path d=\"m22 7-8.5 8.5-5-5L2 17\"></path>","Store":"<path d=\"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5\"></path><path d=\"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244\"></path><path d=\"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05\"></path>","Gift":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"></rect><path d=\"M12 8v13\"></path><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"></path><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\"></path>","Users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"></path><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"></path><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"></path><circle cx=\"9\" cy=\"7\" r=\"4\"></circle>","Eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle>","CalendarCheck":"<path d=\"M8 2v4\"></path><path d=\"M16 2v4\"></path><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"></rect><path d=\"M3 10h18\"></path><path d=\"m9 16 2 2 4-4\"></path>","MoreHorizontal":"<circle cx=\"12\" cy=\"12\" r=\"1\"></circle><circle cx=\"19\" cy=\"12\" r=\"1\"></circle><circle cx=\"5\" cy=\"12\" r=\"1\"></circle>","Moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"></path>","Info":"<circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M12 16v-4\"></path><path d=\"M12 8h.01\"></path>","BellRing":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"></path><path d=\"M22 8c0-2.3-.8-4.3-2-6\"></path><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"></path><path d=\"M4 2C2.8 3.7 2 5.7 2 8\"></path>","Download":"<path d=\"M12 15V3\"></path><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path><path d=\"m7 10 5 5 5-5\"></path>","Film":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"></rect><path d=\"M7 3v18\"></path><path d=\"M3 7.5h4\"></path><path d=\"M3 12h18\"></path><path d=\"M3 16.5h4\"></path><path d=\"M17 3v18\"></path><path d=\"M17 7.5h4\"></path><path d=\"M17 16.5h4\"></path>","Star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"></path>","Ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"></circle><circle cx=\"19\" cy=\"12\" r=\"1\"></circle><circle cx=\"5\" cy=\"12\" r=\"1\"></circle>","House":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"></path><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"></path>","Snowflake":"<path d=\"m10 20-1.25-2.5L6 18\"></path><path d=\"M10 4 8.75 6.5 6 6\"></path><path d=\"m14 20 1.25-2.5L18 18\"></path><path d=\"m14 4 1.25 2.5L18 6\"></path><path d=\"m17 21-3-6h-4\"></path><path d=\"m17 3-3 6 1.5 3\"></path><path d=\"M2 12h6.5L10 9\"></path><path d=\"m20 10-1.5 2 1.5 2\"></path><path d=\"M22 12h-6.5L14 15\"></path><path d=\"m4 10 1.5 2L4 14\"></path><path d=\"m7 21 3-6-1.5-3\"></path><path d=\"m7 3 3 6h4\"></path>","Video":"<path d=\"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5\"></path><rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\"></rect>","MessageCircle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"></path>"};
+const BR = {"wa":"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.347-.347.52-.52.174-.174.232-.298.347-.497.115-.198.057-.371-.03-.52-.086-.148-.66-1.59-.904-2.178-.24-.579-.486-.5-.668-.51-.172-.008-.372-.01-.57-.01-.2 0-.522.074-.796.372-.273.297-1.045 1.019-1.045 2.479 0 1.462 1.069 2.875 1.218 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.572-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.999-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0 0 20.465 3.488","ig":"M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.9.419.419.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 0 1-2.88 0 1.44 1.44 0 0 1 2.88 0z","sc":"M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12 1.033-.301.165-.075.3-.09.42-.09.164 0 .284.045.375.104.234.15.3.404.18.646-.104.21-.494.42-.945.6-.3.135-.63.24-.99.33-.36.09-.734.165-1.049.255-.135.045-.24.09-.3.18-.09.135-.075.33.03.57.06.135.105.27.165.404.21.63.585 1.26 1.244 1.905.42.404.9.734 1.44.99.36.164.75.3 1.155.404.21.06.42.104.629.15.3.074.554.135.629.3.075.18-.03.404-.284.585-.315.225-.884.404-1.62.554-.18.03-.33.06-.435.104-.075.03-.135.104-.18.21-.045.104-.075.24-.104.404-.045.24-.09.464-.18.72-.075.21-.21.33-.42.33-.104 0-.24-.015-.39-.045-.27-.06-.599-.12-1.005-.12-.24 0-.494.015-.749.06-.51.09-.944.39-1.454.734-.72.494-1.53 1.05-2.789 1.05-.06 0-.12 0-.164-.015h-.135c-1.245 0-2.055-.555-2.775-1.05-.494-.345-.93-.645-1.44-.734a4.617 4.617 0 0 0-.749-.06c-.42 0-.75.06-1.005.12-.15.03-.284.045-.39.045-.24 0-.36-.15-.42-.33-.09-.255-.135-.494-.18-.72-.03-.164-.06-.3-.104-.404-.045-.104-.104-.18-.18-.21-.104-.045-.255-.075-.435-.104-.734-.15-1.305-.33-1.62-.554-.24-.18-.36-.404-.284-.585.075-.164.33-.225.629-.3.21-.045.42-.09.629-.15.404-.104.795-.24 1.155-.404a5.4 5.4 0 0 0 1.44-.99c.659-.645 1.034-1.275 1.244-1.905.06-.135.104-.27.164-.404.104-.24.12-.435.03-.57-.06-.09-.164-.135-.3-.18-.315-.09-.689-.164-1.049-.255a6.11 6.11 0 0 1-.99-.33c-.45-.18-.84-.39-.944-.6-.12-.24-.045-.494.18-.645a.685.685 0 0 1 .375-.104c.12 0 .255.015.42.09.374.18.734.284 1.034.3.198 0 .33-.045.4-.09-.007-.164-.018-.33-.03-.51l-.002-.06c-.104-1.628-.23-3.654.3-4.847C7.844 1.07 11.2.793 12.19.793h.016z"};
+const QRP = {"vb":"0 0 29 29","paths":["<path stroke=\"#111114\" d=\"M0 0.5h7m2 0h1m1 0h1m1 0h2m4 0h2m1 0h7M0 1.5h1m5 0h1m2 0h1m4 0h3m3 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m3 0h1m3 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h5m1 0h1m1 0h5m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h2m2 0h1m2 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m2 0h1m1 0h1m4 0h1M0 8.5h1m1 0h5m2 0h1m2 0h6m1 0h1m2 0h5M2 9.5h1m1 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h7m3 0h1M1 10.5h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2M2 11.5h2m1 0h1m3 0h4m6 0h5m1 0h1m1 0h1M0 12.5h1m4 0h3m1 0h1m5 0h5m5 0h2M0 13.5h1m1 0h1m2 0h1m2 0h6m2 0h4m1 0h4m3 0h1M1 14.5h7m2 0h2m1 0h4m3 0h1m3 0h3M0 15.5h6m1 0h1m1 0h1m2 0h2m2 0h1m3 0h2m1 0h1m3 0h1M0 16.5h1m1 0h2m2 0h4m4 0h1m1 0h2m1 0h1m5 0h2M0 17.5h3m4 0h2m2 0h2m5 0h3m1 0h3m1 0h1m1 0h1M0 18.5h1m1 0h1m2 0h5m1 0h2m2 0h4m1 0h5m1 0h1M0 19.5h1m1 0h3m5 0h2m2 0h2m2 0h5m1 0h1m2 0h1M0 20.5h1m4 0h2m1 0h2m1 0h1m4 0h2m1 0h6m1 0h3M8 21.5h1m4 0h2m1 0h1m1 0h1m1 0h1m3 0h5M0 22.5h7m2 0h7m3 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m1 0h4m1 0h2m2 0h2m3 0h1m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h4m2 0h5m1 0h1M0 25.5h1m1 0h3m1 0h1m1 0h1m4 0h1m2 0h1m1 0h4m3 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m4 0h1m1 0h2m1 0h1m2 0h7M0 27.5h1m5 0h1m2 0h1m1 0h2m1 0h3m3 0h1m1 0h2m1 0h1m1 0h1M0 28.5h7m1 0h1m1 0h1m4 0h3m1 0h1m1 0h2m1 0h3\"/>"]};
+const SPATH = "M231 0H79A55 48.4 0 0 0 24 48.4A55 48.4 0 0 0 79 96.8H220A44.8 44.5 0 0 1 264.8 141.3A44.8 44.5 0 0 1 220 185.8H0L25.2 211H220A76 67.9 0 0 0 296 143.1A76 67.9 0 0 0 220 75.2H79A29.8 28 0 0 1 49.2 47.2A29.8 28 0 0 1 79 19.2H240.5L243 12Z";
+const ic = (n, s = 20, sw = 2, x = '') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${x}>${IC[n] || ''}</svg>`;
+const wa = (s, c = '#25D366') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="${c}" d="${BR.wa}"/></svg>`;
+const qr = (s) => `<svg width="${s}" height="${s}" viewBox="${QRP.vb}" shape-rendering="crispEdges">${QRP.paths.join('')}</svg>`;
+const S = (w, c) => `<svg width="${w}" viewBox="0 0 296 211"><path fill="${c}" d="${SPATH}"/></svg>`;
+const st = (c) => `<svg width="72" height="14" viewBox="0 0 72 14"><g fill="${c}"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="6.5" width="3" height="7.5" rx="1"/><rect x="10" y="4" width="3" height="10" rx="1"/><rect x="15" y="1.5" width="3" height="12.5" rx="1"/><rect x="48" y="1.5" width="21" height="11" rx="3.4" fill="none" stroke="${c}" stroke-opacity=".4"/><rect x="50" y="3.5" width="14" height="7" rx="1.8"/></g></svg>`;
+const T = (t) => `data-t="${t}"`;
+
+/* ---------------------------------------------------------- A · Le Fil */
+const A = () => `<div class="scr A"><div class="island"></div><div class="sb">13:35${st('#1c1a17')}</div><div class="fade"></div>
+<div class="scroll">
+  <div class="A-top"><span>Samedi 12 décembre · Bonnes fêtes</span><span class="ic"><button ${T('Scanner une carte de fidélité')}>${ic('ScanLine', 20, 1.8)}</button><span><button ${T('Notifications')}>${ic('Bell', 20, 1.8)}</button><em>2</em></span></span></div>
+  <div class="A-hi">Bonjour Katia,</div>
+  <div class="A-sum"><b>3 clientes</b> encore aujourd'hui, la prochaine <u>dans 25 min</u>. <b>2 demandes</b> attendent votre réponse.</div>
+  <div class="A-wait">
+    <div class="r"><span class="t">Demain<br>11:30</span><span class="n">Yasmine T.<small>Pose capsules · 2 500 DA</small></span><button class="x" ${T('Demande refusée')}>${ic('X', 16, 2)}</button><button class="y" ${T('Demande acceptée')}>${ic('Check', 17, 2.4)}</button></div>
+    <div class="r"><span class="t">Lun. 14<br>10:00</span><span class="n">Rania H.<small>Nail art · 500 DA</small></span><button class="x" ${T('Demande refusée')}>${ic('X', 16, 2)}</button><button class="y" ${T('Demande acceptée')}>${ic('Check', 17, 2.4)}</button></div>
+  </div>
+  <div class="A-h">AUJOURD'HUI<button ${T("Ouvre l'agenda")}>Agenda</button></div>
+  <div class="fil">
+    <div class="st done"><span class="h">10:00</span><div class="nm">Nadia R.</div><div class="pr">Manucure classique · 600 DA</div></div>
+    <div class="now"><span>13:35</span></div>
+    <div class="st next"><span class="h">14:00</span><div class="nm">Sarah B.</div><div class="pr">Pose gel · 45 min · 2 000 DA</div><span class="in">Dans 25 min</span>
+      <div class="acts"><button class="k" ${T('Rappel envoyé à Sarah B.')}>${wa(15, '#fff')}Rappel</button><button ${T('SMS')}>${ic('Send', 14, 2)}SMS</button><button ${T('Appel')}>${ic('Phone', 14, 2)}Appeler</button></div></div>
+    <div class="st"><span class="h">15:00</span><div class="nm">Amel K.</div><div class="pr">Remplissage gel · 1 200 DA</div></div>
+    <div class="st gap"><span class="h">15:30</span><div class="nm">Libre jusqu'à 16:30</div><button ${T('Créneau partagé sur WhatsApp')}>Proposer ce créneau</button></div>
+    <div class="st wait"><span class="h">16:30</span><div class="nm">Lina M.</div><div class="pr"><b>À valider</b> · Vernis semi-permanent · 1 000 DA</div></div>
+    <div class="st gap"><span class="h">17:00</span><div class="nm">Libre jusqu'à 19:00</div><button ${T('Créneau partagé sur WhatsApp')}>Proposer ce créneau</button></div>
+  </div>
+  <div class="A-h">VOTRE LIEN</div>
+  <div class="A-link">salondz.com/katia-beauty</div>
+  <div class="A-row"><button ${T('Lien copié')}>${ic('Copy', 18, 1.8)}Copier</button><button ${T('Code QR')}>${ic('QrCode', 18, 1.8)}Code QR</button><button ${T('Disponibilités')}>${ic('CalendarClock', 18, 1.8)}Dispos</button><button ${T('Story')}>${ic('Share2', 18, 1.8)}Story</button></div>
+  <div class="A-h">CETTE SEMAINE<button ${T('Provenances')}>D'où viennent-elles</button></div>
+  <div class="A-wk"><b>13 visites</b> sur votre page, <b>3 réservations</b>. Jeudi a été votre meilleur jour.</div>
+  <svg class="spark" width="346" height="44" viewBox="0 0 346 44"><polyline fill="none" stroke="#1c1a17" stroke-width="1.6" points="0,40 57,22 115,40 173,34 231,4 288,28 346,34"/><circle cx="346" cy="34" r="3.5" fill="#b8741a"/></svg>
+  <div class="A-h">POUR VOUS</div>
+  <div class="A-more"><button ${T('Ma pub')}><span>Ma pub<small>Nouvelle vidéo prête</small></span>${ic('ChevronRight', 18, 1.8)}</button><button ${T('Conseil')}><span>Conseil du jour<small>Proposez vos créneaux libres avant midi</small></span>${ic('ChevronRight', 18, 1.8)}</button><button ${T('Abonnement')}><span>Max · essai<small>Jusqu'au 6 mars</small></span>${ic('ChevronRight', 18, 1.8)}</button></div>
+</div>
+<nav class="A-nav"><button class="on">${ic('House', 21, 1.8)}Accueil</button><button>${ic('Inbox', 21, 1.8)}Demandes<em>2</em></button><button>${ic('CalendarDays', 21, 1.8)}Agenda</button><button>${ic('Send', 21, 1.8)}Rappels</button><button>${ic('Menu', 21, 1.8)}Plus</button></nav>
+<div class="hi"></div><div class="toast"></div></div>`;
+
+/* ---------------------------------------------------------- B · Rayures */
+const W = 302, x = (h) => ((h - 9) / 10) * W;
+const bar = (a, b, cls, txt) => `<i class="bar ${cls}" style="left:${x(a).toFixed(1)}px;width:${(x(b) - x(a)).toFixed(1)}px"></i>${txt ? `<span class="lb ${cls}" style="left:${(cls === 'free' ? x(a) + 2 : x(b)).toFixed(1)}px">${txt}</span>` : ''}`;
+const B = () => `<div class="scr B"><div class="island"></div><div class="sb">13:35${st('#fff')}</div><div class="fade"></div>
+<div class="scroll">
+  <div class="B-hd"><div class="stripes">${S(190, '#fff')}</div>
+    <div class="d">SAMEDI 12 DÉCEMBRE · BONNES FÊTES</div><div class="g">Bonjour Katia.<br>3 clientes à venir.</div>
+    <div class="tl"><button ${T('Demandes')}>${ic('Inbox', 15, 2)}Demandes <em>2</em></button><button ${T('Notifications')}>${ic('Bell', 15, 2)}Alertes <em>2</em></button><button ${T('Scanner')}>${ic('ScanLine', 15, 2)}Scanner</button></div>
+  </div>
+  <div class="B-body">
+    <div class="B-lab">PROCHAINE<span>dans 25 min</span></div>
+    <div class="B-next"><span class="t">14:00</span><span class="n">Sarah B.</span><span class="p">Pose gel · 45 min · 2 000 DA</span><div class="in"><i style="width:62%"></i><span>25 min</span></div></div>
+    <div class="B-acts"><button ${T('SMS')}>${ic('Send', 15, 2)}SMS</button><button ${T('Appel')}>${ic('Phone', 15, 2)}Appel</button><button class="k" ${T('Rappel envoyé')}>${wa(16, '#fff')}Rappel</button></div>
+    <div class="B-lab">LA JOURNÉE<span>9 h → 19 h</span></div>
+    <div class="gantt"><div class="gnow" style="left:${(44 + x(13.58)).toFixed(1)}px"><span>13:35</span></div>
+      <div class="gr"><b>10:00</b><div class="tr">${bar(10, 10.33, 'done', 'Nadia')}</div></div>
+      <div class="gr"><b>14:00</b><div class="tr">${bar(14, 14.75, '', 'Sarah')}</div></div>
+      <div class="gr"><b>15:00</b><div class="tr">${bar(15, 15.5, '', '')}${bar(15.5, 16.5, 'free', 'Amel · puis libre')}</div></div>
+      <div class="gr"><b>16:30</b><div class="tr">${bar(16.5, 17, 'wait', '')}${bar(17, 19, 'free', 'Lina (à valider) · libre')}</div></div>
+    </div>
+    <div class="gax"><span></span><div><span>9</span><span>11</span><span>13</span><span>15</span><span>17</span><span>19</span></div></div>
+    <div class="B-lab">À VALIDER<span>2</span></div>
+    <div class="B-wait"><div class="r"><span class="n">Yasmine T.<small>Demain 11:30 · Pose capsules</small></span><button ${T('Refusée')}>${ic('X', 16, 2.2)}</button><button class="y" ${T('Acceptée')}>${ic('Check', 17, 2.6)}</button></div>
+      <div class="r"><span class="n">Rania H.<small>Lun. 14 · 10:00 · Nail art</small></span><button ${T('Refusée')}>${ic('X', 16, 2.2)}</button><button class="y" ${T('Acceptée')}>${ic('Check', 17, 2.6)}</button></div></div>
+    <div class="B-lab">VOTRE LIEN</div>
+    <div class="B-link">salondz.com/katia-beauty<button ${T('Lien copié')}>${ic('Copy', 17, 2)}</button></div>
+    <div class="B-sh"><button ${T('Code QR')}>${ic('QrCode', 19, 2)}Code QR</button><button ${T('Disponibilités')}>${ic('CalendarClock', 19, 2)}Dispos</button><button ${T('Story')}>${ic('Share2', 19, 2)}Story</button></div>
+    <div class="B-lab">CETTE SEMAINE<span>D'où viennent-elles →</span></div>
+    <div class="B-kp"><div><b>13</b><span>visites</span></div><div><b>3</b><span>réservations</span></div></div>
+    ${[['D', 0], ['L', 3], ['M', 0], ['M', 1], ['J', 6], ['V', 2], ['S', 1]].map(([d, v], i) => `<div class="hb${i === 6 ? ' on' : ''}"><span>${d}</span><i style="width:${Math.max(3, (v / 6) * 100)}%"></i><em>${v}</em></div>`).join('')}
+    <div class="B-lab">POUR VOUS</div>
+    <div class="B-more"><button ${T('Ma pub')}>Ma pub<small>nouvelle vidéo →</small></button><button ${T('Conseil')}>Conseil du jour<small>1/3 →</small></button><button ${T('Abonnement')}>Max · essai<small>6 mars →</small></button></div>
+  </div>
+</div>
+<nav class="B-nav"><button class="on">${ic('House', 21, 2)}Accueil</button><button>${ic('Inbox', 21, 2)}Demandes<em>2</em></button><button>${ic('CalendarDays', 21, 2)}Agenda</button><button>${ic('Send', 21, 2)}Rappels</button><button>${ic('Menu', 21, 2)}Plus</button></nav>
+<div class="hi"></div><div class="toast"></div></div>`;
+
+/* ---------------------------------------------------------- C · Comptoir */
+const C = () => `<div class="scr C"><div class="island"></div><div class="sb">13:35${st('#1d1b18')}</div><div class="fade"></div>
+<div class="scroll">
+  <div class="C-top"><div class="g"><small>Samedi 12 déc. · Bonnes fêtes</small>Bonjour Katia</div><div class="r"><button ${T('Scanner')}>${ic('ScanLine', 19, 2)}</button><button ${T('Notifications')}>${ic('Bell', 19, 2)}<em>2</em></button></div></div>
+  <div class="tk-st">
+    <div class="tk b3"></div><div class="tk b2"></div>
+    <div class="tk f"><div class="stub"><b>14:00</b><small>→ 14:45</small><em>25 min</em></div>
+      <div class="bd"><span class="k">PROCHAINE CLIENTE · 1/3</span><span class="n">Sarah B.</span><span class="p">Pose gel · 45 min</span><span class="pr">2 000 DA</span>
+        <div class="a"><button ${T('SMS')}>${ic('Send', 17, 2)}</button><button ${T('Appel')}>${ic('Phone', 17, 2)}</button><button class="k" ${T('Rappel envoyé')}>${wa(16, '#fff')}Rappel</button></div></div></div>
+  </div>
+  <div class="C-cnt"><i class="on"></i><i></i><i></i></div>
+  <div class="C-h">En attente <button ${T('Demandes')}>Tout voir</button></div>
+  <div class="C-wait">
+    <div class="r"><span class="tm"><b>11:30</b><small>Demain</small></span><span class="n">Yasmine T.<small>Pose capsules · 2 500 DA</small></span><button class="x" ${T('Refusée')}>${ic('X', 16, 2.2)}</button><button class="y" ${T('Acceptée')}>${ic('Check', 17, 2.6)}</button></div>
+    <div class="r"><span class="tm"><b>10:00</b><small>Lun. 14</small></span><span class="n">Rania H.<small>Nail art · 500 DA</small></span><button class="x" ${T('Refusée')}>${ic('X', 16, 2.2)}</button><button class="y" ${T('Acceptée')}>${ic('Check', 17, 2.6)}</button></div>
+  </div>
+  <div class="C-h">À remplir aujourd'hui</div>
+  <div class="C-free"><div class="top">4 créneaux libres<button ${T('Disponibilités partagées')}>Partager</button></div><div class="ch"><span>15:30</span><span>17:00</span><span>17:30</span><span>18:00</span></div></div>
+  <div class="C-h">Votre carte</div>
+  <div class="card-v"><div class="s">${S(200, '#fff')}</div><div><div class="k">KATIA BEAUTY</div><div class="u">salondz.com/<br>katia-beauty</div></div><div class="q">${qr(76)}</div>
+    <div class="bt"><button ${T('Lien copié')}>${ic('Copy', 15, 2)}Copier</button><button ${T('Disponibilités')}>${ic('CalendarClock', 15, 2)}Dispos</button><button ${T('Story')}>${ic('Share2', 15, 2)}Story</button></div></div>
+  <div class="C-h">Cette semaine <button ${T('Provenances')}>Provenances</button></div>
+  <div class="C-st"><div><b>13</b><span>visites</span><svg width="130" height="26" viewBox="0 0 130 26">${[0, 3, 0, 1, 6, 2, 1].map((v, i) => `<rect x="${i * 19}" y="${24 - Math.max(2, v * 4)}" width="13" height="${Math.max(2, v * 4)}" rx="3" fill="${i === 6 ? '#1d1b18' : '#d9d4cb'}"/>`).join('')}</svg></div><div><b>3</b><span>réservations</span><svg width="130" height="26" viewBox="0 0 130 26">${[0, 1, 0, 0, 1, 1, 0].map((v, i) => `<rect x="${i * 19}" y="${24 - Math.max(2, v * 12)}" width="13" height="${Math.max(2, v * 12)}" rx="3" fill="${i === 6 ? '#1d1b18' : '#d9d4cb'}"/>`).join('')}</svg></div></div>
+  <div class="C-h">Pour vous</div>
+  <div class="C-more"><button ${T('Ma pub')}><i>${ic('Play', 16, 2)}</i><span>Ma pub<small>Nouvelle vidéo prête</small></span>${ic('ChevronRight', 17, 2)}</button><button ${T('Conseil')}><i>${ic('Lightbulb', 17, 2)}</i><span>Conseil du jour<small>1 sur 3</small></span>${ic('ChevronRight', 17, 2)}</button><button ${T('Abonnement')}><i>${ic('Crown', 17, 2)}</i><span>Max · essai<small>Jusqu'au 6 mars</small></span>${ic('ChevronRight', 17, 2)}</button></div>
+</div>
+<nav class="C-dock"><button class="on">${ic('House', 21, 2)}Accueil</button><button>${ic('Inbox', 21, 2)}Demandes<em>2</em></button><button class="s" aria-label="Agenda">${S(34, '#fff')}</button><button>${ic('Send', 21, 2)}Rappels</button><button>${ic('Menu', 21, 2)}Plus</button></nav>
+<div class="hi"></div><div class="toast"></div></div>`;
+
+const R = { A, B, C };
+document.querySelectorAll('.phw').forEach((w) => {
+  w.innerHTML = `<div class="ph">${R[w.dataset.k]()}</div>`;
+  const root = w.querySelector('.scr');
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const t = b.dataset.t || (b.closest('nav') ? 'Autre page (inchangée)' : null); if (!t) return;
+    const el = root.querySelector('.toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1600);
+  });
+});
+function fit() {
+  document.querySelectorAll('.phw').forEach((w) => {
+    const s = Math.min(1, (w.parentNode.clientWidth) / 410);
+    w.querySelector('.ph').style.transform = `scale(${s})`;
+    w.style.width = `${410 * s}px`; w.style.height = `${864 * s}px`;
+  });
+}
+fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>
