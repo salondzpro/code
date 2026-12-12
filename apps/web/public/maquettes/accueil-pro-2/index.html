@@ -134,7 +134,7 @@ figcaption small{display:block;font-size:12px;font-weight:400;color:var(--mut);m
 .dm.out{opacity:0!important;transform:translateX(60px)!important}
 
 /* conteneur « Aujourd'hui » — trois habillages */
-.hz{position:relative;border-radius:24px;padding:16px 0 4px;margin-top:18px;overflow:hidden;isolation:isolate}
+.hz{position:relative;border-radius:22px;padding:12px 0 0;margin-top:18px;overflow:hidden;isolation:isolate}
 .hz-ph,.hz-veil,.motif{display:none}
 html[data-v="a"] .hz{background:var(--glass);box-shadow:var(--gsh);color:#fff}
 html[data-v="a"] .motif{display:block;position:absolute;width:420px;right:-160px;top:-40px;pointer-events:none;z-index:-1}
@@ -143,49 +143,47 @@ html[data-v="b"] .hz{background:#3a332c;color:#fff;box-shadow:inset 0 0 0 1px rg
 html[data-v="b"] .hz-ph{display:block;position:absolute;inset:-40px;background:url(/site/ongles-salon.webp) center/cover;filter:blur(18px) saturate(1.05);z-index:-2}
 html[data-v="b"] .hz-veil{display:block;position:absolute;inset:0;background:rgba(28,24,20,.38);z-index:-1}
 html[data-v="c"] .hz{background:#f6f6f7;color:var(--txt);box-shadow:inset 0 0 0 1px var(--line)}
-.hz-h{position:relative;display:flex;align-items:center;gap:12px;padding:0 14px 0 16px}
-.ring{position:relative;width:46px;height:46px;flex:none}
+.hz-h{position:relative;display:flex;align-items:center;gap:10px;padding:0 12px 0 14px}
+.ring{position:relative;width:38px;height:38px;flex:none}
 .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:19px;font-weight:500}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:16px;font-weight:500}
 .ring .tr{stroke:rgba(255,255,255,.22)}.ring .ar{stroke:#fff}
 html[data-v="c"] .ring .tr{stroke:var(--line2)}html[data-v="c"] .ring .ar{stroke:var(--ink)}
 .hz-t{flex:1;min-width:0}
-.hz-t b{display:block;font-family:var(--serif);font-size:20px;line-height:25px;font-weight:500}
-.hz-t span{display:block;font-size:13px;line-height:18px;opacity:.72}
+.hz-t b{display:block;font-family:var(--serif);font-size:18px;line-height:22px;font-weight:500}
+.hz-t span{display:block;font-size:12.5px;line-height:16px;opacity:.72}
 html[data-v="c"] .hz-t span{opacity:1;color:var(--sub)}
-.go{width:40px;height:40px;border-radius:50%;background:#fff;color:var(--txt);display:grid;place-items:center;flex:none}
+.go{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--txt);display:grid;place-items:center;flex:none}
 html[data-v="c"] .go{border:1px solid var(--line)}
-.car{position:relative;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 34px 2px;scrollbar-width:none;overscroll-behavior-x:contain}
+.car{position:relative;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 31px 0;scrollbar-width:none;overscroll-behavior-x:contain}
 .car::-webkit-scrollbar{display:none}
-.dots{display:flex;justify-content:center;gap:6px;padding:12px 0 12px}
+.dots{display:flex;justify-content:center;gap:6px;padding:9px 0 10px}
 .dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.38);transition:width .3s var(--ease),background .3s}
 .dots i.on{width:18px;background:#fff}
 html[data-v="c"] .dots i{background:var(--line2)}html[data-v="c"] .dots i.on{background:var(--ink)}
 
 /* carte rendez-vous (le composant actuel de Salon DZ) */
-.rc{position:relative;flex:none;width:290px;scroll-snap-align:center;scroll-snap-stop:always;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--txt);display:flex;flex-direction:column;transform-origin:50% 50%;will-change:transform}
+.rc{position:relative;flex:none;width:296px;scroll-snap-align:center;scroll-snap-stop:always;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--txt);display:flex;flex-direction:column;transform-origin:50% 50%;will-change:transform}
 .rc-t{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .lbl{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--mut);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .lbl.w{background:var(--waitbg);border-color:transparent;color:var(--waitfg);font-weight:500}
 .lbl.l{background:var(--okbg);border-color:transparent;color:var(--okfg);font-weight:500}
 .when{font-size:14.5px;font-weight:500;white-space:nowrap}
-.rc-m{display:flex;align-items:center;gap:10px;margin-top:12px}
-.rc-m .tbx{width:62px;height:53px}
-.rc-m .tbx b{font-size:22px;line-height:24px}
-.rc-m .tbx small{font-size:11.5px}
+.rc-m{display:flex;align-items:center;gap:10px}
+.rc-m .tbx{width:58px;height:48px}
+.rc-m .tbx b{font-size:20px;line-height:22px}
+.rc-m .tbx small{font-size:11px}
 .rc-m>div{flex:1;min-width:0}
 .rc-n{display:block;font-family:var(--serif);font-size:16.5px;line-height:21px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-p{display:block;font-size:13px;line-height:18px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-l{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.rc-pr{font-size:14.5px;font-weight:500;white-space:nowrap;flex:none}
-.prog{height:3px;border-radius:2px;background:var(--line);margin-top:12px;overflow:hidden}
+.prog{height:3px;border-radius:2px;background:var(--line);margin-top:9px;overflow:hidden}
 .prog i{display:block;height:100%;border-radius:2px;background:var(--ok)}
-.rc-f{display:flex;justify-content:flex-end;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:auto;padding-top:10px}
-.rc-f .sp{flex:1;font-size:12.5px;color:var(--sub)}
-.rc-gap{margin-top:12px}
+.rc-f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:10px}.rc-ac{display:flex;gap:6px;flex:none}.rc .ci,.rc .okr,.rc .nor{width:36px;height:36px}.rc .ci.sms small{font-size:7.5px}.rc-l2{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.rc .chips{margin-top:0;flex-wrap:nowrap}.rc .chips span{height:28px;padding:0 9px;font-size:13px}.rc .chips .more{border-color:var(--line);color:var(--mut)}
 .ci{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);flex:none}
 .ci.sms{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1}
 .ci.sms small{font-size:8.5px;font-weight:600;letter-spacing:.02em;margin-top:1px}
-.big{font-family:var(--serif);font-size:30px;line-height:36px;font-weight:500;margin-top:12px}
+.big{font-family:var(--serif);font-size:19px;line-height:24px;font-weight:500}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chips span{height:30px;padding:0 11px;border:1.5px solid var(--ink);border-radius:15px;display:grid;place-items:center;font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums}
 .bt{height:44px;border-radius:8px;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;width:100%}
@@ -425,23 +423,23 @@ const contacts = (r) => `<button class="ci" data-a="toast" data-t="WhatsApp · $
 function carteRdv(r, now, i) {
   const s = toM(r.h), f = toM(r.f);
   const live = s <= now && now < f;
-  const lbl = r.st === 'pend' ? `<span class="lbl w">${ic('Clock', 13, 2.2)}À valider</span>` : live ? `<span class="lbl l">En ce moment</span>` : `<span class="lbl">${i === 0 ? 'Prochain rendez-vous' : 'Ensuite'}</span>`;
-  const when = live ? `Encore ${dur(f - now)}` : `Dans ${dur(s - now)}`;
+  const lbl = r.st === 'pend' ? `<span class="lbl w">${ic('Clock', 13, 2.2)}À valider</span>` : live ? `<span class="lbl l">En cours · ${dur(f - now)}</span>` : `<span class="lbl">${ic('Clock', 13, 2.2)}Dans ${dur(s - now)}</span>`;
   const prog = live ? `<div class="prog"><i style="width:${Math.round(((now - s) / (f - s)) * 100)}%"></i></div>` : '';
-  const foot = r.st === 'pend'
-    ? `<span class="sp">Demande en ligne</span><button class="okr" data-a="toast" data-t="Demande acceptée" aria-label="Accepter">${ic('Check', 18, 2.6)}</button><button class="nor" data-a="toast" data-t="Demande refusée" aria-label="Refuser">${ic('X', 17, 2.4)}</button>`
+  const acts = r.st === 'pend'
+    ? `<button class="okr" data-a="toast" data-t="Demande acceptée" aria-label="Accepter">${ic('Check', 17, 2.6)}</button><button class="nor" data-a="toast" data-t="Demande refusée" aria-label="Refuser">${ic('X', 16, 2.4)}</button>`
     : contacts(r);
-  return `<div class="rc"><div class="rc-t">${lbl}<span class="when">${when}</span></div>
+  return `<div class="rc">
     <div class="rc-m"><span class="tbx"><b>${r.h}</b><small>${r.f}</small></span><div><div class="rc-l"><span class="rc-n">${r.n}</span><span class="rc-pr">${r.prix}</span></div><span class="rc-p">${r.p} · ${r.d}</span></div></div>
-    ${prog}<div class="rc-gap"></div><div class="rc-f">${foot}</div></div>`;
+    ${prog}<div class="rc-f">${lbl}<span class="rc-ac">${acts}</span></div></div>`;
 }
 
 function carteTrous(S) {
-  return `<div class="rc"><div class="rc-t"><span class="lbl">Créneaux libres</span><span class="when">Aujourd'hui</span></div><div class="big">${S.libres.length} créneaux</div><div class="chips">${S.libres.map((h) => `<span>${h}</span>`).join('')}</div><div class="rc-gap"></div><div class="rc-f" style="border:0;padding-top:0"><button class="bt dk" data-a="dispo">${ic('CalendarClock', 18, 2)}Partager mes disponibilités</button></div></div>`;
+  const vis = S.libres.slice(0, 3), reste = S.libres.length - vis.length;
+  return `<div class="rc"><div class="rc-l2"><b class="big">${S.libres.length} créneaux libres</b><span class="when">Aujourd'hui</span></div><div class="rc-f"><span class="chips">${vis.map((h) => `<span>${h}</span>`).join('')}${reste > 0 ? `<span class="more">+${reste}</span>` : ''}</span><button class="bts-s dk" data-a="dispo">Partager</button></div></div>`;
 }
 
 function carteFin() {
-  return `<div class="rc"><div class="rc-t"><span class="lbl">Journée terminée</span><span class="when">Demain : 3</span></div><div class="big">Plus rien de prévu</div><div class="rc-p" style="margin-top:4px">Profitez-en pour partager demain</div><div class="rc-gap"></div><div class="rc-f" style="border:0;padding-top:0"><button class="bt o" data-a="toast" data-t="Ouvre l'agenda de demain">Voir demain${ic('ArrowRight', 17, 2)}</button></div></div>`;
+  return `<div class="rc"><div class="rc-l2"><b class="big">Plus rien de prévu</b><span class="when">Journée finie</span></div><div class="rc-f"><span class="rc-p">Demain : 3 rendez-vous</span><button class="bts-s o" data-a="toast" data-t="Ouvre l'agenda de demain">Voir demain</button></div></div>`;
 }
 
 function jour(S) {
@@ -642,9 +640,9 @@ document.getElementById('boards').innerHTML = [
     <span class="tag">En ce moment</span><div class="cmp n">${carteRdv(B.rdv[1], toM('14:20'), 0)}</div>
     <span class="tag">À valider</span><div class="cmp n">${carteRdv(B.rdv[3], now, 2)}</div>
     <span class="tag">Dernière carte</span><div class="cmp n">${carteTrous(B)}</div>`, [
-    '<b>Étiquette</b> — « Prochain rendez-vous », « Ensuite », « En ce moment » (olive) ou « À valider » (ambre)',
-    '<b>Heure</b> en Lora dans sa case 66 × 53, fin dessous ; <b>nom</b> en Lora, prestation · durée en gris, <b>prix</b> à droite',
-    '<b>Ronds</b> WhatsApp / SMS / Appel de 42 px, ou ✓ olive / ✕ terre cuite pour une demande',
+    '<b>Plus basse</b> — deux lignes au lieu de quatre : l’heure, le nom, la prestation et le prix, puis le temps qui reste et les ronds',
+    '<b>Heure</b> en Lora dans sa case, fin dessous ; <b>nom</b> en Lora, prestation · durée en gris, <b>prix</b> à droite',
+    '<b>Étiquette</b> « Dans 25 min », « En cours » (olive) ou « À valider » (ambre) ; <b>ronds</b> WhatsApp / SMS / Appel, ou ✓ / ✕ pour une demande',
     'La dernière carte fait partager les créneaux libres (verre foncé)',
   ]),
   board('Grande carte « Aujourd\'hui »', 'trois habillages', `<div class="cmp">${jour(B)}</div>`, [
