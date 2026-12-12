@@ -110,12 +110,12 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 .li{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;text-align:left}
 .li .ri{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
 .li>div{flex:1}.li b{display:block;font-size:15px;font-weight:500}.li small{font-size:13px;color:var(--sub)}
-.cta{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);height:50px;padding:0 20px;border-radius:25px;background:var(--glass);color:#fff;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px;z-index:39;box-shadow:var(--gsh),0 12px 26px -10px rgba(0,0,0,.4);white-space:nowrap;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.nav{position:absolute;left:12px;right:12px;bottom:22px;height:64px;border-radius:32px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--line);box-shadow:0 10px 30px -12px rgba(40,30,10,.25);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;z-index:40}
-.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:500;color:var(--sub);position:relative}
-.nav button.on{color:var(--txt)}
-.nav em{position:absolute;top:-4px;left:calc(50% + 5px);min-width:18px;height:18px;border-radius:9px;background:var(--ink);color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center;border:2px solid #fff}
-.nav .ag span{width:56px;height:56px;border-radius:50%;background:var(--glass);color:#fff;display:grid;place-items:center;margin-top:-28px;box-shadow:0 0 0 4px #fff,var(--gsh)}
+.cta{position:absolute;left:50%;bottom:108px;transform:translateX(-50%);height:50px;padding:0 20px;border-radius:25px;background:var(--glass);color:#fff;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px;z-index:39;box-shadow:var(--gsh),0 12px 26px -10px rgba(0,0,0,.4);white-space:nowrap;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.nav{position:absolute;left:14px;right:14px;bottom:20px;height:74px;border-radius:37px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 0 0 1px rgba(47,44,40,.05),0 14px 34px -14px rgba(40,30,10,.3);display:flex;align-items:center;justify-content:space-between;padding:0 7px;z-index:40}
+.nav button{position:relative;height:60px;width:62px;border-radius:30px;display:grid;place-items:center;color:var(--txt);transition:background .25s,box-shadow .25s}
+.nav button.on{width:80px;background:#fff;box-shadow:0 0 0 1px rgba(47,44,40,.04),0 8px 18px -8px rgba(40,30,10,.32)}
+.nav em{position:absolute;top:9px;right:12px;min-width:18px;height:18px;border-radius:9px;background:var(--ink);color:#fff;font-size:10px;font-weight:600;font-style:normal;display:grid;place-items:center;border:2px solid #fff}
+.nav .ag{width:64px;height:64px;border-radius:50%;background:var(--glass);color:#fff;box-shadow:var(--gsh),0 10px 22px -10px rgba(0,0,0,.45)}
 .hi{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#111;z-index:45}
 .toast{position:absolute;top:58px;left:50%;transform:translate(-50%,-12px);opacity:0;background:#fff;color:var(--txt);font-size:13.5px;font-weight:500;padding:10px 16px;border-radius:22px;z-index:60;transition:.3s;white-space:nowrap;pointer-events:none;box-shadow:0 12px 32px -10px rgba(0,0,0,.3),0 0 0 1px var(--line)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -131,7 +131,7 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 <div class="notes">
   <div><b>Écriture Salon DZ</b>Lora pour « Bonjour Katia », les titres, les noms, les heures et les chiffres ; Poppins pour le reste ; texte brun foncé.</div>
   <div><b>Cartes Salon DZ</b>Blanches, trait fin, coins de 14 px, sans ombre ; boutons en verre foncé ou blancs à trait ; ronds WhatsApp / SMS / Appel ; vert olive et terre cuite.</div>
-  <div><b>Ma journée et À valider retirées</b>Les demandes restent dans l'onglet Demandes (avec leur compteur) ; l'accueil va de la prochaine cliente au lien.</div>
+  <div><b>Barre du bas</b>Capsule blanche sans texte, onglet actif en pilule blanche surélevée, Agenda en grand rond de verre foncé au centre. Rappels laisse sa place à Clientes (fichier clientes) ; Rappels passe dans Plus.</div><div><b>Ma journée et À valider retirées</b>Les demandes restent dans l'onglet Demandes (avec leur compteur) ; l'accueil va de la prochaine cliente au lien.</div>
   <div><b>D'où viennent vos clientes</b>Petites barres verticales côte à côte, le chiffre au-dessus, le logo dessous : Salon DZ, Instagram, Lien, Code QR, Snapchat. Elles montent l'une après l'autre à l'affichage.</div>
 </div>
 <script>
@@ -168,7 +168,7 @@ const screen = () => `<div class="scr"><div class="bga"><i></i><i></i></div><div
   <div class="card" style="margin-top:16px;padding:4px 14px"><button class="li" ${T('Mon abonnement')}><span class="ri">${ic('Crown', 19, 2)}</span><div><b>Max · essai</b><small>Jusqu'au 6 mars</small></div>${ic('ChevronRight', 18, 2)}</button></div>
 </div>
 <button class="cta" ${T('Nouveau rendez-vous')}>${ic('Plus', 19, 2.2)}Nouveau rendez-vous</button>
-<nav class="nav"><button class="on">${ic('LayoutGrid', 21, 2)}Accueil</button><button>${ic('Inbox', 21, 2)}Demandes<em>2</em></button><button class="ag"><span>${ic('CalendarDays', 23, 2)}</span>Agenda</button><button>${ic('Send', 21, 2)}Rappels</button><button>${ic('Menu', 21, 2)}Plus</button></nav>
+<nav class="nav"><button class="on" aria-label="Accueil">${ic('LayoutGrid', 25, 2, 'fill="currentColor"')}</button><button aria-label="Demandes" ${T('Demandes')}>${ic('Inbox', 25, 1.9)}<em>2</em></button><button class="ag" aria-label="Agenda" ${T('Agenda')}>${ic('CalendarDays', 26, 2)}</button><button aria-label="Clientes" ${T('Clientes (fichier clientes)')}>${ic('Users', 25, 1.9)}</button><button aria-label="Plus" ${T('Plus : Rappels, réglages…')}>${ic('Menu', 25, 1.9)}</button></nav>
 <div class="hi"></div><div class="toast"></div></div>`;
 document.querySelectorAll('.phw').forEach((w) => {
   w.innerHTML = `<div class="ph">${screen()}</div>`;
