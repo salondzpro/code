@@ -131,7 +131,7 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 <div class="notes">
   <div><b>Écriture Salon DZ</b>Lora pour « Bonjour Katia », les titres, les noms, les heures et les chiffres ; Poppins pour le reste ; texte brun foncé.</div>
   <div><b>Cartes Salon DZ</b>Blanches, trait fin, coins de 14 px, sans ombre ; boutons en verre foncé ou blancs à trait ; ronds WhatsApp / SMS / Appel ; vert olive et terre cuite.</div>
-  <div><b>Ma journée retirée</b>Pour l'instant, l'accueil va de la prochaine cliente aux demandes, puis au lien.</div>
+  <div><b>Ma journée et À valider retirées</b>Les demandes restent dans l'onglet Demandes (avec leur compteur) ; l'accueil va de la prochaine cliente au lien.</div>
   <div><b>D'où viennent vos clientes</b>Petites barres verticales côte à côte, le chiffre au-dessus, le logo dessous : Salon DZ, Instagram, Lien, Code QR, Snapchat. Elles montent l'une après l'autre à l'affichage.</div>
 </div>
 <script>
@@ -159,10 +159,6 @@ const screen = () => `<div class="scr"><div class="bga"><i></i><i></i></div><div
   <div class="card rdv"><div class="t"><span class="lbl">Prochain rendez-vous</span><span>Dans 25 min</span></div>
     <div class="m"><span class="tbx"><b>14:00</b><small>14:45</small></span><div><span class="nm">Sarah B.</span><span class="ps">Pose gel · 45 min</span></div><span class="pr">2 000 DA</span></div>
     <div class="f"><button class="ci" ${T('WhatsApp')}>${wa(21)}</button><button class="ci sms" ${T('SMS')}>${ic('Send', 15, 2)}<small>SMS</small></button><button class="ci" ${T('Appel')}>${ic('Phone', 17, 2)}</button></div></div>
-  <div class="h"><b>À valider</b><button ${T('Ouvre Demandes')}>Tout voir</button></div>
-  <div class="card" style="padding:6px 14px">
-    <div class="dm"><span class="tbx"><b>11:30</b><small>Demain</small></span><div><span class="nm" style="font-size:16px">Yasmine T.</span><span class="ps">Pose capsules · 2 500 DA</span></div><button class="okr" ${T('Demande acceptée')}>${ic('Check', 18, 2.6)}</button><button class="nor" ${T('Demande refusée')}>${ic('X', 17, 2.4)}</button></div>
-    <div class="dm"><span class="tbx"><b>10:00</b><small>Lun. 14</small></span><div><span class="nm" style="font-size:16px">Rania H.</span><span class="ps">Nail art · 500 DA</span></div><button class="okr" ${T('Demande acceptée')}>${ic('Check', 18, 2.6)}</button><button class="nor" ${T('Demande refusée')}>${ic('X', 17, 2.4)}</button></div></div>
   <div class="card" style="margin-top:16px"><span class="lab">Votre lien de réservation</span>
     <div class="lk"><b>salondz.com/katia-beauty</b></div>
     <div class="bts"><button class="bt o" ${T('Lien copié')}>${ic('Copy', 18, 2)}Copier</button><button class="bt dk" ${T('Code QR')}>${ic('QrCode', 18, 2)}Code QR</button><button class="bt o full" ${T('Partager mes disponibilités')}>${ic('CalendarClock', 18, 2)}Partager mes disponibilités</button></div></div>
