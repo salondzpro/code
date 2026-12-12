@@ -52,14 +52,14 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 .hd .r{display:flex;gap:10px;padding-bottom:2px}
 .rb{position:relative;width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
 .rb em{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--ink);color:#fff;font-size:11px;font-weight:600;font-style:normal;display:grid;place-items:center;border:2px solid #fff}
-.stories{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:4px 16px 6px}
+.stories{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:16px -16px 0;padding:4px 16px 6px}
 .stories::-webkit-scrollbar{display:none}
-.so{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;font-size:12px;color:var(--txt);opacity:0;transform:translateY(10px) scale(.9);animation:soIn .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 80ms + 100ms)}
+.so{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px;width:70px;font-size:12px;color:var(--txt);opacity:0;transform:translateY(10px) scale(.9);animation:soIn .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 80ms + 100ms)}
 .so.vu{color:var(--sub)}
-.so .c{position:relative;width:62px;height:62px;border-radius:50%;display:grid;place-items:center}
+.so .c{position:relative;width:70px;height:70px;border-radius:50%;display:grid;place-items:center}
 .so .c::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 210deg,#f0b89a,#e98fb0,#b8a6ee,#9fc0f2,#f0b89a);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));animation:tour 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 80ms + 250ms)}
 .so.vu .c::before{background:#dcdce1;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1.5px))}
-.so .c>span:first-child{width:55px;height:55px;border-radius:50%;background:center/cover;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 2.5px #fff;overflow:hidden}
+.so .c>span:first-child{width:62px;height:62px;border-radius:50%;background:center/cover;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 2.5px #fff;overflow:hidden}
 .so .ph-f{filter:saturate(1.1) contrast(1.04)}
 .so .c .add{position:absolute;right:-1px;bottom:-1px;width:23px;height:23px;border-radius:50%;background:var(--glass);color:#fff;display:grid;place-items:center;border:2.5px solid #fff;box-shadow:var(--gsh)}
 .so .c .nw{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-size:9px;font-weight:600;letter-spacing:.02em;background:var(--glass);color:#fff;border-radius:7px;padding:2px 6px;border:2px solid #fff}
@@ -83,14 +83,14 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 .sv .bd p{font-size:14px;opacity:.85;margin-top:6px}
 .sv .bd .go{margin-top:16px;height:48px;border-radius:24px;background:#fff;color:var(--txt);font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
 @media (prefers-reduced-motion:reduce){.so,.so .c::before,.sv{animation:none;opacity:1;transform:none}}
-.h{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px}
-.h b{font-family:var(--serif);font-size:19px;font-weight:500}
+.h{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 10px}
+.h b{font-family:var(--serif);font-size:20px;font-weight:500}
 .h button{font-size:13.5px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
 .rdv .t{display:flex;justify-content:space-between;align-items:center}
 .lbl{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--mut);display:inline-flex;align-items:center}
 .rdv .t span:last-child{font-size:14.5px;font-weight:500}
-.rdv .m{display:flex;align-items:center;gap:12px;margin-top:10px}
+.rdv .m{display:flex;align-items:center;gap:12px;margin-top:14px}
 .tbx{width:66px;height:53px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;background:#fff}
 .tbx b{font-family:var(--serif);font-size:22px;line-height:24px;font-weight:500}
 .tbx small{font-size:11.5px;color:var(--mut);font-weight:500}
@@ -98,7 +98,7 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 .nm{display:block;font-family:var(--serif);font-size:17px;line-height:22px;font-weight:500}
 .ps{display:block;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pr{font-size:14.5px;font-weight:500;white-space:nowrap}
-.rdv .f{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.rdv .f{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 .ci{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--mut)}
 .ci.sms{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.ci.sms small{font-size:8.5px;font-weight:600;margin-top:1px}
 .dm{display:flex;align-items:center;gap:12px;padding:10px 0}
@@ -135,15 +135,14 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 .rdv .f{align-items:center}
 .enl{height:24px;padding:0 9px;border-radius:12px;background:#e7eedf;color:#4b6e3d;font-size:12px;font-weight:500;display:inline-flex;align-items:center}
 .lien .lk{margin-top:0}
-.dest{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.dest button{border:1px solid var(--line);border-radius:10px;height:42px;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff}
-.dest .lg{display:grid;place-items:center}
+.dest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.dest button{border:1px solid var(--line);border-radius:12px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff}
+.dest .lg{width:38px;height:38px;border-radius:50%;background:#f7f7f8;display:grid;place-items:center;margin-bottom:4px}
 .dest b{font-size:13.5px;font-weight:500}
-.dest small{display:none}
+.dest small{font-size:11.5px;color:var(--sub)}
 .li{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;text-align:left}
 .li .ri{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
 .li>div{flex:1}.li b{display:block;font-size:15px;font-weight:500}.li small{font-size:13px;color:var(--sub)}
-.h .plus{width:34px;height:34px;border-radius:50%;background:var(--glass);color:#fff;display:grid;place-items:center;box-shadow:var(--gsh);text-decoration:none}
 .cta{position:absolute;left:50%;bottom:108px;transform:translateX(-50%);height:50px;padding:0 20px;border-radius:25px;background:var(--glass);color:#fff;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px;z-index:39;box-shadow:var(--gsh),0 12px 26px -10px rgba(0,0,0,.4);white-space:nowrap;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .nav{position:absolute;left:14px;right:14px;bottom:20px;height:74px;border-radius:37px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 0 0 1px rgba(47,44,40,.05),0 14px 34px -14px rgba(40,30,10,.3);display:flex;align-items:center;justify-content:space-between;padding:0 7px;z-index:40}
 .nav button{position:relative;height:60px;width:62px;border-radius:30px;display:grid;place-items:center;color:var(--txt);transition:background .25s,box-shadow .25s}
@@ -165,7 +164,7 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 <div class="notes">
   <div><b>Stories améliorées</b>Anneau en dégradé pêche, rose et lavande pour ce qui n'est pas vu (gris une fois vu), ronds qui apparaissent un à un et anneau qui fait un tour, badge « NOUVEAU » sur Ma pub ; touchez une story : elle s'ouvre en plein écran avec sa barre de progression.</div><div><b>Écriture Salon DZ</b>Lora pour « Bonjour Katia », les titres, les noms, les heures et les chiffres ; Poppins pour le reste ; texte brun foncé.</div>
   <div><b>Cartes Salon DZ</b>Blanches, trait fin, coins de 14 px, sans ombre ; boutons en verre foncé ou blancs à trait ; ronds WhatsApp / SMS / Appel ; vert olive et terre cuite.</div>
-  <div><b>Rappel sur la carte</b>« Envoyer le rappel » (WhatsApp) directement sur la carte du prochain rendez-vous : plus besoin de la page Rappels.</div><div><b>Votre lien, utile</b>Statut « En ligne », Copier, une rangée WhatsApp / Bio Insta / Affiche QR, puis « Remplir mes 4 créneaux libres ». Tout tient pour que « Ma page » se voie dès le premier écran.</div><div><b>Barre du bas</b>Capsule blanche sans texte, onglet actif en pilule blanche surélevée, Agenda en grand rond de verre foncé au centre. Rappels laisse sa place à Clientes (fichier clientes).</div><div><b>Ma journée et À valider retirées</b>Les demandes restent dans l'onglet Demandes (avec leur compteur) ; l'accueil va de la prochaine cliente au lien.</div>
+  <div><b>Rappel sur la carte</b>« Envoyer le rappel » (WhatsApp) directement sur la carte du prochain rendez-vous : plus besoin de la page Rappels.</div><div><b>Votre lien, utile</b>Statut « En ligne », Copier d'un toucher, puis WhatsApp (envoyer le lien), Instagram (mettre en bio), Affiche QR (à imprimer) et le grand bouton « Remplir mes 4 créneaux libres ».</div><div><b>Barre du bas</b>Capsule blanche sans texte, onglet actif en pilule blanche surélevée, Agenda en grand rond de verre foncé au centre. Rappels laisse sa place à Clientes (fichier clientes).</div><div><b>Ma journée et À valider retirées</b>Les demandes restent dans l'onglet Demandes (avec leur compteur) ; l'accueil va de la prochaine cliente au lien.</div>
   <div><b>D'où viennent vos clientes</b>Petites barres verticales côte à côte, le chiffre au-dessus, le logo dessous : Salon DZ, Instagram, Lien, Code QR, Snapchat. Elles montent l'une après l'autre à l'affichage.</div>
 </div>
 <script>
@@ -189,7 +188,7 @@ const screen = () => `<div class="scr"><div class="bga"><i></i><i></i></div><div
     <button class="so vu" style="--i:3" data-sv="news"><span class="c"><span style="background:#fff;color:#2f2c28">${ic('Sparkles', 22, 2)}</span></span>Nouveautés</button>
     <button class="so vu" style="--i:4" data-sv="fid"><span class="c"><span style="background:#fff;color:#2f2c28">${ic('Gift', 22, 2)}</span></span>Fidélité</button>
   </div>
-  <div class="h"><b>4 rendez-vous aujourd'hui</b><button class="plus" ${T('Nouveau rendez-vous')} aria-label="Nouveau rendez-vous">${ic('Plus', 18, 2.2)}</button></div>
+  <div class="h"><b>4 rendez-vous aujourd'hui</b><button ${T("Ouvre l'agenda")}>Agenda</button></div>
   <div class="card rdv"><div class="t"><span class="lbl">Prochain rendez-vous</span><span>Dans 25 min</span></div>
     <div class="m"><span class="tbx"><b>14:00</b><small>14:45</small></span><div><span class="nm">Sarah B.</span><span class="ps">Pose gel · 45 min</span></div><span class="pr">2 000 DA</span></div>
     <div class="f"><button class="rap" ${T('Rappel envoyé à Sarah B. par WhatsApp')}>${wa(17, '#fff')}Envoyer le rappel</button><button class="ci sms" ${T('SMS')}>${ic('Send', 15, 2)}<small>SMS</small></button><button class="ci" ${T('Appel')}>${ic('Phone', 17, 2)}</button></div></div>
@@ -197,17 +196,18 @@ const screen = () => `<div class="scr"><div class="bga"><i></i><i></i></div><div
   <div class="card lien">
     <div class="lk"><b>salondz.com/katia-beauty</b><button class="ci" ${T('Lien copié')} aria-label="Copier">${ic('Copy', 17, 2)}</button></div>
     <div class="dest">
-      <button ${T('WhatsApp : lien prêt à envoyer à vos clientes')}><span class="lg">${wa(18)}</span><b>WhatsApp</b><small>Envoyer le lien</small></button>
-      <button ${T('Lien copié pour votre bio Instagram')}><span class="lg">${ig(17)}</span><b>Bio Insta</b><small>Mettre en bio</small></button>
-      <button ${T('Affiche QR à imprimer')}><span class="lg">${ic('QrCode', 17, 2)}</span><b>Affiche</b><small>À imprimer</small></button>
+      <button ${T('WhatsApp : lien prêt à envoyer à vos clientes')}><span class="lg">${wa(22)}</span><b>WhatsApp</b><small>Envoyer le lien</small></button>
+      <button ${T('Lien copié pour votre bio Instagram')}><span class="lg">${ig(21)}</span><b>Instagram</b><small>Mettre en bio</small></button>
+      <button ${T('Affiche QR à imprimer')}><span class="lg">${ic('QrCode', 20, 2)}</span><b>Affiche QR</b><small>À imprimer</small></button>
     </div>
-    <button class="bt dk" style="margin-top:8px;height:42px" ${T('Vos 4 créneaux libres, prêts à partager')}>${ic('CalendarClock', 18, 2)}Remplir mes 4 créneaux libres</button>
+    <button class="bt dk" style="margin-top:12px" ${T('Vos 4 créneaux libres, prêts à partager')}>${ic('CalendarClock', 18, 2)}Remplir mes 4 créneaux libres</button>
   </div>
   <div class="h"><b>Ma page</b><button ${T('Ouvre Ma page')}>Cette semaine</button></div>
   <div class="card"><div class="kp"><div><b>13</b><span>visites</span></div><i></i><div><b>3</b><span>réservations</span></div></div>
     <div class="src"><b>D'où viennent vos clientes</b><div class="cols">${SRC.map(([n, icn, v, r, court], i) => `<div class="col" style="--i:${i}"><em>${v}</em><span class="bar" style="--h:${Math.round(18 + (v / 5) * 64)}px"><i></i></span><span class="lg">${icn}</span><small>${court}</small></div>`).join('')}</div></div></div>
   <div class="card" style="margin-top:16px;padding:4px 14px"><button class="li" ${T('Mon abonnement')}><span class="ri">${ic('Crown', 19, 2)}</span><div><b>Max · essai</b><small>Jusqu'au 6 mars</small></div>${ic('ChevronRight', 18, 2)}</button></div>
 </div>
+<button class="cta" ${T('Nouveau rendez-vous')}>${ic('Plus', 19, 2.2)}Nouveau rendez-vous</button>
 <nav class="nav"><button class="on" aria-label="Accueil">${ic('LayoutGrid', 25, 2, 'fill="currentColor"')}</button><button aria-label="Demandes" ${T('Demandes')}>${ic('Inbox', 25, 1.9)}<em>2</em></button><button class="ag" aria-label="Agenda" ${T('Agenda')}>${ic('CalendarDays', 26, 2)}</button><button aria-label="Clientes" ${T('Clientes (fichier clientes)')}>${ic('Users', 25, 1.9)}</button><button aria-label="Plus" ${T('Plus : Rappels, réglages…')}>${ic('Menu', 25, 1.9)}</button></nav>
 <div class="sv"><div class="pb"><i><b></b></i><i><b></b></i><i><b></b></i></div><div class="hd2"><span></span><b class="svt"></b><button data-close aria-label="Fermer">${ic('X', 22, 2)}</button></div><div class="bd"><h4></h4><p></p><button class="go"></button></div></div>
 <div class="hi"></div><div class="toast"></div></div>`;
