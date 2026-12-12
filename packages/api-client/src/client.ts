@@ -25,7 +25,29 @@ export interface WalletPassLinks {
   apple: string | null;
   google: string | null;
 }
-/** Cartes Wallet d'un salon (côté pro). */
+/** Passage au comptoir : la cliente dont la carte vient d'être scannée (12 déc. 2026). */
+export interface Comptoir {
+  serial: string;
+  clientKey: string;
+  name: string;
+  phone: string | null;
+  program: { mode: 'visits' | 'points' | 'promo'; threshold: number; rewardKind: 'percent' | 'amount'; rewardValue: number; minSpend: number; giftMonths: number; code: string | null } | null;
+  progress: number;
+  threshold: number;
+  giftAvailable: boolean;
+  giftExpiresAt: string | null;
+  promo: { code: string; used: boolean; valid: boolean } | null;
+  today: { id: string; startsAt: string; status: string; source: string; service: string; priceDa: number; priceFrom: boolean } | null;
+  alreadyToday: boolean;
+  visits: number;
+}
+export interface PassageResultat {
+  carte: Comptoir;
+  giftUsed: { reward: string; discount: number } | null;
+  unlocked: boolean;
+  gain: string | null;
+  stampId: string | null;
+}/** Cartes Wallet d'un salon (côté pro). */
 export interface ProWallet {
   cards: number;
   devices: number;
@@ -771,7 +793,11 @@ export function createApiClient(opts: ApiClientOptions) {
       /** Cartes Wallet du salon : nombre, appareils, dernier message. */
       wallet: () => get<ProWallet>('/pro/wallet'),
       walletMessage: (text: string) => post<ProWallet & { sentTo: number }>('/pro/wallet/message', { text }),
-      walletScan: (serial: string) => get<{ clientKey: string; name: string }>(`/pro/wallet/scan/${encodeURIComponent(serial)}`),
+      walletScan: (serial: string) => get<Comptoir>(`/pro/wallet/scan/${encodeURIComponent(serial)}`),
+      /** Passage au comptoir : rendez-vous du jour terminé ou passage sur place (un par jour). */
+      walletCheckin: (body: { serial: string; amount: number; bookingId?: string | null }) => post<PassageResultat>('/pro/wallet/checkin', body),
+      walletPromo: (body: { serial: string; amount: number }) => post<{ reward: string; discount: number; carte: Comptoir }>('/pro/wallet/promo', body),
+      walletUndo: (stampId: string) => del<void>(`/pro/wallet/checkin/${stampId}`),
       promos: () => get<ServicePromo[]>('/pro/promos'),
       savePromos: (body: ServicePromoInput[]) => put<ServicePromo[]>('/pro/promos', body),
       marketing: () => get<ProMarketing>('/pro/marketing'),

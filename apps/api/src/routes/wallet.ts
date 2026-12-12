@@ -31,6 +31,7 @@ import {
   type PassRow,
 } from '../lib/wallet';
 import { googleSaveUrl, googleWalletEnabled } from '../lib/wallet/google';
+import { annulerPassage, appliquerCode, lireComptoir, validerPassage } from '../lib/comptoir';
 import { config } from '../config';
 
 const uuid = z.string().uuid();
@@ -198,15 +199,38 @@ const walletRoutes: FastifyPluginAsyncZod = async (app) => {
     },
   );
 
-  /** QR code d'une carte scanné par le pro : la fiche de la cliente, si la carte est de SON salon. */
+  /**
+   * PASSAGE AU COMPTOIR (12 déc. 2026, `lib/comptoir.ts`) — QR code d'une carte scanné par le pro : la
+   * cliente, son programme chez CE salon, sa progression, son rendez-vous du jour. Une carte d'un autre
+   * salon ne lui apprend rien (404). `clientKey` / `name` restent pour `/carte/<numéro>` (fiche client).
+   */
   app.get('/pro/wallet/scan/:serial', { preHandler: app.requireSalon, schema: { params: z.object({ serial: z.string().max(40) }) } }, async (req, reply) => {
     reply.header('Cache-Control', 'private, no-store');
-    const serial = req.params.serial.replace(/[\s-]/g, '').toUpperCase();
-    const pass = SERIAL.test(serial) ? await passBySerial(serial) : null;
-    if (!pass || pass.salon_id !== req.salon!.id) throw notFound('Carte');
-    const p = await db.from('profiles').select('full_name, phone').eq('id', pass.user_id).maybeSingle();
-    return { clientKey: (p.data?.phone as string) || pass.user_id, name: (p.data?.full_name as string) ?? '' };
+    return lireComptoir(req.salon!.id, req.params.serial);
   });
-};
+
+  /** Valider le passage : rendez-vous du jour terminé, ou passage sur place compté (un par jour). */
+  app.post(
+    '/pro/wallet/checkin',
+    {
+      preHandler: app.requireSalon,
+      config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+      schema: { body: z.object({ serial: z.string().max(40), amount: z.number().int().min(0).max(10_000_000).default(0), bookingId: uuid.nullish() }) },
+    },
+    async (req) => validerPassage(req.log, { id: req.salon!.id, name: req.salon!.name, slug: req.salon!.slug }, req.body, req.user!.id),
+  );
+
+  /** Programme « code promo » : code utilisé sur place par cette cliente. */
+  app.post(
+    '/pro/wallet/promo',
+    { preHandler: app.requireSalon, schema: { body: z.object({ serial: z.string().max(40), amount: z.number().int().min(0).max(10_000_000).default(0) }) } },
+    async (req) => appliquerCode(req.salon!.id, req.body.serial, req.body.amount),
+  );
+
+  /** Erreur de comptoir : annuler le passage (15 minutes). */
+  app.delete('/pro/wallet/checkin/:id', { preHandler: app.requireSalon, schema: { params: z.object({ id: uuid }) } }, async (req, reply) => {
+    await annulerPassage(req.log, req.salon!.id, req.params.id);
+    return reply.status(204).send();
+  });};
 
 export default walletRoutes;

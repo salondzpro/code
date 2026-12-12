@@ -120,19 +120,30 @@ async function announce(log: FastifyBaseLogger, salon: { id: string; name: strin
   return rows.length;
 }
 
-/** Visites qui comptent (terminées, prises sur Salon DZ) d'un client dans un salon. */
-async function visitsOf(salonId: string, clientId: string): Promise<LoyaltyVisit[]> {
-  const res = await db
-    .from('bookings')
-    .select('starts_at, price_da')
-    .eq('salon_id', salonId)
-    .eq('client_id', clientId)
-    .eq('status', 'completed')
-    .eq('source', 'online')
-    .order('starts_at', { ascending: true })
-    .limit(500);
+/**
+ * Visites qui comptent d'un client dans un salon : rendez-vous TERMINÉS pris sur Salon DZ, plus les
+ * PASSAGES AU COMPTOIR (carte Wallet scannée par le pro, migration 0083, `loyalty_stamps`). Seule
+ * source de vérité pour la fidélité (place de marché, carte Wallet, passage, notifications).
+ */
+export async function visitsOf(salonId: string, clientId: string): Promise<LoyaltyVisit[]> {
+  const [res, st] = await Promise.all([
+    db
+      .from('bookings')
+      .select('starts_at, price_da')
+      .eq('salon_id', salonId)
+      .eq('client_id', clientId)
+      .eq('status', 'completed')
+      .eq('source', 'online')
+      .order('starts_at', { ascending: true })
+      .limit(500),
+    db.from('loyalty_stamps').select('created_at, amount').eq('salon_id', salonId).eq('user_id', clientId).limit(500),
+  ]);
   if (res.error) throw res.error;
-  return (res.data ?? []).map((r) => ({ at: r.starts_at as string, amount: Number(r.price_da) || 0 }));
+  if (st.error) throw st.error;
+  return [
+    ...(res.data ?? []).map((r) => ({ at: r.starts_at as string, amount: Number(r.price_da) || 0 })),
+    ...(st.data ?? []).map((r) => ({ at: r.created_at as string, amount: Number(r.amount) || 0 })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
 }
 
 /** Tous les programmes actifs (place de marché). Un code promo expiré ne s'affiche plus. */
@@ -160,12 +171,21 @@ export async function clientProgress(salonId: string, clientId: string) {
 
 /** Toutes mes cartes, la plus proche d'un cadeau d'abord. */
 export async function clientCards(clientId: string): Promise<LoyaltyCard[]> {
-  const res = await db.from('bookings').select('salon_id, starts_at, price_da').eq('client_id', clientId).eq('status', 'completed').eq('source', 'online').limit(1000);
+  const [res, st] = await Promise.all([
+    db.from('bookings').select('salon_id, starts_at, price_da').eq('client_id', clientId).eq('status', 'completed').eq('source', 'online').limit(1000),
+    db.from('loyalty_stamps').select('salon_id, created_at, amount').eq('user_id', clientId).limit(1000),
+  ]);
   if (res.error) throw res.error;
+  if (st.error) throw st.error;
   const bySalon = new Map<string, LoyaltyVisit[]>();
   for (const r of res.data ?? []) {
     const id = r.salon_id as string;
     bySalon.set(id, [...(bySalon.get(id) ?? []), { at: r.starts_at as string, amount: Number(r.price_da) || 0 }]);
+  }
+  // Passages au comptoir (carte scannée).
+  for (const r of st.data ?? []) {
+    const id = r.salon_id as string;
+    bySalon.set(id, [...(bySalon.get(id) ?? []), { at: r.created_at as string, amount: Number(r.amount) || 0 }]);
   }
   if (bySalon.size === 0) return [];
   const salons = await db.from('salons').select('id, slug, name, logo_url, cover_url, city').in('id', [...bySalon.keys()]);
@@ -203,6 +223,16 @@ export async function proClientsClose(salonId: string): Promise<LoyaltyClientRow
     c.visits.push({ at: r.starts_at as string, amount: Number(r.price_da) || 0 });
     byClient.set(id, c);
   }
+  // Passages au comptoir (carte scannée) : nom et numéro depuis le compte quand la cliente n'a aucun
+  // rendez-vous terminé en ligne.
+  const st = await db.from('loyalty_stamps').select('user_id, created_at, amount').eq('salon_id', salonId).limit(5000);
+  if (st.error) throw st.error;
+  const manquants = [...new Set((st.data ?? []).map((r) => r.user_id as string).filter((id) => !byClient.has(id)))];
+  if (manquants.length) {
+    const prof = await db.from('profiles').select('id, full_name, phone').in('id', manquants);
+    for (const pr of prof.data ?? []) byClient.set(pr.id as string, { name: (pr.full_name as string) ?? '', phone: (pr.phone as string) ?? null, visits: [] });
+  }
+  for (const r of st.data ?? []) byClient.get(r.user_id as string)?.visits.push({ at: r.created_at as string, amount: Number(r.amount) || 0 });
   const rows: LoyaltyClientRow[] = [];
   for (const [id, c] of byClient) {
     const st = loyaltyState(p, c.visits);

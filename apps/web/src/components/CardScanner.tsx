@@ -15,9 +15,9 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router';
 import { Check, X } from 'lucide-react';
-import { useApi } from '@salondz/api-client';
+import { useApi, type Comptoir } from '@salondz/api-client';
+import { ComptoirSheet } from './Comptoir';
 import { BottomSheet, Button, Dim, I, Input } from './ui';
 import { ICONE } from '@/lib/actionIcons';
 import { t } from '@/i18n';
@@ -75,7 +75,6 @@ export function ScanCardButton() {
 
 export function CardScanner({ onClose }: { onClose: () => void }) {
   const { api } = useApi();
-  const navigate = useNavigate();
   const video = useRef<HTMLVideoElement | null>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const flux = useRef<MediaStream | null>(null);
@@ -87,6 +86,7 @@ export function CardScanner({ onClose }: { onClose: () => void }) {
   const [nom, setNom] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
   const [lampe, setLampe] = useState<boolean | null>(null);
+  const [carte, setCarte] = useState<Comptoir | null>(null);
   const lire = useRef<Lecteur | null>(null);
 
   const arreter = useCallback(() => {
@@ -107,11 +107,12 @@ export function CardScanner({ onClose }: { onClose: () => void }) {
         } catch {
           /* pas de vibreur */
         }
+        // La carte reconnue ouvre le PASSAGE (12 déc. 2026) : progression, cadeau, rendez-vous du jour, valider.
         window.setTimeout(() => {
           arreter();
-          onClose();
-          navigate(`/pro/clients/${encodeURIComponent(r.clientKey)}`);
-        }, 700);
+          setSaisie(false);
+          setCarte(r);
+        }, 650);
       } catch {
         setMsg(t('Carte inconnue ou d’un autre salon.'));
         window.setTimeout(() => {
@@ -120,7 +121,7 @@ export function CardScanner({ onClose }: { onClose: () => void }) {
         }, 1800);
       }
     },
-    [api, arreter, navigate, onClose],
+    [api, arreter],
   );
 
   const texteLu = useCallback(
@@ -140,7 +141,7 @@ export function CardScanner({ onClose }: { onClose: () => void }) {
 
   // Caméra arrière + boucle de lecture (≈ 6 images par seconde).
   useEffect(() => {
-    if (saisie) return;
+    if (saisie || carte) return;
     let fini = false;
     let minuterie = 0;
     (async () => {
@@ -178,7 +179,7 @@ export function CardScanner({ onClose }: { onClose: () => void }) {
       window.clearTimeout(minuterie);
       arreter();
     };
-  }, [saisie, arreter, texteLu]);
+  }, [saisie, carte, arreter, texteLu]);
 
   // La page derrière ne défile plus tant que le scanner est ouvert.
   useEffect(() => {
@@ -217,6 +218,17 @@ export function CardScanner({ onClose }: { onClose: () => void }) {
       setMsg(t('Aucun QR code lisible sur la photo.'));
     }
   };
+
+  /** Rescanner : on revient à la caméra, prêt pour la cliente suivante. */
+  const rescanner = () => {
+    setCarte(null);
+    setNom('');
+    setMsg(null);
+    setEtat('demarrage');
+    occupe.current = false;
+  };
+
+  if (carte) return <ComptoirSheet carte={carte} onClose={onClose} onRescan={rescanner} />;
 
   if (saisie) {
     const serie = numeroDe(numero);

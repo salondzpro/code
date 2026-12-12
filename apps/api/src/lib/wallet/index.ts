@@ -30,7 +30,7 @@ import {
 } from '@salondz/constants';
 import { config } from '../../config';
 import { db } from '../supabase';
-import { readLoyalty } from '../loyalty';
+import { readLoyalty, visitsOf } from '../loyalty';
 import { themeCourant } from '../theme';
 import { buildPkpass, type PassSigner } from './pkpass';
 import { ecrivable, strip, type StripInput } from './strip';
@@ -162,15 +162,7 @@ export async function passContent(pass: PassRow): Promise<PassContent> {
     db.from('salons').select('id, name, slug, address, city, lat, lng').eq('id', pass.salon_id).single(),
     db.from('profiles').select('full_name').eq('id', pass.user_id).maybeSingle(),
     readLoyalty(pass.salon_id),
-    db
-      .from('bookings')
-      .select('starts_at, price_da')
-      .eq('salon_id', pass.salon_id)
-      .eq('client_id', pass.user_id)
-      .eq('status', 'completed')
-      .eq('source', 'online')
-      .order('starts_at', { ascending: true })
-      .limit(500),
+    visitsOf(pass.salon_id, pass.user_id),
     db
       .from('bookings')
       .select('starts_at')
@@ -198,10 +190,7 @@ export async function passContent(pass: PassRow): Promise<PassContent> {
   let gift = false;
   let giftExpiresAt: string | null = null;
   if (actif && actif.mode !== 'promo') {
-    const st = loyaltyState(
-      actif,
-      (visitsR.data ?? []).map((r) => ({ at: r.starts_at as string, amount: Number(r.price_da) || 0 })),
-    );
+    const st = loyaltyState(actif, visitsR);
     progress = st.progress;
     gift = st.giftAvailable;
     giftExpiresAt = st.giftExpiresAt;
