@@ -776,6 +776,12 @@ export function useAdminProfileFraud(id: string, enabled = true) {
   return useQuery({ queryKey: [...queryKeys.admin.all, 'fraud', id], queryFn: () => api.admin.profileFraud(id), enabled: enabled && !!id });
 }
 
+/** Comptes supprimés (fiches 2 ans) et réinscriptions reconnues ; `q` = e-mail ou numéro exacts. */
+export function useAdminDeleted(q: string) {
+  const { api } = useApi();
+  return useQuery({ queryKey: [...queryKeys.admin.all, 'fraud', 'deleted', q], queryFn: () => api.admin.deleted(q || undefined), staleTime: 15_000 });
+}
+
 /** Bouclier anti-fraude : interdits, multi-comptes, tentatives refusées. */
 export function useAdminFraud() {
   const { api } = useApi();

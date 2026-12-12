@@ -11,6 +11,7 @@ import { conflict, notFound, unwrap } from './errors';
 import { getBookingWithStaff } from './queries';
 import { dispatchPendingPush, pushAfterBooking } from './push';
 import { notifySlotFreed } from './waitlist';
+import { tracerSuppression, type ParQui } from './comptesSupprimes';
 import type { BookingWithStaff } from '@salondz/types';
 
 /**
@@ -62,7 +63,7 @@ export async function cancelAsPlatform(
  * Les rendez-vous PASSÉS ne sont pas supprimés mais ANONYMISÉS : ils appartiennent aussi à la
  * comptabilité du salon, qui n'a pas à perdre son historique parce qu'un client s'en va.
  */
-export async function eraseClientAccount(log: FastifyBaseLogger, uid: string): Promise<void> {
+export async function eraseClientAccount(log: FastifyBaseLogger, uid: string, par?: ParQui): Promise<void> {
   const owned = await db.from('salons').select('id').eq('owner_id', uid).limit(1);
   if (owned.error) throw owned.error;
   if ((owned.data ?? []).length)
@@ -70,7 +71,7 @@ export async function eraseClientAccount(log: FastifyBaseLogger, uid: string): P
       'HAS_SALON',
       'Votre compte porte un salon. Choisissez « Supprimer mon compte et mon salon » : les rendez-vous à venir seront annulés et leurs clients prévenus.',
     );
-  await wipeAccount(log, uid);
+  await wipeAccount(log, uid, par);
 }
 
 /**
@@ -88,11 +89,13 @@ export async function eraseClientAccount(log: FastifyBaseLogger, uid: string): P
  * fermeture d'un salon, et l'écran de confirmation le dit. Le professionnel peut télécharger ses données
  * avant. Puis le compte lui-même est effacé comme celui d'un client.
  */
-export async function eraseProAccount(log: FastifyBaseLogger, uid: string): Promise<void> {
-  const owned = await db.from('salons').select('id, name').eq('owner_id', uid).maybeSingle();
+export async function eraseProAccount(log: FastifyBaseLogger, uid: string, par?: ParQui): Promise<void> {
+  const owned = await db.from('salons').select('id, name, slug').eq('owner_id', uid).maybeSingle();
   if (owned.error) throw owned.error;
-  const salon = owned.data as { id: string; name: string } | null;
+  const salon = owned.data as { id: string; name: string; slug: string | null } | null;
   if (salon) {
+    // Un administrateur ne se supprime pas (son journal en dépend) : refusé AVANT de fermer le salon.
+    await refuserAdmin(uid);
     const now = new Date().toISOString();
     const upcoming = await db
       .from('bookings')
@@ -138,17 +141,24 @@ export async function eraseProAccount(log: FastifyBaseLogger, uid: string): Prom
     if (gone.error) throw gone.error;
     log.info({ userId: uid, salonId: salon.id }, 'salon fermé par son professionnel');
   }
-  await wipeAccount(log, uid);
+  await wipeAccount(log, uid, par, salon);
 }
 
 /** Ce qui reste à effacer d'un compte une fois son salon écarté : données personnelles, puis le compte. */
-async function wipeAccount(log: FastifyBaseLogger, uid: string): Promise<void> {
+async function refuserAdmin(uid: string) {
   // Un administrateur qu'on effacerait emporterait son journal (`admin_audit` suit son compte en cascade) :
   // on retire d'abord son accès, en connaissance de cause.
   const admin = await db.from('platform_admins').select('user_id').eq('user_id', uid).is('disabled_at', null).maybeSingle();
   if (admin.error) throw admin.error;
   if (admin.data)
     throw conflict('ADMIN_ACCOUNT', "Ce compte a un accès d'administrateur : retirez-le d'abord (scripts/admin.mjs revoke), le journal en dépend.");
+}
+
+async function wipeAccount(log: FastifyBaseLogger, uid: string, par?: ParQui, salon?: { name: string; slug: string | null } | null): Promise<void> {
+  await refuserAdmin(uid);
+  // TRACE avant tout effacement (12 déc. 2026, `lib/comptesSupprimes.ts`) : inscription, appareils, IP,
+  // empreintes de l'adresse et du numéro, gardées 2 ans contre la fraude. Ne bloque jamais la suppression.
+  await tracerSuppression(log, uid, par, salon);
   const anonymized = { client_id: null, client_name: 'Client supprimé', client_phone: null, notes: null };
   const steps = [
     db.from('bookings').update(anonymized).eq('client_id', uid),

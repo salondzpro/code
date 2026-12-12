@@ -149,6 +149,7 @@ export function Privacy() {
         <li>Contacts: with your agreement (given at sign-up or from “My contacts”), the names, numbers and email addresses in your phone, copied into your “My contacts” address book to find it again on your other devices and invite the people close to you to use the app. They are visible to you alone, never sold or shared, and you can delete them at any time from “My contacts”.</li>
         <li>Professionals: business information (name, address, contact details, services, prices, opening hours, team, photos) and management data (clients, appointments, revenue calculated from appointments).</li>
         <li>Technical: your device’s notification identifiers, operating logs and error reports, without personal content.</li>
+        <li>Security and fraud prevention: IP address, technical identifier of the device and app, technical characteristics of the device and browser (model, system, screen), sign-in dates.</li>
       </ul>
       <h2>Purposes and legal bases</h2>
       <ul>
@@ -156,7 +157,7 @@ export function Privacy() {
         <li>Allowing the Professional to recognise you and contact you about an appointment.</li>
         <li>Enforcing the rules of use (late cancellations, no-shows, abusive bookings) — legitimate interest of the Platform and of Professionals.</li>
         <li>Sending you emails and notifications related to your account and appointments. No marketing without your prior consent.</li>
-        <li>Ensuring the security and proper functioning of the Platform and complying with our legal obligations.</li>
+        <li>Ensuring the security and proper functioning of the Platform, preventing fraud, fake accounts, unlawful access and copying of the Platform, and complying with our legal obligations — the Platform’s legitimate interest.</li>
       </ul>
       <h2>Recipients</h2>
       <ul>
@@ -171,6 +172,7 @@ export function Privacy() {
         <li>Appointments: kept in your history and the Professional’s as long as the account exists; when the account is deleted, past appointments are anonymised in the salons’ history (the accounting record remains without your identity) and the rest is erased.</li>
         <li>Notifications: automatically erased after 30 days.</li>
         <li>Technical logs: a few weeks at most.</li>
+        <li>After an account is deleted, a limited record is kept for 2 years to prevent fraud: sign-up and deletion dates, role, salon name where applicable, email address and number as a non-reversible fingerprint (and masked), technical identifiers of the devices and IP addresses used. It is used only to recognise a deleted account that comes back, then erased.</li>
       </ul>
       <h2>Your rights</h2>
       <p>
@@ -268,7 +270,9 @@ export function DeleteAccount() {
       <h2>What is kept</h2>
       <p>
         Your past appointments remain in the salon’s history, but anonymised: your name, email and number are removed, and only the record of
-        the service (date, duration, amount) remains for accounting purposes. No other personal data is kept after deletion.
+        the service (date, duration, amount) remains for accounting purposes. To prevent fraud, a limited record is kept for 2 years and
+        then erased: sign-up and deletion dates, email address and number as a non-reversible fingerprint, technical identifiers of the
+        devices and IP addresses used. No other personal data is kept.
       </p>
       <p>
         See also the full <Link to="/confidentialite">privacy policy</Link>.

@@ -172,6 +172,31 @@ export interface AdminFraud {
   noms: Record<string, string | null>;
 }
 
+/** Comptes supprimés : fiche gardée 2 ans et réinscriptions reconnues (12 déc. 2026). */
+export interface DeletedAccount {
+  id: string;
+  userId: string;
+  role: string | null;
+  emailMasque: string | null;
+  phoneMasque: string | null;
+  nomMasque: string | null;
+  salonName: string | null;
+  salonSlug: string | null;
+  signupAt: string | null;
+  deletedAt: string;
+  deletedVia: 'titulaire' | 'admin';
+  suspendedReason: string | null;
+  banned: boolean;
+  devices: string[];
+  ips: string[];
+  ua: string | null;
+}
+export interface AdminDeleted {
+  supprimes: DeletedAccount[];
+  retours: { id: number; at: string; deletedId: string; newUserId: string; matchedOn: string[] }[];
+  noms: Record<string, string | null>;
+}
+
 type Query = Record<string, string | number | boolean | undefined | null>;
 
 /** Tri des avis publics : mieux notés d'abord (défaut) ou plus récents d'abord. */
@@ -992,6 +1017,7 @@ export function createApiClient(opts: ApiClientOptions) {
         post<{ interdits: number; email: string | null; phone: string | null; appareils: number; ips: string[] }>(`/admin/profiles/${id}/ban`, { reason }),
       profileFraud: (id: string) => get<AdminProfileFraud>(`/admin/profiles/${id}/fraud`),
       fraud: () => get<AdminFraud>('/admin/fraud'),
+      deleted: (q?: string) => get<AdminDeleted>('/admin/fraud/deleted', q ? { q } : undefined),
       liftFraudBan: (id: string, reason: string) => post<{ ok: true }>(`/admin/fraud/bans/${id}/lift`, { reason }),
       suspendProfile: (id: string, reason: string) =>
         post<{ id: string; suspendedAt: string | null; suspendedReason: string | null }>(`/admin/profiles/${id}/suspend`, { reason }),

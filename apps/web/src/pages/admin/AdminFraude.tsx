@@ -1,7 +1,8 @@
 /**
  * Administration — BOUCLIER ANTI-FRAUDE (11 déc. 2026, serveur `lib/appareils.ts`, migration 0082) :
  * fraudeurs bloqués et ce qui leur est interdit, appareils reliés à plusieurs comptes, tentatives
- * refusées depuis un appareil bloqué. Lever un interdit : niveau owner, avec motif.
+ * refusées depuis un appareil bloqué, comptes supprimés (fiches 2 ans) et leurs réinscriptions
+ * (`ComptesSupprimes`). Lever un interdit : niveau owner, avec motif.
  */
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -12,6 +13,7 @@ import { Badge, Button, Skeleton, TopBar } from '@/components/ui';
 import { Screen } from '@/components/AppFrame';
 import { ReasonSheet } from './ReasonSheet';
 import { appareilLisible } from './FraudeCompte';
+import { ComptesSupprimes } from './ComptesSupprimes';
 import { t } from '@/i18n';
 
 const GENRE: Record<FraudBan['kind'], string> = {
@@ -116,6 +118,8 @@ export function AdminFraude() {
           </div>
         ))}
       </div>
+
+      <ComptesSupprimes />
 
       {lever && (
         <ReasonSheet

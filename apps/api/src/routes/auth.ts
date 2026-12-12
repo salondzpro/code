@@ -9,6 +9,7 @@ import { verifySupabaseJwt } from '../plugins/auth';
 import { authGoQuerySchema, devLoginSchema, emailCheckSchema, emailLinkSchema, emailSignupSchema, passwordLoginSchema, phoneCodeSchema, phoneVerifySchema, type EmailCheckStatus } from '@salondz/validation';
 import { config } from '../config';
 import { db } from '../lib/supabase';
+import { reconnaitreRetour } from '../lib/comptesSupprimes';
 import { ensureDemoUser, ensureDemoWorld } from '../lib/demo';
 import { AppError, badRequest, conflict, notFound, unauthorized } from '../lib/errors';
 import { confirmationMail, magicLinkMail, recoveryMail, sendMail } from '../lib/email';
@@ -266,6 +267,8 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
         if (/invalid|valid email/i.test(msg)) throw badRequest('EMAIL_INVALID', 'Adresse e-mail invalide.');
         throw created.error ?? new Error('createUser');
       }
+      // Compte supprimé qui revient ? (même adresse, numéro ou appareil — lu dans /admin/fraude)
+      reconnaitreRetour(req, created.data.user.id, email, phone ?? null);
       // Le profil vient du déclencheur (rôle + nom) ; on y ajoute le choix femme / homme, qui ouvre
       // la place de marché sur le bon côté.
       if (gender || phone) {
@@ -376,6 +379,8 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
     // était exigée avant, et un compte du bon type sans `amr` oauth récent était refusé à tort).
     if ((await roleOf(user)) === portail) {
       if (!(user.identities ?? []).some((i) => i.provider === 'email')) await compter(user.id, user.user_metadata, user.created_at, portail);
+      // Compte né à l'instant par Google / Apple : un compte supprimé qui revient ? (doublons ignorés)
+      if (user.created_at && Date.now() - Date.parse(user.created_at) < 30 * 60_000) reconnaitreRetour(req, user.id, email, null);
       return { switched: false };
     }
     // Changer de compte exige une vraie connexion Google/Apple récente portant cette adresse.
@@ -394,6 +399,7 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
         if (up.error) throw up.error;
         await db.auth.admin.updateUserById(user.id, { user_metadata: { ...user.user_metadata, role: 'pro' } });
         await compter(user.id, { ...user.user_metadata, role: 'pro' }, user.created_at, 'pro');
+        reconnaitreRetour(req, user.id, email, null);
         return { switched: false };
       }
     }
@@ -416,6 +422,7 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
       compte = { id: created.data.user.id, email: cible, email_confirmed_at: new Date().toISOString(), user_metadata: { role: portail } };
       isNew = true;
       await compter(created.data.user.id, created.data.user.user_metadata, created.data.user.created_at, portail);
+      reconnaitreRetour(req, created.data.user.id, email, null);
     } else if ((await roleOf(compte)) !== portail) throw refus();
     let s;
     try {
@@ -720,6 +727,7 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
       }
       isNew = true;
       user = { id: created.data.user.id, email, email_confirmed_at: new Date().toISOString(), user_metadata: { role } };
+      reconnaitreRetour(req, created.data.user.id, null, phone);
     } else if ((await roleOf(user)) !== role) {
       throw badRequest('NO_ACCOUNT', role === 'pro' ? 'Aucun compte professionnel associé à ces identifiants.' : 'Aucun compte client associé à ces identifiants.');
     }

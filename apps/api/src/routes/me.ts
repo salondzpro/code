@@ -632,8 +632,8 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
     if (req.profile!.role === 'client' && (await clientCredits(req.user!.id, req.profile!.phone ?? null)).some((c) => c.balance > 0)) {
       throw conflict('CREDIT_OPEN', 'Un crédit est en cours chez un salon : le compte pourra être supprimé une fois réglé.');
     }
-    if (body.success && body.data.withSalon) await eraseProAccount(req.log, req.user!.id);
-    else await eraseClientAccount(req.log, req.user!.id);
+    if (body.success && body.data.withSalon) await eraseProAccount(req.log, req.user!.id, { via: 'titulaire', req });
+    else await eraseClientAccount(req.log, req.user!.id, { via: 'titulaire', req });
     reply.status(204);
     return null;
   });

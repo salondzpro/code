@@ -13,6 +13,7 @@
  *     suppression d'un compte à la demande de son titulaire, réservée au niveau `owner`.
  */
 import { bloquerFraudeur, rafraichirInterdits } from '../lib/appareils';
+import { rechercheSupprimes } from '../lib/comptesSupprimes';
 import { acquisitionPro, ecrireDepense } from '../lib/acquisitionPro';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
@@ -580,6 +581,33 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     };
   });
 
+  /**
+   * COMPTES SUPPRIMÉS (12 déc. 2026, migration 0083, `lib/comptesSupprimes.ts`) : fiches gardées 2 ans et
+   * réinscriptions reconnues. `q` = adresse e-mail ou numéro EXACTS (comparés par empreinte).
+   */
+  app.get('/fraud/deleted', { schema: { querystring: z.object({ q: z.string().max(120).optional() }) } }, async (req) => {
+    const champs = 'id, user_id, role, email_masque, phone_masque, nom_masque, salon_name, salon_slug, signup_at, deleted_at, deleted_via, suspended_reason, banned, devices, ips, ua';
+    let liste = db.from('deleted_accounts').select(champs).order('deleted_at', { ascending: false }).limit(100);
+    if (req.query.q?.trim()) {
+      const r = rechercheSupprimes(req.query.q);
+      if (!r?.val) throw badRequest('QUERY_INVALID', 'Saisissez une adresse e-mail ou un numéro complets.');
+      liste = liste.eq(r.col, r.val);
+    }
+    const [supprimes, retours] = await Promise.all([
+      liste,
+      db.from('deleted_account_returns').select('id, at, deleted_id, new_user_id, matched_on').order('at', { ascending: false }).limit(100),
+    ]);
+    if (supprimes.error) throw supprimes.error;
+    if (retours.error) throw retours.error;
+    const nouveaux = [...new Set(((retours.data ?? []) as { new_user_id: string }[]).map((r) => r.new_user_id))];
+    const noms = nouveaux.length ? await db.from('profiles').select('id, full_name').in('id', nouveaux) : { data: [] };
+    return {
+      supprimes: camelize(supprimes.data ?? []),
+      retours: camelize(retours.data ?? []),
+      noms: Object.fromEntries(((noms.data ?? []) as { id: string; full_name: string | null }[]).map((n) => [n.id, n.full_name])),
+    };
+  });
+
   /** Lever un interdit (erreur, appareil revendu…). Le compte se rétablit à part (suspension). */
   app.post(
     '/fraud/bans/:id/lift',
@@ -740,7 +768,7 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       const { id } = req.params;
       // La trace s'écrit AVANT : après, le compte n'existe plus et la ligne perdrait son sujet.
       await trace(req, 'profile_deleted', 'profile', id, req.body.reason);
-      await eraseClientAccount(req.log, id);
+      await eraseClientAccount(req.log, id, { via: 'admin', adminId: req.admin!.id });
       reply.status(204);
       return null;
     },

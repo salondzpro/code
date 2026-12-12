@@ -206,6 +206,7 @@ function PrivacyFr() {
         <li>Contacts : avec votre accord (donné à l'inscription ou depuis « Mes contacts »), les noms, numéros et adresses e-mail de votre répertoire, copiés dans votre carnet « Mes contacts » pour le retrouver sur vos autres appareils et inviter vos proches à utiliser l'application. Ils ne sont visibles que par vous, ne sont jamais vendus ni partagés, et vous pouvez les supprimer à tout moment depuis « Mes contacts ».</li>
         <li>Professionnels : informations de l'établissement (nom, adresse, coordonnées, prestations, prix, horaires, équipe, photos) et données de gestion (clientèle, rendez-vous, chiffre d'affaires calculé à partir des rendez-vous).</li>
         <li>Technique : identifiants de notification de votre appareil, journaux de fonctionnement et rapports d'erreur, sans contenu personnel.</li>
+        <li>Sécurité et prévention de la fraude : adresse IP, identifiant technique de l'appareil et de l'application, caractéristiques techniques de l'appareil et du navigateur (modèle, système, écran), dates de connexion.</li>
       </ul>
       <h2>Finalités et fondements</h2>
       <ul>
@@ -213,7 +214,7 @@ function PrivacyFr() {
         <li>Permettre au Professionnel de vous reconnaître et de vous joindre au sujet d'un rendez-vous.</li>
         <li>Faire respecter les règles d'usage (annulations tardives, absences, réservations abusives) — intérêt légitime de la Plateforme et des Professionnels.</li>
         <li>Vous envoyer les e-mails et notifications liés à votre compte et à vos rendez-vous. Aucune prospection commerciale sans votre accord préalable.</li>
-        <li>Assurer la sécurité et le bon fonctionnement de la Plateforme et respecter nos obligations légales.</li>
+        <li>Assurer la sécurité et le bon fonctionnement de la Plateforme, prévenir la fraude, les faux comptes, les accès frauduleux et la copie de la Plateforme, et respecter nos obligations légales — intérêt légitime de la Plateforme.</li>
       </ul>
       <h2>Destinataires</h2>
       <ul>
@@ -228,6 +229,7 @@ function PrivacyFr() {
         <li>Rendez-vous : conservés dans votre historique et celui du Professionnel tant que le compte existe ; à la suppression du compte, les rendez-vous passés sont anonymisés dans l'historique des salons (la trace comptable subsiste sans votre identité) et le reste est effacé.</li>
         <li>Notifications : effacées automatiquement après 30 jours.</li>
         <li>Journaux techniques : quelques semaines au plus.</li>
+        <li>Après la suppression d'un compte, une fiche limitée est conservée 2 ans pour prévenir la fraude : dates d'inscription et de suppression, rôle, nom du salon le cas échéant, adresse e-mail et numéro sous forme d'empreinte non réversible (et masqués), identifiants techniques des appareils et adresses IP utilisés. Elle sert uniquement à reconnaître un compte supprimé qui revient, puis elle est effacée.</li>
       </ul>
       <h2>Vos droits</h2>
       <p>
@@ -347,8 +349,9 @@ function DeleteAccountFr() {
       <h2>Ce qui est conservé</h2>
       <p>
         Vos rendez-vous passés restent dans l'historique du salon concerné, mais anonymisés : votre nom, votre e-mail et votre numéro en
-        sont retirés, seule la trace de la prestation (date, durée, montant) subsiste à des fins comptables. Aucune autre donnée personnelle
-        n'est conservée après la suppression.
+        sont retirés, seule la trace de la prestation (date, durée, montant) subsiste à des fins comptables. Pour prévenir la fraude, une
+        fiche limitée est gardée 2 ans puis effacée : dates d'inscription et de suppression, adresse e-mail et numéro sous forme d'empreinte
+        non réversible, identifiants techniques des appareils et adresses IP utilisés. Aucune autre donnée personnelle n'est conservée.
       </p>
       <p>
         Voir aussi la <Link to="/confidentialite">politique de confidentialité</Link> complète.
