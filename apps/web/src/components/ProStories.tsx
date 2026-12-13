@@ -35,6 +35,8 @@ interface Slide {
   p: string;
   go?: string;
   action?: () => void;
+  /** Statut en couleur, lisible d'un coup d'œil : vert = activé, rouge = désactivé, orange = à faire. */
+  statut?: { ton: 'ok' | 'off' | 'todo'; label: string };
 }
 
 const seenKey = (kind: string, salonId: string) => `salondz:story:${kind}:${salonId}`;
@@ -84,7 +86,7 @@ function Anneau({ n }: { n: number }) {
 }
 
 /** Conseils, Nouveautés, Fidélité : leurs cartes dans la `Fenetre` commune des ronds. */
-function FenetreGroupe({ titre, sous, icon, encre, cartes, onClose }: { titre: string; sous: string; icon: LucideIcon; encre?: boolean; cartes: Slide[]; onClose: () => void }) {
+function FenetreGroupe({ titre, icon, encre, cartes, onClose }: { titre: string; icon: LucideIcon; encre?: boolean; cartes: Slide[]; onClose: () => void }) {
   const seule = cartes.length === 1;
   return (
     <Fenetre label={titre} className="fg" onClose={onClose}>
@@ -94,10 +96,7 @@ function FenetreGroupe({ titre, sous, icon, encre, cartes, onClose }: { titre: s
             <span className={`fen-av ic${encre ? ' encre' : ''}`} aria-hidden>
               <I icon={icon} size={17} />
             </span>
-            <b>
-              {titre}
-              <small dir="auto">{sous}</small>
-            </b>
+            <b>{titre}</b>
             <button type="button" className="fen-rnd" aria-label={t('Fermer')} onClick={fermer}>
               <I icon={X} size={18} />
             </button>
@@ -107,11 +106,19 @@ function FenetreGroupe({ titre, sous, icon, encre, cartes, onClose }: { titre: s
               const Icone = c.icon;
               return (
                 <article key={n} className="fg-c" style={{ ['--n' as string]: n } as CSSProperties}>
-                  {Icone && (
-                    <span className="fg-ic" aria-hidden>
-                      <I icon={Icone} size={20} />
-                    </span>
-                  )}
+                  <div className="fg-hd">
+                    {Icone && (
+                      <span className="fg-ic" aria-hidden>
+                        <I icon={Icone} size={20} />
+                      </span>
+                    )}
+                    {c.statut && (
+                      <span className={`fg-st ${c.statut.ton}`}>
+                        <i aria-hidden />
+                        {c.statut.label}
+                      </span>
+                    )}
+                  </div>
                   <h4>{c.h}</h4>
                   <p>{c.p}</p>
                   {c.go && c.action && (
@@ -205,6 +212,7 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
       p: tip.body,
       go: tip.to ? tip.action : undefined,
       action: tip.to ? () => aller(tip.to!) : undefined,
+      statut: tip.to ? { ton: 'todo' as const, label: t('À faire') } : undefined,
     })),
     ...nouveautes.map((n) => ({
       g: 'news' as const,
@@ -219,9 +227,10 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
           {
             g: 'fid' as const,
             icon: Gift,
-            h: fidOn ? t('Votre carte de fidélité est active') : t('6e visite offerte'),
-            p: fidOn ? t('Vos clientes cumulent leurs visites à chaque rendez-vous.') : t('Activez la carte à tampons pour faire revenir vos clientes.'),
+            h: t('Carte de fidélité'),
+            p: fidOn ? t('Vos clientes cumulent leurs visites.') : t('Faites revenir vos clientes.'),
             go: fidOn ? t('Voir') : t('Activer'),
+            statut: fidOn ? { ton: 'ok' as const, label: t('Activée') } : { ton: 'off' as const, label: t('Désactivée') },
             action: () => aller('/pro/profil/fidelite'),
           },
         ]
@@ -308,7 +317,6 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
       {open && (
         <FenetreGroupe
           titre={open === 'conseil' ? t('Conseils') : open === 'news' ? t('Nouveautés') : t('Fidélité')}
-          sous={salon.name}
           icon={open === 'conseil' ? Lightbulb : open === 'news' ? Sparkles : Gift}
           encre={open === 'conseil'}
           cartes={slides.filter((x) => x.g === open)}
