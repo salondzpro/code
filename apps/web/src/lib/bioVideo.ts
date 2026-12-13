@@ -23,7 +23,7 @@ const H = 1280;
 export const BIO_VIDEO_SIZE = { width: W, height: H };
 export const BIO_VIDEO_MS = 23400;
 /** Change avec le dessin : les vidéos déjà préparées sont refaites. */
-const DESIGN = 16;
+const DESIGN = 17;
 
 /* Charte (styles/claude.css, tokens.css) + les noirs et couleurs d'état de la vidéo des pros. */
 const INK = '#2f2c28';
@@ -934,8 +934,9 @@ function couchesOk(g: CanvasRenderingContext2D, d: BioVideoData, ms: number, ecl
   const couche = (cx: number, cy: number, z: number, draw: () => void) => {
     const k = z * eclat;
     g.save();
-    g.translate(cx - k * 0.35, cy - k * 0.22);
-    g.scale(1 + k / 900, 1 + k / 900);
+    // chaque bloc s'avance vers nous, sans se décaler : tout reste aligné
+    g.translate(cx, cy);
+    g.scale(1 + k / 2400, 1 + k / 2400);
     g.translate(-cx, -cy);
     draw();
     g.restore();
@@ -1229,10 +1230,11 @@ function sequence(g: CanvasRenderingContext2D, ms: number, d: BioVideoData) {
 
   // le téléphone : entrée, flottement, plongée dans le lien, final en couches, sortie
   const inn = back(s / 0.8);
-  // Téléphone presque droit (13 déc. 2026, demande du propriétaire) : les écrans se lisent mieux.
-  let ry = -5 + Math.sin(s * 1.1) * 1.5;
-  let rx = 3 - Math.sin(s * 0.9) * 0.8;
-  let rz = -0.8 + Math.sin(s * 0.7) * 0.5;
+  // Téléphone DROIT et stable (13 déc. 2026, demande du propriétaire) : aucune inclinaison ni balancement,
+  // l'écran Salon DZ se lit comme sur un vrai téléphone. Seule la sortie finale le fait pivoter.
+  let ry = 0;
+  let rx = 0;
+  let rz = 0;
   let sc = 0.55 + 0.45 * inn;
   let ty = (1 - inn) * 200;
   let tx = 0;
@@ -1241,14 +1243,9 @@ function sequence(g: CanvasRenderingContext2D, ms: number, d: BioVideoData) {
   const recul = s >= 3.5 ? 1 - out((s - 3.5) / 0.7) : 0;
   const cam = Math.max(zoom1, plonge, recul);
   sc *= 1 + zoom1 * 0.9 + plonge * 2.5 + recul * 0.9;
-  ry *= 1 - cam * 0.85;
-  rx *= 1 - cam * 0.85;
   ty += (zoom1 + plonge + recul) * 150;
   tx += (zoom1 + plonge + recul) * 60;
   const eclat = ei((s - 16.1) / 1.3);
-  ry += eclat * -10;
-  rx += eclat * 5;
-  rz += eclat * 1.5;
   sc *= 1 - eclat * 0.08;
   ty += eclat * -10;
   const part = ei((s - 18.4) / 0.7);
