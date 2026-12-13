@@ -23,7 +23,7 @@ const H = 1280;
 export const BIO_VIDEO_SIZE = { width: W, height: H };
 export const BIO_VIDEO_MS = 23400;
 /** Change avec le dessin : les vidéos déjà préparées sont refaites. */
-const DESIGN = 15;
+const DESIGN = 16;
 
 /* Charte (styles/claude.css, tokens.css) + les noirs et couleurs d'état de la vidéo des pros. */
 const INK = '#2f2c28';
@@ -1229,9 +1229,10 @@ function sequence(g: CanvasRenderingContext2D, ms: number, d: BioVideoData) {
 
   // le téléphone : entrée, flottement, plongée dans le lien, final en couches, sortie
   const inn = back(s / 0.8);
-  let ry = -14 + Math.sin(s * 1.1) * 4;
-  let rx = 8 - Math.sin(s * 0.9) * 2;
-  let rz = -2 + Math.sin(s * 0.7) * 1.2;
+  // Téléphone presque droit (13 déc. 2026, demande du propriétaire) : les écrans se lisent mieux.
+  let ry = -5 + Math.sin(s * 1.1) * 1.5;
+  let rx = 3 - Math.sin(s * 0.9) * 0.8;
+  let rz = -0.8 + Math.sin(s * 0.7) * 0.5;
   let sc = 0.55 + 0.45 * inn;
   let ty = (1 - inn) * 200;
   let tx = 0;
@@ -1245,9 +1246,9 @@ function sequence(g: CanvasRenderingContext2D, ms: number, d: BioVideoData) {
   ty += (zoom1 + plonge + recul) * 150;
   tx += (zoom1 + plonge + recul) * 60;
   const eclat = ei((s - 16.1) / 1.3);
-  ry += eclat * -22;
-  rx += eclat * 10;
-  rz += eclat * 3;
+  ry += eclat * -10;
+  rx += eclat * 5;
+  rz += eclat * 1.5;
   sc *= 1 - eclat * 0.08;
   ty += eclat * -10;
   const part = ei((s - 18.4) / 0.7);
