@@ -5021,10 +5021,9 @@ html:root .scr.a7 .a7-hi,
 html:root .scr.a7 b {
   font-weight: 500 !important;
 }
-/* Barre du bas : icônes de la maquette (25 px, trait 1,9 ; Agenda 26 px trait 2 ; Accueil actif plein). */
+/* Barre du bas : icônes de la maquette (25 px, trait 1,9 ; actif trait 2 ; Agenda 26 px trait 2). */
 @media (max-width: 1023.98px) {
   html:root.pro-theme .nvb .nvi:not(.ctr) svg { width: 25px !important; height: 25px !important; stroke-width: 1.9 !important; }
   html:root.pro-theme .nvb .nvi.on:not(.ctr) svg { stroke-width: 2 !important; }
-  html:root.pro-theme .nvb .nvi.on .lucide-layout-grid { fill: currentColor; }
   html:root.pro-theme .nvb .nvc svg { width: 26px !important; height: 26px !important; stroke-width: 2 !important; }
 }
