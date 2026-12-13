@@ -26,6 +26,8 @@ export type ProTip = {
   tag?: string;
   /** Mise en avant (offre) : pastille dorée. */
   upsell?: boolean;
+  /** Geste du quotidien qui complète la liste (lien en bio, Ma pub) : pas un vrai conseil à suivre. */
+  quotidien?: boolean;
   /** L'icône du conseil, en grand. */
   icon?: LucideIcon;
   /** Urgent : l'icône passe en orange. */
@@ -216,13 +218,14 @@ export function proTips(c: ProTipsContext): ProTip[] {
   const quotidien: ProTip[] = [
     {
       id: 'bio',
+      quotidien: true,
       icon: Link2,
       title: t('Votre lien dans votre bio'),
       body: c.link ? t('{lien} : fini « {question} » en message.', { lien: c.link, question: c.question }) : t('Fini « {question} » en message.', { question: c.question }),
       to: '/pro/lien',
       action: t('Copier mon lien'),
     },
-    { id: 'video', icon: Video, title: t('Postez « Ma pub » en story'), body: t('Votre vidéo est prête, avec vos prestations.') },
+    { id: 'video', quotidien: true, icon: Video, title: t('Postez « Ma pub » en story'), body: t('Votre vidéo est prête, avec vos prestations.') },
   ];
   quotidien.forEach((_, n) => {
     if (out.length < MAX_TIPS) add(quotidien[(n + c.dayIndex) % quotidien.length]);

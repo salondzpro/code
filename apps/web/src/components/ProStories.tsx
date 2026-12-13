@@ -300,8 +300,10 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
       ),
       badge: <span className="s7-nw k">{PUB_DUREE}</span>,
     },
-    // Pas de rond « Conseils » ni « Nouveautés » (13 déc. 2026, demande du propriétaire) : leur fenêtre
-    // s'ouvre seulement depuis la notification « Nouveauté Salon DZ » (`/pro?conseil=1`).
+    // Rond « Conseils » seulement s'il y a un VRAI conseil pour ce pro, pas les seuls gestes du quotidien
+    // (13 déc. 2026, demande du propriétaire). Pas de rond « Nouveautés » : leur fenêtre s'ouvre depuis la
+    // notification « Nouveauté Salon DZ » (`/pro?conseil=1`).
+    ...(tips.some((x) => !x.quotidien) ? [{ g: 'conseil' as const, nom: t('Conseils'), fond: <span className="s7-ink"><I icon={Lightbulb} size={23} /></span> }] : []),
     ...(loyalty.isFetched ? [{ g: 'fid' as const, nom: t('Fidélité'), fond: <span className="s7-bl"><I icon={Gift} size={22} /></span> }] : []),
   ];
 
