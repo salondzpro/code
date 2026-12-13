@@ -7,7 +7,7 @@
  */
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Search } from 'lucide-react';
 import { pagesItems, useAdminActions, useAdminAudit, useAdminBookings } from '@salondz/api-client';
 import {
@@ -61,9 +61,15 @@ const quand = (iso: string) => `${formatDateShortDZ(iso)} ${formatTimeDZ(iso)}`;
 export function AdminBookings() {
   const actions = useAdminActions();
   const [annuler, setAnnuler] = useState<string | null>(null);
-  const [q, setQ] = useState('');
-  const [needle, setNeedle] = useState('');
-  const [statut, setStatut] = useState<string | undefined>(undefined);
+  // Filtres lisibles dans l'adresse : la recherche (Ctrl K) ouvre « annulés », « en attente »…
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(params.get('q') ?? '');
+  const [needle, setNeedle] = useState(params.get('q') ?? '');
+  const [statut, setStatut] = useState<string | undefined>(params.get('status') ?? undefined);
+  useEffect(() => {
+    setStatut(params.get('status') ?? undefined);
+    if (params.get('q') !== null) setQ(params.get('q') ?? '');
+  }, [params]);
   useEffect(() => {
     const h = window.setTimeout(() => setNeedle(q.trim()), 300);
     return () => window.clearTimeout(h);

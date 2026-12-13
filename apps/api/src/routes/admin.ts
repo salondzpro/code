@@ -38,6 +38,7 @@ import { recommander, type EntreeRecommandations } from '../lib/moteur/recommand
 import { lireDepenses } from '../lib/acquisitionPro';
 import { MOTEUR_RYTHME_DEFAUT, MOTEUR_RYTHME_JOURS, WILAYAS } from '@salondz/constants';
 import { statsLatence } from '../lib/latence';
+import { financesAdmin, tableauAdmin } from '../lib/tableauAdmin';
 import { PRO_MESSAGES } from '@salondz/constants';
 import { issueControlToken } from '../lib/control';
 import { config } from '../config';
@@ -239,6 +240,12 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     return unwrap(res) as Record<string, unknown>;
   });
 
+  /** Accueil refondu (13 déc. 2026) : à traiter, chiffres, courbe 30 j, derniers rendez-vous et salons. */
+  app.get('/tableau', async () => tableauAdmin());
+
+  /** Finances (13 déc. 2026) : encaissé par la plateforme, paiements, échéances, montant des salons. */
+  app.get('/finances', async () => financesAdmin());
+
   // ------------------------------------------------------------------ professionnels
   app.get(
     '/salons',
@@ -247,22 +254,30 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
         querystring: page.extend({
           status: z.enum(['published', 'draft']).optional(),
           wilaya: z.coerce.number().int().min(1).max(58).optional(),
+          // Vues de la refonte (13 déc. 2026) : salons actifs ou sans rendez-vous sur 30 jours.
+          activite: z.enum(['actifs', 'sans']).optional(),
         }),
       },
     },
     async (req) => {
-      const { q, limit, status, wilaya } = req.query;
+      const { q, limit, status, wilaya, activite } = req.query;
       const offset = Number(req.query.cursor ?? 0) || 0;
-      const rows = unwrap(
-        await db.rpc('admin_salons_page', {
-          p_q: q ?? null,
-          p_status: status ?? null,
-          p_wilaya: wilaya ?? null,
-          p_limit: limit,
-          p_offset: offset,
-        }),
-      ) as Record<string, unknown>[];
-      const total = rows.length ? Number(rows[0]!.total_count) : 0;
+      const lire = (lim: number, off: number) =>
+        db.rpc('admin_salons_page', { p_q: q ?? null, p_status: status ?? null, p_wilaya: wilaya ?? null, p_limit: lim, p_offset: off });
+      let rows: Record<string, unknown>[];
+      let total: number;
+      if (activite) {
+        // La fonction SQL ne filtre pas l'activité : on lit tout (quelques centaines de salons) et
+        // l'on découpe ici. « Sans rendez-vous » = publiés et non suspendus, rien sur 30 jours.
+        const tous = (unwrap(await lire(5000, 0)) as Record<string, unknown>[]).filter((r) =>
+          activite === 'actifs' ? Number(r.bookings_30) > 0 : !!r.is_published && !r.suspended_at && !Number(r.bookings_30),
+        );
+        total = tous.length;
+        rows = tous.slice(offset, offset + limit);
+      } else {
+        rows = unwrap(await lire(limit, offset)) as Record<string, unknown>[];
+        total = rows.length ? Number(rows[0]!.total_count) : 0;
+      }
       const items = rows.map(({ total_count: _t, ...r }) => camelize(r));
       return { items, total, nextCursor: items.length === limit ? String(offset + limit) : null };
     },

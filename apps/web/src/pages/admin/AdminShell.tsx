@@ -11,8 +11,9 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, Navigate, useLocation } from 'react-router';
-import { Activity, ChartNoAxesColumn, TrendingUp, BellRing, CalendarSearch, Clapperboard, Crown, ChevronRight, ContactRound, Flag, LayoutGrid, LockKeyhole, LogOut, Menu, Megaphone, Palette, QrCode, ScrollText, ShieldAlert, ShieldCheck, Store } from 'lucide-react';
-import { ApiError, useAdminMe } from '@salondz/api-client';
+import { Activity, BellRing, CalendarSearch, ChartNoAxesColumn, ChevronRight, Clapperboard, ContactRound, LayoutGrid, LifeBuoy, LockKeyhole, LogOut, Menu, Settings, ShieldAlert, Store, Wallet } from 'lucide-react';
+import { ApiError, useAdminMe, useApi } from '@salondz/api-client';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
 import { Button, I } from '@/components/ui';
 import { Wordmark } from '@/components/Wordmark';
@@ -20,38 +21,76 @@ import { ICONE } from '@/lib/actionIcons';
 import { AdminSearch } from './AdminSearch';
 import { PageLoading } from '@/components/PageLoading';
 import { t } from '@/i18n';
+import './admin.css';
 
-/** Navigation en SECTIONS (14 nov. 2026) : piloter, la place de marché, modérer, outils, sécurité. */
-const NAV: { to: string; label: string; icon: typeof Store; end?: boolean; owner?: boolean; section: string }[] = [
-  { to: '/admin', label: 'Vue d’ensemble', icon: LayoutGrid, end: true, section: 'Piloter' },
-  { to: '/admin/statistiques', label: 'Statistiques', icon: ChartNoAxesColumn, section: 'Piloter' },
-  { to: '/admin/moteur', label: 'Croissance', icon: TrendingUp, section: 'Piloter' },
-  { to: '/admin/sante', label: 'Santé', icon: Activity, section: 'Piloter' },
+/**
+ * REFONTE DU 13 DÉC. 2026 (demande du propriétaire : « réorganise, certaines pages se répètent, mets
+ * en avant ce qui m'intéresse »). 17 entrées à plat → 6 FAMILLES. Les pages voisines sont regroupées
+ * sous UNE entrée et se choisissent par des onglets en tête de page (`GROUPES`) : Visites + Croissance,
+ * Finances + Abonnements, Campagnes + Conseils, Fraude + Journal, Thème + Étiquettes + Équipe.
+ * Les adresses ne changent pas : un ancien lien marche toujours.
+ */
+type Onglet = { to: string; label: string; owner?: boolean };
+export const GROUPES: Record<string, Onglet[]> = {
+  stats: [
+    { to: '/admin/statistiques', label: 'Visites' },
+    { to: '/admin/moteur', label: 'Croissance' },
+  ],
+  argent: [
+    { to: '/admin/finances', label: 'Finances' },
+    { to: '/admin/abonnements', label: 'Abonnements' },
+  ],
+  notifs: [
+    { to: '/admin/notifications', label: 'Campagnes' },
+    { to: '/admin/conseils', label: 'Conseils aux pros' },
+  ],
+  securite: [
+    { to: '/admin/fraude', label: 'Fraude' },
+    { to: '/admin/journal', label: 'Journal' },
+  ],
+  reglages: [
+    { to: '/admin/theme', label: 'Thème' },
+    { to: '/admin/etiquettes', label: 'Étiquettes' },
+    { to: '/admin/equipe', label: 'Équipe', owner: true },
+  ],
+};
+
+type Lien = { to: string; label: string; icon: typeof Store; end?: boolean; section: string; groupe?: string; compte?: 'support' | 'argent' };
+const NAV: Lien[] = [
+  { to: '/admin', label: 'Accueil', icon: LayoutGrid, end: true, section: 'Piloter' },
+  { to: '/admin/statistiques', label: 'Statistiques', icon: ChartNoAxesColumn, section: 'Piloter', groupe: 'stats' },
   { to: '/admin/salons', label: 'Professionnels', icon: Store, section: 'Place de marché' },
   { to: '/admin/comptes', label: 'Comptes', icon: ContactRound, section: 'Place de marché' },
   { to: '/admin/rendez-vous', label: 'Rendez-vous', icon: CalendarSearch, section: 'Place de marché' },
-  { to: '/admin/signalements', label: 'Signalements', icon: Flag, section: 'Modérer' },
-  { to: '/admin/abonnements', label: 'Abonnements', icon: Crown, section: 'Place de marché' },
-  { to: '/admin/marketing', label: 'Marketing', icon: Clapperboard, section: 'Outils' },
-  { to: '/admin/notifications', label: 'Notifications', icon: BellRing, section: 'Outils' },
-  { to: '/admin/conseils', label: 'Conseils', icon: Megaphone, section: 'Outils' },
-  { to: '/admin/etiquettes', label: 'Étiquettes', icon: QrCode, section: 'Outils' },
-  { to: '/admin/theme', label: 'Thème', icon: Palette, section: 'Outils' },
-  { to: '/admin/equipe', label: 'Équipe', icon: ShieldCheck, owner: true, section: 'Sécurité' },
-  { to: '/admin/fraude', label: 'Fraude', icon: ShieldAlert, section: 'Sécurité' },
-  { to: '/admin/journal', label: 'Journal', icon: ScrollText, section: 'Sécurité' },
+  { to: '/admin/finances', label: 'Finances', icon: Wallet, section: 'Argent', groupe: 'argent', compte: 'argent' },
+  { to: '/admin/marketing', label: 'Marketing', icon: Clapperboard, section: 'Relation' },
+  { to: '/admin/notifications', label: 'Notifications', icon: BellRing, section: 'Relation', groupe: 'notifs' },
+  { to: '/admin/signalements', label: 'Support', icon: LifeBuoy, section: 'Relation', compte: 'support' },
+  { to: '/admin/fraude', label: 'Sécurité', icon: ShieldAlert, section: 'Confiance', groupe: 'securite' },
+  { to: '/admin/sante', label: 'Santé', icon: Activity, section: 'Confiance' },
+  { to: '/admin/theme', label: 'Réglages', icon: Settings, section: 'Réglages', groupe: 'reglages' },
 ];
+
+/** Le groupe d'onglets de la page ouverte, s'il y en a un. */
+function groupeDe(pathname: string): Onglet[] | null {
+  for (const g of Object.values(GROUPES)) if (g.some((o) => pathname === o.to || pathname.startsWith(o.to + '/'))) return g;
+  return null;
+}
+function lienActif(n: { to: string; end?: boolean; groupe?: string }, pathname: string): boolean {
+  if (n.end) return pathname === n.to;
+  if (n.groupe) return GROUPES[n.groupe]!.some((o) => pathname === o.to || pathname.startsWith(o.to + '/'));
+  return pathname === n.to || pathname.startsWith(n.to + '/');
+}
 
 /**
  * MOBILE D'ABORD (14 nov. 2026, demande du propriétaire) : sur téléphone, une barre en bas, à portée
- * de pouce — les quatre écrans du quotidien et « Plus », qui ouvre tout le reste en feuille. Sur
- * ordinateur, le rail. Les libellés courts sont ceux de la barre ; les sections restent celles du rail.
+ * de pouce — les quatre écrans du quotidien et « Plus », qui ouvre tout le reste en feuille.
  */
-const BAS: { to: string; label: string; icon: typeof Store; end?: boolean }[] = [
+const BAS: { to: string; label: string; icon: typeof Store; end?: boolean; groupe?: string }[] = [
   { to: '/admin', label: 'Accueil', icon: LayoutGrid, end: true },
   { to: '/admin/salons', label: 'Pros', icon: Store },
-  { to: '/admin/comptes', label: 'Comptes', icon: ContactRound },
   { to: '/admin/rendez-vous', label: 'RDV', icon: CalendarSearch },
+  { to: '/admin/finances', label: 'Argent', icon: Wallet, groupe: 'argent' },
 ];
 
 /** Verrouillage après inactivité (14 nov. 2026) : un poste laissé ouvert ne garde pas les clés. */
@@ -126,6 +165,10 @@ export function AdminLayout() {
   const { pathname } = useLocation();
   const [plus, setPlus] = useState(false);
   useEffect(() => setPlus(false), [pathname]);
+  // Compteurs du menu (signalements ouverts, paiements en attente) : la même requête que l'accueil.
+  const { api } = useApi();
+  const tableau = useQuery({ queryKey: ['admin', 'tableau'], queryFn: () => api.admin.tableau(), staleTime: 60_000, enabled: !!session && me.isSuccess });
+  const aTraiter = tableau.data?.aTraiter;
 
   // Verrouillage : sans geste pendant 20 min, la session se ferme et l'on revient à la
   // connexion, avec retour ici. Le serveur borne aussi la session d'administration à 12 h.
@@ -170,16 +213,18 @@ export function AdminLayout() {
   if (me.isError) return <Navigate to="/admin/connexion?refus=1" replace />;
 
   const owner = me.data?.level === 'owner';
-  const liens = NAV.filter((n) => owner || !n.owner);
+  const liens = NAV;
   const sections = [...new Set(liens.map((n) => n.section))];
   const reste = liens.filter((n) => !BAS.some((x) => x.to === n.to));
+  const onglets = groupeDe(pathname)?.filter((o) => owner || !o.owner) ?? null;
+  const compte = (n: Lien) => (n.compte === 'support' ? aTraiter?.signalements : n.compte === 'argent' ? aTraiter?.paiementsEnAttente : 0) || 0;
 
   return (
-    <div className="ad h-app">
+    <div className="ad adx h-app">
       <aside className="ad-rail" aria-label={t('Administration')}>
         <span className="ad-marque">
           <Wordmark size={1.143} />
-          <span className="ad-badge">{t('Plateforme')}</span>
+          <span className="ad-badge">{t('Admin')}</span>
         </span>
         {sections.map((sec) => (
           <div key={sec} className="ad-sec">
@@ -187,8 +232,9 @@ export function AdminLayout() {
             {liens
               .filter((n) => n.section === sec)
               .map((n) => (
-                <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `ad-lien${isActive ? ' on' : ''}`}>
-                  <I icon={n.icon} size={18} /> {t(n.label)}
+                <NavLink key={n.to} to={n.to} end={n.end} className={() => `ad-lien${lienActif(n, pathname) ? ' on' : ''}`}>
+                  <I icon={n.icon} size={18} /> <span className="min-w-0 flex-1">{t(n.label)}</span>
+                  {compte(n) > 0 && <span className="adx-nb">{compte(n)}</span>}
                 </NavLink>
               ))}
           </div>
@@ -204,19 +250,28 @@ export function AdminLayout() {
         <header className="ad-top">
           <span className="ad-marque ad-marque-m">
             <Wordmark size={1.143} />
-            <span className="ad-badge">{t('Plateforme')}</span>
+            <span className="ad-badge">{t('Admin')}</span>
           </span>
           <AdminSearch owner={owner} />
           <span className="ad-niv">{owner ? t('Propriétaire') : t('Support')}</span>
         </header>
+        {onglets && (
+          <nav className="adx-tabs" aria-label={t('Rubriques')}>
+            {onglets.map((o) => (
+              <NavLink key={o.to} to={o.to} className={({ isActive }) => `adx-tab${isActive ? ' on' : ''}`}>
+                {t(o.label)}
+              </NavLink>
+            ))}
+          </nav>
+        )}
         <nav className="ad-bas" aria-label={t('Administration')}>
           {BAS.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `ad-bas-i${isActive ? ' on' : ''}`}>
+            <NavLink key={n.to} to={n.to} end={n.end} className={() => `ad-bas-i${lienActif(n, pathname) ? ' on' : ''}`}>
               <I icon={n.icon} size={21} />
               <span>{t(n.label)}</span>
             </NavLink>
           ))}
-          <button type="button" className={`ad-bas-i${plus || !BAS.some((n) => (n.end ? pathname === n.to : pathname.startsWith(n.to))) ? ' on' : ''}`} onClick={() => setPlus(true)} aria-expanded={plus}>
+          <button type="button" className={`ad-bas-i${plus || !BAS.some((n) => lienActif(n, pathname)) ? ' on' : ''}`} onClick={() => setPlus(true)} aria-expanded={plus}>
             <I icon={Menu} size={21} />
             <span>{t('Plus')}</span>
           </button>
@@ -239,6 +294,7 @@ export function AdminLayout() {
                               <I icon={n.icon} size={18} />
                             </span>
                             <span className="lst-t">{t(n.label)}</span>
+                            {compte(n) > 0 && <span className="adx-nb">{compte(n)}</span>}
                             <I icon={ChevronRight} size={18} className="text-muted rtl:-scale-x-100" />
                           </NavLink>
                         ))}

@@ -38,13 +38,16 @@ import { ChartNoAxesColumn, BellRing,
   PenLine,
   type LucideIcon,
   TrendingUp,
+  Wallet,
+  Filter,
 } from 'lucide-react';
-import { pagesItems, useAdminProfiles, useAdminSalons } from '@salondz/api-client';
+import { pagesItems, useAdminBookings, useAdminProfiles, useAdminSalons } from '@salondz/api-client';
+import { BOOKING_STATUS_LABELS_FR, formatDateShortDZ, formatTimeDZ, wilayaName } from '@salondz/constants';
 import { useDebounced } from '@/lib/useDebounced';
 import { I } from '@/components/ui';
 import { t } from '@/i18n';
 
-type Tag = 'tout' | 'fonction' | 'salon' | 'compte';
+type Tag = 'tout' | 'fonction' | 'salon' | 'compte' | 'rdv';
 
 interface Fonction {
   titre: string;
@@ -58,7 +61,9 @@ interface Fonction {
 
 /** Le catalogue des fonctions de la plateforme. Une entrée = un écran qui existe. */
 export const FONCTIONS: Fonction[] = [
-  { titre: 'Vue d’ensemble', texte: 'Chiffres du jour, salons, rendez-vous', to: '/admin', icone: LayoutGrid, mots: 'tableau bord accueil chiffres statistiques kpi' },
+  { titre: 'Accueil', texte: 'À traiter, chiffres des 30 jours, courbe, derniers rendez-vous', to: '/admin', icone: LayoutGrid, mots: 'tableau bord accueil vue ensemble chiffres kpi traiter' },
+  { titre: 'Finances', texte: 'Encaissé par la plateforme, paiements Chargily, échéances des abonnements', to: '/admin/finances', icone: Wallet, mots: 'finances argent encaissé chiffre affaires revenu paiement chargily échéance facture caisse' },
+  { titre: 'Salons sans rendez-vous', texte: 'Publiés, aucune réservation sur 30 jours', to: '/admin/salons?activite=sans', icone: Store, mots: 'inactif dort sans rendez-vous rdv relancer vide' },
   { titre: 'Statistiques de visite', texte: 'Visiteurs, pages vues, temps passé, où les clients abandonnent, ce qui favorise ou freine la réservation', to: '/admin/statistiques', icone: ChartNoAxesColumn, mots: 'statistiques stats visite visiteur audience trafic analytics page vue abandon sortie rebond parcours tunnel conversion provenance instagram tiktok google appareil mobile flux' },
   { titre: 'Croissance', texte: 'Clientes, réservations réalisées, rétention, remplissage des agendas, moteur de relances et vitesse de l’API', to: '/admin/moteur', icone: TrendingUp, mots: 'croissance moteur growth relance retour fidélisation rétention remplissage agenda créneaux vides ltv panier moyen kpi témoin bandit latence p95 vitesse' },
   { titre: 'Santé de la plateforme', texte: 'Base, site, e-mails, notifications, activité', to: '/admin/sante', icone: Activity, mots: 'santé statut panne service serveur api domaine site notification push email resend cron erreur' },
@@ -92,6 +97,40 @@ const norme = (s: string) =>
 
 type Ligne = { cle: string; titre: string; texte: string; to: string; icone: LucideIcon; tag: Exclude<Tag, 'tout'> };
 
+/** Tous les mots tapés doivent se trouver, dans n'importe quel ordre (« messous fati »). */
+const trouve = (texte: string, n: string) => {
+  const h = norme(texte);
+  return n.split(/\s+/).filter(Boolean).every((m) => h.includes(m));
+};
+
+/**
+ * FILTRES EN LANGAGE SIMPLE (13 déc. 2026) : « annulé », « en attente », « wilaya 6 », « sans rdv »…
+ * deviennent un raccourci vers la liste déjà filtrée (les filtres vivent dans l'adresse).
+ */
+const STATUTS_MOTS: [RegExp, string][] = [
+  [/\bannul/, 'cancelled'],
+  [/\btermin/, 'completed'],
+  [/\bconfirm/, 'confirmed'],
+  [/\b(attente|demande)/, 'pending'],
+  [/\b(absent|absence|lapin)/, 'no_show'],
+];
+function intentions(n: string): Ligne[] {
+  const out: Ligne[] = [];
+  for (const [re, st] of STATUTS_MOTS)
+    if (re.test(n))
+      out.push({ cle: `i:${st}`, titre: t('Rendez-vous : {s}', { s: t(BOOKING_STATUS_LABELS_FR[st as keyof typeof BOOKING_STATUS_LABELS_FR]) }), texte: t('Liste filtrée'), to: `/admin/rendez-vous?status=${st}`, icone: Filter, tag: 'fonction' });
+  const w = n.match(/\bwilaya\s*(\d{1,2})\b/) ?? n.match(/^(\d{1,2})$/);
+  if (w && Number(w[1]) >= 1 && Number(w[1]) <= 58)
+    out.push({ cle: `i:w${w[1]}`, titre: t('Salons de la wilaya {n}', { n: Number(w[1]) }), texte: wilayaName(Number(w[1])), to: `/admin/salons?wilaya=${Number(w[1])}`, icone: Filter, tag: 'fonction' });
+  if (/sans (rendez|rdv|resa|reserv)|inactif/.test(n))
+    out.push({ cle: 'i:sans', titre: t('Salons sans rendez-vous'), texte: t('Publiés, rien sur 30 jours'), to: '/admin/salons?activite=sans', icone: Filter, tag: 'fonction' });
+  if (/\b(actif|actifs|qui travaillent)\b/.test(n))
+    out.push({ cle: 'i:actifs', titre: t('Salons actifs'), texte: t('Au moins un rendez-vous sur 30 jours'), to: '/admin/salons?activite=actifs', icone: Filter, tag: 'fonction' });
+  if (/brouillon|non publi/.test(n))
+    out.push({ cle: 'i:draft', titre: t('Salons non publiés'), texte: t('Liste filtrée'), to: '/admin/salons?status=draft', icone: Filter, tag: 'fonction' });
+  return out;
+}
+
 export function AdminSearch({ owner }: { owner: boolean }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -100,9 +139,21 @@ export function AdminSearch({ owner }: { owner: boolean }) {
   const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement | null>(null);
   const terme = useDebounced(q.trim(), 250);
-  const direct = open && terme.length >= 2;
+  // Une saisie qui n'est qu'un FILTRE (« wilaya 6 », « sans rdv », « brouillons ») ne se cherche pas
+  // comme un nom : seul le raccourci vers la liste filtrée s'affiche.
+  const filtreSeul = /\bwilaya\s*\d|^\d{1,2}$|sans (rendez|rdv|resa|reserv)|brouillon|non publi|^actifs?$/.test(norme(terme));
+  const direct = open && terme.length >= 2 && !filtreSeul;
   const salons = useAdminSalons({ q: terme }, direct && (tag === 'tout' || tag === 'salon'));
   const comptes = useAdminProfiles({ q: terme }, direct && (tag === 'tout' || tag === 'compte'));
+  // « annulé », « en attente »… : le statut filtre les rendez-vous, le reste de la saisie cherche.
+  const vise = STATUTS_MOTS.find(([re]) => re.test(norme(terme)));
+  const resteRdv = vise
+    ? terme
+        .split(/\s+/)
+        .filter((m) => m && !vise[0].test(norme(m)) && !['en', 'rdv', 'rendez-vous'].includes(norme(m)))
+        .join(' ')
+    : terme;
+  const rdv = useAdminBookings(vise ? { status: vise[1], q: resteRdv || undefined } : { q: terme }, direct && (tag === 'tout' || tag === 'rdv'));
 
   // ⌘K / Ctrl K et « / » ouvrent la recherche de n'importe où.
   useEffect(() => {
@@ -128,8 +179,9 @@ export function AdminSearch({ owner }: { owner: boolean }) {
 
   const lignes = useMemo<Ligne[]>(() => {
     const n = norme(terme);
+    const raccourcis = n ? intentions(n) : [];
     const fonctions: Ligne[] = FONCTIONS.filter((f) => owner || !f.owner)
-      .filter((f) => !n || norme(`${f.titre} ${f.texte} ${f.mots}`).includes(n))
+      .filter((f) => !n || trouve(`${f.titre} ${f.texte} ${f.mots}`, n))
       .slice(0, n ? 8 : 6)
       .map((f) => ({ cle: `f:${f.titre}`, titre: t(f.titre), texte: t(f.texte), to: f.to, icone: f.icone, tag: 'fonction' }));
     const s: Ligne[] = direct
@@ -149,8 +201,20 @@ export function AdminSearch({ owner }: { owner: boolean }) {
             tag: 'compte',
           }))
       : [];
-    return [...fonctions, ...s, ...c].filter((l) => tag === 'tout' || l.tag === tag);
-  }, [terme, owner, direct, salons.data, comptes.data, tag]);
+    const r: Ligne[] = direct
+      ? pagesItems(rdv.data)
+          .slice(0, 5)
+          .map((x) => ({
+            cle: `r:${x.id}`,
+            titre: `${x.serviceName} · ${x.salonName ?? ''}`,
+            texte: `${formatDateShortDZ(x.startsAt)} ${formatTimeDZ(x.startsAt)} · ${t(BOOKING_STATUS_LABELS_FR[x.status as keyof typeof BOOKING_STATUS_LABELS_FR] ?? x.status)} · ${x.clientName}`,
+            to: `/admin/salons/${x.salonId}`,
+            icone: CalendarSearch,
+            tag: 'rdv',
+          }))
+      : [];
+    return [...raccourcis, ...s, ...fonctions, ...c, ...r].filter((l) => tag === 'tout' || l.tag === tag);
+  }, [terme, owner, direct, salons.data, comptes.data, rdv.data, tag]);
 
   useEffect(() => setSel(0), [terme, tag]);
 
@@ -165,14 +229,15 @@ export function AdminSearch({ owner }: { owner: boolean }) {
     { v: 'fonction', label: t('Fonctions') },
     { v: 'salon', label: t('Professionnels') },
     { v: 'compte', label: t('Comptes') },
+    { v: 'rdv', label: t('Rendez-vous') },
   ];
 
   return (
     <>
       <button type="button" className="ad-srch" onClick={() => setOpen(true)} aria-label={t('Rechercher')}>
         <I icon={Search} size={17} />
-        <span className="ad-srch-t">{t('Rechercher une fonction, un salon, un compte…')}</span>
-        <kbd>⌘K</kbd>
+        <span className="ad-srch-t">{t('Salon, compte, rendez-vous, action…')}</span>
+        <kbd>Ctrl K</kbd>
       </button>
       {open &&
         createPortal(
@@ -184,7 +249,7 @@ export function AdminSearch({ owner }: { owner: boolean }) {
                   ref={input}
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder={t('Rechercher une fonction, un salon, un compte…')}
+                  placeholder={t('Salon, compte, rendez-vous, action…')}
                   autoComplete="off"
                   spellCheck={false}
                   onKeyDown={(e) => {
@@ -216,11 +281,11 @@ export function AdminSearch({ owner }: { owner: boolean }) {
                         <span className="ad-pal-t">{l.titre}</span>
                         <span className="ad-pal-s">{l.texte}</span>
                       </span>
-                      <span className="ad-pal-g">{l.tag === 'fonction' ? t('Fonction') : l.tag === 'salon' ? t('Pro') : t('Compte')}</span>
+                      <span className="ad-pal-g">{l.tag === 'fonction' ? (l.icone === Filter ? t('Filtre') : t('Fonction')) : l.tag === 'salon' ? t('Pro') : l.tag === 'rdv' ? t('RDV') : t('Compte')}</span>
                     </button>
                   </li>
                 ))}
-                {lignes.length === 0 && <li className="ad-pal-v">{terme.length < 2 && tag !== 'fonction' ? t('Tapez au moins deux lettres.') : t('Aucun résultat.')}</li>}
+                {lignes.length === 0 && <li className="ad-pal-v">{q.trim().length < 2 && tag !== 'fonction' ? t('Tapez au moins deux lettres.') : t('Aucun résultat.')}</li>}
               </ul>
             </div>
           </div>,

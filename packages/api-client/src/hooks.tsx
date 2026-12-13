@@ -612,7 +612,7 @@ export const useAdminOverview = (enabled = true) => {
   });
 };
 
-export const useAdminSalons = (q: { q?: string; status?: 'published' | 'draft' } = {}, enabled = true) => {
+export const useAdminSalons = (q: { q?: string; status?: 'published' | 'draft'; wilaya?: number; activite?: 'actifs' | 'sans' } = {}, enabled = true) => {
   const { api } = useApi();
   return useInfiniteQuery({
     queryKey: queryKeys.admin.salons(q),

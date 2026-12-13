@@ -257,6 +257,46 @@ export interface AdminOverview {
   health: { lastCronTick: string | null; lastBookingAt: string | null; pendingOverdue: number };
 }
 
+/** Accueil de l'administration (13 déc. 2026) : `admin_overview` + ce qu'il faut traiter + courbe. */
+export interface AdminTableau extends AdminOverview {
+  serie: { jour: string; reservations: number; annulations: number; clientes: number; pros: number }[];
+  statuts30: Record<string, number>;
+  aTraiter: {
+    signalements: number;
+    paiementsEnAttente: number;
+    salonsSansRdv: number;
+    brouillonsActifs: { id: string; name: string; bookings30: number }[];
+  };
+  offres: { free: number; pro: number; salon: number; essai: number };
+  derniersRdv: Omit<AdminBookingRow, 'origin' | 'clientPhone'>[];
+  nouveauxSalons: { id: string; name: string; city: string | null; createdAt: string; isPublished: boolean; bookings30: number }[];
+}
+
+/** Finances de la plateforme (13 déc. 2026). */
+export interface AdminFinances {
+  encaisse: number;
+  encaisse30: number;
+  paiementsPayes: number;
+  enAttente: number;
+  modeTest: boolean;
+  montantSalons30: number;
+  abonnements: { payants: number; essais: number; pro: number; max: number };
+  echeances: { salonId: string; name: string; plan: 'pro' | 'salon'; until: string | null; trial: boolean }[];
+  paiements: {
+    id: string;
+    salonId: string;
+    plan: 'pro' | 'salon';
+    months: number;
+    amountDa: number;
+    livemode: boolean;
+    status: 'pending' | 'paid' | 'failed' | 'canceled' | 'expired';
+    paidAt: string | null;
+    planUntil: string | null;
+    createdAt: string;
+    salons: { name: string; slug: string } | null;
+  }[];
+}
+
 export interface AdminSalonRow {
   id: string;
   slug: string;
@@ -936,7 +976,9 @@ export function createApiClient(opts: ApiClientOptions) {
     admin: {
       me: () => get<{ id: string; level: AdminLevel }>('/admin/me'),
       overview: () => get<AdminOverview>('/admin/overview'),
-      salons: (q: { q?: string; status?: 'published' | 'draft'; wilaya?: number; cursor?: string; limit?: number } = {}) =>
+      tableau: () => get<AdminTableau>('/admin/tableau'),
+      finances: () => get<AdminFinances>('/admin/finances'),
+      salons: (q: { q?: string; status?: 'published' | 'draft'; wilaya?: number; activite?: 'actifs' | 'sans'; cursor?: string; limit?: number } = {}) =>
         get<Paginated<AdminSalonRow> & { total: number }>('/admin/salons', q as Query),
       salon: (id: string) => get<AdminSalonSheet>(`/admin/salons/${id}`),
       profiles: (q: { q?: string; role?: 'client' | 'pro'; cursor?: string; limit?: number } = {}) =>
