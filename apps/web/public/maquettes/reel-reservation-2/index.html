@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Maquette · Reel « Réserver chez moi » v2 (13 déc. 2026)</title>
+<!-- PLANCHE À VALIDER (13 déc. 2026, retours du propriétaire sur la v1) : plus d'accroche « 20 s », plus de
+     cartes de prix, plus de carte « lien en bio », plus de page de fin. À la place : la VRAIE page Instagram du
+     salon (on touche le lien de la bio), puis le VRAI parcours Salon DZ tel qu'il est aujourd'hui (page du salon
+     dans le navigateur d'Instagram, catégorie, « Choisir », fenêtre « Choisir un créneau », Quand ?, Presque fini,
+     confirmation), en showcase 3D : caméra qui plonge dans le lien, éléments qui sortent de l'écran, final
+     « éclaté » en couches. Exemple : salon de DÉMONSTRATION Yasmine Beauty Studio. -->
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(/fonts/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:400 600;src:url(/fonts/lora-400-600.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,sans-serif;color:#2f2c28;background:#fafafb;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bgf{position:fixed;inset:0;z-index:-1;overflow:hidden}.bgf i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45}
+.hero{text-align:center;padding:44px 20px 4px}.hero small{font-size:14px;color:#6a675f}
+.hero h1{font-family:Lora,serif;font-weight:500;font-size:clamp(28px,6vw,42px);line-height:1.15;margin-top:8px}
+.hero p{font-size:15px;line-height:23px;color:#6a675f;margin:10px auto 0;max-width:620px}
+.vw{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 16px 8px}
+.ctl{display:flex;gap:10px}
+.ctl button{height:46px;padding:0 20px;border-radius:23px;border:0;background:rgba(18,18,21,.9);color:#fff;font:500 15px Poppins;cursor:pointer}
+.ctl button.o{background:#fff;color:#2f2c28;border:1px solid #ececef}
+.sb2{max-width:1500px;margin:0 auto;padding:26px 16px 10px}
+.sb2 h2{font-family:Lora,serif;font-weight:500;font-size:22px;text-align:center}
+.strip{display:flex;gap:14px;overflow-x:auto;padding:18px 4px;justify-content:safe center}
+.strip figure{flex:none;width:180px}
+.strip .mini{width:180px;height:320px;position:relative;overflow:hidden;border-radius:16px}
+.strip .mini .stg{transform:scale(.5);transform-origin:0 0}
+.strip figcaption{font-size:12.5px;color:#6a675f;margin-top:8px;line-height:17px}
+.strip figcaption b{display:block;color:#2f2c28;font-weight:500;font-size:13.5px}
+.notes{max-width:1000px;margin:0 auto;padding:10px 16px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.notes div{background:#fff;border:1px solid #ececef;border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:20px;color:#6a675f}
+.notes b{display:block;color:#2f2c28;font-weight:500;font-size:15px;margin-bottom:3px}
+
+/* ===== la vidéo (360 × 640) ===== */
+.stg{position:relative;width:360px;height:640px;border-radius:26px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(20,20,40,.45);transform-origin:top center;isolation:isolate;font-family:Poppins}
+.stg .l{position:absolute}
+.fond{inset:0}
+.bl{border-radius:50%;filter:blur(60px)}
+.mots{left:0;right:0;top:40px;text-align:center}
+.mots .p{display:block;font:500 16px Poppins}
+.mots .g{display:block;font-family:Lora,serif;font-weight:500;font-size:50px;line-height:54px;letter-spacing:.02em;margin-top:1px}
+.mots .g span{display:inline-block;white-space:pre}
+.p3{inset:0;perspective:900px}
+.phone{position:absolute;left:55px;top:150px;width:250px;height:520px;border-radius:40px;background:#0e0e10;padding:6px;transform-style:preserve-3d;box-shadow:0 50px 70px -30px rgba(0,0,0,.5)}
+.phone::after{content:'';position:absolute;left:50%;top:14px;width:74px;height:20px;margin-left:-37px;border-radius:12px;background:#0e0e10;z-index:5}
+.scr{position:absolute;left:6px;top:6px;width:238px;height:508px;border-radius:34px;overflow:hidden;background:#fff}
+.vue{position:absolute;left:0;top:0;width:390px;height:833px;transform-origin:0 0;background:#fff;overflow:hidden}
+.hand{position:absolute;width:44px;height:47px;z-index:9}
+.couche{position:absolute;background:#fff;overflow:hidden}
+
+/* écrans (repère 390 × 833) */
+.e{position:absolute;color:#2f2c28}
+.sb{left:0;top:0;width:390px;height:48px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 36px;font:600 15px Poppins;background:#fff}
+.sb i{display:inline-block;width:24px;height:11px;border-radius:3px;border:1.5px solid #111;position:relative;margin-left:5px;vertical-align:-1px}
+.sb i::after{content:'';position:absolute;inset:1.5px;right:5px;background:#111;border-radius:1px}
+/* Instagram */
+.ig-top{left:0;top:48px;width:390px;height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;font:700 19px -apple-system,system-ui,sans-serif}
+.ig-top .ch{width:11px;height:11px;border-left:2.2px solid #000;border-bottom:2.2px solid #000;transform:rotate(45deg);margin:0 8px 0 6px}
+.ig-top .dots{margin-left:auto;letter-spacing:2px;font-weight:900}
+.ig-av{left:16px;top:106px;width:92px;height:92px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)}
+.ig-av span{display:block;width:100%;height:100%;border-radius:50%;border:3px solid #fff;background:center/cover #ddd}
+.ig-nm{left:126px;top:124px;font:600 16px -apple-system,system-ui,sans-serif;color:#000}
+.ig-cat{left:126px;top:148px;font:400 14px -apple-system,system-ui,sans-serif;color:#737373}
+.ig-bio{left:16px;top:212px;width:358px;font:400 14.5px/20px -apple-system,system-ui,sans-serif;color:#000}
+.ig-lk{left:16px;display:flex;align-items:center;gap:6px;font:600 14.5px -apple-system,system-ui,sans-serif;color:#00376b;padding:3px 6px;margin-left:-6px;border-radius:6px}
+.ig-bt{top:300px;height:34px;border-radius:9px;display:grid;place-items:center;font:600 14px -apple-system,system-ui,sans-serif}
+.ig-hl{top:352px;width:66px;text-align:center;font:400 12px -apple-system,system-ui,sans-serif;color:#000}
+.ig-hl span{display:block;width:66px;height:66px;border-radius:50%;border:1px solid #dbdbdb;padding:3px;margin-bottom:5px}
+.ig-hl span b{display:block;width:100%;height:100%;border-radius:50%;background:center/cover #eee}
+.ig-tabs{left:0;top:458px;width:390px;height:44px;display:flex;border-bottom:1px solid #efefef}
+.ig-tabs span{flex:1;display:grid;place-items:center}
+.ig-tabs span.on{box-shadow:inset 0 -1.5px 0 #000}
+.ig-g{width:129px;height:172px;background:center/cover #eee}
+.ig-nav{left:0;top:785px;width:390px;height:48px;border-top:1px solid #efefef;display:flex;justify-content:space-around;align-items:center;background:#fff}
+.ig-nav i{width:24px;height:24px;border:2px solid #000;border-radius:7px}
+/* navigateur d'Instagram */
+.nav-br{left:0;top:48px;width:390px;height:46px;border-bottom:1px solid #efefef;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:600 15px -apple-system,system-ui,sans-serif;background:#fff}
+.nav-br small{display:block;font:400 11.5px -apple-system,system-ui,sans-serif;color:#737373;text-align:center}
+/* Salon DZ (relevés sur la production, 13 déc. 2026) */
+.hdr{left:0;width:390px;height:57px;border-bottom:1px solid #ececef;background:#fff}
+.hdr .bu{position:absolute;left:20px;top:21px;width:17px;height:2px;background:#2f2c28;box-shadow:0 6px 0 #2f2c28,0 12px 0 #2f2c28}
+.hdr .wm{position:absolute;left:0;right:0;top:17px;text-align:center;font:500 14px Poppins;letter-spacing:.42em}
+.hdr .ac{position:absolute;right:16px;top:8px;width:48px;height:40px;border-radius:10px;background:#29292c}
+.tabs{left:0;width:390px;height:60px;display:flex;font-size:14.5px;background:#fff}
+.tabs span{flex:1;display:grid;place-items:center;color:#6a675f}
+.tabs span.on{color:#2f2c28;font-weight:500;box-shadow:inset 0 -4px 0 #2f2c28}
+.cov{left:0;width:390px;height:134px;background:center/cover #e9e9ec}
+.nom{left:16px;font:600 24px Poppins}
+.ln{left:16px;font-size:14px;color:#6a675f;white-space:nowrap}
+.ln u{text-underline-offset:3px}
+.ln em{font-style:normal;color:#4b6e3d;font-weight:500}
+.igc{left:16px;height:50px;border:1px solid #ececef;border-radius:25px;display:flex;align-items:center;gap:12px;padding:0 18px 0 14px;font-size:14.5px;font-weight:600}
+.igc small{display:block;font-size:11.5px;font-weight:400;color:#6a675f;line-height:13px}
+.h2{left:16px;font:500 19px Poppins}
+.cat{left:0;width:390px;height:56px;border-top:1px solid #ececef;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 16px;font-size:16px;background:#fff}
+.cat i{width:8px;height:8px;border-right:1.6px solid #2f2c28;border-bottom:1.6px solid #2f2c28;transform:rotate(45deg) translateY(-3px)}
+.cat.op i{transform:rotate(-135deg) translate(-2px,-2px)}
+.srv{left:16px;width:358px;height:80px;border-top:1px solid #ececef;padding-top:14px;background:#fff}
+.srv b{display:block;font-weight:400;font-size:15px}
+.srv small{display:block;font-size:14.5px;margin-top:6px}
+.srv small em{font-style:normal;color:#6a675f}
+.srv .ch{position:absolute;right:0;top:22px;height:32px;padding:0 13px;border-radius:9px;background:#29292c;color:#fff;font-size:14px;font-weight:600;display:grid;place-items:center}
+.voile{left:0;top:0;width:390px;height:833px;background:rgba(0,0,0,.35)}
+.sh{left:0;width:390px;height:330px;border-radius:24px 24px 0 0;background:#fafafa;padding:14px 20px 0}
+.sh .gr{width:40px;height:4px;border-radius:2px;background:#d6d6d9;margin:0 auto 22px}
+.sh h4{font:600 17px Poppins}
+.sh p{font-size:14.5px;color:#6a675f;margin-top:4px}
+.sh .tt{display:flex;justify-content:space-between;align-items:baseline;margin-top:56px;font-size:14px;color:#6a675f}
+.sh .tt b{font:600 17px Poppins;color:#2f2c28}
+.sh .go{margin-top:20px;height:50px;border-radius:12px;background:#29292c;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font:600 16.5px Poppins}
+.t1{left:16px;font:600 25px Poppins}
+.rc{left:16px;width:358px;border:1px solid #ececef;border-radius:16px;padding:16px;background:#fff}
+.rc .sn{font-family:Lora,serif;font-size:17px;padding-bottom:14px;border-bottom:1px solid #ececef}
+.rc .rw{display:flex;justify-content:space-between;margin-top:14px;font-size:15px}
+.rc .rw small{display:block;font-size:13.5px;color:#6a675f;margin-top:2px}
+.rc .rw b{font-weight:500}
+.rc .lk{margin-top:16px;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
+.rc .dt{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid #ececef;font-size:14.5px}
+.day{width:57px;height:73px;border-radius:12px;border:1px solid #ececef;background:#fff;text-align:center;padding-top:9px;font-size:12px;color:#6a675f;line-height:15px}
+.day b{display:block;font:600 19px Poppins;color:#2f2c28;margin:2px 0 1px}
+.day.on{background:#29292c;color:#d8d8dc;border-color:#29292c;box-shadow:0 8px 16px -8px rgba(0,0,0,.5)}.day.on b{color:#fff}
+.sl{width:114px;height:40px;border-radius:6px;background:#f1f1f3;display:grid;place-items:center;font-size:14.5px}
+.sl.on{background:#29292c;color:#fff;font-weight:500}
+.ab{left:32px;width:326px;height:56px;border-radius:12px;border:1px solid #ececef;background:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:500}
+.ab.k{background:#29292c;color:#fff;border-color:#29292c;font-weight:600}
+.okc{width:80px;height:80px;border-radius:50%;background:#e7eedf;display:grid;place-items:center;color:#4b6e3d}
+.okt{text-align:center;font:600 24px Poppins;white-space:nowrap}
+.btn2{height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="bgf"><i style="width:520px;height:620px;left:-300px;top:25%;background:#f1d9c6"></i><i style="width:520px;height:620px;right:-300px;top:15%;background:#d8ddf1"></i></div>
+<section class="hero"><small>Ma pub · reel v2 à valider</small><h1>De sa bio Instagram au rendez-vous</h1><p>Plus d'accroche « 20 s », de cartes de prix, de carte « lien en bio » ni de page de fin. Le reel montre la vraie page Instagram du salon, le doigt touche le lien de la bio, puis le vrai parcours Salon DZ tel que la cliente le verra, en showcase 3D.</p></section>
+<div class="vw"><div class="stg" id="v"></div><div class="ctl"><button id="jouer">Rejouer</button><button class="o" id="lent">Ralenti</button></div></div>
+<section class="sb2"><h2>Image par image</h2><div class="strip" id="strip"></div></section>
+<div class="notes">
+  <div><b>1. Sa page Instagram</b>Son compte, sa photo, sa bio, son lien salondz.com/son-lien, ses photos en grille. La caméra s'approche de la bio, le doigt touche le lien, et l'on plonge dedans.</div>
+  <div><b>2. Le vrai parcours Salon DZ</b>Dans le navigateur d'Instagram (barre « salondz.com »), comme sur un vrai téléphone : sa page, la catégorie, « Choisir », la fenêtre « Choisir un créneau », Quand ?, Presque fini. Écrans relevés sur la production du 13 déc.</div>
+  <div><b>3. Le final en 3D</b>« Rendez-vous confirmé » (ou « Demande envoyée » s'il valide à la main), puis le téléphone pivote et l'écran se sépare en couches qui flottent : la coche, le récapitulatif, les boutons.</div>
+  <div><b>Rempli pour chaque pro</b>Son compte Instagram s'il l'a renseigné (sinon son nom), ses photos, ses prestations et prix réels, ses vraies heures libres. Aucun chiffre d'abonnés inventé : la ligne des compteurs n'est pas montrée.</div>
+</div>
+<script>
+const D = 19.2;
+const cl = (x) => Math.min(1, Math.max(0, x));
+const eo = (x) => 1 - Math.pow(1 - cl(x), 3);
+const eb = (x) => { x = cl(x); const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const ei = (x) => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const mix = (a, b, k) => a + (b - a) * k;
+const K = 238 / 390;
+const S = { nom: 'Yasmine Beauty Studio', ig: 'yasminebeautystudio', lien: 'salondz.com/yasmine-beauty-studio', lieu: '8 rue Ahmed Kara, Hydra' };
+const SRV = [['Coupe femme', 1200, '30 min'], ['Brushing', 800, '30 min'], ['Coloration', 3500, '1 h'], ['Balayage', 7000, '2 h']];
+const PHOTOS = ['cover-femmes', 'f-pose-gel', 'f-extension-cils', 'f-balayage', 'f-chignon-mariee', 'f-brushing', 'f-nail-art', 'f-coloration', 'f-sourcils'];
+const da = (n) => `${n.toLocaleString('fr-FR').replace(/ | /g, ' ')} DA`;
+const HAND = 'M8 1.2c1.2 0 2.1.9 2.1 2.1v6.2c.4-.6 1-.9 1.8-.9 1.1 0 2 .8 2.1 1.9.4-.5 1-.8 1.7-.8 1.1 0 2 .8 2.1 1.9.4-.4.9-.6 1.5-.6 1.2 0 2.1.9 2.1 2.1v3.6c0 3.9-2.9 6.9-6.8 6.9h-2.3c-2.2 0-3.6-.7-5-2.2l-4-4.3c-.8-.9-.8-2.2.1-3 .9-.8 2.2-.7 3 .1l1.5 1.6V3.3c0-1.2.9-2.1 2.1-2.1z';
+const G = '<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const LINK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
+const IGLOGO = '<svg width="26" height="26" viewBox="0 0 24 24"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="url(#igg)" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="url(#igg)" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.2" fill="#d62976"/></svg>';
+const CAL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg>';
+
+function main(t, tap, x, y) {
+  const a = eo((t - (tap - .55)) / .45), d = eo((t - tap - .3) / .3);
+  if (a <= 0 || d >= 1) return '';
+  const down = Math.abs(t - tap) < .1 ? .85 : 1, c = (t - tap) / .35;
+  const rays = c > 0 && c < 1 ? `<g stroke="#111214" stroke-width="1.2" stroke-linecap="round" opacity="${1 - c}">${[-2.4, -1.57, -.75].map((g) => { const r0 = 3.6 + c * 3, r1 = r0 + 3.4; return `<line x1="${8 + Math.cos(g) * r0}" y1="${1.2 + Math.sin(g) * r0}" x2="${8 + Math.cos(g) * r1}" y2="${1.2 + Math.sin(g) * r1}"/>`; }).join('')}</g>` : '';
+  return `<svg class="hand" viewBox="-4 -6 30 32" style="left:${x * K - 10 + (1 - a) * 60 + d * 40}px;top:${y * K - 5 + (1 - a) * 80 + d * 50}px;opacity:${Math.min(a, 1 - d)};transform:translateZ(70px) scale(${down}) rotate(-10deg);transform-origin:10px 5px">${rays}<path d="${HAND}" fill="rgba(0,0,0,.25)" transform="translate(1.2 1.6)"/><path d="${HAND}" fill="#fff" stroke="#111214" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.1 9.5v3.4M14 10.4v2.7M17.8 11.5v2" stroke="#111214" stroke-width="1" stroke-linecap="round"/></svg>`;
+}
+function mots(t, a, b, petit, grand, coul) {
+  const o = Math.min(eo((t - a) / .25), 1 - eo((t - (b - .2)) / .2));
+  if (o <= 0) return '';
+  const pe = eo((t - a) / .35);
+  const lettres = [...grand].map((ch, i) => { const u = eb((t - a - .15 - i * .06) / .38); return `<span style="opacity:${cl((t - a - .15 - i * .06) / .2)};transform:translateY(${(1 - u) * 26}px) scale(${.7 + .3 * u})">${ch}</span>`; }).join('');
+  return `<div class="l mots" style="opacity:${o};color:${coul}"><span class="p" style="opacity:${pe};transform:translateY(${(1 - pe) * 8}px)">${petit}</span><span class="g">${lettres}</span></div>`;
+}
+const SB = `<div class="e sb"><span>9:41</span><span>5G <i></i></span></div>`;
+
+/* ---------- 1 · Instagram ---------- */
+function ecranIG(t) {
+  const lk = t > 2.85 && t < 3.3 ? 'background:rgba(0,55,107,.12)' : '';
+  const hl = [['Ongles', 'f-pose-gel'], ['Cils', 'f-extension-cils'], ['Coiffure', 'f-balayage'], ['Mariée', 'f-chignon-mariee'], ['Soins', 'f-nettoyage-peau']];
+  return `${SB}<div class="e ig-top"><i class="ch"></i>${S.ig}<span class="dots">···</span></div>
+  <div class="e ig-av"><span style="background-image:url(/demo/logo-femmes.webp)"></span></div>
+  <div class="e ig-nm">${S.nom}</div><div class="e ig-cat">Salon de beauté</div>
+  <div class="e ig-bio">Coiffure · Ongles · Cils · Soins<br>${S.lieu}<br>Réservez en ligne, 24 h / 24</div>
+  <div class="e ig-lk" style="top:270px;${lk}">${LINK}${S.lien}</div>
+  <div class="e ig-bt" style="left:16px;width:172px;background:#0095f6;color:#fff">Suivre</div><div class="e ig-bt" style="left:196px;width:136px;background:#efefef">Message</div><div class="e ig-bt" style="left:340px;width:34px;background:#efefef">+</div>
+  ${hl.map(([n, k], i) => `<div class="e ig-hl" style="left:${16 + i * 78}px"><span><b style="background-image:url(/demo/${k}.webp)"></b></span>${n}</div>`).join('')}
+  <div class="e ig-tabs"><span class="on">▦</span><span>▶</span><span>☺</span></div>
+  ${PHOTOS.map((k, i) => `<div class="e ig-g" style="left:${(i % 3) * 130.5}px;top:${503 + Math.floor(i / 3) * 173}px;background-image:url(/demo/${k}.webp)"></div>`).join('')}
+  <div class="e ig-nav"><i></i><i style="border-radius:50%"></i><i></i><i></i><i style="border-radius:50%;background:url(/demo/logo-femmes.webp) center/cover"></i></div>`;
+}
+/* ---------- 2 · la page du salon dans le navigateur d'Instagram ---------- */
+const NAVBR = `<div class="e nav-br"><span style="font-size:20px">✕</span><div>${S.nom}<small>salondz.com</small></div><span style="letter-spacing:2px;font-weight:900">···</span></div>`;
+function ecranSalon(t, defile, ouvert, choisi) {
+  const y0 = 94;
+  const rows = SRV.map((s, i) => `<div class="e srv" style="top:${y0 + 650 + 56 + i * 80}px${choisi && i === 0 ? ';background:#f7f7f9' : ''}"><b>${s[0]}</b><small>${da(s[1])} <em>· ${s[2]}</em></small><span class="ch">Choisir</span></div>`).join('');
+  return `<div style="position:absolute;left:0;top:${-defile}px;width:390px;height:1700px;background:#fff">
+  <div class="e hdr" style="top:${y0}px"><i class="bu"></i><span class="wm">SALON DZ</span><i class="ac"></i></div>
+  <div class="e tabs" style="top:${y0 + 57}px"><span class="on">Prendre RDV</span><span>Avis</span><span>À-propos</span></div>
+  <div class="e cov" style="top:${y0 + 117}px;height:170px;background-image:url(/demo/cover-femmes.webp)"></div>
+  <div class="e nom" style="top:${y0 + 312}px">${S.nom}</div>
+  <div class="e ln" style="top:${y0 + 356}px">⌖ <u>${S.lieu}</u></div>
+  <div class="e ln" style="top:${y0 + 384}px">☆ 4,9 (112) · <em>Ouvert jusqu’à 18h</em></div>
+  <div class="e igc" style="top:${y0 + 420}px">${IGLOGO}<div><small>Instagram</small>@${S.ig}</div><span style="margin-left:8px;font-weight:400">↗</span></div>
+  <div class="e h2" style="top:${y0 + 500}px">Choix de la prestation</div>
+  <div class="e cat${ouvert ? ' op' : ''}" style="top:${y0 + 546}px;height:56px">Coiffure &amp; lissage<i></i></div>
+  ${ouvert ? rows : `<div class="e cat" style="top:${y0 + 602}px">Ongles<i></i></div><div class="e cat" style="top:${y0 + 658}px">Cils<i></i></div>`}
+  </div>${SB}${NAVBR}`;
+}
+function feuille(t) {
+  const u = eo((t - 7.45) / .45);
+  return `<div class="e voile" style="opacity:${u}"></div><div class="e sh" style="top:${833 - 330 * u}px"><div class="gr"></div><h4>${SRV[0][0]}</h4><p>${da(SRV[0][1])} · ${SRV[0][2]}</p><div class="tt"><span>Total · ${SRV[0][2]}</span><b>${da(SRV[0][1])}</b></div><div class="go" style="transform:scale(${Math.abs(t - 8.6) < .1 ? .96 : 1})">${CAL}Choisir un créneau</div></div>`;
+}
+/* ---------- 3 · Quand ? ---------- */
+const H = ['14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00', '17:30'];
+function ecranQuand(t) {
+  const J = [['Auj.', 13], ['Lun.', 14], ['Mar.', 15], ['Mer.', 16], ['Jeu.', 17], ['Sam.', 19]];
+  const y0 = 94;
+  const days = J.map((d, i) => `<div class="e day${i === 0 ? ' on' : ''}" style="left:${16 + i * 66}px;top:${y0 + 290}px">${d[0]}<b>${d[1]}</b>déc.</div>`).join('');
+  const sl = H.map((h, i) => { const k = eo((t - 9.75 - i * .06) / .3); return k > 0 ? `<div class="e sl${t >= 11.2 && h === '16:00' ? ' on' : ''}" style="left:${16 + (i % 3) * 122}px;top:${y0 + 388 + Math.floor(i / 3) * 48 + (1 - k) * 12}px;opacity:${k}">${h}</div>` : ''; }).join('');
+  return `${SB}${NAVBR}<div class="e hdr" style="top:${y0}px"><i class="bu"></i><span class="wm">SALON DZ</span><i class="ac"></i></div>
+  <div class="e t1" style="top:${y0 + 76}px">Quand ?</div>
+  <div class="e rc" style="top:${y0 + 124}px"><div class="sn">${S.nom}</div><div class="rw"><span>${SRV[0][0]}<small>${SRV[0][2]}</small></span><b>${da(SRV[0][1])}</b></div><div class="lk">Changer de prestation</div></div>
+  ${days}${sl}`;
+}
+/* ---------- 4 · Presque fini ---------- */
+function ecranFini(t) {
+  const y0 = 94;
+  return `${SB}${NAVBR}<div class="e hdr" style="top:${y0}px"><i class="bu"></i><span class="wm">SALON DZ</span><i class="ac"></i></div>
+  <div class="e t1" style="top:${y0 + 76}px">Presque fini</div>
+  <div class="e rc" style="top:${y0 + 124}px"><div class="sn">${S.nom}</div><div class="rw"><span>${SRV[0][0]}<small>${SRV[0][2]}</small></span><b>${da(SRV[0][1])}</b></div><div class="dt"><span>Dimanche 13 décembre&nbsp; <b>16:00</b></span><u>Modifier</u></div></div>
+  <div class="e ab" style="top:${y0 + 340}px;transform:scale(${Math.abs(t - 13.6) < .1 ? .97 : 1})">${G}Continuer avec Google</div><div class="e ab" style="top:${y0 + 412}px">Créer mon compte</div><div class="e ab k" style="top:${y0 + 484}px">Se connecter</div>`;
+}
+/* ---------- 5 · Confirmation, en couches ---------- */
+function couchesOk(t, eclat) {
+  const y0 = 94;
+  const c = eo((t - 14.75) / .5), w = cl((t - 14.65) / 1.2);
+  const vagues = [0, .35].map((dl) => { const u = cl(w - dl); return u > 0 && u < 1 ? `<i style="position:absolute;left:${40 - 40 - u * 50}px;top:${40 - 40 - u * 50}px;width:${80 + u * 100}px;height:${80 + u * 100}px;border-radius:50%;border:2px solid #5f8a4e;opacity:${(1 - u) * .6}"></i>` : ''; }).join('');
+  const z = (n) => eclat * n;
+  const layer = (x, y, w2, h2, html, dz, extra = '') => `<div style="position:absolute;left:${x * K}px;top:${y * K}px;width:${w2}px;height:${h2}px;transform-origin:0 0;transform:translateZ(${dz}px) scale(${K});${extra}">${html}</div>`;
+  return [
+    layer(155, y0 + 90, 80, 80, `<div class="okc" style="position:relative;transform:scale(${.6 + .4 * eb((t - 14.55) / .5)})">${vagues}<svg viewBox="0 0 24 24" width="40" height="40"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="24" stroke-dasharray="24" stroke-dashoffset="${24 * (1 - c)}"/></svg></div>`, z(120)),
+    layer(0, y0 + 196, 390, 40, `<div class="okt">Rendez-vous confirmé</div>`, z(80)),
+    layer(16, y0 + 252, 358, 190, `<div class="rc" style="position:relative;left:0;box-shadow:0 ${30 * eclat}px ${50 * eclat}px -${20 * eclat}px rgba(0,0,0,.35)"><div class="sn">${S.nom}</div><div class="rw"><span>${SRV[0][0]}<small>${SRV[0][2]}</small></span><b>${da(SRV[0][1])}</b></div><div class="dt"><span>Dimanche 13 décembre&nbsp; <b>16:00</b></span></div></div>`, z(55)),
+    layer(16, y0 + 466, 358, 48, `<div style="display:flex;gap:16px"><div class="btn2" style="flex:1;background:#29292c;color:#fff;box-shadow:0 ${20 * eclat}px ${30 * eclat}px -${12 * eclat}px rgba(0,0,0,.4)">Mon rendez-vous</div><div class="btn2" style="flex:1;border:1px solid #ececef;background:#fff">Itinéraire</div></div>`, z(95)),
+  ].join('');
+}
+
+function frame(t) {
+  const h = [];
+  // fond : noir pour Instagram, puis clair (pêche et lavande)
+  h.push(`<div class="l fond" style="background:#fafafb"></div><div class="l bl" style="width:240px;height:330px;left:-150px;top:250px;background:#f1d9c6;opacity:.6"></div><div class="l bl" style="width:240px;height:330px;right:-150px;top:120px;background:#d8ddf1;opacity:.6"></div>`);
+  const noir = t < 3.6 ? 1 - eo((t - 3.3) / .35) : 0;
+  if (noir > 0) h.push(`<div class="l fond" style="background:#141416;opacity:${noir}"></div>`);
+  h.push(mots(t, .25, 1.75, 'le lien', 'EN BIO', '#fff'));
+  h.push(mots(t, 4.1, 9.2, 'sa', 'PAGE', '#2f2c28'));
+  h.push(mots(t, 9.2, 12.4, 'le', 'CRÉNEAU', '#2f2c28'));
+  h.push(mots(t, 12.4, 14.4, 'presque', 'FINI', '#2f2c28'));
+  h.push(mots(t, 14.4, D + 1, "c'est", 'RÉSERVÉ', '#2f2c28'));
+
+  // le téléphone : entrée, flottement, plongée dans le lien, puis pivot final
+  const inn = eb(t / .8);
+  const flot = Math.sin(t * 1.1);
+  let ry = -14 + flot * 4, rx = 8 - Math.sin(t * .9) * 2, rz = -2 + Math.sin(t * .7) * 1.2, sc = .55 + .45 * inn, ty = (1 - inn) * 200, tx = 0;
+  // 1.6 → 2.6 : la caméra s'approche de la bio ; 3.05 → 3.5 : elle plonge dans le lien ; 3.5 → 4.2 : recul
+  const zoom1 = ei((t - 1.5) / 1.0) * (1 - ei((t - 3.05) / .45));
+  const plonge = t >= 3.05 && t < 3.5 ? ei((t - 3.05) / .45) : 0;
+  const recul = t >= 3.5 ? 1 - eo((t - 3.5) / .7) : 0;
+  sc *= 1 + zoom1 * .9 + plonge * 2.5 + recul * .9;
+  ry *= 1 - Math.max(zoom1, plonge, recul) * .85;
+  rx *= 1 - Math.max(zoom1, plonge, recul) * .85;
+  ty += (zoom1 + plonge + recul) * 150; tx += (zoom1 + plonge + recul) * 60;
+  // final : le téléphone pivote, l'écran se sépare en couches
+  const eclat = ei((t - 16.1) / 1.3);
+  ry += eclat * -22; rx += eclat * 10; rz += eclat * 3; sc *= 1 - eclat * .08; ty += eclat * -10;
+
+  let vue = '', dessus = '', couches = '';
+  if (t < 3.5) {
+    vue = ecranIG(t);
+    dessus = main(t, 2.95, 200, 278);
+  } else if (t < 9.2) {
+    const defile = ei((t - 4.7) / .9) * 430;
+    vue = ecranSalon(t, defile, t >= 5.95, t >= 6.6);
+    if (t < 5.95) dessus += main(t, 5.85, 200, 94 + 546 + 28 - 430);
+    // la ligne « Choisir » se soulève hors de l'écran
+    const p = t > 6.62 && t < 7.4 ? eb((t - 6.62) / .4) * (1 - eo((t - 7.15) / .25)) : 0;
+    if (p > 0) dessus += `<div style="position:absolute;left:${16 * K}px;top:${(94 + 650 + 56 - 430) * K}px;width:${358 * K}px;height:${80 * K}px;overflow:hidden;border-radius:8px;background:#fff;box-shadow:0 ${20 * p}px ${36 * p}px -${14 * p}px rgba(0,0,0,.5);transform:translateZ(${p * 120}px) translateX(${p * 14}px) scale(${1 + p * .2})"><div class="vue" style="transform:scale(${K});left:${-16 * K}px;top:${-(94 + 650 + 56 - 430) * K}px">${ecranSalon(6.7, 430, true, true)}</div></div>`;
+    dessus += main(t, 6.55, 340, 94 + 650 + 56 + 38 - 430);
+    if (t >= 7.4) { vue += feuille(t); dessus += main(t, 8.6, 195, 833 - 330 + 14 + 26 + 40 + 56 + 30 + 20 + 25); }
+  } else if (t < 12.4) {
+    const s = ei((t - 9.2) / .45);
+    vue = `<div style="position:absolute;inset:0;background:#fff;transform:translateX(${(1 - s) * 390}px)">${ecranQuand(t)}</div>`;
+    if (s < 1) vue = `<div style="position:absolute;inset:0;transform:translateY(${s * 100}px);opacity:${1 - s}">${ecranSalon(9, 430, true, true)}${feuille(9)}</div>` + vue;
+    const p = t > 11.3 && t < 12.2 ? eb((t - 11.3) / .4) * (1 - eo((t - 11.9) / .25)) : 0;
+    const sx = 16 + 1 * 122, sy = 94 + 388 + 48;
+    if (p > 0) dessus += `<div style="position:absolute;left:${sx * K}px;top:${sy * K}px;width:${114 * K}px;height:${40 * K}px;overflow:hidden;border-radius:5px;box-shadow:0 ${20 * p}px ${30 * p}px -${12 * p}px rgba(0,0,0,.5);transform:translateZ(${p * 130}px) translateX(${p * 16}px) scale(${1 + p * .35})"><div class="vue" style="transform:scale(${K});left:${-sx * K}px;top:${-sy * K}px">${ecranQuand(11.5)}</div></div>`;
+    dessus += main(t, 11.2, sx + 57, sy + 20);
+  } else if (t < 14.4) {
+    const s = ei((t - 12.4) / .45);
+    vue = `<div style="position:absolute;inset:0;background:#fff;transform:translateX(${-s * 120}px)">${ecranQuand(12)}</div><div style="position:absolute;inset:0;background:#fff;transform:translateX(${(1 - s) * 390}px)">${ecranFini(t)}</div>`;
+    dessus += main(t, 13.6, 195, 94 + 340 + 28);
+    const voile = eo((t - 13.85) / .45);
+    if (voile > 0) vue += `<div class="e" style="left:0;top:0;width:390px;height:833px;background:rgba(255,255,255,${voile * .92})"></div>`;
+  } else {
+    vue = `${SB}${NAVBR}<div class="e hdr" style="top:94px"><i class="bu"></i><span class="wm">SALON DZ</span><i class="ac"></i></div>`;
+    couches = couchesOk(t, eclat);
+  }
+  // flash blanc de la plongée
+  const fl = t > 3.2 && t < 3.9 ? Math.min(eo((t - 3.2) / .2), 1 - eo((t - 3.5) / .4)) : 0;
+  h.push(`<div class="l p3"><div class="phone" style="transform:translate(${tx}px,${ty}px) scale(${sc}) rotateY(${ry}deg) rotateX(${rx}deg) rotateZ(${rz}deg);transform-origin:${t < 3.5 ? '58% 46%' : '50% 50%'}"><div class="scr"><div class="vue" style="transform:scale(${K})">${vue}</div></div><div style="position:absolute;left:6px;top:6px;width:238px;height:508px;transform-style:preserve-3d">${couches}${dessus}</div></div></div>`);
+  if (fl > 0) h.push(`<div class="l fond" style="background:#fff;opacity:${fl}"></div>`);
+  return h.join('');
+}
+const v = document.getElementById('v');
+v.className = 'stg';
+let t0 = performance.now(), vit = 1;
+function loop(now) { const t = (((now - t0) / 1000) * vit) % (D + .8); v.innerHTML = frame(Math.min(t, D)); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+document.getElementById('jouer').onclick = () => { t0 = performance.now(); };
+document.getElementById('lent').onclick = (e) => { vit = vit === 1 ? .35 : 1; e.target.textContent = vit === 1 ? 'Ralenti' : 'Vitesse normale'; t0 = performance.now(); };
+const SC = [[1.2, 'Sa page Instagram', 'Le téléphone arrive'], [2.95, 'Le lien de la bio', 'La caméra s’approche, le doigt touche'], [3.95, 'La plongée', 'On entre dans le lien'], [5.85, 'Sa page Salon DZ', 'Dans le navigateur d’Instagram'], [6.9, 'Choisir', 'La prestation sort de l’écran'], [8.4, 'Choisir un créneau', 'La vraie fenêtre de réservation'], [11.6, 'Quand ?', 'Le jour, puis 16:00 qui sort'], [13.6, 'Presque fini', 'Continuer avec Google'], [15.4, 'Confirmé', 'La coche se dessine'], [18.2, 'Le final 3D', 'L’écran se sépare en couches']];
+document.getElementById('strip').innerHTML = SC.map(([t, n, d]) => `<figure><div class="mini"><div class="stg">${frame(t)}</div></div><figcaption><b>${t.toFixed(1)} s · ${n}</b>${d}</figcaption></figure>`).join('');
+function fit() { const s = Math.min(1, (innerWidth - 32) / 360); v.style.transform = `scale(${s})`; v.parentNode.style.marginBottom = `${(s - 1) * 640}px`; }
+fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>
