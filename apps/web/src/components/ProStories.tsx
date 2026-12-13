@@ -301,7 +301,8 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
       badge: <span className="s7-nw k">{PUB_DUREE}</span>,
     },
     ...(tips.length ? [{ g: 'conseil' as const, nom: t('Conseils'), fond: <span className="s7-ink"><I icon={Lightbulb} size={23} /></span> }] : []),
-    ...(nouveautes.length ? [{ g: 'news' as const, nom: t('Nouveautés'), fond: <span className="s7-bl"><I icon={Sparkles} size={22} /></span> }] : []),
+    // Pas de rond « Nouveautés » (13 déc. 2026, demande du propriétaire) : elles s'ouvrent seulement depuis
+    // la notification « Nouveauté Salon DZ » (`/pro?conseil=1`).
     ...(loyalty.isFetched ? [{ g: 'fid' as const, nom: t('Fidélité'), fond: <span className="s7-bl"><I icon={Gift} size={22} /></span> }] : []),
   ];
 
