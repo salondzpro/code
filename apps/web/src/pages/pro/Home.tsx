@@ -18,7 +18,7 @@ import { InstagramLogo, SnapchatLogo, WhatsAppGlyph, WhatsAppLogo } from '@/comp
 import { Wordmark } from '@/components/Wordmark';
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell, CalendarClock, Check, ChevronRight, Copy, Crown, Download, Link2, Phone, Plus, QrCode, Send, X } from 'lucide-react';
+import { Bell, CalendarClock, Check, ChevronRight, Copy, Crown, Download, Link2, Phone, QrCode, Send, X } from 'lucide-react';
 import {
   useMe,
   useProBookingMutations,
@@ -165,7 +165,7 @@ export function ProHome() {
   const nb = allToday.length;
 
   return (
-    <Screen bottom={NAV_PAD + 64} gap={0} className="a7">
+    <Screen bottom={NAV_PAD} gap={0} className="a7">
       {/* Noël (thème de saison réglé par le super admin) : neige fine, « Bonnes fêtes » en or. */}
       {noel && <Neige />}
       <div className="a7-hd">
@@ -273,13 +273,6 @@ export function ProHome() {
             )}
           </span>
           <I icon={ChevronRight} size={18} strokeWidth={2} />
-        </Link>
-      )}
-
-      {salon && (
-        <Link to="/pro/rendez-vous/nouveau" className="a7-cta">
-          <I icon={Plus} size={19} strokeWidth={2.2} />
-          {t('Nouveau rendez-vous')}
         </Link>
       )}
 

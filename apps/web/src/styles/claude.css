@@ -4853,31 +4853,10 @@ html:root .a7-r .h12-bell {
 .a7-ab small { font-size: 13px; color: var(--color-subtle); }
 
 /* « Nouveau rendez-vous » flottant, au-dessus de la barre du bas */
-.a7-cta {
-  position: fixed;
-  left: 50%;
-  bottom: calc(96px + var(--safe-bottom, 0px));
-  transform: translateX(-50%);
-  height: 50px;
-  padding: 0 20px;
-  border-radius: 25px;
-  background: var(--surface-ink);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  z-index: 29;
-  box-shadow: var(--gloss-shadow), 0 12px 26px -10px rgb(0 0 0 / 0.4);
-  white-space: nowrap;
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-}
+
 /* Ordinateur (≥ 1024 px) : la barre du haut de l'appli porte déjà la cloche et « + Rendez-vous » —
    la page ne les répète pas (zéro doublon), et rien ne flotte plus sur « Cette semaine ». */
 @media (min-width: 1024px) {
-  .a7-cta { display: none !important; }
   .a7-hd .a7-bell { display: none !important; }
 }
 
