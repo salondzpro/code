@@ -295,6 +295,13 @@ export async function bloquerFraudeur(userId: string, reason: string, par: strin
 /** Requête refusée : on étend l'interdit à tout ce qu'elle porte (sans attendre, sans échouer). */
 async function enChaine(req: FastifyRequest, e: Empreinte, ban: Ban) {
   const source = ban.source_user_id;
+  // Interdit posé par le bouclier anti-rafale (`lib/antiRafale.ts`) : l'appareil reste coupé jusqu'à
+  // l'échéance, mais RIEN ne s'étend en chaîne (une application en panne qui boucle ne doit pas faire
+  // suspendre le compte d'une vraie pro) ; l'alerte urgente est déjà partie. On note la tentative.
+  if (ban.reason?.startsWith('Attaque')) {
+    await db.from('fraud_events').insert({ ban_id: ban.id, user_id: req.user?.id ?? null, devices: e.devices, fingerprint: e.fingerprint, ip: e.ip, path: (req.url ?? '').split('?')[0]!.slice(0, 200), ua: e.ua });
+    return;
+  }
   const reason = ban.reason?.startsWith('zzcheck') ? ban.reason : 'Fraude : même appareil qu’un compte bloqué';
   const liste: Pose[] = e.devices.map((d) => ({ kind: 'device' as const, value: d }));
   const ips = e.ip ? [e.ip] : [];

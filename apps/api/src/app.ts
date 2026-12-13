@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance } from 'fastify';
+import { gardeAntiRafale } from './lib/antiRafale';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
@@ -124,6 +125,10 @@ export async function buildApp(): Promise<App> {
   });
   // Avant tout le reste : un assistant d'IA déclaré est refusé avec l'avis de propriété (lib/robotsIA.ts).
   protegerContreIA(app);
+  // Bouclier anti-rafale (13 déc. 2026, `lib/antiRafale.ts`) : AVANT l'authentification, le moins cher
+  // possible — une rafale de requêtes est coupée net (429) sans rien exécuter, l'appareil fautif est
+  // interdit 24 h et les propriétaires reçoivent une alerte urgente.
+  app.addHook('onRequest', gardeAntiRafale);
   await app.register(etag);
   await app.register(authPlugin);
   // Bouclier anti-fraude des appareils (11 déc. 2026, `lib/appareils.ts`) : après l'authentification
