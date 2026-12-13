@@ -4950,7 +4950,7 @@ html:root .a7-r .h12-bell {
   bottom: 0;
   margin: 0 auto;
   max-width: 480px;
-  height: min(calc(100dvh - var(--safe-top, 0px) - 14px), 880px);
+  height: min(78dvh, calc(100dvh - var(--safe-top, 0px) - 14px), 680px);
   z-index: 95;
   isolation: isolate;
   overflow: hidden;
