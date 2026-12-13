@@ -43,7 +43,7 @@ function LectureEnregistree({ load, fileKey, onTime }: { load: () => Promise<Bio
         recorder = null;
         if (type && c.captureStream) {
           const parts: Blob[] = [];
-          recorder = new MediaRecorder(c.captureStream(30), { mimeType: type, videoBitsPerSecond: 5_000_000 });
+          recorder = new MediaRecorder(c.captureStream(30), { mimeType: type, videoBitsPerSecond: 16_000_000, audioBitsPerSecond: 192_000 });
           recorder.ondataavailable = (e) => e.data.size && parts.push(e.data);
           recorder.onstop = () => {
             if (dead) return;

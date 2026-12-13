@@ -41,7 +41,7 @@ export const BIO_VIDEO_SIZE = { width: 1080, height: 1920 };
 const ECHELLE = 1080 / W;
 export const BIO_VIDEO_MS = 25600;
 /** Change avec le dessin : les vidéos déjà préparées sont refaites. */
-const DESIGN = 22;
+const DESIGN = 23;
 
 /* Charte (styles/claude.css, tokens.css) + les noirs et couleurs d'état de la vidéo des pros. */
 const INK = '#2f2c28';

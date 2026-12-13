@@ -8,8 +8,13 @@
 const FPS = 30;
 /** Niveau 4.0 (`…28`) d'abord : il faut au moins celui-là pour le 1080 × 1920 de « Ma pub ». */
 const CODECS = ['avc1.640028', 'avc1.4D4028', 'avc1.42E028', 'avc1.42E01F', 'avc1.4D401F', 'avc1.64001F'];
-/** Débit d'un reel en Full HD net (texte fin, aplats) : 12 Mbit/s, ce que les réseaux recompressent le mieux. */
-const BITRATE = 12_000_000;
+/**
+ * QUALITÉ MAXIMALE (13 déc. 2026, demande du propriétaire) : 20 Mbit/s en Full HD, la limite haute de ce que
+ * les réseaux acceptent ; c'est la source dont Instagram et TikTok partent pour recompresser : plus elle est
+ * propre, plus la vidéo publiée reste nette. Le fichier téléchargé ou partagé est CELUI-CI, octet pour octet.
+ */
+const BITRATE = 20_000_000;
+const AUDIO_BITRATE = 192_000;
 const KEY_EVERY = FPS * 2;
 
 type Sample = { data: Uint8Array; key: boolean };
@@ -27,7 +32,7 @@ export async function encodeVideo(
   if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
   let config: VideoEncoderConfig | null = null;
   for (const codec of CODECS) {
-    const c: VideoEncoderConfig = { codec, ...size, bitrate: BITRATE, framerate: FPS, avc: { format: 'avc' } };
+    const c: VideoEncoderConfig = { codec, ...size, bitrate: BITRATE, bitrateMode: 'variable', latencyMode: 'quality', framerate: FPS, avc: { format: 'avc' } };
     const support = await VideoEncoder.isConfigSupported(c).catch(() => null);
     if (support?.supported) {
       config = c;
@@ -91,7 +96,7 @@ async function encodeAudio(buffer: AudioBuffer): Promise<AudioTrack | null> {
   if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return null;
   const rate = buffer.sampleRate;
   const channels = Math.min(2, buffer.numberOfChannels);
-  const config: AudioEncoderConfig = { codec: 'mp4a.40.2', sampleRate: rate, numberOfChannels: channels, bitrate: 128_000 };
+  const config: AudioEncoderConfig = { codec: 'mp4a.40.2', sampleRate: rate, numberOfChannels: channels, bitrate: AUDIO_BITRATE };
   const support = await AudioEncoder.isConfigSupported(config).catch(() => null);
   if (!support?.supported) return null;
   const samples: Uint8Array[] = [];
@@ -183,7 +188,7 @@ function muxMp4(samples: Sample[], avcC: Uint8Array, size: { width: number; heig
         0x03,
         u16(2),
         Uint8Array.from([0]),
-        descriptor(0x04, Uint8Array.from([0x40, 0x15, 0, 0, 0]), u32(128_000, 128_000), descriptor(0x05, audioConfig(sound.rate, sound.channels))),
+        descriptor(0x04, Uint8Array.from([0x40, 0x15, 0, 0, 0]), u32(AUDIO_BITRATE, AUDIO_BITRATE), descriptor(0x05, audioConfig(sound.rate, sound.channels))),
         descriptor(0x06, Uint8Array.from([0x02])),
       ),
     );
