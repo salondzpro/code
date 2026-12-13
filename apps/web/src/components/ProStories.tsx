@@ -273,6 +273,17 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
   }, [params, news.isFetched]);
 
   const ronds: { g: Groupe; nom: string; fond: ReactNode; badge?: ReactNode }[] = [
+    // « Ma pub » en premier (13 déc. 2026, demande du propriétaire), puis « Ma story ».
+    {
+      g: 'pub',
+      nom: t('Ma pub'),
+      fond: (
+        <span className="s7-ph" style={photos[0] ? { backgroundImage: `url("${photos[0]}")` } : undefined}>
+          <Play size={20} strokeWidth={2.4} fill="currentColor" aria-hidden />
+        </span>
+      ),
+      badge: <span className="s7-nw k">{PUB_DUREE}</span>,
+    },
     ...(salon.isPublished
       ? [
           {
@@ -290,16 +301,6 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
           },
         ]
       : []),
-    {
-      g: 'pub',
-      nom: t('Ma pub'),
-      fond: (
-        <span className="s7-ph" style={photos[0] ? { backgroundImage: `url("${photos[0]}")` } : undefined}>
-          <Play size={20} strokeWidth={2.4} fill="currentColor" aria-hidden />
-        </span>
-      ),
-      badge: <span className="s7-nw k">{PUB_DUREE}</span>,
-    },
     // Rond « Conseils » seulement s'il y a un VRAI conseil pour ce pro, pas les seuls gestes du quotidien
     // (13 déc. 2026, demande du propriétaire). Pas de rond « Nouveautés » : leur fenêtre s'ouvre depuis la
     // notification « Nouveauté Salon DZ » (`/pro?conseil=1`).

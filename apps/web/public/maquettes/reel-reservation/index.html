@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Maquette · Reel « Réserver chez moi » (13 déc. 2026)</title>
+<!-- PLANCHE À VALIDER (13 déc. 2026, demande du propriétaire) — le reel Instagram que « Ma pub » fabriquera pour
+     CHAQUE pro avec SES données : ses prix d'abord, puis le parcours de réservation de SA page (écrans client
+     actuels redessinés : Prendre RDV, Choix de la prestation, Quand ?, Presque fini, confirmation). Format de la
+     référence : petit mot + grand mot, téléphone en 3D, main dessinée, élément qui sort de l'écran, alternance
+     fond clair / noir. Exemple rempli avec le salon de DÉMONSTRATION Yasmine Beauty Studio. Aucun code d'appli. -->
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(/fonts/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:400 600;src:url(/fonts/lora-400-600.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,sans-serif;color:#2f2c28;background:#fafafb;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bgf{position:fixed;inset:0;z-index:-1;overflow:hidden}.bgf i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45}
+.hero{text-align:center;padding:44px 20px 4px}.hero small{font-size:14px;color:#6a675f}
+.hero h1{font-family:Lora,serif;font-weight:500;font-size:clamp(28px,6vw,42px);line-height:1.15;margin-top:8px}
+.hero p{font-size:15px;line-height:23px;color:#6a675f;margin:10px auto 0;max-width:600px}
+.vw{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 16px 8px}
+.ctl{display:flex;gap:10px}
+.ctl button{height:46px;padding:0 20px;border-radius:23px;border:0;background:rgba(18,18,21,.9);color:#fff;font:500 15px Poppins;cursor:pointer}
+.ctl button.o{background:#fff;color:#2f2c28;border:1px solid #ececef}
+.sb2{max-width:1400px;margin:0 auto;padding:26px 16px 10px}
+.sb2 h2{font-family:Lora,serif;font-weight:500;font-size:22px;text-align:center}
+.strip{display:flex;gap:14px;overflow-x:auto;padding:18px 4px;justify-content:safe center}
+.strip figure{flex:none;width:180px}
+.strip .mini{width:180px;height:320px;position:relative;overflow:hidden;border-radius:16px}
+.strip .mini .stg{transform:scale(.5);transform-origin:0 0}
+.strip figcaption{font-size:12.5px;color:#6a675f;margin-top:8px;line-height:17px}
+.strip figcaption b{display:block;color:#2f2c28;font-weight:500;font-size:13.5px}
+.notes{max-width:1000px;margin:0 auto;padding:10px 16px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.notes div{background:#fff;border:1px solid #ececef;border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:20px;color:#6a675f}
+.notes b{display:block;color:#2f2c28;font-weight:500;font-size:15px;margin-bottom:3px}
+
+/* ===== la vidéo (360 × 640, format reel) ===== */
+.stg{position:relative;width:360px;height:640px;border-radius:26px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(20,20,40,.45);transform-origin:top center;isolation:isolate;font-family:Poppins}
+.stg .l{position:absolute}
+.fond{inset:0}
+.bl{border-radius:50%;filter:blur(60px)}
+.mots{left:0;right:0;top:58px;text-align:center}
+.mots .p{display:block;font:500 17px Poppins;letter-spacing:.01em}
+.mots .g{display:block;font-family:Lora,serif;font-weight:500;font-size:54px;line-height:58px;letter-spacing:.02em;margin-top:2px}
+.mots .g span{display:inline-block;white-space:pre}
+.p3{inset:0;perspective:1000px}
+.phone{position:absolute;left:70px;top:168px;width:220px;height:460px;border-radius:36px;background:#101012;padding:6px;transform-style:preserve-3d;box-shadow:0 40px 60px -30px rgba(0,0,0,.45)}
+.scr{position:absolute;left:6px;top:6px;width:208px;height:450px;border-radius:30px;overflow:hidden;background:#fff;transform-style:preserve-3d}
+.vue{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;background:#fff;overflow:hidden}
+.hand{position:absolute;width:44px;height:47px;z-index:9}
+
+/* écrans client de Salon DZ, redessinés à l'identique (repère 390 × 844) */
+.e{position:absolute;color:#2f2c28}
+.hdr{left:0;top:0;width:390px;height:60px;border-bottom:1px solid #ececef;background:#fff}
+.hdr .bu{position:absolute;left:20px;top:22px;width:18px;height:2px;background:#2f2c28;box-shadow:0 6px 0 #2f2c28,0 12px 0 #2f2c28}
+.hdr .wm{position:absolute;left:0;right:0;top:19px;text-align:center;font:500 14px Poppins;letter-spacing:.42em}
+.hdr .ac{position:absolute;right:16px;top:10px;width:48px;height:40px;border-radius:10px;background:#29292c}
+.tabs{left:0;top:60px;width:390px;height:60px;display:flex;font-size:14.5px;border-bottom:1px solid #ececef;background:#fff}
+.tabs span{flex:1;display:grid;place-items:center;color:#6a675f}
+.tabs span.on{color:#2f2c28;font-weight:500;box-shadow:inset 0 -4px 0 #2f2c28}
+.cov{left:0;top:120px;width:390px;height:230px;background:url(/demo/cover-femmes.webp) center/cover #e9e9ec}
+.nom{left:16px;top:368px;font:600 24px Poppins}
+.ln{left:16px;font-size:14px;color:#6a675f}
+.ln u{text-underline-offset:3px}
+.ln em{font-style:normal;color:#4b6e3d;font-weight:500}
+.h2{left:16px;font:500 19px Poppins}
+.cat{left:0;width:390px;height:52px;border-top:1px solid #ececef;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:16px;background:#fff}
+.cat i{width:9px;height:9px;border-right:1.6px solid #2f2c28;border-bottom:1.6px solid #2f2c28;transform:rotate(45deg) translateY(-3px)}
+.cat.op i{transform:rotate(-135deg) translate(-2px,-2px)}
+.srv{left:0;width:390px;height:76px;border-top:1px solid #f1f1f3;padding:14px 16px;background:#fff}
+.srv b{display:block;font-weight:400;font-size:15.5px}
+.srv small{font-size:13px;color:#6a675f}
+.srv .px{position:absolute;right:118px;top:16px;font-size:15px;font-weight:500}
+.srv .ch{position:absolute;right:16px;top:18px;height:40px;padding:0 18px;border-radius:10px;background:#29292c;color:#fff;font-size:14px;font-weight:600;display:grid;place-items:center}
+.t1{left:16px;top:138px;font:600 26px Poppins}
+.rc{left:16px;top:186px;width:358px;border:1px solid #ececef;border-radius:16px;padding:16px;background:#fff}
+.rc .sn{font-family:Lora,serif;font-size:17px;padding-bottom:12px;border-bottom:1px solid #ececef}
+.rc .rw{display:flex;justify-content:space-between;margin-top:12px;font-size:15px}
+.rc .rw small{display:block;font-size:13px;color:#6a675f}
+.rc .lk{margin-top:12px;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
+.rc .dt{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid #ececef;font-size:14.5px}
+.day{width:58px;height:74px;border-radius:12px;border:1px solid #ececef;background:#fff;text-align:center;padding-top:8px;font-size:12px;color:#6a675f;line-height:15px}
+.day b{display:block;font:600 19px Poppins;color:#2f2c28;margin:3px 0 1px}
+.day.on{background:#29292c;color:#d8d8dc;border-color:#29292c}.day.on b{color:#fff}
+.sl{width:114px;height:40px;border-radius:8px;background:#f1f1f3;display:grid;place-items:center;font-size:14.5px}
+.sl.on{background:#29292c;color:#fff;font-weight:500}
+.ab{left:32px;width:326px;height:56px;border-radius:12px;border:1px solid #ececef;background:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:500}
+.ab.k{background:#29292c;color:#fff;border-color:#29292c;font-weight:600}
+.okc{left:155px;top:178px;width:80px;height:80px;border-radius:50%;background:#e7eedf;display:grid;place-items:center;color:#4b6e3d}
+.okt{left:0;right:0;top:282px;text-align:center;font:600 25px Poppins}
+.btn2{top:560px;width:171px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500}
+
+/* cartes de prix et carte de profil (hors téléphone) */
+.pc{left:30px;width:300px;height:64px;border-radius:18px;background:#fff;border:1px solid #ececef;box-shadow:0 16px 30px -18px rgba(20,20,40,.35);display:flex;align-items:center;padding:0 18px;gap:12px}
+.pc .ph{width:40px;height:40px;border-radius:12px;background:center/cover #e9e9ec;flex:none}
+.pc b{flex:1;font-family:Lora,serif;font-weight:500;font-size:16.5px;line-height:20px}
+.pc b small{display:block;font:400 12px Poppins;color:#6a675f}
+.pc em{font-style:normal;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf{left:16px;top:196px;width:328px;border-radius:24px;background:#fff;padding:22px 20px 20px;text-align:center;box-shadow:0 40px 70px -30px rgba(0,0,0,.6)}
+.pf .av{width:84px;height:84px;margin:0 auto;border-radius:50%;background:url(/demo/logo-femmes.webp) center/cover #e9e9ec;box-shadow:0 0 0 3px #fff,0 0 0 5px #2f2c28}
+.pf h3{font-family:Lora,serif;font-weight:500;font-size:21px;margin-top:14px}
+.pf p{font-size:13px;color:#6a675f;margin-top:3px}
+.pf .lnk{margin-top:16px;height:48px;border-radius:24px;background:#29292c;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.fin{left:0;right:0;text-align:center}
+</style>
+</head>
+<body>
+<div class="bgf"><i style="width:520px;height:620px;left:-300px;top:25%;background:#f1d9c6"></i><i style="width:520px;height:620px;right:-300px;top:15%;background:#d8ddf1"></i></div>
+<section class="hero"><small>Ma pub · nouveau reel à valider</small><h1>« Réserver chez moi »</h1><p>Le reel que chaque pro publiera sur Instagram : ses prix d'abord, puis comment sa cliente réserve, du lien en bio jusqu'à la confirmation. Les écrans sont ceux de la page de réservation actuelle. Exemple avec le salon de démonstration.</p></section>
+<div class="vw"><div class="stg" id="v"></div><div class="ctl"><button id="jouer">Rejouer</button><button class="o" id="lent">Ralenti</button></div></div>
+<section class="sb2"><h2>Image par image</h2><div class="strip" id="strip"></div></section>
+<div class="notes">
+  <div><b>Rempli pour chaque pro</b>Son nom, sa photo, ses 5 prestations les plus réservées avec SES prix, ses vrais créneaux du jour, son lien court salondz.com/son-lien. Rien d'inventé : sans photo, la carte garde l'initiale.</div>
+  <div><b>Les 7 temps (22 s)</b>1. « réserver chez moi ? 20 s » sur fond noir. 2. « nos PRIX » : les prix tombent un par un. 3. « le lien EN BIO » : la main touche le lien, flash. 4. La page du salon, la main touche « Choisir ». 5. « Quand ? » : le jour puis l'heure, le créneau sort de l'écran. 6. « Presque fini ». 7. Confirmé, puis le lien en grand.</div>
+  <div><b>À la façon de Salon DZ</b>Grand mot en Lora, petit mot en Poppins ; fond clair pêche et lavande, le noir de Salon DZ pour les temps forts ; la main dessinée de la charte ; aucun emoji, aucun halo lumineux, aucune voix de synthèse.</div>
+  <div><b>Dans l'appli ensuite</b>« Ma pub » passe en premier dans la rangée de l'accueil (déjà fait). Après votre accord : ce reel devient la vidéo de « Ma pub », fabriquée sur le téléphone du pro, prête à partager en Reel, story ou Statut.</div>
+</div>
+<script>
+const D = 22, K = 208 / 390;
+const cl = (x) => Math.min(1, Math.max(0, x));
+const eo = (x) => 1 - Math.pow(1 - cl(x), 3);
+const eb = (x) => { x = cl(x); const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const ei = (x) => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const SALON = { nom: 'Yasmine Beauty Studio', lien: 'salondz.com/yasmine-beauty-studio', lieu: '8 rue Ahmed Kara, Hydra' };
+const PRIX = [['Coupe femme', '30 min', 1200, 'f-coupe'], ['Brushing', '30 min', 800, 'f-brushing'], ['Pose gel', '1 h', 2500, 'f-pose-gel'], ['Extension de cils', '1 h 30', 4500, 'f-extension-cils'], ['Lissage brésilien', '2 h', 8000, 'f-lissage-bresilien']];
+const da = (n) => `${Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ')} DA`;
+const HAND = 'M8 1.2c1.2 0 2.1.9 2.1 2.1v6.2c.4-.6 1-.9 1.8-.9 1.1 0 2 .8 2.1 1.9.4-.5 1-.8 1.7-.8 1.1 0 2 .8 2.1 1.9.4-.4.9-.6 1.5-.6 1.2 0 2.1.9 2.1 2.1v3.6c0 3.9-2.9 6.9-6.8 6.9h-2.3c-2.2 0-3.6-.7-5-2.2l-4-4.3c-.8-.9-.8-2.2.1-3 .9-.8 2.2-.7 3 .1l1.5 1.6V3.3c0-1.2.9-2.1 2.1-2.1z';
+const SPATH = "M231 0H79A55 48.4 0 0 0 24 48.4A55 48.4 0 0 0 79 96.8H220A44.8 44.5 0 0 1 264.8 141.3A44.8 44.5 0 0 1 220 185.8H0L25.2 211H220A76 67.9 0 0 0 296 143.1A76 67.9 0 0 0 220 75.2H79A29.8 28 0 0 1 49.2 47.2A29.8 28 0 0 1 79 19.2H240.5L243 12Z";
+const G = '<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+/* main dessinée de la charte : arrive, s'enfonce, trois traits de clic, repart ; (x, y) dans l'écran (repère 390 × 844), échelle k */
+function main(t, tap, x, y, k = K, ox = 0, oy = 0) {
+  const a = eo((t - (tap - .55)) / .45), d = eo((t - tap - .3) / .3);
+  if (a <= 0 || d >= 1) return '';
+  const down = Math.abs(t - tap) < .1 ? .85 : 1, c = (t - tap) / .35;
+  const rays = c > 0 && c < 1 ? `<g stroke="#111214" stroke-width="1.2" stroke-linecap="round" opacity="${1 - c}">${[-2.4, -1.57, -.75].map((g) => { const r0 = 3.6 + c * 3, r1 = r0 + 3.4; return `<line x1="${8 + Math.cos(g) * r0}" y1="${1.2 + Math.sin(g) * r0}" x2="${8 + Math.cos(g) * r1}" y2="${1.2 + Math.sin(g) * r1}"/>`; }).join('')}</g>` : '';
+  return `<svg class="hand" viewBox="-4 -6 30 32" style="left:${ox + x * k - 10 + (1 - a) * 60 + d * 40}px;top:${oy + y * k - 5 + (1 - a) * 80 + d * 50}px;opacity:${Math.min(a, 1 - d)};transform:translateZ(60px) scale(${down}) rotate(-10deg);transform-origin:10px 5px">${rays}<path d="${HAND}" fill="rgba(0,0,0,.25)" transform="translate(1.2 1.6)"/><path d="${HAND}" fill="#fff" stroke="#111214" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.1 9.5v3.4M14 10.4v2.7M17.8 11.5v2" stroke="#111214" stroke-width="1" stroke-linecap="round"/></svg>`;
+}
+function mots(t, a, b, petit, grand, coul) {
+  const o = Math.min(eo((t - a) / .25), 1 - eo((t - (b - .2)) / .2));
+  if (o <= 0) return '';
+  const pe = eo((t - a) / .35);
+  const lettres = [...grand].map((ch, i) => { const u = eb((t - a - .15 - i * .06) / .38); return `<span style="opacity:${cl((t - a - .15 - i * .06) / .2)};transform:translateY(${(1 - u) * 26}px) scale(${.7 + .3 * u})">${ch}</span>`; }).join('');
+  return `<div class="l mots" style="opacity:${o};color:${coul}"><span class="p" style="opacity:${pe};transform:translateY(${(1 - pe) * 8}px)">${petit}</span><span class="g">${lettres}</span></div>`;
+}
+
+/* ---------- les écrans du téléphone (repère 390 × 844) ---------- */
+const HDR = `<div class="e hdr"><i class="bu"></i><span class="wm">SALON DZ</span><i class="ac"></i></div>`;
+function ecranSalon(t, choisi) {
+  const sc = -ei((t - 8.6) / .9) * 290; // la page défile jusqu'aux prestations
+  const row = (y, s, on) => `<div class="e srv" style="top:${y}px${on ? ';background:#f6f6f8' : ''}"><b>${s[0]}</b><small>${s[1]}</small><span class="px">${da(s[2])}</span><span class="ch">Choisir</span></div>`;
+  return `<div style="position:absolute;left:0;top:${sc}px;width:390px;height:1200px">${HDR}<div class="e tabs"><span class="on">Prendre RDV</span><span>Avis</span><span>À-propos</span></div><div class="e cov"></div>
+  <div class="e nom">${SALON.nom}</div>
+  <div class="e ln" style="top:412px">⌖ <u>${SALON.lieu}</u></div>
+  <div class="e ln" style="top:440px">★ 4,9 · <em>Ouvert jusqu’à 18h</em></div>
+  <div class="e h2" style="top:496px">Choix de la prestation</div>
+  <div class="e cat" style="top:540px">Coiffure &amp; lissage<i></i></div>
+  <div class="e cat op" style="top:592px">Ongles<i></i></div>
+  ${row(644, ['Pose gel', '1 h', 2500], choisi)}${row(720, ['Vernis semi-permanent', '40 min', 1500])}${row(796, ['Nail art', '30 min', 1000])}${row(872, ['Pédicure', '45 min', 1500])}
+  <div class="e cat" style="top:948px">Cils<i></i></div></div>`;
+}
+const RECAP = (extra) => `<div class="e rc"><div class="sn">${SALON.nom}</div><div class="rw"><span>Pose gel<small>1 h</small></span><span>${da(2500)}</span></div>${extra}</div>`;
+function ecranQuand(t) {
+  const jour = t >= 12.15, heure = t >= 13.25;
+  const J = [['Auj.', 13, 'déc.'], ['Lun.', 14, 'déc.'], ['Mar.', 15, 'déc.'], ['Mer.', 16, 'déc.'], ['Jeu.', 17, 'déc.'], ['Sam.', 19, 'déc.']];
+  const H = jour ? ['09:30', '10:00', '11:00', '14:00', '15:30', '16:00', '16:30', '17:00', '17:30'] : ['11:30', '11:45', '12:00', '12:15', '12:30', '12:45', '13:00', '13:15', '13:30'];
+  const days = J.map((d, i) => `<div class="e day${(jour ? i === 2 : i === 0) ? ' on' : ''}" style="left:${16 + i * 66}px;top:356px">${d[0]}<b>${d[1]}</b>${d[2]}</div>`).join('');
+  const sl = H.map((h, i) => `<div class="e sl${heure && h === '16:00' ? ' on' : ''}" style="left:${16 + (i % 3) * 122}px;top:${452 + Math.floor(i / 3) * 48}px">${h}</div>`).join('');
+  return `${HDR}<div class="e t1">Quand ?</div>${RECAP('<div class="lk">Changer de prestation</div>')}${days}${sl}<div class="e" style="left:0;right:0;top:600px;text-align:center;font-size:15.5px;font-weight:500">Voir plus</div>`;
+}
+function ecranFini() {
+  return `${HDR}<div class="e t1">Presque fini</div>${RECAP('<div class="dt"><span>Mardi 15 décembre&nbsp; <b>16:00</b></span><u>Modifier</u></div>')}
+  <div class="e" style="left:16px;top:384px;width:358px;height:250px;border-top:1px solid #ececef"></div>
+  <div class="e ab" style="top:408px">${G}Continuer avec Google</div><div class="e ab" style="top:480px">Créer mon compte</div><div class="e ab k" style="top:552px">Se connecter</div>`;
+}
+function ecranOk(t) {
+  const c = eo((t - 17.05) / .5), w = cl((t - 17.0) / 1.2);
+  const vagues = [0, .35].map((d) => { const u = cl(w - d); return u > 0 && u < 1 ? `<i class="e" style="left:${195 - 40 - u * 50}px;top:${218 - 40 - u * 50}px;width:${80 + u * 100}px;height:${80 + u * 100}px;border-radius:50%;border:2px solid #5f8a4e;opacity:${(1 - u) * .6}"></i>` : ''; }).join('');
+  return `${HDR}${vagues}<div class="e okc" style="transform:scale(${.6 + .4 * eb((t - 16.9) / .5)})"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="24" stroke-dasharray="24" stroke-dashoffset="${24 * (1 - c)}"/></svg></div>
+  <div class="e okt">Rendez-vous confirmé</div>
+  <div class="e rc" style="top:340px"><div class="sn">${SALON.nom}</div><div class="rw"><span>Pose gel<small>1 h</small></span><span>${da(2500)}</span></div><div class="dt"><span>Mardi 15 décembre&nbsp; <b>16:00</b></span></div><div class="rw" style="color:#6a675f;font-size:13.5px">${SALON.lieu}</div></div>
+  <div class="e btn2" style="left:16px;background:#29292c;color:#fff">Mon rendez-vous</div><div class="e btn2" style="left:203px;border:1px solid #ececef">Itinéraire</div>`;
+}
+/* un morceau de l'écran qui se soulève hors du téléphone (HTML de l'écran, recadré) */
+function pop(html, r, lift) {
+  if (lift <= 0) return '';
+  return `<div style="position:absolute;left:${r.x * K}px;top:${r.y * K}px;width:${r.w * K}px;height:${r.h * K}px;overflow:hidden;border-radius:${r.rad || 10}px;box-shadow:0 ${20 * lift}px ${36 * lift}px -${14 * lift}px rgba(0,0,0,.5);transform:translateZ(${lift * 110}px) translateX(${lift * 16}px) scale(${1 + lift * .22})"><div class="vue" style="transform:scale(${K});left:${-r.x * K}px;top:${-r.y * K}px">${html}</div></div>`;
+}
+
+function frame(t) {
+  const h = [];
+  // fonds : clair (pêche + lavande) ou noir de Salon DZ pour les temps forts
+  const noir = (a, b) => (t >= a && t < b ? Math.min(eo((t - a) / .3), 1 - eo((t - (b - .2)) / .2)) : 0);
+  const fn = Math.max(noir(0, 2.7), noir(5.4, 7.6), noir(16.6, 19.2));
+  h.push(`<div class="l fond" style="background:#fafafb"></div><div class="l bl" style="width:240px;height:330px;left:-150px;top:250px;background:#f1d9c6;opacity:.55"></div><div class="l bl" style="width:240px;height:330px;right:-150px;top:120px;background:#d8ddf1;opacity:.55"></div>`);
+  if (fn > 0) h.push(`<div class="l fond" style="background:#141416;opacity:${fn}"></div>`);
+
+  // 1 · l'accroche
+  if (t < 2.8) {
+    h.push(mots(t, .1, 2.7, 'réserver chez moi ?', '20 s', '#fff'));
+    const o = Math.min(eo((t - .6) / .4), 1 - eo((t - 2.45) / .25));
+    h.push(`<div class="l fin" style="top:300px;opacity:${o};transform:translateY(${(1 - eo((t - .6) / .4)) * 20}px)"><div style="width:96px;height:96px;margin:0 auto;border-radius:50%;background:url(/demo/logo-femmes.webp) center/cover;box-shadow:0 0 0 3px #141416,0 0 0 5px #fff"></div><div style="font-family:Lora,serif;font-size:22px;color:#fff;margin-top:16px">${SALON.nom}</div><div style="font-size:13px;color:#a9a8ad;margin-top:4px">Hydra · sur rendez-vous</div></div>`);
+  }
+  // 2 · les prix d'abord
+  if (t >= 2.6 && t < 5.6) {
+    h.push(mots(t, 2.65, 5.55, 'nos', 'PRIX', '#2f2c28'));
+    PRIX.forEach((p, i) => {
+      const a = 2.95 + i * .22, u = eb((t - a) / .5), out = eo((t - 5.25 - i * .04) / .3);
+      if (u <= 0) return;
+      const val = p[2] * eo((t - a - .1) / .6);
+      h.push(`<div class="l pc" style="top:${176 + i * 78}px;opacity:${cl((t - a) / .15) * (1 - out)};transform:perspective(700px) translateX(${(1 - u) * 260 - out * 300}px) rotateY(${(1 - u) * -38}deg) rotateZ(${(1 - u) * 4}deg)"><span class="ph" style="background-image:url(/demo/${p[3]}.webp)"></span><b>${p[0]}<small>${p[1]}</small></b><em>${da(Math.round(val / 100) * 100)}</em></div>`);
+    });
+  }
+  // 3 · le lien en bio, le choc
+  if (t >= 5.4 && t < 8.1) {
+    h.push(mots(t, 5.45, 7.75, 'le lien', 'EN BIO', '#fff'));
+    const u = eb((t - 5.6) / .55), z = eo((t - 7.25) / .5);
+    h.push(`<div class="l pf" style="opacity:${cl((t - 5.6) / .2) * (1 - z)};transform:perspective(800px) translateY(${(1 - u) * 160}px) rotateX(${(1 - u) * 24}deg) scale(${1 + z * .5})"><div class="av"></div><h3>${SALON.nom}</h3><p>Coiffure · Ongles · Cils · Hydra</p><div class="lnk" style="transform:scale(${t > 6.85 && t < 7.05 ? .95 : 1})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>${SALON.lien}</div></div>`);
+    h.push(main(t, 6.95, 180, 386, 1, 0, 0));
+    const f = t >= 7.0 && t < 7.6 ? 1 - eo((t - 7.0) / .6) : 0; // le flash du toucher
+    if (f > 0) h.push(`<div class="l fond" style="background:radial-gradient(circle at 50% 62%,#fff ${(1 - f) * 60}%,rgba(255,255,255,0) ${(1 - f) * 60 + 30}%);opacity:${f}"></div>`);
+  }
+  // 4 → 7 · le téléphone, la page du salon et la réservation
+  if (t >= 7.2 && t < 19.4) {
+    const inn = eb((t - 7.2) / .7), sortie = eo((t - 19.0) / .4);
+    const ry = -14 + Math.sin(t * 1.1) * 3, rx = 9 - Math.sin(t * .9) * 2, rz = -3 + Math.sin(t * .7) * 1.4;
+    let vue = '', pops = '', mains = '';
+    if (t < 10.95) {
+      vue = ecranSalon(t, t >= 10.25);
+      const p = t > 10.25 && t < 11 ? eb((t - 10.25) / .4) * (1 - eo((t - 10.8) / .2)) : 0;
+      pops += pop(ecranSalon(10.3, true), { x: 0, y: 644 - 290, w: 390, h: 76 }, p);
+      mains += main(t, 10.2, 336, 640 - 290 + 38);
+    } else if (t < 14.3) {
+      const s = ei((t - 10.95) / .45);
+      vue = `<div style="position:absolute;inset:0;background:#fff;transform:translateX(${(1 - s) * 390}px)">${ecranQuand(t)}</div>`;
+      if (s < 1) vue = `<div style="position:absolute;inset:0;background:#fff;transform:translateX(${-s * 120}px)">${ecranSalon(11, true)}</div>` + vue;
+      const p = t > 13.3 && t < 14.15 ? eb((t - 13.3) / .4) * (1 - eo((t - 13.9) / .25)) : 0;
+      pops += pop(ecranQuand(13.5), { x: 260, y: 500, w: 114, h: 40, rad: 8 }, p);
+      mains += main(t, 12.1, 16 + 2 * 66 + 29, 393);
+      mains += main(t, 13.2, 260 + 57, 520);
+    } else if (t < 16.85) {
+      const s = ei((t - 14.3) / .45);
+      vue = `<div style="position:absolute;inset:0;background:#fff;transform:translateX(${-s * 120}px)">${ecranQuand(14)}</div><div style="position:absolute;inset:0;background:#fff;transform:translateX(${(1 - s) * 390}px)">${ecranFini()}</div>`;
+      mains += main(t, 15.9, 195, 436);
+      if (t > 16.2) vue += `<div class="e" style="left:0;top:0;width:390px;height:844px;background:rgba(255,255,255,${eo((t - 16.2) / .5) * .9})"></div>`;
+    } else {
+      vue = ecranOk(t);
+    }
+    const scr = `<div class="vue" style="transform:scale(${K})">${vue}</div>${pops}${mains}`;
+    h.push(mots(t, 7.75, 10.95, 'ma', 'PAGE', '#2f2c28'));
+    h.push(mots(t, 10.95, 14.3, 'votre', 'CRÉNEAU', '#2f2c28'));
+    h.push(mots(t, 14.3, 16.7, 'presque', 'FINI', '#2f2c28'));
+    h.push(mots(t, 16.7, 19.2, "c'est", 'RÉSERVÉ', '#fff'));
+    const zoom = t < 7.9 ? .3 + .7 * inn : 1; // le téléphone jaillit du lien touché
+    h.push(`<div class="l p3"><div class="phone" style="opacity:${cl((t - 7.2) / .15) * (1 - sortie)};transform:translateY(${(1 - inn) * 60 + sortie * 120}px) scale(${zoom}) rotateY(${ry}deg) rotateX(${rx}deg) rotateZ(${rz}deg)"><div class="scr">${scr}</div></div></div>`);
+  }
+  // 8 · la fin : le lien en grand
+  if (t >= 19.1) {
+    const u = eb((t - 19.15) / .6), o = cl((t - 19.15) / .25);
+    h.push(`<div class="l fin" style="top:150px;opacity:${o};transform:translateY(${(1 - u) * 40}px)"><div style="width:92px;height:92px;margin:0 auto;border-radius:50%;background:url(/demo/logo-femmes.webp) center/cover;box-shadow:0 0 0 3px #fafafb,0 0 0 5px #2f2c28"></div><div style="font-family:Lora,serif;font-weight:500;font-size:27px;margin-top:18px">${SALON.nom}</div><div style="font-size:14px;color:#6a675f;margin-top:6px">Réservez en ligne, 24 h / 24</div></div>`);
+    const u2 = eb((t - 19.55) / .55);
+    h.push(`<div class="l fin" style="top:380px;opacity:${cl((t - 19.55) / .2)};transform:scale(${.7 + .3 * u2})"><div style="display:inline-flex;align-items:center;gap:8px;height:56px;padding:0 24px;border-radius:28px;background:#29292c;color:#fff;font-size:15px;font-weight:500">${SALON.lien}</div><div style="margin-top:14px;font-size:14px;color:#6a675f">Lien en bio</div></div>`);
+    h.push(`<div class="l fin" style="bottom:34px;opacity:${cl((t - 20.1) / .3)}"><svg width="22" height="19" viewBox="0 0 300 211" style="vertical-align:-3px;margin-right:8px"><path d="${SPATH}" fill="#2f2c28"/></svg><span style="font-size:11px;letter-spacing:.42em;font-weight:500">SALON DZ</span></div>`);
+  }
+  return h.join('');
+}
+const v = document.getElementById('v');
+v.className = 'stg';
+let t0 = performance.now(), vit = 1;
+function loop(now) { const t = (((now - t0) / 1000) * vit) % (D + .8); v.innerHTML = frame(Math.min(t, D)); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+document.getElementById('jouer').onclick = () => { t0 = performance.now(); };
+document.getElementById('lent').onclick = (e) => { vit = vit === 1 ? .35 : 1; e.target.textContent = vit === 1 ? 'Ralenti' : 'Vitesse normale'; t0 = performance.now(); };
+const SC = [[1.6, 'L’accroche', 'Fond noir : « réserver chez moi ? 20 s »'], [4.4, 'Les prix d’abord', 'Ses 5 prestations, les prix défilent'], [6.95, 'Le lien en bio', 'La main touche le lien, flash'], [9.8, 'Sa page', 'La page de réservation du salon'], [10.45, 'Choisir', 'La prestation sort de l’écran'], [13.5, 'Quand ?', 'Le jour, puis 16:00 qui sort'], [15.9, 'Presque fini', 'Continuer avec Google'], [17.8, 'C’est réservé', 'Rendez-vous confirmé'], [20.6, 'Le lien', 'salondz.com/son-lien en grand']];
+document.getElementById('strip').innerHTML = SC.map(([t, n, d]) => `<figure><div class="mini"><div class="stg">${frame(t)}</div></div><figcaption><b>${t.toFixed(1)} s · ${n}</b>${d}</figcaption></figure>`).join('');
+function fit() { const s = Math.min(1, (innerWidth - 32) / 360); v.style.transform = `scale(${s})`; v.parentNode.style.marginBottom = `${(s - 1) * 640}px`; }
+fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>
