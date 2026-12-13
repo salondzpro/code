@@ -5007,3 +5007,17 @@ html:root .a7-r .h12-bell {
 }
 @media (min-width: 768px) { .mp { box-shadow: 0 0 0 100vmax #0f0f11; } }
 .a7-col .lg .sdz-logo { height: 14px !important; display: flex; } .a7-col .lg .sdz-logo svg { height: 100%; width: auto; }
+
+/* ================================================================== CONFORMITÉ STRICTE accueil-pro-7
+   (13 déc. 2026, contrôle mesuré élément par élément contre la maquette) : la page héritait de
+   l'interligne général (1,45), des gras à 600 des titres de l'espace pro et de la gouttière de 1rem
+   (14,7 px). La maquette : interligne normal, gras 500 partout (Lora et Poppins), gouttière 16 px. */
+html:root .scr.a7 {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  line-height: normal;
+}
+html:root .scr.a7 .a7-hi,
+html:root .scr.a7 b {
+  font-weight: 500 !important;
+}
