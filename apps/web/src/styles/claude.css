@@ -4864,12 +4864,12 @@ html:root .a7-r .h12-bell {
    Agenda en grand rond de verre foncé au centre. */
 @media (max-width: 1023.98px) {
   html:root.pro-theme .nvb {
-    left: 14px !important;
-    right: 14px !important;
-    bottom: calc(8px + var(--safe-bottom, 0px)) !important;
-    height: 62px !important;
+    left: max(16px, calc(50% - 168px)) !important;
+    right: max(16px, calc(50% - 168px)) !important;
+    bottom: calc(10px + var(--safe-bottom, 0px)) !important;
+    height: 56px !important;
     padding: 0 6px !important;
-    border-radius: 31px !important;
+    border-radius: 28px !important;
     border: none !important;
     background: rgb(255 255 255 / 0.86) !important;
     -webkit-backdrop-filter: blur(22px) saturate(1.6);
@@ -4880,16 +4880,16 @@ html:root .a7-r .h12-bell {
   }
   html:root.pro-theme .nvb .nvi {
     flex: none;
-    height: 50px;
-    width: 58px;
-    border-radius: 25px;
+    height: 44px;
+    width: 50px;
+    border-radius: 22px;
     color: var(--color-text);
     gap: 0;
     padding: 0;
     transition: background 0.25s, box-shadow 0.25s, width 0.25s;
   }
   html:root.pro-theme .nvb .nvi.on:not(.ctr) {
-    width: 72px;
+    width: 60px;
     background: #fff;
     box-shadow: 0 0 0 1px rgb(47 44 40 / 0.04), 0 8px 18px -8px rgb(40 30 10 / 0.32);
   }
@@ -4901,10 +4901,10 @@ html:root .a7-r .h12-bell {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  html:root.pro-theme .nvb .nvi.ctr { padding: 0; justify-content: center; width: 54px; }
+  html:root.pro-theme .nvb .nvi.ctr { padding: 0; justify-content: center; width: 46px; }
   html:root.pro-theme .nvb .nvc {
-    width: 54px;
-    height: 54px;
+    width: 44px;
+    height: 44px;
     margin: 0;
     border: none;
     background: var(--surface-ink);
@@ -5023,7 +5023,7 @@ html:root .scr.a7 b {
 }
 /* Barre du bas : icônes de la maquette (25 px, trait 1,9 ; actif trait 2 ; Agenda 26 px trait 2). */
 @media (max-width: 1023.98px) {
-  html:root.pro-theme .nvb .nvi:not(.ctr) svg { width: 23px !important; height: 23px !important; stroke-width: 1.9 !important; }
+  html:root.pro-theme .nvb .nvi:not(.ctr) svg { width: 22px !important; height: 22px !important; stroke-width: 1.9 !important; }
   html:root.pro-theme .nvb .nvi.on:not(.ctr) svg { stroke-width: 2 !important; }
-  html:root.pro-theme .nvb .nvc svg { width: 24px !important; height: 24px !important; stroke-width: 2 !important; }
+  html:root.pro-theme .nvb .nvc svg { width: 21px !important; height: 21px !important; stroke-width: 2 !important; }
 }
