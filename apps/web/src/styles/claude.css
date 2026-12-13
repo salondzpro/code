@@ -4591,8 +4591,15 @@ html.theme-noel.espace-pro .nvb .nvc::after {
    (14 px, sans ombre), Lora pour les titres / noms / heures / chiffres, verre foncé pour les actions. */
 html:root .scr.a7 {
   position: relative;
-  isolation: isolate;
   padding-top: 0.25rem;
+}
+/* PAS d'`isolation` ici (13 déc. 2026) : elle enfermait les fenêtres ouvertes depuis l'accueil
+   (Disponibilités, Notifications…) SOUS la barre du bas. Les halos (z-index -1) passent derrière le
+   contenu de la page ; pour qu'ils restent visibles, le fond blanc du corps et du cadre de l'appli
+   s'efface pendant que l'accueil est affiché (le fond de la page reste blanc grâce à <html>). */
+html:has(.scr.a7) body,
+html:has(.scr.a7) .h-app {
+  background-color: transparent;
 }
 html:root .scr.a7::before,
 html:root .scr.a7::after {
