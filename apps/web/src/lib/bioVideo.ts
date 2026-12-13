@@ -20,10 +20,13 @@ import { dessinerNom } from './logo';
 
 const W = 720;
 const H = 1280;
-export const BIO_VIDEO_SIZE = { width: W, height: H };
+/** Le fichier : 1080 × 1920 (Full HD vertical, ce qu'attendent Instagram et TikTok). Tout est dessiné en
+ * vectoriel au repère 720 × 1280 (`W`, `H`), agrandi au moment de dessiner : rien n'est une image agrandie. */
+export const BIO_VIDEO_SIZE = { width: 1080, height: 1920 };
+const ECHELLE = 1080 / W;
 export const BIO_VIDEO_MS = 23400;
 /** Change avec le dessin : les vidéos déjà préparées sont refaites. */
-const DESIGN = 17;
+const DESIGN = 18;
 
 /* Charte (styles/claude.css, tokens.css) + les noirs et couleurs d'état de la vidéo des pros. */
 const INK = '#2f2c28';
@@ -107,7 +110,7 @@ export async function loadBioVideo(salon: SalonOwnerView, link: string, date: st
     loadImage(photos[0]!),
     ...photos.slice(0, 3).map((p) => loadImage(p)),
     ...cinq.map((s) => (s.photos?.[0]?.url ? loadImage(s.photos[0].url) : null)),
-  ])).map((img, i) => reduire(img, i < 2 ? 720 : 240));
+  ])).map((img, i) => reduire(img, i < 2 ? 1280 : 400));
   const grid = rest.slice(0, Math.min(3, photos.length));
   const servicePhotos = rest.slice(grid.length);
   const services = cinq.map((s, i) => ({
@@ -337,16 +340,18 @@ function carteOmbree(g: CanvasRenderingContext2D, x: number, y: number, w: numbe
   const key = [w, h, r, fill, blur, dy, alpha, stroke ?? '', lw].join('|');
   let c = cartes.get(key);
   const pad = blur * 2 + Math.abs(dy);
+  const res = ECHELLE * 1.4;
   if (!c) {
     c = document.createElement('canvas');
-    c.width = Math.ceil(w + pad * 2);
-    c.height = Math.ceil(h + pad * 2);
+    c.width = Math.ceil((w + pad * 2) * res);
+    c.height = Math.ceil((h + pad * 2) * res);
     const cg = c.getContext('2d')!;
+    cg.scale(res, res);
     shadowed(cg, blur, dy, alpha, () => box(cg, pad, pad, w, h, r, fill));
     if (stroke) box(cg, pad, pad, w, h, r, null, stroke, lw);
     cartes.set(key, c);
   }
-  g.drawImage(c, x - pad, y - pad);
+  g.drawImage(c, x - pad, y - pad, w + pad * 2, h + pad * 2);
 }
 
 /** Ombre portée douce sous une carte (aplat, jamais de halo coloré). */
@@ -473,9 +478,10 @@ let fondCache: HTMLCanvasElement | null = null;
 function fondClair(g: CanvasRenderingContext2D) {
   if (!fondCache) {
     fondCache = document.createElement('canvas');
-    fondCache.width = W;
-    fondCache.height = H;
+    fondCache.width = W * ECHELLE;
+    fondCache.height = H * ECHELLE;
     const c = fondCache.getContext('2d')!;
+    c.scale(ECHELLE, ECHELLE);
     c.fillStyle = BG;
     c.fillRect(0, 0, W, H);
     for (const [x, y, col] of [
@@ -489,7 +495,7 @@ function fondClair(g: CanvasRenderingContext2D) {
       c.fillRect(0, 0, W, H);
     }
   }
-  g.drawImage(fondCache, 0, 0);
+  g.drawImage(fondCache, 0, 0, W, H);
 }
 
 /** Petit mot (Poppins) + grand mot (Lora) qui s'écrit lettre par lettre. */
@@ -723,6 +729,29 @@ const Y0 = 94;
 const RANGEE = 696;
 const DEFILE = 430;
 
+/** Une ligne de prestation (nom, prix · durée, « Choisir »), en haut de `y`. */
+function lignePrestation(g: CanvasRenderingContext2D, s: { name: string; price: string; meta: string }, y: number, choisi: boolean) {
+  if (choisi) {
+    g.fillStyle = '#f7f7f9';
+    g.fillRect(0, y, 390, 80);
+  }
+  g.fillStyle = TRAIT;
+  g.fillRect(16, y, 358, 1);
+  line(g, s.name, 16, y + 34, f(400, 15), INK, 'left', 250);
+  const wp = line(g, s.price, 16, y + 60, f(400, 14.5), INK);
+  line(g, ` · ${s.meta}`, 16 + wp, y + 60, f(400, 14.5), SOUS);
+  g.font = f(600, 14);
+  const bw = g.measureText(t('Choisir')).width + 26;
+  box(g, 374 - bw, y + 22, bw, 32, 9, BOUTON);
+  line(g, t('Choisir'), 374 - bw / 2, y + 43, f(600, 14), '#ffffff', 'center');
+}
+
+/** Un créneau horaire (gris, ou noir s'il est choisi). */
+function creneau(g: CanvasRenderingContext2D, h: string, x: number, y: number, on: boolean) {
+  box(g, x, y, 114, 40, 6, on ? BOUTON : GRIS_UI);
+  line(g, h, x + 57, y + 26, f(on ? 500 : 400, 14.5), on ? '#ffffff' : INK, 'center');
+}
+
 /** La page du salon dans le navigateur d'Instagram ; `defile` en px. */
 function ecranSalon(g: CanvasRenderingContext2D, d: BioVideoData, defile: number, ouvert: boolean, choisi: boolean) {
   g.fillStyle = '#ffffff';
@@ -780,22 +809,7 @@ function ecranSalon(g: CanvasRenderingContext2D, d: BioVideoData, defile: number
   };
   categorie(Y0 + 546, d.categories[0] ?? t('Prestations'), ouvert);
   if (ouvert) {
-    d.rangee.forEach((s, i) => {
-      const y = RANGEE + i * 80;
-      if (choisi && i === 0) {
-        g.fillStyle = '#f7f7f9';
-        g.fillRect(0, y, 390, 80);
-      }
-      g.fillStyle = TRAIT;
-      g.fillRect(16, y, 358, 1);
-      line(g, s.name, 16, y + 34, f(400, 15), INK, 'left', 250);
-      const wp = line(g, s.price, 16, y + 60, f(400, 14.5), INK);
-      line(g, ` · ${s.meta}`, 16 + wp, y + 60, f(400, 14.5), SOUS);
-      g.font = f(600, 14);
-      const bw = g.measureText(t('Choisir')).width + 26;
-      box(g, 374 - bw, y + 22, bw, 32, 9, BOUTON);
-      line(g, t('Choisir'), 374 - bw / 2, y + 43, f(600, 14), '#ffffff', 'center');
-    });
+    d.rangee.forEach((s, i) => lignePrestation(g, s, RANGEE + i * 80, choisi && i === 0));
   } else {
     d.categories.slice(1, 3).forEach((c, i) => categorie(RANGEE + i * 56, c, false));
   }
@@ -888,8 +902,7 @@ function ecranQuand(g: CanvasRenderingContext2D, d: BioVideoData, ms: number) {
     const on = ms >= TAP.heure && i === d.hourIndex;
     g.save();
     g.globalAlpha = k;
-    box(g, x, y, 114, 40, 6, on ? BOUTON : GRIS_UI);
-    line(g, h, x + 57, y + 26, f(on ? 500 : 400, 14.5), on ? '#ffffff' : INK, 'center');
+    creneau(g, h, x, y, on);
     g.restore();
   });
 }
@@ -996,23 +1009,29 @@ function couchesOk(g: CanvasRenderingContext2D, d: BioVideoData, ms: number, ecl
   });
 }
 
-/** Le téléphone : centre (cx, cy), rotations en degrés ; l'écran est dessiné à plat puis posé d'un coup. */
+/**
+ * Le téléphone : centre (cx, cy), rotations en degrés. L'écran est dessiné en vectoriel dans sa propre image
+ * À LA RÉSOLUTION OÙ IL SERA VU (taille du fichier × zoom de la caméra), puis posé d'un coup : toujours net.
+ */
 const ECRAN_K = 476 / 390;
 let ecranCache: HTMLCanvasElement | null = null;
 function telephone(g: CanvasRenderingContext2D, cx: number, cy: number, ry: number, rx: number, rz: number, s: number, alpha: number, ecran: (e: CanvasRenderingContext2D) => void, dessus: () => void) {
   if (alpha <= 0) return;
-  if (!ecranCache) {
+  const res = ECHELLE * Math.min(3, Math.max(1, Math.ceil(s * 4) / 4));
+  const w = Math.round(476 * res);
+  const h = Math.round(1016 * res);
+  if (!ecranCache || ecranCache.width !== w || ecranCache.height !== h) {
     ecranCache = document.createElement('canvas');
-    ecranCache.width = 476;
-    ecranCache.height = 1016;
+    ecranCache.width = w;
+    ecranCache.height = h;
   }
   const e = ecranCache.getContext('2d')!;
   e.setTransform(1, 0, 0, 1, 0, 0);
   e.globalAlpha = 1;
   e.textBaseline = 'alphabetic';
   e.fillStyle = '#ffffff';
-  e.fillRect(0, 0, 476, 1016);
-  e.scale(ECRAN_K, ECRAN_K);
+  e.fillRect(0, 0, w, h);
+  e.scale(ECRAN_K * res, ECRAN_K * res);
   ecran(e);
   g.save();
   g.globalAlpha = alpha;
@@ -1023,7 +1042,7 @@ function telephone(g: CanvasRenderingContext2D, cx: number, cy: number, ry: numb
     g.beginPath();
     g.roundRect(-238, -508, 476, 1016, 68);
     g.clip();
-    g.drawImage(ecranCache!, -238, -508);
+    g.drawImage(ecranCache!, -238, -508, 476, 1016);
     g.restore();
     box(g, -74, -480, 148, 40, 20, '#0e0e10');
     g.save();
@@ -1035,21 +1054,42 @@ function telephone(g: CanvasRenderingContext2D, cx: number, cy: number, ry: numb
   g.restore();
 }
 
-/** L'écran de l'image en cours, recopié (au repère 390 × 833). */
-const ecranCopie = (g: CanvasRenderingContext2D) => ecranCache && g.drawImage(ecranCache, 0, 0, 476 / ECRAN_K, 1016 / ECRAN_K);
-
-/** Un morceau de l'écran qui se soulève hors du téléphone (`lift` de 0 à 1). */
-function soulever(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, lift: number, zoom = 0.2) {
+/**
+ * Un élément de l'interface qui sort de l'écran EN 3D : il est REDESSINÉ en vectoriel (jamais une découpe
+ * agrandie), s'avance, pivote légèrement, et montre son épaisseur (tranche) et son ombre portée.
+ * `dessin` trace l'élément à sa place, au repère de l'écran (390 × 833).
+ */
+function soulever(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, lift: number, zoom: number, dessin: () => void) {
   if (lift <= 0) return;
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const ep = 7 * lift;
   g.save();
-  g.translate(x + w / 2 + lift * 14, y + h / 2);
+  g.translate(cx + lift * 10, cy - lift * 6);
   g.scale(1 + lift * zoom, 1 + lift * zoom);
-  carteOmbree(g, -w / 2, -h / 2, w, h, r, '#ffffff', 30, 18, 0.4);
+  // léger pivot : le bord droit s'avance vers nous
+  g.transform(1, -0.05 * lift, 0.04 * lift, 1, 0, 0);
+  // l'ombre portée au sol
+  shadowed(g, 28 * lift, 22 * lift, 0.32, () => box(g, -w / 2, -h / 2 + ep, w, h, r, '#ffffff'));
+  // la tranche : l'épaisseur de l'élément
+  for (let i = Math.ceil(ep); i > 0; i -= 1) box(g, -w / 2, -h / 2 + i, w, h, r, i > ep - 1.5 ? '#c9c9cf' : '#dcdce1');
+  // le dessus : l'élément lui-même, net
   g.beginPath();
   g.roundRect(-w / 2, -h / 2, w, h, r);
+  g.fillStyle = '#ffffff';
+  g.fill();
+  g.save();
   g.clip();
-  g.translate(-x - w / 2, -y - h / 2);
-  ecranCopie(g);
+  g.translate(-cx, -cy);
+  dessin();
+  g.restore();
+  // un fin liseré de lumière sur le bord haut
+  g.strokeStyle = 'rgba(255,255,255,0.9)';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(-w / 2 + r, -h / 2 + 0.5);
+  g.lineTo(w / 2 - r, -h / 2 + 0.5);
+  g.stroke();
   g.restore();
 }
 
@@ -1084,17 +1124,20 @@ function lignes(g: CanvasRenderingContext2D, text: string, font: string, max: nu
 /** Le coupon « Gagnez des réductions… », dessiné une fois avec son ombre (600 × 544, marge 140). */
 let couponCache: HTMLCanvasElement | null = null;
 const PAD = 140;
+const COUPON_RES = ECHELLE * 1.4;
 function coupon(): HTMLCanvasElement {
   if (couponCache) return couponCache;
   const c = document.createElement('canvas');
-  c.width = 600 + PAD * 2;
-  c.height = 544 + PAD * 2;
+  c.width = (600 + PAD * 2) * COUPON_RES;
+  c.height = (544 + PAD * 2) * COUPON_RES;
   const g = c.getContext('2d')!;
+  g.scale(COUPON_RES, COUPON_RES);
   // la forme, avec ses deux encoches
   const forme = document.createElement('canvas');
-  forme.width = 600;
-  forme.height = 544;
+  forme.width = 600 * COUPON_RES;
+  forme.height = 544 * COUPON_RES;
   const fg = forme.getContext('2d')!;
+  fg.scale(COUPON_RES, COUPON_RES);
   box(fg, 0, 0, 600, 544, 48, '#ffffff');
   fg.globalCompositeOperation = 'destination-out';
   for (const x of [0, 600]) {
@@ -1107,7 +1150,7 @@ function coupon(): HTMLCanvasElement {
   g.shadowColor = 'rgba(20,20,40,0.28)';
   g.shadowBlur = 80;
   g.shadowOffsetY = 68;
-  g.drawImage(forme, PAD, PAD);
+  g.drawImage(forme, PAD, PAD, 600, 544);
   g.restore();
   g.translate(PAD, PAD);
   box(g, 44, 44, 88, 88, 24, NOIR);
@@ -1119,9 +1162,9 @@ function coupon(): HTMLCanvasElement {
   g.restore();
   espace(g, 'SALON DZ', 160, 96, f(500, 22), INK, 13);
   const titre = lignes(g, t('Gagnez des réductions'), serif(500, 52), 512);
-  titre.forEach((l, i) => line(g, l, 44, 208 + i * 60, serif(500, 52), INK));
+  titre.forEach((l, i) => line(g, l, 44, 206 + i * 56, serif(500, 52), INK));
   const sous = lignes(g, t('et des offres promotionnelles directement sur l’application SALON DZ'), f(400, 26), 512);
-  sous.forEach((l, i) => line(g, l, 44, 208 + titre.length * 60 + 30 + i * 36, f(400, 26), SOUS));
+  sous.forEach((l, i) => line(g, l, 44, 206 + (titre.length - 1) * 56 + 56 + i * 34, f(400, 25), SOUS));
   g.strokeStyle = '#e4e4e8';
   g.lineWidth = 4;
   g.setLineDash([14, 10]);
@@ -1171,7 +1214,7 @@ function finalOffres(g: CanvasRenderingContext2D, ms: number) {
   g.globalAlpha = o;
   tilt(g, 360, 524, deg(ry), deg(rx), prof, () => {
     const c = coupon();
-    g.drawImage(c, -300 - PAD, -272 - PAD);
+    g.drawImage(c, -300 - PAD, -272 - PAD, 600 + PAD * 2, 544 + PAD * 2);
     // jetons « % » qui flottent autour, chacun à sa profondeur
     ([
       [-232, -224, 90, 0.8],
@@ -1276,7 +1319,7 @@ function sequence(g: CanvasRenderingContext2D, ms: number, d: BioVideoData) {
     dessus = () => {
       if (ms < TAP.categorie + 400) finger(g, 200, Y0 + 546 + 28 - DEFILE, ms, TAP.categorie);
       const p = ms > TAP.choisir + 70 && ms < 7400 ? back((ms - TAP.choisir - 70) / 400) * (1 - out((ms - 7150) / 250)) : 0;
-      soulever(g, 16, RANGEE - DEFILE, 358, 80, 8, p);
+      soulever(g, 6, RANGEE - DEFILE, 378, 80, 12, p, 0.16, () => lignePrestation(g, d.rangee[0] ?? d.picked, RANGEE - DEFILE, true));
       finger(g, 340, RANGEE + 38 - DEFILE, ms, TAP.choisir);
       if (ms >= 7450) finger(g, 195, 716, ms, TAP.creneau);
     };
@@ -1301,7 +1344,7 @@ function sequence(g: CanvasRenderingContext2D, ms: number, d: BioVideoData) {
     const hy = Y0 + 388 + Math.floor(d.hourIndex / 3) * 48;
     dessus = () => {
       const p = ms > TAP.heure + 100 && ms < 12200 ? back((ms - TAP.heure - 100) / 400) * (1 - out((ms - 11900) / 250)) : 0;
-      soulever(g, hx, hy, 114, 40, 6, p, 0.35);
+      soulever(g, hx, hy, 114, 40, 6, p, 0.32, () => creneau(g, d.hours[d.hourIndex] ?? d.hour, hx, hy, true));
       finger(g, hx + 57, hy + 20, ms, TAP.heure);
     };
   } else if (ms < 14400) {
@@ -1395,6 +1438,10 @@ export function drawBioFrame(g: CanvasRenderingContext2D, at: number, d: BioVide
   g.textBaseline = 'alphabetic';
   g.globalAlpha = 1;
   g.filter = 'none';
+  g.save();
+  const k = g.canvas.width / W;
+  g.scale(k, k);
   sequence(g, ms, d);
+  g.restore();
   g.globalAlpha = 1;
 }

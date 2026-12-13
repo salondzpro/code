@@ -6,8 +6,10 @@
  * ajouter de dépendance : `apps/web/package.json` modifié sur `main` part en boutique.
  */
 const FPS = 30;
-const CODECS = ['avc1.42E01F', 'avc1.4D401F', 'avc1.64001F'];
-const BITRATE = 5_000_000;
+/** Niveau 4.0 (`…28`) d'abord : il faut au moins celui-là pour le 1080 × 1920 de « Ma pub ». */
+const CODECS = ['avc1.640028', 'avc1.4D4028', 'avc1.42E028', 'avc1.42E01F', 'avc1.4D401F', 'avc1.64001F'];
+/** Débit d'un reel en Full HD net (texte fin, aplats) : 12 Mbit/s, ce que les réseaux recompressent le mieux. */
+const BITRATE = 12_000_000;
 const KEY_EVERY = FPS * 2;
 
 type Sample = { data: Uint8Array; key: boolean };
