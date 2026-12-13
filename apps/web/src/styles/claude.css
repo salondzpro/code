@@ -4609,8 +4609,10 @@ html:root .scr.a7::after {
 html:root .scr.a7::before { left: -170px; top: 260px; background: #f1d9c6; }
 html:root .scr.a7::after { right: -170px; top: 180px; background: #d8ddf1; }
 .a7-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 4px 2px 0; }
-.a7-d { font-size: 13.5px; color: var(--color-muted); }
-.a7-d .a7-cap { text-transform: capitalize; }
+.a7-d { font-size: 13.5px; color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Majuscule au jour seulement (« Dimanche 13 décembre »), comme la maquette — pas à chaque mot. */
+.a7-d .a7-cap { display: inline-block; }
+.a7-d .a7-cap::first-letter { text-transform: uppercase; }
 .a7-d em { font-style: normal; color: var(--noel-or, #a8822e); font-weight: 500; }
 .a7-hi { font-family: var(--font-serif); font-size: 29px; line-height: 36px; font-weight: 500; margin-top: 2px; color: var(--color-text); letter-spacing: 0; }
 .a7-r { display: flex; gap: 10px; padding-bottom: 2px; }
