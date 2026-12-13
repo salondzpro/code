@@ -202,6 +202,18 @@ function riser(ctx: BaseAudioContext, noise: AudioBuffer, at: number, dur: numbe
   n.stop(at + 0.1);
 }
 
+/** Une offre qui rentre dans l'icône : petite goutte cristalline qui monte, très courte. */
+function goutte(ctx: BaseAudioContext, at: number, out: AudioNode, i: number) {
+  const base = [880, 988, 1109, 1175, 1319, 1480][i % 6]!;
+  const o = ctx.createOscillator();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(base * 0.75, at);
+  o.frequency.exponentialRampToValueAtTime(base, at + 0.06);
+  o.connect(envGain(ctx, at, 0.1, 0.004, 0.22, out));
+  o.start(at);
+  o.stop(at + 0.3);
+}
+
 /** Réverbération courte et douce (salle claire), fabriquée sur place : un bruit qui s'éteint en 1,2 s. */
 function reverb(ctx: BaseAudioContext, out: AudioNode): AudioNode {
   const len = Math.floor(ctx.sampleRate * 1.2);
@@ -392,6 +404,7 @@ export async function renderBioSound(cues: BioSoundCues, durationMs: number, voi
   // confirmation : deux notes de verre (mi, puis la à la quinte) ; boutiques : une seule note, plus douce
   chime(ctx, s(cues.success), [hz(88), hz(93)], fx);
   chime(ctx, s(cues.stores), [hz(96)], fx, 0.08);
+  (cues.gouttes ?? []).forEach((ms, i) => goutte(ctx, s(ms), fx, i));
 
   return ctx.startRendering();
 }

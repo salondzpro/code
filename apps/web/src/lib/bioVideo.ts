@@ -5,18 +5,33 @@
  * salondz.com/maquettes/reel-reservation-2/) — 23,4 s, 9:16 : sa page Instagram (son logo ; ses photos
  * floutées, jamais inventées), le doigt touche le lien de sa bio, puis le vrai parcours Salon DZ (sa page,
  * « Choisir », « Choisir un créneau », Quand ?, Presque fini), « Rendez-vous confirmé » (ou « Demande
- * envoyée ») qui se sépare en couches, et le coupon « Gagnez des réductions… » avec les badges App Store et
- * Google Play. Tout vient du salon. Le son (`bioVideoSound.ts`) suit les mêmes instants (`bioSoundCues`).
+ * envoyée ») qui se sépare en couches, puis « Téléchargez l'application SALON DZ » : l'iPhone en gros plan, les
+ * « % », promos et carte de fidélité qui tombent dans l'icône SALON DZ, et les badges App Store et Google Play. Tout vient du salon. Le son (`bioVideoSound.ts`) suit les mêmes instants (`bioSoundCues`).
  * Dessinée sur le téléphone du pro, rien sur un serveur ; `DESIGN` refait les vidéos déjà préparées.
  */
-import { categoryLabel, formatDA, formatLocale } from '@salondz/constants';
+import {
+  categoryLabel,
+  formatDA,
+  formatLocale,
+  INSTAGRAM_GRADIENT,
+  INSTAGRAM_PATH,
+  SNAPCHAT_COLOR,
+  SNAPCHAT_PATH,
+  TIKTOK_CYAN,
+  TIKTOK_CYAN_OFFSET,
+  TIKTOK_PATH,
+  TIKTOK_RED,
+  TIKTOK_RED_OFFSET,
+  WHATSAPP_COLOR,
+  WHATSAPP_PATH,
+} from '@salondz/constants';
 import type { SalonOwnerView } from '@salondz/types';
 import { proProfile, profileJob, profilePhotos } from './proProfile';
 import { loadImage } from './storyImage';
 import { formatDuration } from './format';
 import { getLocale, t } from '@/i18n';
 import type { VoiceLine } from './bioVideoSound';
-import { dessinerNom } from './logo';
+import { dessinerNom, nomLargeur } from './logo';
 
 const W = 720;
 const H = 1280;
@@ -24,9 +39,9 @@ const H = 1280;
  * vectoriel au repère 720 × 1280 (`W`, `H`), agrandi au moment de dessiner : rien n'est une image agrandie. */
 export const BIO_VIDEO_SIZE = { width: 1080, height: 1920 };
 const ECHELLE = 1080 / W;
-export const BIO_VIDEO_MS = 23400;
+export const BIO_VIDEO_MS = 24600;
 /** Change avec le dessin : les vidéos déjà préparées sont refaites. */
-const DESIGN = 19;
+const DESIGN = 20;
 
 /* Charte (styles/claude.css, tokens.css) + les noirs et couleurs d'état de la vidéo des pros. */
 const INK = '#2f2c28';
@@ -1093,17 +1108,378 @@ function soulever(g: CanvasRenderingContext2D, x: number, y: number, w: number, 
   g.restore();
 }
 
-/* ---------- le final : le coupon des offres et les badges officiels ---------- */
+/* ---------- le final : « Téléchargez l'application SALON DZ » (13 déc. 2026, d'après le visuel validé ----------
+   /maquettes/pub-appli/) : le titre, l'iPhone en gros plan avec l'icône SALON DZ parmi les applications connues, et
+   les « % », les promos et la carte de fidélité qui TOMBENT en 3D et rentrent dans l'icône (« c'est dans l'appli »),
+   puis les badges officiels. Dessiné au repère du visuel (1080 × 1920), ramené au repère de la vidéo. */
 
 const S_LOGO = new Path2D('M231 0H79A55 48.4 0 0 0 24 48.4A55 48.4 0 0 0 79 96.8H220A44.8 44.5 0 0 1 264.8 141.3A44.8 44.5 0 0 1 220 185.8H0L25.2 211H220A76 67.9 0 0 0 296 143.1A76 67.9 0 0 0 220 75.2H79A29.8 28 0 0 1 49.2 47.2A29.8 28 0 0 1 79 19.2H240.5L243 12Z');
 const POMME = new Path2D('M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.72-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.59 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.3-.88-2.33-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z');
-const JOUER: [string, string][] = [
-  ['M3.6 1.8 13.4 12 3.6 22.2c-.35-.2-.6-.6-.6-1.1V2.9c0-.5.25-.9.6-1.1Z', '#00d7fe'],
-  ['M16.9 8.5 13.4 12 3.6 1.8c.3-.2.75-.2 1.15.02L16.9 8.5Z', '#00f076'],
-  ['m16.9 15.5-12.15 6.68c-.4.22-.85.22-1.15.02L13.4 12l3.5 3.5Z', '#ff3a44'],
-  ['m20.4 10.4-3.5-1.9L13.4 12l3.5 3.5 3.5-1.9c.95-.53.95-1.67 0-2.2Z', '#ffd500'],
-];
-const JOUER_P = JOUER.map(([p, c]) => [new Path2D(p), c] as const);
+const JOUER_P = (
+  [
+    ['M3.6 1.8 13.4 12 3.6 22.2c-.35-.2-.6-.6-.6-1.1V2.9c0-.5.25-.9.6-1.1Z', '#00d7fe'],
+    ['M16.9 8.5 13.4 12 3.6 1.8c.3-.2.75-.2 1.15.02L16.9 8.5Z', '#00f076'],
+    ['m16.9 15.5-12.15 6.68c-.4.22-.85.22-1.15.02L13.4 12l3.5 3.5Z', '#ff3a44'],
+    ['m20.4 10.4-3.5-1.9L13.4 12l3.5 3.5 3.5-1.9c.95-.53.95-1.67 0-2.2Z', '#ffd500'],
+  ] as const
+).map(([p, c]) => [new Path2D(p), c] as const);
+const P_IG = new Path2D(INSTAGRAM_PATH);
+const P_WA = new Path2D(WHATSAPP_PATH);
+const P_TT = new Path2D(TIKTOK_PATH);
+const P_SC = new Path2D(SNAPCHAT_PATH);
+
+/** Début du final, et instant où chaque élément rentre dans l'icône (ms). */
+const FIN = 18600;
+const CHUTES = [20200, 20550, 20900, 21250, 21600, 21950];
+const CHUTE_MS = 1500;
+/** Centre de l'icône SALON DZ sur l'écran d'accueil du téléphone posé (repère 1080 × 1920). */
+const ICONE = { x: 724, y: 1382 };
+const R1080 = 720 / 1080;
+
+/** Une icône d'application (176 px, arrondi iOS), coin haut-gauche en (x, y). */
+function iconeApp(g: CanvasRenderingContext2D, x: number, y: number, k: string) {
+  g.save();
+  g.translate(x, y);
+  g.beginPath();
+  g.roundRect(0, 0, 176, 176, 40);
+  g.clip();
+  const glyphe = (p: Path2D, taille: number, couleur: string) => {
+    g.save();
+    g.translate(88 - taille / 2, 88 - taille / 2);
+    g.scale(taille / 24, taille / 24);
+    g.fillStyle = couleur;
+    g.fill(p);
+    g.restore();
+  };
+  if (k === 'salondz') {
+    g.fillStyle = NOIR;
+    g.fillRect(0, 0, 176, 176);
+    g.save();
+    g.translate(88 - 49, 88 - 34.5);
+    g.scale(98 / 300, 98 / 300);
+    g.fillStyle = '#ffffff';
+    g.fill(S_LOGO);
+    g.restore();
+  } else if (k === 'instagram') {
+    const d = g.createLinearGradient(0, 176, 176, 0);
+    INSTAGRAM_GRADIENT.forEach((s) => d.addColorStop(s.offset, s.color));
+    g.fillStyle = d;
+    g.fillRect(0, 0, 176, 176);
+    glyphe(P_IG, 108, '#ffffff');
+  } else if (k === 'tiktok') {
+    g.fillStyle = '#000000';
+    g.fillRect(0, 0, 176, 176);
+    for (const [c, o] of [
+      [TIKTOK_CYAN, TIKTOK_CYAN_OFFSET],
+      [TIKTOK_RED, TIKTOK_RED_OFFSET],
+      ['#ffffff', { x: 0, y: 0 }],
+    ] as const) {
+      g.save();
+      g.translate((o.x * 100) / 24, (o.y * 100) / 24);
+      glyphe(P_TT, 100, c);
+      g.restore();
+    }
+  } else if (k === 'chrome') {
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, 176, 176);
+    const c = 88;
+    const r = 64;
+    for (const [a0, a1, col] of [
+      [-150, -30, '#ea4335'],
+      [-30, 90, '#fbbc04'],
+      [90, 210, '#34a853'],
+    ] as const) {
+      g.beginPath();
+      g.moveTo(c, c);
+      g.arc(c, c, r, deg(a0), deg(a1));
+      g.closePath();
+      g.fillStyle = col;
+      g.fill();
+    }
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.arc(c, c, 27, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#4285f4';
+    g.beginPath();
+    g.arc(c, c, 21, 0, Math.PI * 2);
+    g.fill();
+  } else if (k === 'whatsapp') {
+    g.fillStyle = WHATSAPP_COLOR;
+    g.fillRect(0, 0, 176, 176);
+    glyphe(P_WA, 112, '#ffffff');
+  } else {
+    g.fillStyle = SNAPCHAT_COLOR;
+    g.fillRect(0, 0, 176, 176);
+    g.save();
+    g.translate(88 - 60, 88 - 60);
+    g.scale(120 / 24, 120 / 24);
+    g.fillStyle = '#ffffff';
+    g.strokeStyle = '#111214';
+    g.lineWidth = 1;
+    g.fill(P_SC);
+    g.stroke(P_SC);
+    g.restore();
+  }
+  g.restore();
+}
+
+/** Le gros plan de l'iPhone, son écran d'accueil ; `pouls` fait battre l'icône SALON DZ. */
+function iphoneAccueil(g: CanvasRenderingContext2D, pouls: number) {
+  const corps = g.createLinearGradient(0, 0, 980, 1980);
+  corps.addColorStop(0, '#3b3b40');
+  corps.addColorStop(0.4, '#121214');
+  corps.addColorStop(1, '#26262a');
+  shadowed(g, 120, 60, 0.45, () => box(g, 0, 0, 980, 1980, 150, '#121214'));
+  box(g, 0, 0, 980, 1980, 150, corps as unknown as string, '#55555c', 3);
+  for (const [y, h] of [
+    [330, 120],
+    [490, 200],
+    [720, 200],
+  ] as const)
+    box(g, -10, y, 12, h, 6, '#2b2b2f');
+  g.save();
+  g.beginPath();
+  g.roundRect(26, 26, 928, 1928, 126);
+  g.clip();
+  const fond = g.createRadialGradient(120, 26, 0, 120, 26, 1500);
+  fond.addColorStop(0, '#4a3240');
+  fond.addColorStop(0.55, '#16121a');
+  fond.addColorStop(1, '#0b0b0e');
+  g.fillStyle = fond;
+  g.fillRect(26, 26, 928, 1928);
+  line(g, '9:41', 96, 186, ios(600, 104), '#ffffff');
+  [
+    ['salondz', 'Salon DZ'],
+    ['instagram', 'Instagram'],
+    ['tiktok', 'TikTok'],
+    ['chrome', 'Chrome'],
+    ['whatsapp', 'WhatsApp'],
+    ['snapchat', 'Snapchat'],
+  ].forEach(([k, nom], i) => {
+    const x = 96 + (i % 3) * 236;
+    const y = 296 + Math.floor(i / 3) * 270;
+    g.save();
+    if (k === 'salondz') {
+      const s = 1.08 + pouls * 0.12;
+      g.translate(x + 88, y + 88);
+      g.scale(s, s);
+      g.translate(-x - 88, -y - 88);
+      shadowed(g, 34, 26, 0.6, () => box(g, x, y, 176, 176, 40, NOIR));
+    }
+    iconeApp(g, x, y, k!);
+    g.restore();
+    line(g, nom!, x + 88, y + 176 + 46, ios(500, 28), '#ffffff', 'center');
+  });
+  g.restore();
+}
+
+/** Un élément qui tombe : jeton « % », étiquette « Promo », étiquette « Réduction » ou carte de fidélité. */
+function objetOffre(g: CanvasRenderingContext2D, k: number) {
+  if (k === 0 || k === 3 || k === 5) {
+    shadowed(g, 30, 16, 0.3, () => {
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(0, 0, 62, 0, Math.PI * 2);
+      g.fill();
+    });
+    line(g, '%', 0, 20, f(600, 58), INK, 'center');
+  } else if (k === 1) {
+    shadowed(g, 30, 16, 0.25, () => box(g, -120, -42, 240, 84, 42, '#f7e6df'));
+    g.fillStyle = '#a8482a';
+    g.beginPath();
+    g.arc(-76, 0, 24, 0, Math.PI * 2);
+    g.fill();
+    line(g, '%', -76, 10, f(600, 28), '#ffffff', 'center');
+    line(g, t('Promo'), 12, 12, f(600, 34), '#a8482a', 'center');
+  } else if (k === 4) {
+    shadowed(g, 30, 16, 0.3, () => box(g, -140, -42, 280, 84, 42, NOIR));
+    line(g, t('Réduction'), 0, 12, f(600, 32), '#ffffff', 'center');
+  } else {
+    // la carte de fidélité : son titre, une rangée de tampons (4 sur 6 remplis), le cadeau
+    shadowed(g, 40, 22, 0.3, () => box(g, -170, -108, 340, 216, 30, '#ffffff'));
+    line(g, t('Carte de fidélité'), -140, -52, f(600, 28), INK, 'left', 230);
+    g.strokeStyle = INK;
+    g.lineWidth = 3;
+    box(g, 102, -82, 40, 34, 7, null, INK, 3);
+    g.beginPath();
+    g.moveTo(122, -82);
+    g.lineTo(122, -48);
+    g.moveTo(102, -70);
+    g.lineTo(142, -70);
+    g.stroke();
+    for (let i = 0; i < 6; i += 1) {
+      const cx = -122 + i * 49;
+      const plein = i < 4;
+      g.beginPath();
+      g.arc(cx, 28, 19, 0, Math.PI * 2);
+      if (plein) {
+        g.fillStyle = INK;
+        g.fill();
+        check(g, cx, 28, 16, 1, '#ffffff', 3.4);
+      } else {
+        g.strokeStyle = '#cfcfd4';
+        g.lineWidth = 2.5;
+        g.stroke();
+      }
+    }
+    line(g, t('Sur l’application'), -140, 90, f(400, 22), SOUS, 'left', 280);
+  }
+}
+
+/** Badge officiel de boutique (330 × 118, repère 1080). */
+function badge(g: CanvasRenderingContext2D, x: number, y: number, apple: boolean) {
+  box(g, x, y, apple ? 330 : 368, 118, 24, '#000000', '#a6a6a6', 2);
+  g.save();
+  if (apple) {
+    g.translate(x + 28, y + 31);
+    g.scale(56 / 24, 56 / 24);
+    g.fillStyle = '#ffffff';
+    g.fill(POMME);
+  } else {
+    g.translate(x + 30, y + 33);
+    g.scale(52 / 24, 52 / 24);
+    JOUER_P.forEach(([p, c]) => {
+      g.fillStyle = c;
+      g.fill(p);
+    });
+  }
+  g.restore();
+  line(g, apple ? t('Télécharger dans') : t('DISPONIBLE SUR'), x + 106, y + 48, ios(400, 22), '#ffffff', 'left', 240);
+  line(g, apple ? 'App Store' : 'Google Play', x + 106, y + 92, ios(600, 42), '#ffffff', 'left', 250);
+}
+
+function finalApp(g: CanvasRenderingContext2D, ms: number) {
+  const l = ms - FIN;
+  g.save();
+  g.scale(R1080, R1080);
+  // le logo, le titre, la phrase
+  const apparait = (a: number, dy: number, draw: () => void) => {
+    const k = out((l - a) / 500);
+    if (k <= 0) return;
+    g.save();
+    g.globalAlpha = k;
+    g.translate(0, (1 - k) * dy);
+    draw();
+    g.restore();
+  };
+  apparait(100, 24, () => {
+    box(g, 90, 200, 96, 96, 24, NOIR);
+    g.save();
+    g.translate(90 + 48 - 27, 200 + 48 - 19);
+    g.scale(54 / 300, 54 / 300);
+    g.fillStyle = '#ffffff';
+    g.fill(S_LOGO);
+    g.restore();
+    dessinerNom(g, 30, 212 + nomLargeur(30) / 2, 233, INK);
+  });
+  apparait(250, 36, () => {
+    [t('Téléchargez'), t('l’application'), 'SALON DZ'].forEach((s, i) => line(g, s, 90, 422 + i * 104, serif(500, 96), INK, 'left', 900));
+  });
+  apparait(420, 24, () => {
+    lignes(g, t('Réservez votre salon en quelques secondes, avec des offres réservées à l’application.'), f(400, 34), 640).forEach((s, i) => line(g, s, 94, 708 + i * 48, f(400, 34), SOUS));
+  });
+  // les badges officiels, après la pluie d'offres
+  [true, false].forEach((apple, i) => {
+    const k = back((ms - 22250 - i * 150) / 550);
+    if (k <= 0) return;
+    g.save();
+    g.globalAlpha = clamp(k * 2);
+    const x = apple ? 90 : 452;
+    g.translate(x, 840 + (1 - k) * 80);
+    g.scale(1, Math.cos(deg((1 - clamp(k)) * 60)));
+    badge(g, 0, 0, apple);
+    g.restore();
+  });
+  // le trait pointillé qui mène des badges au téléphone, l'avion en papier, l'étoile
+  const trace = clamp((ms - 22650) / 800);
+  if (trace > 0) {
+    g.save();
+    g.strokeStyle = 'rgba(47,44,40,0.55)';
+    g.lineWidth = 5;
+    g.lineCap = 'round';
+    g.setLineDash([2, 18]);
+    const p = new Path2D('M250 985 C 240 1100 300 1150 360 1132 C 425 1112 405 1048 362 1064 C 320 1080 330 1190 405 1225');
+    g.beginPath();
+    g.rect(0, 960, 90 + 340 * trace, 300);
+    g.clip();
+    g.stroke(p);
+    g.restore();
+    g.setLineDash([]);
+    if (trace >= 1) {
+      g.save();
+      g.globalAlpha = clamp((ms - 23450) / 300);
+      g.translate(414, 1224);
+      g.rotate(deg(-10));
+      g.scale(0.85, 0.85);
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(58, -22);
+      g.lineTo(40, 34);
+      g.lineTo(28, 12);
+      g.closePath();
+      g.fillStyle = '#ffffff';
+      g.fill();
+      g.strokeStyle = INK;
+      g.lineWidth = 3.5;
+      g.lineJoin = 'round';
+      g.stroke();
+      g.beginPath();
+      g.moveTo(58, -22);
+      g.lineTo(28, 12);
+      g.stroke();
+      g.restore();
+    }
+  }
+  // le téléphone qui se pose, en gros plan, penché
+  const pose = back((l - 200) / 900);
+  if (pose > 0) {
+    // l'icône bat à chaque offre qui rentre dedans
+    let pouls = 0;
+    CHUTES.forEach((c) => {
+      const u = (ms - c) / 280;
+      if (u > 0 && u < 1) pouls = Math.max(pouls, Math.sin(Math.PI * u));
+    });
+    g.save();
+    g.translate(470, 1040 + (1 - pose) * 900);
+    g.rotate(deg(-11));
+    iphoneAccueil(g, pouls);
+    g.restore();
+    // l'onde de lumière douce autour de l'icône, à chaque offre absorbée
+    CHUTES.forEach((c) => {
+      const u = (ms - c) / 600;
+      if (u <= 0 || u >= 1) return;
+      g.save();
+      g.globalAlpha = (1 - u) * 0.7;
+      g.strokeStyle = '#ffffff';
+      g.lineWidth = 6 * (1 - u) + 1;
+      g.beginPath();
+      g.arc(ICONE.x, ICONE.y, 110 + u * 110, 0, Math.PI * 2);
+      g.stroke();
+      g.restore();
+    });
+  }
+  // la pluie d'offres : chaque élément tombe en tournant (pièce de monnaie) et rentre dans l'icône
+  CHUTES.forEach((fin, i) => {
+    const u = (ms - (fin - CHUTE_MS)) / CHUTE_MS;
+    if (u <= 0 || u >= 1) return;
+    const x0 = [820, 600, 900, 700, 560, 860][i]!;
+    const y0 = -160;
+    const e = ei(u);
+    // trajectoire en arc : part en haut, plonge vers l'icône
+    const x = mix(x0, ICONE.x, e) + Math.sin(u * Math.PI) * (i % 2 ? -120 : 120);
+    const y = mix(y0, ICONE.y, e * e);
+    const s = mix(1.6, 0.1, Math.pow(u, 3));
+    g.save();
+    g.globalAlpha = clamp((1 - u) * 6) * clamp(u * 6);
+    g.translate(x, y);
+    g.rotate(deg(mix((i % 2 ? -1 : 1) * 40, 0, u)));
+    g.scale(s * Math.max(0.25, Math.abs(Math.cos(u * Math.PI * 1.5 + i))), s);
+    objetOffre(g, i);
+    g.restore();
+  });
+  g.restore();
+}
 
 /** Coupe une phrase en lignes qui tiennent dans `max`. */
 function lignes(g: CanvasRenderingContext2D, text: string, font: string, max: number): string[] {
@@ -1119,137 +1495,6 @@ function lignes(g: CanvasRenderingContext2D, text: string, font: string, max: nu
   }
   if (cur) out2.push(cur);
   return out2;
-}
-
-/** Le coupon « Gagnez des réductions… », dessiné une fois avec son ombre (600 × 544, marge 140). */
-let couponCache: HTMLCanvasElement | null = null;
-const PAD = 140;
-const COUPON_RES = ECHELLE * 1.4;
-function coupon(): HTMLCanvasElement {
-  if (couponCache) return couponCache;
-  const c = document.createElement('canvas');
-  c.width = (600 + PAD * 2) * COUPON_RES;
-  c.height = (544 + PAD * 2) * COUPON_RES;
-  const g = c.getContext('2d')!;
-  g.scale(COUPON_RES, COUPON_RES);
-  // la forme, avec ses deux encoches
-  const forme = document.createElement('canvas');
-  forme.width = 600 * COUPON_RES;
-  forme.height = 544 * COUPON_RES;
-  const fg = forme.getContext('2d')!;
-  fg.scale(COUPON_RES, COUPON_RES);
-  box(fg, 0, 0, 600, 544, 48, '#ffffff');
-  fg.globalCompositeOperation = 'destination-out';
-  for (const x of [0, 600]) {
-    fg.beginPath();
-    fg.arc(x, 408, 27, 0, Math.PI * 2);
-    fg.fill();
-  }
-  fg.globalCompositeOperation = 'source-over';
-  g.save();
-  g.shadowColor = 'rgba(20,20,40,0.28)';
-  g.shadowBlur = 80;
-  g.shadowOffsetY = 68;
-  g.drawImage(forme, PAD, PAD, 600, 544);
-  g.restore();
-  g.translate(PAD, PAD);
-  box(g, 44, 44, 88, 88, 24, NOIR);
-  g.save();
-  g.translate(64, 74);
-  g.scale(48 / 300, 48 / 300);
-  g.fillStyle = '#ffffff';
-  g.fill(S_LOGO);
-  g.restore();
-  espace(g, 'SALON DZ', 160, 96, f(500, 22), INK, 13);
-  const titre = lignes(g, t('Gagnez des réductions'), serif(500, 52), 512);
-  titre.forEach((l, i) => line(g, l, 44, 206 + i * 56, serif(500, 52), INK));
-  const sous = lignes(g, t('et des offres promotionnelles directement sur l’application SALON DZ'), f(400, 26), 512);
-  sous.forEach((l, i) => line(g, l, 44, 206 + (titre.length - 1) * 56 + 56 + i * 34, f(400, 25), SOUS));
-  g.strokeStyle = '#e4e4e8';
-  g.lineWidth = 4;
-  g.setLineDash([14, 10]);
-  g.beginPath();
-  g.moveTo(40, 408);
-  g.lineTo(560, 408);
-  g.stroke();
-  g.setLineDash([]);
-  box(g, 44, 442, 56, 56, 28, '#f7e6df');
-  line(g, '%', 72, 480, f(600, 26), '#a8482a', 'center');
-  line(g, t('Réservé à l’application'), 120, 480, f(500, 25), INK, 'left', 440);
-  couponCache = c;
-  return c;
-}
-
-/** Un badge officiel de boutique : noir, liseré gris, logo, petit texte et nom de la boutique. */
-function badge(g: CanvasRenderingContext2D, x: number, y: number, apple: boolean) {
-  box(g, x, y, 296, 96, 20, '#000000', '#a6a6a6', 2);
-  g.save();
-  if (apple) {
-    g.translate(x + 22, y + 22);
-    g.scale(2.1, 2.1);
-    g.fillStyle = '#ffffff';
-    g.fill(POMME);
-  } else {
-    g.translate(x + 24, y + 26);
-    g.scale(1.85, 1.85);
-    JOUER_P.forEach(([p, c]) => {
-      g.fillStyle = c;
-      g.fill(p);
-    });
-  }
-  g.restore();
-  line(g, apple ? t('Télécharger dans') : t('DISPONIBLE SUR'), x + 84, y + 38, ios(400, 18), '#ffffff', 'left', 196);
-  line(g, apple ? 'App Store' : 'Google Play', x + 84, y + 74, fit(g, apple ? 'App Store' : 'Google Play', 600, 34, 196).replace(SANS, IOS), '#ffffff', 'left', 200);
-}
-
-function finalOffres(g: CanvasRenderingContext2D, ms: number) {
-  const l = (ms - 18600) / 1000;
-  const u = back(l / 0.9);
-  const s = ms / 1000;
-  const o = clamp(l / 0.3);
-  const ry = (1 - u) * -55 + Math.sin(s * 1.3) * 7;
-  const rx = (1 - u) * 50 + Math.sin(s * 1.1) * 4;
-  const prof = 1 / (1 + (1 - clamp(u)) * 0.9);
-  g.save();
-  g.globalAlpha = o;
-  tilt(g, 360, 524, deg(ry), deg(rx), prof, () => {
-    const c = coupon();
-    g.drawImage(c, -300 - PAD, -272 - PAD, 600 + PAD * 2, 544 + PAD * 2);
-    // jetons « % » qui flottent autour, chacun à sa profondeur
-    ([
-      [-232, -224, 90, 0.8],
-      [244, -168, 140, 1],
-      [-228, 280, 60, 0.7],
-      [236, 320, 110, 0.9],
-    ] as const).forEach(([x, y, z, sc], i) => {
-      const k = back((l - 0.35 - i * 0.12) / 0.6);
-      if (k <= 0) return;
-      const dy = Math.sin(s * 1.6 + i) * 12;
-      const zz = 1 + (z * k) / 700;
-      g.save();
-      g.globalAlpha = o * clamp(k * 2);
-      g.translate(x * zz, (y + dy) * zz);
-      g.rotate(deg((1 - k) * 90 + i * 9 - 12));
-      g.scale(sc * k * zz, sc * k * zz);
-      carteOmbree(g, -44, -44, 88, 88, 44, '#ffffff', 24, 14, 0.3);
-      line(g, '%', 0, 13, f(600, 38), INK, 'center');
-      g.restore();
-    });
-  });
-  // les badges officiels, qui se lèvent l'un après l'autre
-  [true, false].forEach((apple, i) => {
-    const k = back((l - 1.15 - i * 0.15) / 0.55);
-    if (k <= 0) return;
-    g.save();
-    g.globalAlpha = o * clamp(k * 2);
-    const x = apple ? 56 : 368;
-    const y = 960 + (1 - k) * 120;
-    g.translate(x + 148, y + 48);
-    g.scale(0.8 + 0.2 * k, (0.8 + 0.2 * k) * Math.cos(deg((1 - clamp(k)) * 60)));
-    badge(g, -148, -48, apple);
-    g.restore();
-  });
-  g.restore();
 }
 
 /* ---------- la séquence ---------- */
@@ -1378,7 +1623,7 @@ function sequence(g: CanvasRenderingContext2D, ms: number, d: BioVideoData) {
     bg(g, '#ffffff');
     g.restore();
   }
-  if (ms >= 18600) finalOffres(g, ms);
+  if (ms >= FIN) finalApp(g, ms);
 }
 
 /** Petite icône de lien (deux maillons). */
@@ -1409,6 +1654,8 @@ export type BioSoundCues = {
   impact?: number;
   riser?: number;
   zooms?: number[];
+  /** Les offres qui rentrent dans l'icône de l'application (petite goutte cristalline). */
+  gouttes?: number[];
 };
 
 export function bioSoundCues(_d: BioVideoData): BioSoundCues {
@@ -1418,7 +1665,8 @@ export function bioSoundCues(_d: BioVideoData): BioSoundCues {
     whooshes: [3050, 4100, 7450, 9200, 12400, 14400, 18600],
     typing: [],
     success: 14750,
-    stores: 19750,
+    stores: 22300,
+    gouttes: CHUTES,
     impact: 3200,
     riser: TAP.google - 700,
     zooms: [1500, 3050],
