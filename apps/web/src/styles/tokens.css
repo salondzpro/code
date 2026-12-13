@@ -16,6 +16,7 @@
   /* ---------------------------------------------------------------- Fonds et surfaces */
   --color-canvas: #ffffff; /* autour de la colonne sur grand écran */
   --color-bg: #ffffff; /* fond général : blanc partout (25 nov. 2026, demande du propriétaire) */ /* fond de toutes les pages */
+  --color-bg-accueil: #fafafb; /* fond de l'accueil pro sous ses halos (maquette accueil-pro-7, 13 déc. 2026) */
   --color-surface: #ffffff; /* cartes, listes, fenêtres, champs */
   --color-fill: #ffffff; /* blanc depuis le 25 nov. 2026 (demande du propriétaire, ex-beige #f0eee6) — fond doux : icône dans un rond, bouton secondaire, champ inactif */
   --color-fill-strong: #ffffff; /* bouton secondaire, sélecteur segmenté */

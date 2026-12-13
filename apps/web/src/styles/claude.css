@@ -5027,3 +5027,25 @@ html:root .scr.a7 b {
   html:root.pro-theme .nvb .nvi.on:not(.ctr) svg { stroke-width: 2 !important; }
   html:root.pro-theme .nvb .nvc svg { width: 21px !important; height: 21px !important; stroke-width: 2 !important; }
 }
+
+/* ================================================================== FOND ET BARRE D'ÉTAT DE LA MAQUETTE
+   (13 déc. 2026, demande du propriétaire : « le background et l'effet glassmorphism de la barre du
+   téléphone exactement comme sur les maquettes, aussi en défilant »).
+   1. Accueil pro : halos pêche / gris-bleu sur le gris très léger #fafafb (et non sur du blanc pur).
+   2. Espace pro dans l'APPLICATION : sous l'heure, le réseau et la batterie, un voile de VERRE fixe —
+      blanc du fond à 75 %, flou 16 px, bas qui s'efface — comme `.fade` de la maquette. Le contenu
+      passe dessous en défilant, flouté. Remplace le retrait du 7 déc. (« aucun fondu ni flou »). */
+html:has(.scr.a7) {
+  background: var(--color-bg-accueil);
+}
+html.pro-theme[data-native] body::before {
+  height: calc(var(--safe-top) + 8px);
+  background: color-mix(in srgb, var(--color-bg) 75%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask: linear-gradient(#000 70%, transparent);
+  mask: linear-gradient(#000 70%, transparent);
+}
+html.pro-theme[data-native]:has(.scr.a7) body::before {
+  background: color-mix(in srgb, var(--color-bg-accueil) 75%, transparent);
+}
