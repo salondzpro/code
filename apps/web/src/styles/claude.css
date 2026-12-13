@@ -4874,8 +4874,11 @@ html:root .a7-r .h12-bell {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
+/* Ordinateur (≥ 1024 px) : la barre du haut de l'appli porte déjà la cloche et « + Rendez-vous » —
+   la page ne les répète pas (zéro doublon), et rien ne flotte plus sur « Cette semaine ». */
 @media (min-width: 1024px) {
-  .a7-cta { bottom: 24px; left: auto; right: 24px; transform: none; }
+  .a7-cta { display: none !important; }
+  .a7-hd .a7-bell { display: none !important; }
 }
 
 /* Barre du bas v7 : capsule blanche sans texte, onglet actif en pilule blanche surélevée,
