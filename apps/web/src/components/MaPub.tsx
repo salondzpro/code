@@ -1,11 +1,12 @@
 /**
- * L'écran « Ma pub » (13 déc. 2026, maquette `maquettes/ma-pub` appliquée à la demande du propriétaire) :
- * plein écran sombre comme une story — le salon en haut, son et fermeture à droite ; la vidéo au centre,
+ * L'outil « Ma pub » (13 déc. 2026, maquette `maquettes/ma-pub`) : ouvert DIRECTEMENT par le rond de l'accueil,
+ * en fenêtre qui monte du bas sur le fond de l'accueil (#fafafb + halos) ; glisser la poignée vers le bas
+ * ou toucher le voile referme. Le salon en haut, son et fermeture à droite ; la vidéo au centre,
  * au format story (9:16) ou publication (1:1) ; sous la vidéo, ce qu'elle contient (photo, prestations,
  * lien, Instagram) ; « Partager » (blanc) et « Télécharger ». « Partager » ouvre une fenêtre Instagram,
  * TikTok, Statut WhatsApp, Snapchat. Pendant la fabrication du fichier : un anneau et trois étapes.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
 import { Check, ChevronRight, Download, ImagePlus, Link2, Play, Share2, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
@@ -148,17 +149,54 @@ export function MaPub({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fileKey]);
 
-  // Plein écran : la page ne défile plus derrière, Échap referme.
+  // Fermeture animée : la fenêtre redescend, puis disparaît.
+  const [sortie, setSortie] = useState(false);
+  const fermer = () => {
+    if (sortie) return;
+    setSortie(true);
+    window.setTimeout(onClose, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
+  };
+  // Glisser la poignée vers le bas referme (au-delà de 110 px), sinon la fenêtre revient en place.
+  const panneau = useRef<HTMLDivElement | null>(null);
+  const glisse = useRef<{ y: number; dy: number } | null>(null);
+  const lacher = () => {
+    const g = glisse.current;
+    const el = panneau.current;
+    glisse.current = null;
+    if (!g || !el) return;
+    el.style.transition = '';
+    el.style.transform = g.dy > 110 ? 'translateY(105%)' : '';
+    if (g.dy > 110) fermer();
+  };
+  const tirer = {
+    onPointerDown: (e: RPointerEvent) => {
+      glisse.current = { y: e.clientY, dy: 0 };
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    },
+    onPointerMove: (e: RPointerEvent) => {
+      const g = glisse.current;
+      const el = panneau.current;
+      if (!g || !el) return;
+      g.dy = Math.max(0, e.clientY - g.y);
+      el.style.transition = 'none';
+      el.style.transform = `translateY(${g.dy}px)`;
+    },
+    onPointerUp: lacher,
+    onPointerCancel: lacher,
+  };
+
+  // Fenêtre : la page ne défile plus derrière, Échap referme.
   useEffect(() => {
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && fermer();
     document.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = overflow;
       document.removeEventListener('keydown', onKey);
     };
-  }, [onClose]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // La lecture du VRAI fichier, en boucle.
   const el = useRef<HTMLVideoElement | null>(null);
@@ -216,7 +254,12 @@ export function MaPub({
   const C = 2 * Math.PI * R;
 
   return createPortal(
-    <div className="mp" role="dialog" aria-modal="true" aria-label={t('Ma pub')}>
+    <>
+    <button type="button" className={`mp-voile${sortie ? ' out' : ''}`} aria-label={t('Fermer')} onClick={fermer} />
+    <div ref={panneau} className={`mp${sortie ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label={t('Ma pub')}>
+      <div className="mp-poignee" {...tirer} aria-hidden>
+        <i />
+      </div>
       <div className="mp-top">
         <span className="mp-av" style={photo ? { backgroundImage: `url("${photo}")` } : undefined} aria-hidden />
         <b>
@@ -226,7 +269,7 @@ export function MaPub({
         <button type="button" className="mp-rnd" aria-label={muted ? t('Activer le son') : t('Couper le son')} aria-pressed={!muted} onClick={() => setMuted((m) => !m)}>
           <I icon={muted ? VolumeX : Volume2} size={18} />
         </button>
-        <button type="button" className="mp-rnd" aria-label={t('Fermer')} onClick={onClose}>
+        <button type="button" className="mp-rnd" aria-label={t('Fermer')} onClick={fermer}>
           <I icon={X} size={18} />
         </button>
       </div>
@@ -235,8 +278,8 @@ export function MaPub({
         <div className="mp-prep">
           <div className="mp-ring">
             <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden>
-              <circle cx="60" cy="60" r={R} fill="none" stroke="rgba(255,255,255,.15)" strokeWidth="6" />
-              <circle cx="60" cy="60" r={R} fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${(C * progress).toFixed(1)} ${C.toFixed(1)}`} />
+              <circle cx="60" cy="60" r={R} fill="none" stroke="var(--color-line)" strokeWidth="6" />
+              <circle cx="60" cy="60" r={R} fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${(C * progress).toFixed(1)} ${C.toFixed(1)}`} />
             </svg>
             <b>{pct} %</b>
           </div>
@@ -385,7 +428,8 @@ export function MaPub({
           </div>
         </>
       )}
-    </div>,
+    </div>
+    </>,
     document.body,
   );
 }

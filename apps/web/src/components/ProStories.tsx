@@ -17,7 +17,7 @@ import { I } from './ui';
 import { usePlan } from './Plans';
 import { MaPub, PUB_DUREE } from './MaPub';
 import { StoryCard } from './StoryCard';
-import { BIO_VIDEO_MS, bioVideoVersion, loadBioVideo } from '@/lib/bioVideo';
+import { bioVideoVersion, loadBioVideo } from '@/lib/bioVideo';
 import { proProfile, profilePhotos, profileQuestion } from '@/lib/proProfile';
 import { MAX_TIPS, proTips, type ProTip } from '@/lib/proTips';
 import { useStoryDefaultDay } from '@/lib/useStorySlots';
@@ -245,18 +245,9 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
     else navigate(to);
   };
 
-  // « Ma story » n'a plus de page dans le lecteur (13 déc. 2026, demande du propriétaire) : le rond
-  // ouvre directement la fenêtre de la story à publier (`FeuilleStory`).
+  // « Ma story » et « Ma pub » n'ont plus de page dans le lecteur (13 déc. 2026, demande du propriétaire) :
+  // leur rond ouvre directement l'outil (`FeuilleStory`, `MaPub`).
   const slides: Slide[] = [
-    {
-      g: 'pub',
-      titre: t('Ma pub'),
-      img: photos[0],
-      h: t('Votre nouvelle vidéo est prête'),
-      p: t('Vos prestations et vos prix à jour, en {n} secondes.', { n: Math.round(BIO_VIDEO_MS / 1000) }),
-      go: t('Partager la vidéo'),
-      action: () => (setOpen(null), setPub(true)),
-    },
     ...tips.map((tip, n) => ({
       g: 'conseil' as const,
       titre: t('Conseil {i}/{n}', { i: n + 1, n: tips.length }),
@@ -304,9 +295,9 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
     refresh((n) => n + 1);
   };
   const ouvrir = (g: Groupe) => {
-    if (g === 'story') {
-      marquer('story');
-      setStory(true);
+    if (g === 'story' || g === 'pub') {
+      marquer(g);
+      (g === 'story' ? setStory : setPub)(true);
       return;
     }
     const i = slides.findIndex((x) => x.g === g);
