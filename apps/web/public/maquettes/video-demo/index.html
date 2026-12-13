@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Maquette · Vidéo démo Salon DZ Pro, partie 1 (13 déc. 2026)</title>
+<!-- PLANCHE À VALIDER (13 déc. 2026) — vidéo de démonstration pour les pros, PARTIE 1 seulement, d'après le
+     format de la référence du propriétaire (titres animés « petit mot + grand mot », téléphone en 3D, toucher,
+     élément qui sort de l'écran, alternance fond clair / fond de couleur). Écrans = maquettes validées
+     accueil-pro-7 et ma-pub. Aperçu animé dans la page, pas encore de fichier MP4. -->
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(/fonts/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:400 600;src:url(/fonts/lora-400-600.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,sans-serif;color:#2f2c28;background:#fafafb;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bgf{position:fixed;inset:0;z-index:-1;overflow:hidden}.bgf i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45}
+.hero{text-align:center;padding:44px 20px 4px}.hero small{font-size:14px;color:#6a675f}
+.hero h1{font-family:Lora,serif;font-weight:500;font-size:clamp(28px,6vw,42px);line-height:1.15;margin-top:8px}
+.hero p{font-size:15px;line-height:23px;color:#6a675f;margin:10px auto 0;max-width:580px}
+.vw{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 16px 8px}
+.ctl{display:flex;gap:10px}
+.ctl button{height:46px;padding:0 20px;border-radius:23px;border:0;background:rgba(18,18,21,.9);color:#fff;font:500 15px Poppins;cursor:pointer}
+.ctl button.o{background:#fff;color:#2f2c28;border:1px solid #ececef}
+.sb2{max-width:1240px;margin:0 auto;padding:26px 16px 10px}
+.sb2 h2{font-family:Lora,serif;font-weight:500;font-size:22px;text-align:center}
+.strip{display:flex;gap:14px;overflow-x:auto;padding:18px 4px;justify-content:safe center}
+.strip figure{flex:none;width:180px}
+.strip .mini{width:180px;height:320px;position:relative;overflow:hidden;border-radius:16px}
+.strip .mini .stg{transform:scale(.5);transform-origin:0 0}
+.strip figcaption{font-size:12.5px;color:#6a675f;margin-top:8px;line-height:17px}
+.strip figcaption b{display:block;color:#2f2c28;font-weight:500;font-size:13.5px}
+.notes{max-width:1000px;margin:0 auto;padding:10px 16px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.notes div{background:#fff;border:1px solid #ececef;border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:20px;color:#6a675f}
+.notes b{display:block;color:#2f2c28;font-weight:500;font-size:15px;margin-bottom:3px}
+
+/* ===== la vidéo (360 × 640, format story) ===== */
+.stg{position:relative;width:360px;height:640px;border-radius:26px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(20,20,40,.45);transform-origin:top center;isolation:isolate}
+.stg .l{position:absolute}
+.fond{inset:0}
+.bl{border-radius:50%;filter:blur(60px)}
+.mots{left:0;right:0;top:64px;text-align:center}
+.mots .p{display:block;font:500 17px Poppins;letter-spacing:.01em}
+.mots .g{display:block;font-family:Lora,serif;font-weight:500;font-size:56px;line-height:60px;letter-spacing:.02em;margin-top:2px}
+.mots .g span{display:inline-block}
+.p3{inset:0;perspective:1000px}
+.phone{position:absolute;left:70px;top:166px;width:220px;height:460px;border-radius:36px;background:#101012;padding:6px;transform-style:preserve-3d;box-shadow:0 40px 60px -30px rgba(0,0,0,.45)}
+.scr{position:absolute;left:6px;top:6px;width:208px;height:450px;border-radius:30px;overflow:hidden;background:#fff;transform-style:preserve-3d}
+.scr .im{position:absolute;left:0;top:0;width:208px;height:450px;background-size:208px auto;background-repeat:no-repeat}
+.pop{position:absolute;border-radius:12px;background-repeat:no-repeat;box-shadow:0 26px 40px -18px rgba(0,0,0,.45);transform-origin:50% 50%}
+.hand{position:absolute;width:44px;height:47px;z-index:9}
+</style>
+</head>
+<body>
+<div class="bgf"><i style="width:520px;height:620px;left:-300px;top:25%;background:#f1d9c6"></i><i style="width:520px;height:620px;right:-300px;top:15%;background:#d8ddf1"></i></div>
+<section class="hero"><small>Vidéo démo Salon DZ Pro · partie 1 à valider</small><h1>Le début de la vidéo</h1><p>Le format de votre vidéo de référence, avec les écrans de nos maquettes, l'écriture et les couleurs de Salon DZ. Environ 7 secondes, puis elle recommence.</p></section>
+<div class="vw"><div class="stg" id="v"></div><div class="ctl"><button id="jouer">Rejouer</button><button class="o" id="lent">Ralenti</button></div></div>
+<section class="sb2"><h2>Image par image</h2><div class="strip" id="strip"></div></section>
+<div class="notes">
+  <div><b>Repris de votre référence</b>Petit mot + grand mot qui s'écrit lettre par lettre, téléphone penché en 3D, toucher à l'écran, élément qui sort de l'écran, alternance fond clair / fond de couleur toutes les 2 secondes environ.</div>
+  <div><b>À la façon de Salon DZ</b>Grand mot en Lora, petit mot en Poppins ; fond clair pêche et lavande, et le noir de Salon DZ pour le temps fort ; la main dessinée de la charte au lieu d'un rond ; uniquement des écrans de nos maquettes.</div>
+  <div><b>Les 3 temps</b>1. « votre journée » : la main touche « Envoyer le rappel », la carte du rendez-vous sort de l'écran. 2. « vos stories » : la rangée des stories sort, la main touche Ma pub. 3. « votre pub » : l'écran Ma pub, la main touche Partager, la fenêtre monte.</div>
+  <div><b>La suite, si ce début vous convient</b>Agenda, demandes, lien et code QR, Ma page, puis la carte de fin (logo, essai offert, Google Play et App Store), et l'export en vrai fichier vidéo.</div>
+</div>
+<script>
+const SPATH = "M231 0H79A55 48.4 0 0 0 24 48.4A55 48.4 0 0 0 79 96.8H220A44.8 44.5 0 0 1 264.8 141.3A44.8 44.5 0 0 1 220 185.8H0L25.2 211H220A76 67.9 0 0 0 296 143.1A76 67.9 0 0 0 220 75.2H79A29.8 28 0 0 1 49.2 47.2A29.8 28 0 0 1 79 19.2H240.5L243 12Z";
+const B = {
+ "prochain": {
+  "x": 16,
+  "y": 299,
+  "w": 358,
+  "h": 198
+ },
+ "rappel": {
+  "x": 33,
+  "y": 438,
+  "w": 174.390625,
+  "h": 42
+ },
+ "stories": {
+  "x": 0,
+  "y": 136,
+  "w": 390,
+  "h": 105
+ },
+ "mapub": {
+  "x": 98,
+  "y": 140,
+  "w": 70,
+  "h": 95
+ },
+ "partager": {
+  "x": 16,
+  "y": 758,
+  "w": 175,
+  "h": 52
+ },
+ "vid": {
+  "x": 16,
+  "y": 108,
+  "w": 358,
+  "h": 470
+ }
+};
+const D = 7.4, K = 208 / 390;
+const cl = (x) => Math.min(1, Math.max(0, x));
+const eo = (x) => 1 - Math.pow(1 - cl(x), 3);
+const eb = (x) => { x = cl(x); const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const ei = (x) => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const HAND = 'M8 1.2c1.2 0 2.1.9 2.1 2.1v6.2c.4-.6 1-.9 1.8-.9 1.1 0 2 .8 2.1 1.9.4-.5 1-.8 1.7-.8 1.1 0 2 .8 2.1 1.9.4-.4.9-.6 1.5-.6 1.2 0 2.1.9 2.1 2.1v3.6c0 3.9-2.9 6.9-6.8 6.9h-2.3c-2.2 0-3.6-.7-5-2.2l-4-4.3c-.8-.9-.8-2.2.1-3 .9-.8 2.2-.7 3 .1l1.5 1.6V3.3c0-1.2.9-2.1 2.1-2.1z';
+/* main dessinée de la charte : arrive, s'enfonce, trois traits de clic, repart ; (x, y) = point touché dans l'écran (repère 390 × 844) */
+function main(t, tap, x, y) {
+  const a = eo((t - (tap - .55)) / .45), d = eo((t - tap - .3) / .3);
+  if (a <= 0 || d >= 1) return '';
+  const down = Math.abs(t - tap) < .1 ? .85 : 1, c = (t - tap) / .35;
+  const rays = c > 0 && c < 1 ? `<g stroke="#111214" stroke-width="1.2" stroke-linecap="round" opacity="${1 - c}">${[-2.4, -1.57, -.75].map((g) => { const r0 = 3.6 + c * 3, r1 = r0 + 3.4; return `<line x1="${8 + Math.cos(g) * r0}" y1="${1.2 + Math.sin(g) * r0}" x2="${8 + Math.cos(g) * r1}" y2="${1.2 + Math.sin(g) * r1}"/>`; }).join('')}</g>` : '';
+  return `<svg class="hand" viewBox="-4 -6 30 32" style="left:${x * K - 10 + (1 - a) * 60 + d * 40}px;top:${y * K - 5 + (1 - a) * 80 + d * 50}px;opacity:${Math.min(a, 1 - d)};transform:translateZ(60px) scale(${down}) rotate(-10deg);transform-origin:10px 5px">${rays}<path d="${HAND}" fill="rgba(0,0,0,.25)" transform="translate(1.2 1.6)"/><path d="${HAND}" fill="#fff" stroke="#111214" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.1 9.5v3.4M14 10.4v2.7M17.8 11.5v2" stroke="#111214" stroke-width="1" stroke-linecap="round"/></svg>`;
+}
+/* un morceau réel de l'écran qui se soulève hors du téléphone */
+function pop(src, r, o, lift, extra = '') {
+  if (o <= 0) return '';
+  return `<div class="pop" style="left:${r.x * K}px;top:${r.y * K}px;width:${r.w * K}px;height:${r.h * K}px;background-image:url(${src});background-size:208px auto;background-position:${-r.x * K}px ${-r.y * K}px;opacity:${o};box-shadow:0 ${20 * lift}px ${36 * lift}px -${14 * lift}px rgba(0,0,0,.5);transform:translateZ(${lift * 110}px) translateX(${lift * 18}px) scale(${1 + lift * .2}) ${extra}"></div>`;
+}
+function mots(t, a, b, petit, grand, coul) {
+  const o = Math.min(eo((t - a) / .25), 1 - eo((t - (b - .2)) / .2));
+  if (o <= 0) return '';
+  const pe = eo((t - a) / .35);
+  const lettres = [...grand].map((ch, i) => { const u = eb((t - a - .15 - i * .07) / .38); return `<span style="opacity:${cl((t - a - .15 - i * .07) / .2)};transform:translateY(${(1 - u) * 26}px) scale(${.7 + .3 * u})">${ch}</span>`; }).join('');
+  return `<div class="l mots" style="opacity:${o};color:${coul}"><span class="p" style="opacity:${pe};transform:translateY(${(1 - pe) * 8}px)">${petit}</span><span class="g">${lettres}</span></div>`;
+}
+function frame(t) {
+  const h = [];
+  const noir = t >= 2.4 && t < 4.8;
+  const flash = noir ? Math.min(eo((t - 2.4) / .3), 1 - eo((t - 4.6) / .2)) : 0;
+  h.push(`<div class="l fond" style="background:#fafafb"></div><div class="l bl" style="width:240px;height:330px;left:-150px;top:250px;background:#f1d9c6;opacity:.5"></div><div class="l bl" style="width:240px;height:330px;right:-150px;top:120px;background:#d8ddf1;opacity:.5"></div>`);
+  if (flash > 0) h.push(`<div class="l fond" style="background:#141416;opacity:${flash}"></div>`);
+  h.push(mots(t, 0, 2.45, 'votre', 'JOURNÉE', '#2f2c28'));
+  h.push(mots(t, 2.4, 4.85, 'vos', 'STORIES', '#fff'));
+  h.push(mots(t, 4.8, D + 1, 'votre', 'PUB', '#2f2c28'));
+  // le téléphone, toujours le même : il entre, se balance un peu, change d'écran
+  const inn = eb(t / .7);
+  const ry = -16 + Math.sin(t * 1.1) * 3 + (t > 2.4 && t < 4.8 ? 6 : 0) + (t > 4.8 ? -2 : 0);
+  const rx = 10 - Math.sin(t * .9) * 2, rz = -4 + Math.sin(t * .7) * 1.5;
+  const ty = (1 - inn) * 300;
+  let scr = '';
+  // écrans
+  const ac = `url(/maquettes/video-demo/accueil.jpg)`;
+  if (t < 5.3) scr += `<div class="im" style="background-image:${ac}"></div>`;
+  if (t >= 4.85) { const s = ei((t - 4.85) / .5); scr += `<div class="im" style="background-image:url(/maquettes/video-demo/mapub.jpg);transform:translateX(${(1 - s) * 208}px)"></div>`; }
+  if (t >= 6.55) { const s = eo((t - 6.55) / .45); scr += `<div class="im" style="background-image:url(/maquettes/video-demo/mapub-partage.jpg);opacity:${cl((t - 6.55) / .15)};clip-path:inset(${(1 - s) * 100}% 0 0 0)"></div>`; }
+  // éléments qui sortent de l'écran
+  const p1 = t > 1.8 && t < 2.55 ? eb((t - 1.8) / .45) * (1 - eo((t - 2.35) / .2)) : 0;
+  scr += pop('/maquettes/video-demo/accueil.jpg', B.prochain, p1 > 0 ? 1 : 0, p1);
+  const p2 = t > 2.95 && t < 4.05 ? eb((t - 2.95) / .45) * (1 - eo((t - 3.85) / .25)) : 0;
+  scr += pop('/maquettes/video-demo/accueil.jpg', B.stories, p2 > 0 ? 1 : 0, p2);
+  const p3 = t > 6.0 && t < 6.6 ? eb((t - 5.95) / .3) * (1 - eo((t - 6.4) / .2)) : 0;
+  scr += pop('/maquettes/video-demo/mapub.jpg', B.partager, p3 > 0 ? 1 : 0, p3 * .6);
+  // la main
+  scr += main(t, 1.55, B.rappel.x + 60, B.rappel.y + 22);
+  scr += main(t, 4.3, B.mapub.x + 35, B.mapub.y + 32);
+  scr += main(t, 6.2, B.partager.x + 70, B.partager.y + 26);
+  h.push(`<div class="l p3"><div class="phone" style="transform:translateY(${ty}px) rotateY(${ry}deg) rotateX(${rx}deg) rotateZ(${rz}deg)"><div class="scr">${scr}</div></div></div>`);
+  return h.join('');
+}
+const v = document.getElementById('v');
+v.className = 'stg';
+let t0 = performance.now(), vit = 1;
+function loop(now) { const t = (((now - t0) / 1000) * vit) % (D + .6); v.innerHTML = frame(Math.min(t, D)); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+document.getElementById('jouer').onclick = () => { t0 = performance.now(); };
+document.getElementById('lent').onclick = (e) => { vit = vit === 1 ? .35 : 1; e.target.textContent = vit === 1 ? 'Ralenti' : 'Vitesse normale'; t0 = performance.now(); };
+const SC = [[0.9, 'votre JOURNÉE', 'Le téléphone entre, le mot s’écrit'], [1.6, 'Le toucher', 'La main touche « Envoyer le rappel »'], [2.15, 'Ça sort de l’écran', 'La carte du rendez-vous se soulève'], [3.4, 'vos STORIES', 'Fond noir, la rangée des stories sort'], [4.3, 'Ma pub', 'La main touche Ma pub'], [5.6, 'votre PUB', 'L’écran Ma pub glisse'], [6.9, 'Partager', 'La fenêtre de partage monte']];
+document.getElementById('strip').innerHTML = SC.map(([t, n, d]) => `<figure><div class="mini"><div class="stg">${frame(t)}</div></div><figcaption><b>${t.toFixed(1)} s · ${n}</b>${d}</figcaption></figure>`).join('');
+function fit() { const s = Math.min(1, (innerWidth - 32) / 360); v.style.transform = `scale(${s})`; v.parentNode.style.marginBottom = `${(s - 1) * 640}px`; }
+fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>
