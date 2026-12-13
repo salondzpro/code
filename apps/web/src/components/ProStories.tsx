@@ -3,12 +3,12 @@
  * propriétaire) : Ma story, Ma pub, Conseils, Nouveautés, Fidélité. Chaque rond porte un anneau EN
  * SEGMENTS (un par contenu : 3 conseils = 3 segments) en pêche, rose et lavande, qui se dessine à
  * l'ouverture et passe en gris une fois vu ; étiquettes « N libres » sur Ma story et la durée sur Ma pub.
- * Lecteur plein écran : toucher à droite = suivante, à gauche = précédente, enchaînement automatique.
+ * Chaque rond ouvre directement sa fenêtre (`Fenetre`, fond de l'accueil) : Ma story, Ma pub, et les cartes
+ * des Conseils, Nouveautés ou de la Fidélité.
  */
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Gift, Lightbulb, Megaphone, Play, Plus, Sparkles, X, type LucideIcon } from 'lucide-react';
+import { ChevronRight, Gift, Lightbulb, Megaphone, Play, Plus, Sparkles, X, type LucideIcon } from 'lucide-react';
 import { useApi, useLabelSocials } from '@salondz/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { minutesToTime, toLocalDateKey } from '@salondz/constants';
@@ -16,6 +16,7 @@ import type { SalonOwnerView } from '@salondz/types';
 import { I } from './ui';
 import { usePlan } from './Plans';
 import { MaPub, PUB_DUREE } from './MaPub';
+import { Fenetre } from './Fenetre';
 import { StoryCard } from './StoryCard';
 import { bioVideoVersion, loadBioVideo } from '@/lib/bioVideo';
 import { proProfile, profilePhotos, profileQuestion } from '@/lib/proProfile';
@@ -24,14 +25,11 @@ import { useStoryDefaultDay } from '@/lib/useStorySlots';
 import { prepareVideo } from '@/lib/bioVideoStore';
 import { t } from '@/i18n';
 
-const SLIDE_MS = 4000;
 const PREPARE_AFTER_MS = 3000;
 
 type Groupe = 'story' | 'pub' | 'conseil' | 'news' | 'fid';
 interface Slide {
   g: Groupe;
-  titre: string;
-  img?: string;
   icon?: LucideIcon;
   h: string;
   p: string;
@@ -85,96 +83,50 @@ function Anneau({ n }: { n: number }) {
   );
 }
 
-/** Lecteur des stories : segments du groupe, avatar + titre, carte, bouton blanc. */
-function Lecteur({ slides, start, onSeen, onClose }: { slides: Slide[]; start: number; onSeen: (g: Groupe) => void; onClose: () => void }) {
-  const [i, setI] = useState(start);
-  const it = slides[i];
-  useEffect(() => {
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = overflow;
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [onClose]);
-  useEffect(() => {
-    if (!it) {
-      onClose();
-      return;
-    }
-    onSeen(it.g);
-    const id = window.setTimeout(() => setI((n) => n + 1), SLIDE_MS);
-    return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [i]);
-  if (!it) return null;
-  const groupe = slides.map((x, j) => [x, j] as const).filter(([x]) => x.g === it.g);
-  const Icone = it.icon;
-  return createPortal(
-    <div className="s7v" role="dialog" aria-modal="true" aria-label={it.titre}>
-      <div className="s7v-pb" aria-hidden>
-        {groupe.map(([, j]) => (
-          <i key={`${i}-${j}`} className={j < i ? 'fait' : j === i ? 'cours' : ''}>
-            <b style={j === i ? { animationDuration: `${SLIDE_MS}ms` } : undefined} />
-          </i>
-        ))}
-      </div>
-      <button type="button" className="s7v-z g" aria-label={t('Précédent')} onClick={() => setI((n) => Math.max(0, n - 1))} />
-      <button type="button" className="s7v-z d" aria-label={t('Suivant')} onClick={() => setI((n) => n + 1)} />
-      <div className="s7v-hd">
-        <span style={it.img ? { backgroundImage: `url("${it.img}")` } : undefined} aria-hidden />
-        <b>{it.titre}</b>
-        <button type="button" aria-label={t('Fermer')} onClick={onClose}>
-          <I icon={X} size={22} />
-        </button>
-      </div>
-      <div
-        key={i}
-        className={`s7v-bd${it.img ? ' ph' : ''} ${it.g}`}
-        style={it.img ? { backgroundImage: `url("${it.img}")` } : undefined}
-      >
-        {!it.img && Icone && (
-          <span className="s7v-ic" aria-hidden>
-            <I icon={Icone} size={46} strokeWidth={1.6} />
-          </span>
-        )}
-        <h4>{it.h}</h4>
-        <p>{it.p}</p>
-        {it.go && it.action && (
-          <button type="button" className="s7v-go" onClick={it.action}>
-            {it.go}
-          </button>
-        )}
-      </div>
-    </div>,
-    document.body,
-  );
-}
-
-/** « Publier ma story » : l'atelier de la story dans une feuille basse. */
-function FeuilleStory({ children, onClose }: { children: ReactNode; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [onClose]);
-  return createPortal(
-    <>
-      <button type="button" className="h11-veil" aria-label={t('Fermer')} onClick={onClose} />
-      <div className="h11-sheet-w">
-        <div className="h11-sheet s7-sheet" role="dialog" aria-modal="true" aria-label={t('Ma story')}>
-          {children}
-        </div>
-      </div>
-    </>,
-    document.body,
+/** Conseils, Nouveautés, Fidélité : leurs cartes dans la `Fenetre` commune des ronds. */
+function FenetreGroupe({ titre, sous, icon, encre, cartes, onClose }: { titre: string; sous: string; icon: LucideIcon; encre?: boolean; cartes: Slide[]; onClose: () => void }) {
+  const seule = cartes.length === 1;
+  return (
+    <Fenetre label={titre} className="fg" onClose={onClose}>
+      {(fermer) => (
+        <>
+          <div className="fen-top">
+            <span className={`fen-av ic${encre ? ' encre' : ''}`} aria-hidden>
+              <I icon={icon} size={17} />
+            </span>
+            <b>
+              {titre}
+              <small dir="auto">{sous}</small>
+            </b>
+            <button type="button" className="fen-rnd" aria-label={t('Fermer')} onClick={fermer}>
+              <I icon={X} size={18} />
+            </button>
+          </div>
+          <div className="fg-l">
+            {cartes.map((c, n) => {
+              const Icone = c.icon;
+              return (
+                <article key={n} className="fg-c" style={{ ['--n' as string]: n } as CSSProperties}>
+                  {Icone && (
+                    <span className="fg-ic" aria-hidden>
+                      <I icon={Icone} size={20} />
+                    </span>
+                  )}
+                  <h4>{c.h}</h4>
+                  <p>{c.p}</p>
+                  {c.go && c.action && (
+                    <button type="button" className={seule ? 'fg-go noir' : 'fg-go'} onClick={() => (fermer(), c.action!())}>
+                      {c.go}
+                      <I icon={ChevronRight} size={16} />
+                    </button>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </Fenetre>
   );
 }
 
@@ -183,7 +135,7 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
   const today = toLocalDateKey();
   const { date, hours, ready } = useStoryDefaultDay(salon);
   const socials = useLabelSocials();
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<'conseil' | 'news' | 'fid' | null>(null);
   const [pub, setPub] = useState(false);
   const [story, setStory] = useState(false);
   const [, refresh] = useState(0);
@@ -240,17 +192,14 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
   const fidOn = loyalty.data?.enabled;
   const fermer = () => setOpen(null);
   const aller = (to: string) => {
-    setOpen(null);
     if (to.startsWith('http')) window.open(to, '_blank', 'noopener');
     else navigate(to);
   };
 
-  // « Ma story » et « Ma pub » n'ont plus de page dans le lecteur (13 déc. 2026, demande du propriétaire) :
-  // leur rond ouvre directement l'outil (`FeuilleStory`, `MaPub`).
+  // Les cartes des fenêtres Conseils, Nouveautés et Fidélité (Ma story et Ma pub ont leur propre outil).
   const slides: Slide[] = [
     ...tips.map((tip, n) => ({
       g: 'conseil' as const,
-      titre: t('Conseil {i}/{n}', { i: n + 1, n: tips.length }),
       icon: tip.icon ?? Lightbulb,
       h: tip.title,
       p: tip.body,
@@ -259,7 +208,6 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
     })),
     ...nouveautes.map((n) => ({
       g: 'news' as const,
-      titre: t('Nouveautés'),
       icon: Megaphone,
       h: n.title,
       p: n.body,
@@ -270,7 +218,6 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
       ? [
           {
             g: 'fid' as const,
-            titre: t('Fidélité'),
             icon: Gift,
             h: fidOn ? t('Votre carte de fidélité est active') : t('6e visite offerte'),
             p: fidOn ? t('Vos clientes cumulent leurs visites à chaque rendez-vous.') : t('Activez la carte à tampons pour faire revenir vos clientes.'),
@@ -294,14 +241,12 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
     writeSeen(seenKey(g, salon.id), vuValeur[g]);
     refresh((n) => n + 1);
   };
+  // Chaque rond ouvre directement sa fenêtre (13 déc. 2026) : plus de lecteur plein écran.
   const ouvrir = (g: Groupe) => {
-    if (g === 'story' || g === 'pub') {
-      marquer(g);
-      (g === 'story' ? setStory : setPub)(true);
-      return;
-    }
-    const i = slides.findIndex((x) => x.g === g);
-    if (i >= 0) setOpen(i);
+    marquer(g);
+    if (g === 'story') setStory(true);
+    else if (g === 'pub') setPub(true);
+    else if (slides.some((x) => x.g === g)) setOpen(g);
   };
 
   // Ouvert depuis la notification « Nouveauté Salon DZ » (`/pro?conseil=1`) : les nouveautés, sinon les conseils.
@@ -360,7 +305,16 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
           </button>
         ))}
       </div>
-      {open !== null && <Lecteur slides={slides} start={open} onSeen={marquer} onClose={fermer} />}
+      {open && (
+        <FenetreGroupe
+          titre={open === 'conseil' ? t('Conseils') : open === 'news' ? t('Nouveautés') : t('Fidélité')}
+          sous={salon.name}
+          icon={open === 'conseil' ? Lightbulb : open === 'news' ? Sparkles : Gift}
+          encre={open === 'conseil'}
+          cartes={slides.filter((x) => x.g === open)}
+          onClose={fermer}
+        />
+      )}
       {pub && (
         <MaPub
           salon={salon}
@@ -373,9 +327,9 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
         />
       )}
       {story && (
-        <FeuilleStory onClose={() => setStory(false)}>
-          <StoryCard salon={salon} url={url} short={short} />
-        </FeuilleStory>
+        <Fenetre label={t('Ma story')} className="fs" onClose={() => setStory(false)}>
+          {() => <StoryCard salon={salon} url={url} short={short} />}
+        </Fenetre>
       )}
     </>
   );

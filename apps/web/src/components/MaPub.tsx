@@ -1,18 +1,17 @@
 /**
  * L'outil « Ma pub » (13 déc. 2026, maquette `maquettes/ma-pub`) : ouvert DIRECTEMENT par le rond de l'accueil,
- * en fenêtre qui monte du bas sur le fond de l'accueil (#fafafb + halos) ; glisser la poignée vers le bas
- * ou toucher le voile referme. Le salon en haut, son et fermeture à droite ; la vidéo au centre,
+ * dans la `Fenetre` commune des ronds (fond de l'accueil, poignée à glisser). Le salon en haut, son et fermeture à droite ; la vidéo au centre,
  * au format story (9:16) ou publication (1:1) ; sous la vidéo, ce qu'elle contient (photo, prestations,
  * lien, Instagram) ; « Partager » (blanc) et « Télécharger ». « Partager » ouvre une fenêtre Instagram,
  * TikTok, Statut WhatsApp, Snapchat. Pendant la fabrication du fichier : un anneau et trois étapes.
  */
-import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Check, ChevronRight, Download, ImagePlus, Link2, Play, Share2, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { toLocalDateKey, formatLocale } from '@salondz/constants';
 import type { SalonOwnerView } from '@salondz/types';
 import { I } from './ui';
+import { Fenetre } from './Fenetre';
 import { InstagramGlyph, InstagramLogo, SnapchatLogo, TikTokLogo, WhatsAppLogo } from './BrandIcons';
 import { BIO_VIDEO_MS, bioVideoTypes, type BioVideoData } from '@/lib/bioVideo';
 import { bioFormatDrawer, bioFormatSize, loadVideoFonts, prepareVideo, provideVideo, useVideoFile, type BioFormat } from '@/lib/bioVideoStore';
@@ -149,55 +148,6 @@ export function MaPub({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fileKey]);
 
-  // Fermeture animée : la fenêtre redescend, puis disparaît.
-  const [sortie, setSortie] = useState(false);
-  const fermer = () => {
-    if (sortie) return;
-    setSortie(true);
-    window.setTimeout(onClose, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
-  };
-  // Glisser la poignée vers le bas referme (au-delà de 110 px), sinon la fenêtre revient en place.
-  const panneau = useRef<HTMLDivElement | null>(null);
-  const glisse = useRef<{ y: number; dy: number } | null>(null);
-  const lacher = () => {
-    const g = glisse.current;
-    const el = panneau.current;
-    glisse.current = null;
-    if (!g || !el) return;
-    el.style.transition = '';
-    el.style.transform = g.dy > 110 ? 'translateY(105%)' : '';
-    if (g.dy > 110) fermer();
-  };
-  const tirer = {
-    onPointerDown: (e: RPointerEvent) => {
-      glisse.current = { y: e.clientY, dy: 0 };
-      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    },
-    onPointerMove: (e: RPointerEvent) => {
-      const g = glisse.current;
-      const el = panneau.current;
-      if (!g || !el) return;
-      g.dy = Math.max(0, e.clientY - g.y);
-      el.style.transition = 'none';
-      el.style.transform = `translateY(${g.dy}px)`;
-    },
-    onPointerUp: lacher,
-    onPointerCancel: lacher,
-  };
-
-  // Fenêtre : la page ne défile plus derrière, Échap referme.
-  useEffect(() => {
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && fermer();
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = overflow;
-      document.removeEventListener('keydown', onKey);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // La lecture du VRAI fichier, en boucle.
   const el = useRef<HTMLVideoElement | null>(null);
   const [src, setSrc] = useState<string | null>(null);
@@ -253,23 +203,20 @@ export function MaPub({
   const R = 52;
   const C = 2 * Math.PI * R;
 
-  return createPortal(
-    <>
-    <button type="button" className={`mp-voile${sortie ? ' out' : ''}`} aria-label={t('Fermer')} onClick={fermer} />
-    <div ref={panneau} className={`mp${sortie ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label={t('Ma pub')}>
-      <div className="mp-poignee" {...tirer} aria-hidden>
-        <i />
-      </div>
-      <div className="mp-top">
-        <span className="mp-av" style={photo ? { backgroundImage: `url("${photo}")` } : undefined} aria-hidden />
+  return (
+    <Fenetre label={t('Ma pub')} className="mp" onClose={onClose}>
+      {(fermer) => (
+      <>
+      <div className="fen-top">
+        <span className="fen-av" style={photo ? { backgroundImage: `url("${photo}")` } : undefined} aria-hidden />
         <b>
           {t('Ma pub')}
           <small dir="auto">{salon.name}</small>
         </b>
-        <button type="button" className="mp-rnd" aria-label={muted ? t('Activer le son') : t('Couper le son')} aria-pressed={!muted} onClick={() => setMuted((m) => !m)}>
+        <button type="button" className="fen-rnd" aria-label={muted ? t('Activer le son') : t('Couper le son')} aria-pressed={!muted} onClick={() => setMuted((m) => !m)}>
           <I icon={muted ? VolumeX : Volume2} size={18} />
         </button>
-        <button type="button" className="mp-rnd" aria-label={t('Fermer')} onClick={fermer}>
+        <button type="button" className="fen-rnd" aria-label={t('Fermer')} onClick={fermer}>
           <I icon={X} size={18} />
         </button>
       </div>
@@ -415,7 +362,7 @@ export function MaPub({
                 <small>{t('Pour la publier plus tard')}</small>
               </div>
             </button>
-            <button type="button" className="mp-row" onClick={() => (onClose(), navigate('/pro/reseaux'))}>
+            <button type="button" className="mp-row" onClick={() => (fermer(), navigate('/pro/reseaux'))}>
               <span className="ri">
                 <InstagramLogo size={18} />
               </span>
@@ -428,8 +375,8 @@ export function MaPub({
           </div>
         </>
       )}
-    </div>
-    </>,
-    document.body,
+      </>
+      )}
+    </Fenetre>
   );
 }
