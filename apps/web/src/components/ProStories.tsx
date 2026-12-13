@@ -245,26 +245,9 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
     else navigate(to);
   };
 
+  // « Ma story » n'a plus de page dans le lecteur (13 déc. 2026, demande du propriétaire) : le rond
+  // ouvre directement la fenêtre de la story à publier (`FeuilleStory`).
   const slides: Slide[] = [
-    ...(salon.isPublished
-      ? [
-          {
-            g: 'story' as const,
-            titre: t('Ma story'),
-            img: photo,
-            h: libres
-              ? libres === 1
-                ? t("Aujourd'hui, 1 créneau libre")
-                : t("Aujourd'hui, {n} créneaux libres", { n: libres })
-              : t('Vos prochains créneaux libres'),
-            p: libres
-              ? t('{heures} — prête pour Instagram et Snapchat.', { heures: hours.slice(0, 4).map((h) => minutesToTime(h.start)).join(' · ') })
-              : t('Prête pour Instagram et Snapchat.'),
-            go: t('Publier ma story'),
-            action: () => (setOpen(null), setStory(true)),
-          },
-        ]
-      : []),
     {
       g: 'pub',
       titre: t('Ma pub'),
@@ -321,6 +304,11 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
     refresh((n) => n + 1);
   };
   const ouvrir = (g: Groupe) => {
+    if (g === 'story') {
+      marquer('story');
+      setStory(true);
+      return;
+    }
     const i = slides.findIndex((x) => x.g === g);
     if (i >= 0) setOpen(i);
   };
