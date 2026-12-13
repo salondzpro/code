@@ -4960,11 +4960,12 @@ html:root .a7-r .h12-bell {
 }
 .fg-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .fg-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--color-bg-accueil); border: 1px solid var(--color-line); }
-/* statut en couleur : vert = activé, rouge = désactivé, orange = à faire */
-.fg-st { height: 28px; padding: 0 12px 0 10px; border-radius: 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; margin-inline-start: auto; }
-.fg-st i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+/* statut en couleur : vert = activé (coche), rouge = désactivé (marche/arrêt), orange = à faire (horloge) */
+.fg-st { height: 28px; padding: 0 12px 0 5px; border-radius: 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; margin-inline-start: auto; }
+/* l'icône du statut dans un rond plein de sa couleur, trait blanc — jamais un simple point */
+.fg-st-i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: currentColor; }
+.fg-st-i svg { color: #fff; }
 .fg-st.ok { background: var(--color-ok-bg); color: var(--color-ok-fg); }
-.fg-st.ok i { box-shadow: 0 0 0 3px rgb(95 138 78 / 0.18); }
 .fg-st.off { background: var(--color-cancel-bg); color: var(--color-cancel-fg); }
 .fg-st.todo { background: var(--color-pending-bg); color: var(--color-pending-fg); }
 .fg-c h4 { font-family: var(--font-serif); font-size: 19px; line-height: 25px; font-weight: 500; }

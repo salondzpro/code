@@ -8,7 +8,7 @@
  */
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { ChevronRight, Gift, Lightbulb, Megaphone, Play, Plus, Sparkles, X, type LucideIcon } from 'lucide-react';
+import { Check, ChevronRight, Clock3, Gift, Lightbulb, Power, Megaphone, Play, Plus, Sparkles, X, type LucideIcon } from 'lucide-react';
 import { useApi, useLabelSocials } from '@salondz/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { minutesToTime, toLocalDateKey } from '@salondz/constants';
@@ -38,6 +38,9 @@ interface Slide {
   /** Statut en couleur, lisible d'un coup d'œil : vert = activé, rouge = désactivé, orange = à faire. */
   statut?: { ton: 'ok' | 'off' | 'todo'; label: string };
 }
+
+/** Icône de chaque statut — JAMAIS un simple point (règle de CLAUDE.md, 13 déc. 2026). */
+const STATUT_ICONE: Record<'ok' | 'off' | 'todo', LucideIcon> = { ok: Check, off: Power, todo: Clock3 };
 
 const seenKey = (kind: string, salonId: string) => `salondz:story:${kind}:${salonId}`;
 function readSeen(key: string): string | null {
@@ -114,7 +117,9 @@ function FenetreGroupe({ titre, icon, encre, cartes, onClose }: { titre: string;
                     )}
                     {c.statut && (
                       <span className={`fg-st ${c.statut.ton}`}>
-                        <i aria-hidden />
+                        <span className="fg-st-i" aria-hidden>
+                          <I icon={STATUT_ICONE[c.statut.ton]} size={11} strokeWidth={3} />
+                        </span>
                         {c.statut.label}
                       </span>
                     )}
