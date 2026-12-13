@@ -39,9 +39,9 @@ const H = 1280;
  * vectoriel au repère 720 × 1280 (`W`, `H`), agrandi au moment de dessiner : rien n'est une image agrandie. */
 export const BIO_VIDEO_SIZE = { width: 1080, height: 1920 };
 const ECHELLE = 1080 / W;
-export const BIO_VIDEO_MS = 24600;
+export const BIO_VIDEO_MS = 25600;
 /** Change avec le dessin : les vidéos déjà préparées sont refaites. */
-const DESIGN = 20;
+const DESIGN = 22;
 
 /* Charte (styles/claude.css, tokens.css) + les noirs et couleurs d'état de la vidéo des pros. */
 const INK = '#2f2c28';
@@ -1130,8 +1130,8 @@ const P_SC = new Path2D(SNAPCHAT_PATH);
 
 /** Début du final, et instant où chaque élément rentre dans l'icône (ms). */
 const FIN = 18600;
-const CHUTES = [20200, 20550, 20900, 21250, 21600, 21950];
-const CHUTE_MS = 1500;
+const CHUTES = [20600, 21200, 21800, 22400, 23000, 23600];
+const CHUTE_MS = 1150;
 /** Centre de l'icône SALON DZ sur l'écran d'accueil du téléphone posé (repère 1080 × 1920). */
 const ICONE = { x: 724, y: 1382 };
 const R1080 = 720 / 1080;
@@ -1274,56 +1274,101 @@ function iphoneAccueil(g: CanvasRenderingContext2D, pouls: number) {
   g.restore();
 }
 
-/** Un élément qui tombe : jeton « % », étiquette « Promo », étiquette « Réduction » ou carte de fidélité. */
+/* ---------- les offres qui tombent dans l'application : minimalistes et très dessinées (13 déc. 2026) ----------
+   Aplats blancs ou encre, UNE couleur d'accent (le rose de l'espace clientes), grands chiffres en Lora,
+   petites étiquettes en capitales espacées, ombre douce. Aucun relief, aucun dégradé, aucun emoji. Repère 1080. */
+
+const ACCENT = '#e0457b';
+const ACCENT_FOND = '#fdeef3';
+
+/** Petite étiquette en capitales espacées. */
+function etiquette(g: CanvasRenderingContext2D, txt: string, x: number, y: number, couleur: string, align: 'left' | 'center' = 'center') {
+  g.font = f(600, 19);
+  let w = 0;
+  for (const c of txt) w += g.measureText(c).width + 5;
+  espace(g, txt, align === 'center' ? x - (w - 5) / 2 : x, y, f(600, 19), couleur, 5);
+}
+
+/** Le cadeau, au trait. */
+function cadeauTrait(g: CanvasRenderingContext2D, x: number, y: number, s: number, couleur: string) {
+  g.save();
+  g.translate(x, y);
+  g.scale(s, s);
+  g.strokeStyle = couleur;
+  g.lineWidth = 3;
+  g.lineJoin = 'round';
+  g.strokeRect(-20, -4, 40, 28);
+  g.strokeRect(-24, -14, 48, 10);
+  g.beginPath();
+  g.moveTo(0, -14);
+  g.lineTo(0, 24);
+  g.moveTo(0, -14);
+  g.bezierCurveTo(-6, -30, -22, -24, 0, -14);
+  g.moveTo(0, -14);
+  g.bezierCurveTo(6, -30, 22, -24, 0, -14);
+  g.stroke();
+  g.restore();
+}
+
+/** Chaque offre : 0 « -25 % », 1 « Prestation offerte », 2 « -15 % sur votre prochaine pose gel », 3 code « BIENVENUE10 »,
+ *  4 « -10 % » rond, 5 carte de fidélité « 6e visite offerte ». */
 function objetOffre(g: CanvasRenderingContext2D, k: number) {
-  if (k === 0 || k === 3 || k === 5) {
-    shadowed(g, 30, 16, 0.3, () => {
-      g.fillStyle = '#ffffff';
+  const carte = (w: number, h: number, fond: string, r = 32) => shadowed(g, 40, 22, 0.16, () => box(g, -w / 2, -h / 2, w, h, r, fond));
+  if (k === 0) {
+    carte(300, 300, '#ffffff');
+    etiquette(g, t('OFFRE'), 0, -84, SOUS);
+    line(g, '-25%', 0, 40, serif(500, 120), INK, 'center');
+    box(g, -34, 74, 68, 4, 2, ACCENT);
+  } else if (k === 1) {
+    carte(380, 230, NOIR);
+    cadeauTrait(g, 0, -42, 1.2, '#ffffff');
+    line(g, t('Prestation'), 0, 46, serif(500, 44), '#ffffff', 'center');
+    etiquette(g, t('OFFERTE'), 0, 88, ACCENT);
+  } else if (k === 2) {
+    carte(360, 300, '#ffffff');
+    line(g, '-15%', 0, -6, serif(500, 118), ACCENT, 'center');
+    line(g, t('sur votre prochaine'), 0, 60, f(400, 25), SOUS, 'center');
+    line(g, t('pose gel'), 0, 96, f(600, 27), INK, 'center');
+  } else if (k === 3) {
+    carte(420, 170, '#ffffff', 85);
+    g.strokeStyle = '#d8d8de';
+    g.lineWidth = 2.5;
+    g.setLineDash([9, 8]);
+    box(g, -196, -71, 392, 142, 71, null, '#d8d8de', 2.5);
+    g.setLineDash([]);
+    etiquette(g, t('CODE'), 0, -24, SOUS);
+    espace(g, 'BIENVENUE10', -150, 34, f(600, 38), INK, 3);
+  } else if (k === 4) {
+    shadowed(g, 40, 22, 0.2, () => {
+      g.fillStyle = ACCENT;
       g.beginPath();
-      g.arc(0, 0, 62, 0, Math.PI * 2);
+      g.arc(0, 0, 130, 0, Math.PI * 2);
       g.fill();
     });
-    line(g, '%', 0, 20, f(600, 58), INK, 'center');
-  } else if (k === 1) {
-    shadowed(g, 30, 16, 0.25, () => box(g, -120, -42, 240, 84, 42, '#f7e6df'));
-    g.fillStyle = '#a8482a';
+    g.strokeStyle = 'rgba(255,255,255,0.5)';
+    g.lineWidth = 2;
     g.beginPath();
-    g.arc(-76, 0, 24, 0, Math.PI * 2);
-    g.fill();
-    line(g, '%', -76, 10, f(600, 28), '#ffffff', 'center');
-    line(g, t('Promo'), 12, 12, f(600, 34), '#a8482a', 'center');
-  } else if (k === 4) {
-    shadowed(g, 30, 16, 0.3, () => box(g, -140, -42, 280, 84, 42, NOIR));
-    line(g, t('Réduction'), 0, 12, f(600, 32), '#ffffff', 'center');
-  } else {
-    // la carte de fidélité : son titre, une rangée de tampons (4 sur 6 remplis), le cadeau
-    shadowed(g, 40, 22, 0.3, () => box(g, -170, -108, 340, 216, 30, '#ffffff'));
-    line(g, t('Carte de fidélité'), -140, -52, f(600, 28), INK, 'left', 230);
-    g.strokeStyle = INK;
-    g.lineWidth = 3;
-    box(g, 102, -82, 40, 34, 7, null, INK, 3);
-    g.beginPath();
-    g.moveTo(122, -82);
-    g.lineTo(122, -48);
-    g.moveTo(102, -70);
-    g.lineTo(142, -70);
+    g.arc(0, 0, 112, 0, Math.PI * 2);
     g.stroke();
+    line(g, '-10%', 0, 30, serif(500, 84), '#ffffff', 'center');
+  } else {
+    carte(420, 240, '#ffffff');
+    etiquette(g, t('FIDÉLITÉ'), -180, -66, ACCENT, 'left');
+    line(g, t('6e visite offerte'), -180, -12, serif(500, 40), INK, 'left', 360);
     for (let i = 0; i < 6; i += 1) {
-      const cx = -122 + i * 49;
-      const plein = i < 4;
+      const cx = -165 + i * 66;
       g.beginPath();
-      g.arc(cx, 28, 19, 0, Math.PI * 2);
-      if (plein) {
+      g.arc(cx, 60, 22, 0, Math.PI * 2);
+      if (i < 5) {
         g.fillStyle = INK;
         g.fill();
-        check(g, cx, 28, 16, 1, '#ffffff', 3.4);
+        check(g, cx, 60, 18, 1, '#ffffff', 3.5);
       } else {
-        g.strokeStyle = '#cfcfd4';
-        g.lineWidth = 2.5;
-        g.stroke();
+        g.fillStyle = ACCENT_FOND;
+        g.fill();
+        cadeauTrait(g, cx, 62, 0.55, ACCENT);
       }
     }
-    line(g, t('Sur l’application'), -140, 90, f(400, 22), SOUS, 'left', 280);
   }
 }
 
@@ -1381,7 +1426,7 @@ function finalApp(g: CanvasRenderingContext2D, ms: number) {
   });
   // les badges officiels, après la pluie d'offres
   [true, false].forEach((apple, i) => {
-    const k = back((ms - 22250 - i * 150) / 550);
+    const k = back((ms - 23650 - i * 150) / 550);
     if (k <= 0) return;
     g.save();
     g.globalAlpha = clamp(k * 2);
@@ -1392,7 +1437,7 @@ function finalApp(g: CanvasRenderingContext2D, ms: number) {
     g.restore();
   });
   // le trait pointillé qui mène des badges au téléphone, l'avion en papier, l'étoile
-  const trace = clamp((ms - 22650) / 800);
+  const trace = clamp((ms - 24050) / 800);
   if (trace > 0) {
     g.save();
     g.strokeStyle = 'rgba(47,44,40,0.55)';
@@ -1408,7 +1453,7 @@ function finalApp(g: CanvasRenderingContext2D, ms: number) {
     g.setLineDash([]);
     if (trace >= 1) {
       g.save();
-      g.globalAlpha = clamp((ms - 23450) / 300);
+      g.globalAlpha = clamp((ms - 24850) / 300);
       g.translate(414, 1224);
       g.rotate(deg(-10));
       g.scale(0.85, 0.85);
@@ -1459,22 +1504,38 @@ function finalApp(g: CanvasRenderingContext2D, ms: number) {
       g.restore();
     });
   }
-  // la pluie d'offres : chaque élément tombe en tournant (pièce de monnaie) et rentre dans l'icône
+  // la pluie d'offres : chaque offre tombe, se présente en grand au centre (lisible), puis plonge dans l'icône
   CHUTES.forEach((fin, i) => {
     const u = (ms - (fin - CHUTE_MS)) / CHUTE_MS;
     if (u <= 0 || u >= 1) return;
     const x0 = [820, 600, 900, 700, 560, 860][i]!;
-    const y0 = -160;
-    const e = ei(u);
-    // trajectoire en arc : part en haut, plonge vers l'icône
-    const x = mix(x0, ICONE.x, e) + Math.sin(u * Math.PI) * (i % 2 ? -120 : 120);
-    const y = mix(y0, ICONE.y, e * e);
-    const s = mix(1.6, 0.1, Math.pow(u, 3));
+    const xs = 790;
+    const ys = 700;
+    let x: number;
+    let y: number;
+    let s: number;
+    let rot: number;
+    let flip: number;
+    if (u < 0.5) {
+      const v = back(u / 0.5);
+      x = mix(x0, xs, v);
+      y = mix(-260, ys, v) + Math.sin((u / 0.5) * Math.PI) * -20;
+      s = 0.95;
+      rot = mix((i % 2 ? -1 : 1) * 38, (i % 2 ? -1 : 1) * 7, clamp(v));
+      flip = 0.86 + 0.14 * Math.cos((u / 0.5) * Math.PI * 2);
+    } else {
+      const w = ei((u - 0.5) / 0.5);
+      x = mix(xs, ICONE.x, w);
+      y = mix(ys, ICONE.y, w);
+      s = mix(0.95, 0.08, Math.pow(w, 1.6));
+      rot = mix((i % 2 ? -1 : 1) * 7, 0, w);
+      flip = 1;
+    }
     g.save();
-    g.globalAlpha = clamp((1 - u) * 6) * clamp(u * 6);
+    g.globalAlpha = clamp((1 - u) * 8) * clamp(u * 8);
     g.translate(x, y);
-    g.rotate(deg(mix((i % 2 ? -1 : 1) * 40, 0, u)));
-    g.scale(s * Math.max(0.25, Math.abs(Math.cos(u * Math.PI * 1.5 + i))), s);
+    g.rotate(deg(rot));
+    g.scale(s * flip, s);
     objetOffre(g, i);
     g.restore();
   });
@@ -1659,17 +1720,16 @@ export type BioSoundCues = {
 };
 
 export function bioSoundCues(_d: BioVideoData): BioSoundCues {
+  // Sobre (13 déc. 2026, demande du propriétaire) : des souffles SEULEMENT là où ils servent, la plongée dans
+  // le lien et l'arrivée du final ; plus de souffle à chaque changement d'écran ni de montée.
   return {
     pop: 300,
     taps: [TAP.lien, TAP.categorie, TAP.choisir, TAP.creneau, TAP.heure, TAP.google],
-    whooshes: [3050, 4100, 7450, 9200, 12400, 14400, 18600],
+    whooshes: [3050, FIN],
     typing: [],
     success: 14750,
-    stores: 22300,
+    stores: 23700,
     gouttes: CHUTES,
-    impact: 3200,
-    riser: TAP.google - 700,
-    zooms: [1500, 3050],
   };
 }
 
