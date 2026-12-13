@@ -4910,7 +4910,12 @@ html:root .a7-r .h12-bell {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--color-bg-accueil);
+  /* les halos de l'accueil (pêche à gauche, bleu à droite) en dégradés de fond : un halo flouté en
+     pseudo-élément débordait des coins arrondis d'une fenêtre qui défile. */
+  background:
+    radial-gradient(300px 420px at -60px 380px, rgb(241 217 198 / 0.5), transparent 70%),
+    radial-gradient(300px 420px at calc(100% + 60px) 240px, rgb(216 221 241 / 0.5), transparent 70%),
+    var(--color-bg-accueil);
   color: var(--color-text);
   border-radius: 28px 28px 0 0;
   box-shadow: 0 -24px 60px -24px rgb(0 0 0 / 0.35);
@@ -4924,21 +4929,6 @@ html:root .a7-r .h12-bell {
 }
 .fen.out { transform: translateY(105%); }
 @keyframes fen-in { from { transform: translateY(100%); } to { transform: none; } }
-/* les halos de l'accueil, dans la fenêtre */
-.fen::before,
-.fen::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  width: 260px;
-  height: 380px;
-  border-radius: 50%;
-  filter: blur(70px);
-  opacity: 0.38;
-  pointer-events: none;
-}
-.fen::before { left: -170px; top: 200px; background: #f1d9c6; }
-.fen::after { right: -170px; top: 60px; background: #d8ddf1; }
 /* chaque bloc arrive à son tour */
 .fen > *:not(.fen-poignee):not(.mp-dim):not(.mp-sheet) { animation: fen-bloc 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .fen > :nth-child(2) { animation-delay: 0.08s; }
