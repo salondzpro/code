@@ -4979,22 +4979,15 @@ html:root .a7-r .h12-bell {
 /* ================================================================== MA PUB (13 déc. 2026)
    Maquette `maquettes/ma-pub`, dans la fenêtre commune (`.fen.mp`) : hauteur fixe pour la vidéo. */
 .fen.mp { height: min(78dvh, calc(100dvh - var(--safe-top, 0px) - 14px), 680px); overflow: hidden; }
-.mp-vid { position: relative; flex: 1; min-height: 0; border-radius: 24px; overflow: hidden; background: #1c1c20; color: #fff; display: grid; place-items: center; box-shadow: 0 22px 44px -22px rgb(0 0 0 / 0.45); }
-.mp-vid video, .mp-vid canvas { max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; display: block; }
-.mp-vid.carre video, .mp-vid.carre canvas { width: 100%; height: auto; aspect-ratio: 1; }
+/* la vidéo ENTIÈRE, au format 9:16, centrée dans la place disponible */
+.mp-vid { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
+.mp-cadre { position: relative; height: 100%; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: #1c1c20; color: #fff; box-shadow: 0 22px 44px -22px rgb(0 0 0 / 0.45); }
+.mp-cadre video, .mp-cadre canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* une fine ligne de lecture en bas de la vidéo */
+.mp-tl { position: absolute; left: 14px; right: 14px; bottom: 12px; height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.35); overflow: hidden; pointer-events: none; }
+.mp-tl b { display: block; height: 100%; background: #fff; }
 .mp-no { padding: 24px; text-align: center; opacity: 0.75; }
-.mp-fmt { position: absolute; top: 14px; inset-inline-start: 14px; display: flex; gap: 6px; }
-.mp-fmt button { height: 26px; padding: 0 10px; border-radius: 13px; background: rgb(0 0 0 / 0.45); color: #fff; font-size: 12px; font-weight: 500; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.mp-fmt button.on { background: #fff; color: #111; }
 .mp-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 50%; background: rgb(255 255 255 / 0.92); color: #111; display: grid; place-items: center; box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.6); }
-.mp-tl { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 10px; font-size: 12px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px rgb(0 0 0 / 0.5); }
-.mp-tl i { flex: 1; height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.25); overflow: hidden; }
-.mp-tl i b { display: block; height: 100%; border-radius: 2px; background: #fff; }
-.mp-info { flex: none; padding: 0 4px; }
-.mp-info h3 { font-family: var(--font-serif); font-size: 24px; line-height: 30px; font-weight: 500; }
-.mp-info p { font-size: 13.5px; color: var(--color-muted); margin-top: 2px; }
-.mp-chips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-.mp-chips span { height: 28px; padding: 0 10px; border-radius: 14px; background: #fff; border: 1px solid var(--color-line); font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
 .mp-act { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .mp-bt { height: 52px; border-radius: 26px; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .mp-bt:disabled { opacity: 0.5; }

@@ -1,20 +1,19 @@
 /**
- * L'outil « Ma pub » (13 déc. 2026, maquette `maquettes/ma-pub`) : ouvert DIRECTEMENT par le rond de l'accueil,
- * dans la `Fenetre` commune des ronds (fond de l'accueil, poignée à glisser). Le salon en haut, son et fermeture à droite ; la vidéo au centre,
- * au format story (9:16) ou publication (1:1) ; sous la vidéo, ce qu'elle contient (photo, prestations,
- * lien, Instagram) ; « Partager » (blanc) et « Télécharger ». « Partager » ouvre une fenêtre Instagram,
- * TikTok, Statut WhatsApp, Snapchat. Pendant la fabrication du fichier : un anneau et trois étapes.
+ * L'outil « Ma pub » (13 déc. 2026) : ouvert DIRECTEMENT par le rond de l'accueil, dans la `Fenetre` commune
+ * des ronds. Minimaliste (demande du propriétaire) : le salon en haut, son et fermeture ; la vidéo ENTIÈRE au
+ * centre, au seul format 9:16 (stories ET reels) ; « Partager » et « Télécharger ». Pendant la fabrication du
+ * fichier, la vidéo se joue déjà et l'avancement s'affiche dans « Partager ». « Partager » ouvre une fenêtre
+ * Instagram, TikTok, Statut WhatsApp, Snapchat.
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
-import { ChevronRight, Download, ImagePlus, Link2, Play, Share2, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
-import { toLocalDateKey, formatLocale } from '@salondz/constants';
+import { ChevronRight, Download, Play, Share2, Volume2, VolumeX, X } from 'lucide-react';
 import type { SalonOwnerView } from '@salondz/types';
 import { I } from './ui';
 import { Fenetre } from './Fenetre';
-import { InstagramGlyph, InstagramLogo, SnapchatLogo, TikTokLogo, WhatsAppLogo } from './BrandIcons';
-import { BIO_VIDEO_MS, bioVideoTypes, type BioVideoData } from '@/lib/bioVideo';
-import { bioFormatDrawer, bioFormatSize, loadVideoFonts, prepareVideo, provideVideo, useVideoFile, type BioFormat } from '@/lib/bioVideoStore';
+import { InstagramLogo, SnapchatLogo, TikTokLogo, WhatsAppLogo } from './BrandIcons';
+import { BIO_VIDEO_MS, BIO_VIDEO_SIZE, bioVideoTypes, drawBioFrame, type BioVideoData } from '@/lib/bioVideo';
+import { loadVideoFonts, prepareVideo, provideVideo, useVideoFile } from '@/lib/bioVideoStore';
 import { profilePhotos } from '@/lib/proProfile';
 import { saveImage, shareStory, type StoryChannel } from '@/lib/storyImage';
 import { t } from '@/i18n';
@@ -25,40 +24,8 @@ const mmss = (ms: number) => {
 };
 export const PUB_DUREE = mmss(BIO_VIDEO_MS);
 
-/** Date de la dernière version de la vidéo : « Mise à jour aujourd'hui avec vos prix ». */
-function useMiseAJour(salonId: string, version: string): { label: string; changed: boolean } {
-  const [res] = useState(() => {
-    const key = `salondz:pub-maj:${salonId}`;
-    const today = toLocalDateKey();
-    let prev: { v: string; d: string } | null = null;
-    try {
-      prev = JSON.parse(localStorage.getItem(key) ?? 'null');
-    } catch {
-      prev = null;
-    }
-    let d = prev?.d ?? today;
-    const changed = !!prev && prev.v !== version;
-    if (!prev || changed) {
-      d = today;
-      try {
-        localStorage.setItem(key, JSON.stringify({ v: version, d }));
-      } catch {
-        /* navigation privée */
-      }
-    }
-    const label =
-      d === today
-        ? t("Mise à jour aujourd'hui avec vos prix")
-        : t('Mise à jour le {date} avec vos prix', {
-            date: new Intl.DateTimeFormat(formatLocale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`)),
-          });
-    return { label, changed };
-  });
-  return res;
-}
-
 /** Dernier recours, sans encodeur : la lecture dessinée est enregistrée une fois, puis devient le fichier. */
-function LectureEnregistree({ load, fileKey, format, onTime }: { load: () => Promise<BioVideoData>; fileKey: string; format: BioFormat; onTime: (ms: number) => void }) {
+function LectureEnregistree({ load, fileKey, onTime }: { load: () => Promise<BioVideoData>; fileKey: string; onTime: (ms: number) => void }) {
   const canvas = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
     const c = canvas.current;
@@ -70,7 +37,7 @@ function LectureEnregistree({ load, fileKey, format, onTime }: { load: () => Pro
     const types = bioVideoTypes();
     void Promise.all([load(), loadVideoFonts()]).then(([data]) => {
       if (dead) return;
-      const draw = bioFormatDrawer(format, data);
+      const draw = (g: CanvasRenderingContext2D, ms: number) => drawBioFrame(g, ms, data);
       const play = (record: boolean) => {
         const type = record ? types[0] : undefined;
         recorder = null;
@@ -108,14 +75,14 @@ function LectureEnregistree({ load, fileKey, format, onTime }: { load: () => Pro
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fileKey]);
-  return <canvas ref={canvas} {...bioFormatSize(format)} aria-label={t('Votre vidéo')} />;
+  return <canvas ref={canvas} {...BIO_VIDEO_SIZE} aria-label={t('Votre vidéo')} />;
 }
 
 /**
  * Pendant la fabrication du fichier, la vidéo se JOUE déjà : dessinée en direct (30 images/s, sans son),
  * pour que le pro n'attende pas devant un compteur (13 déc. 2026, demande du propriétaire).
  */
-function ApercuDirect({ load, format, onTime }: { load: () => Promise<BioVideoData>; format: BioFormat; onTime: (ms: number) => void }) {
+function ApercuDirect({ load, onTime }: { load: () => Promise<BioVideoData>; onTime: (ms: number) => void }) {
   const canvas = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
     const c = canvas.current;
@@ -125,7 +92,7 @@ function ApercuDirect({ load, format, onTime }: { load: () => Promise<BioVideoDa
     let raf = 0;
     void Promise.all([load(), loadVideoFonts()]).then(([data]) => {
       if (dead) return;
-      const draw = bioFormatDrawer(format, data);
+      const draw = (g: CanvasRenderingContext2D, ms: number) => drawBioFrame(g, ms, data);
       const start = performance.now();
       let last = -1;
       const tick = (now: number) => {
@@ -145,8 +112,8 @@ function ApercuDirect({ load, format, onTime }: { load: () => Promise<BioVideoDa
       cancelAnimationFrame(raf);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [format]);
-  return <canvas ref={canvas} {...bioFormatSize(format)} aria-label={t('Votre vidéo')} />;
+  }, []);
+  return <canvas ref={canvas} {...BIO_VIDEO_SIZE} aria-label={t('Votre vidéo')} />;
 }
 
 export function MaPub({
@@ -169,20 +136,17 @@ export function MaPub({
   onClose: () => void;
 }) {
   const navigate = useNavigate();
-  const [format, setFormat] = useState<BioFormat>('story');
-  const fileKey = format === 'story' ? version : `${version}|1:1`;
+  const fileKey = version;
   const store = useVideoFile();
   const mine = store.key === fileKey;
   const video = mine ? store.blob : null;
   const failed = mine && store.failed;
   const progress = mine ? store.progress : 0;
   const recordable = bioVideoTypes().length > 0;
-  const maj = useMiseAJour(salon.id, version.includes('|') ? version.slice(0, version.lastIndexOf('|')) : version);
   const photo = profilePhotos(salon)[0];
-  const nServices = Math.min(5, salon.services.filter((s) => s.isActive).length);
 
   useEffect(() => {
-    prepareVideo(fileKey, load, format);
+    prepareVideo(fileKey, load);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fileKey]);
 
@@ -223,7 +187,7 @@ export function MaPub({
     }
   };
 
-  const fileName = video ? `${file}${format === 'carre' ? '-carre' : ''}.${video.type.includes('mp4') ? 'mp4' : 'webm'}` : file;
+  const fileName = video ? `${file}.${video.type.includes('mp4') ? 'mp4' : 'webm'}` : file;
   const [partage, setPartage] = useState(false);
   const [busy, setBusy] = useState(false);
   const envoyer = async (channel: StoryChannel) => {
@@ -258,63 +222,25 @@ export function MaPub({
       </div>
 
       <>
-          <div className={`mp-vid${format === 'carre' ? ' carre' : ''}`}>
-            {src ? (
-              <video ref={el} src={src} loop playsInline onClick={toggle} onTimeUpdate={(e) => setMs(e.currentTarget.currentTime * 1000)} />
-            ) : preparing ? (
-              <ApercuDirect load={load} format={format} onTime={setMs} />
-            ) : failed && recordable ? (
-              <LectureEnregistree load={load} fileKey={fileKey} format={format} onTime={setMs} />
-            ) : (
-              <p className="mp-no">{t('Ce téléphone ne sait pas créer la vidéo.')}</p>
-            )}
-            <div className="mp-fmt" role="group" aria-label={t('Format')}>
-              <button type="button" className={format === 'story' ? 'on' : ''} aria-pressed={format === 'story'} onClick={() => setFormat('story')}>
-                {t('Story 9:16')}
-              </button>
-              <button type="button" className={format === 'carre' ? 'on' : ''} aria-pressed={format === 'carre'} onClick={() => setFormat('carre')}>
-                {t('Publication 1:1')}
-              </button>
-            </div>
-            {src && paused && (
-              <button type="button" className="mp-play" aria-label={t('Lire')} onClick={toggle}>
-                <Play size={28} strokeWidth={2.2} fill="currentColor" aria-hidden />
-              </button>
-            )}
-            <div className="mp-tl" dir="ltr" aria-hidden>
-              <span>{mmss(ms)}</span>
-              <i>
+          <div className="mp-vid">
+            <div className="mp-cadre">
+              {src ? (
+                <video ref={el} src={src} loop playsInline onClick={toggle} onTimeUpdate={(e) => setMs(e.currentTarget.currentTime * 1000)} />
+              ) : preparing ? (
+                <ApercuDirect load={load} onTime={setMs} />
+              ) : failed && recordable ? (
+                <LectureEnregistree load={load} fileKey={fileKey} onTime={setMs} />
+              ) : (
+                <p className="mp-no">{t('Ce téléphone ne sait pas créer la vidéo.')}</p>
+              )}
+              {src && paused && (
+                <button type="button" className="mp-play" aria-label={t('Lire')} onClick={toggle}>
+                  <Play size={28} strokeWidth={2.2} fill="currentColor" aria-hidden />
+                </button>
+              )}
+              <div className="mp-tl" aria-hidden>
                 <b style={{ width: `${Math.min(100, (ms / BIO_VIDEO_MS) * 100)}%` }} />
-              </i>
-              <span>{PUB_DUREE}</span>
-            </div>
-          </div>
-
-          <div className="mp-info">
-            <h3>{preparing ? t('Votre pub se prépare') : t('Votre pub est prête')}</h3>
-            <p>{maj.label}</p>
-            <div className="mp-chips">
-              {photo && (
-                <span>
-                  <I icon={ImagePlus} size={13} />
-                  {t('Photo du salon')}
-                </span>
-              )}
-              {nServices > 0 && (
-                <span>
-                  <I icon={Sparkles} size={13} />
-                  {nServices === 1 ? t('1 prestation') : t('{n} prestations', { n: nServices })}
-                </span>
-              )}
-              <span>
-                <I icon={Link2} size={13} />
-                {t('Votre lien')}
-              </span>
-              {handle && (
-                <span dir="ltr">
-                  <InstagramGlyph size={13} />@{handle}
-                </span>
-              )}
+              </div>
             </div>
           </div>
 
