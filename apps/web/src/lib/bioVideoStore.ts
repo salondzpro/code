@@ -71,7 +71,27 @@ export function soundtrack(key: string, data: BioVideoData): Promise<AudioBuffer
 }
 
 /** Une seule fabrication à la fois, et jamais deux fois la même. */
-export function prepareVideo(key: string, load: () => Promise<BioVideoData>) {
+/** Format du fichier (Ma pub, 13 déc. 2026) : story 9:16, ou publication 1:1 où le montage 9:16 est posé au centre. */
+export type BioFormat = 'story' | 'carre';
+export const bioFormatSize = (f: BioFormat) => (f === 'carre' ? { width: BIO_VIDEO_SIZE.width, height: BIO_VIDEO_SIZE.width } : BIO_VIDEO_SIZE);
+/** Dessine une image dans le format voulu : en 1:1, l'image 9:16 tient en hauteur au centre d'un fond noir. */
+export function bioFormatDrawer(f: BioFormat, data: BioVideoData): (g: CanvasRenderingContext2D, ms: number) => void {
+  if (f === 'story') return (g, ms) => drawBioFrame(g, ms, data);
+  const off = document.createElement('canvas');
+  off.width = BIO_VIDEO_SIZE.width;
+  off.height = BIO_VIDEO_SIZE.height;
+  const og = off.getContext('2d')!;
+  return (g, ms) => {
+    drawBioFrame(og, ms, data);
+    const side = BIO_VIDEO_SIZE.width;
+    const w = Math.round((side * BIO_VIDEO_SIZE.width) / BIO_VIDEO_SIZE.height);
+    g.fillStyle = '#0f0f11';
+    g.fillRect(0, 0, side, side);
+    g.drawImage(off, Math.round((side - w) / 2), 0, w, side);
+  };
+}
+
+export function prepareVideo(key: string, load: () => Promise<BioVideoData>, format: BioFormat = 'story') {
   if (state.key === key) return;
   state = { ...IDLE, key };
   listeners.forEach((l) => l());
@@ -86,9 +106,9 @@ export function prepareVideo(key: string, load: () => Promise<BioVideoData>) {
     const sound = await soundtrack(key, data);
     if (state.key !== key) return;
     const blob = await encodeVideo(
-      BIO_VIDEO_SIZE,
+      bioFormatSize(format),
       BIO_VIDEO_MS,
-      (g, ms) => drawBioFrame(g, ms, data),
+      bioFormatDrawer(format, data),
       (progress) => state.key === key && set({ progress }),
       () => state.key !== key,
       sound,

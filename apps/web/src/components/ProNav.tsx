@@ -13,8 +13,8 @@
 import { Link, NavLink } from 'react-router';
 import {
   CalendarDays,
-  Send,
   House,
+  Users,
   Inbox,
   LogOut,
   type LucideIcon,
@@ -23,7 +23,6 @@ import {
 import type { SalonOwnerView } from '@salondz/types';
 import { useProUnseenBookings } from '@salondz/api-client';
 import { useSignOut } from '@/lib/auth';
-import { useRemindersToSend } from '@/lib/reminders';
 import { Avatar, Badge, I } from './ui';
 import { usePublicUrl } from '@/lib/publicLinks';
 import { usePlusTiles } from './ProPlusSheet';
@@ -106,7 +105,6 @@ export function ProNav({
   // Un avis sans réponse attend quelque chose du professionnel : il est compté comme une demande.
   const plusTiles = usePlusTiles();
   const pasVus = useProUnseenBookings(!!salon).data?.total ?? 0;
-  const reminders = useRemindersToSend(!!salon);
   const { short } = usePublicUrl(salon?.slug ?? '');
   return (
     <>
@@ -133,10 +131,10 @@ export function ProNav({
           { to: '/pro', label: t("Accueil"), icon: House, end: true },
           { to: '/pro/reservations', label: t("Demandes"), icon: Inbox, count: pending },
           { to: '/pro/agenda', label: t("Agenda"), icon: CalendarDays, count: pasVus },
-          { to: '/pro/rappels', label: t("Rappels"), icon: Send, count: reminders },
+          { to: '/pro/clients', label: t("Clientes"), icon: Users },
         ]}
       />
-      <Group title={t("Gérer")} items={plusTiles.map((p) => ({ to: p.to, label: p.label, icon: p.icon, count: p.count }))} />
+      <Group title={t("Gérer")} items={plusTiles.filter((p) => p.to !== '/pro/clients').map((p) => ({ to: p.to, label: p.label, icon: p.icon, count: p.count }))} />
 
       <div className="mt-auto flex flex-col pt-2">
         {/* Le menu reste ouvert, indicateur compris, jusqu'à la fin de la déconnexion : il se

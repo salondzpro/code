@@ -6,10 +6,11 @@
  */
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
-import { ChartColumn, CircleHelp, Crown, ContactRound, Link2, LogOut, Scissors, Settings, Star, Users, X, type LucideIcon } from 'lucide-react';
+import { ChartColumn, CircleHelp, Crown, Link2, LogOut, Scissors, Send, Settings, Star, Users, X, type LucideIcon } from 'lucide-react';
 import { useProReviewsUnanswered, useProSalon } from '@salondz/api-client';
 import { useSignOut } from '@/lib/auth';
 import { usePublicUrl } from '@/lib/publicLinks';
+import { useRemindersToSend } from '@/lib/reminders';
 import { Avatar, BottomSheet, Dim, I } from './ui';
 import { PlanTag, usePlan } from './Plans';
 import { t } from '@/i18n';
@@ -25,10 +26,11 @@ interface Tile {
 export function usePlusTiles(): Tile[] {
   const salon = useProSalon().data?.salon ?? null;
   const unanswered = useProReviewsUnanswered(!!salon).data?.count ?? 0;
+  const reminders = useRemindersToSend(!!salon);
   const team = (salon?.staff.filter((m) => m.isActive).length ?? 0) > 1;
   return [
-    // « Clientes » pour un salon de femmes (comme la maquette 11), « Clients » sinon.
-    { to: '/pro/clients', label: salon?.genderTarget === 'women' ? t('Clientes') : t('Clients'), icon: ContactRound },
+    // Accueil v7 (13 déc. 2026) : « Clientes » devient un onglet de la barre du bas, « Rappels » passe ici.
+    { to: '/pro/rappels', label: t('Rappels'), icon: Send, count: reminders },
     { to: '/pro/catalogue', label: t('Prestations'), icon: Scissors },
     { to: '/pro/ma-page', label: t('Ma page'), icon: Link2 },
     { to: '/pro/avis', label: t('Avis'), icon: Star, count: unanswered },

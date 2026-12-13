@@ -1,23 +1,24 @@
 /**
- * PRO-F 22 — Accueil professionnel, sur le modèle de mew3id (refonte demandée le 4 nov. 2026 :
- * « très facile, moins d'écriture ») :
+ * Accueil professionnel v7 (13 déc. 2026, maquette `maquettes/accueil-pro-7` appliquée à 100 % à la demande
+ * du propriétaire) : fond léger, écriture Salon DZ (Lora pour les titres, noms, heures et chiffres),
  *
- *   1. l'en-tête violet : bonjour, cloche, ronds de stories, puis les PROCHAINS RENDEZ-VOUS
- *      (`HomeUpcoming` : résumé du jour, le prochain en grand, les suivants en lignes) ;
- *   2. le LIEN de réservation, posé à cheval sur l'en-tête : copier, code QR, partager ses disponibilités ;
- *   3. MA PAGE : visites, réservations et visites par jour ;
- *   4. MA STORY : préparée sur place.
+ *   1. « Bonjour », date, scanner et cloche ; les STORIES (Ma story, Ma pub, Conseils, Nouveautés, Fidélité) ;
+ *   2. « N rendez-vous aujourd'hui » et LE prochain, avec « Envoyer le rappel » (WhatsApp), SMS, appel ;
+ *   3. le LIEN de réservation : statut, Copier, WhatsApp / Bio Insta / Affiche QR, « Remplir mes créneaux libres » ;
+ *   4. MA PAGE : visites, réservations, « D'où viennent vos clientes » en barres par provenance ;
+ *   5. l'abonnement, puis « Nouveau rendez-vous » flottant au-dessus de la barre du bas.
  */
-import { PlanTag, usePlan } from '@/components/Plans';
+import { usePlan } from '@/components/Plans';
 import { TrialReveal, essaiDejaVu } from '@/components/TrialReveal';
 import { ReseauxDemande } from '@/components/Reseaux';
 import { PhotosDemande, vitrineADemander } from '@/components/PhotosDemande';
 import { useActingAs } from '@/lib/actingAs';
 import { Link, useSearchParams } from 'react-router';
-import { WhatsAppGlyph } from '@/components/BrandIcons';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { InstagramLogo, SnapchatLogo, WhatsAppGlyph, WhatsAppLogo } from '@/components/BrandIcons';
+import { Wordmark } from '@/components/Wordmark';
+import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell, CalendarClock, Check, Copy, Download, Phone, QrCode, X } from 'lucide-react';
+import { Bell, CalendarClock, Check, ChevronRight, Copy, Crown, Download, Link2, Phone, Plus, QrCode, Send, X } from 'lucide-react';
 import {
   useMe,
   useProBookingMutations,
@@ -29,21 +30,24 @@ import {
   useSeenOnDisplay,
   useUnreadNotifications,
 } from '@salondz/api-client';
-import { formatLocale, toLocalDateKey, weekKeys } from '@salondz/constants';
-import { I, Skeleton } from '@/components/ui';
+import { formatLocale, formatPrix, formatTimeDZ, planById, toLocalDateKey, weekKeys } from '@salondz/constants';
+import type { BookingWithStaff, PageViewSource, SalonOwnerView } from '@salondz/types';
+import { Button, I, Skeleton } from '@/components/ui';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { BookingPeekSheet } from '@/components/BookingPeekSheet';
-import { HomeUpcoming } from '@/components/HomeUpcoming';
 import { DispoSheet } from '@/components/DispoSheet';
 import { ProStoryRail } from '@/components/ProStories';
 import { QuickCloseBanner } from '@/components/QuickClose';
 import { ScanCardButton } from '@/components/CardScanner';
 import { Neige, useThemeNoel } from '@/components/Neige';
 import { PageHorsLigne } from '@/components/PageHorsLigne';
-import { StoryCard } from '@/components/StoryCard';
 import { NotificationsSheet } from '@/pages/AccountNotifications';
 import { useCopy, useLabelUrl, useQr } from '@/lib/publicLinks';
+import { ICONE } from '@/lib/actionIcons';
+import { formatDuration } from '@/lib/format';
+import { answerReminder, fillReminder, readReminderMessage, remindedLabel, startReminder, useAskInline, usePendingReminder, useReminded } from '@/lib/reminders';
+import { useStoryDefaultDay } from '@/lib/useStorySlots';
 import { t } from '@/i18n';
 import { isNative } from '@/lib/native';
 
@@ -136,13 +140,6 @@ export function ProHome() {
     timeZone: 'Africa/Algiers',
   }).format(new Date());
 
-  // Thème « minimal éditorial » (11 nov. 2026) : le haut de l'accueil porte la photo du salon,
-  // très floutée (`.h12-top::before`). Sans photo, le fond uni de la page suffit.
-  // VIOLET UNI (20 nov. 2026, choix du propriétaire) : plus de photo floutée (elle donnait du marron) ;
-  // le haut est un aplat violet qui monte sous la barre d'état, comme mew3id (`styles/planity.css`).
-  // STYLE CLAUDE (25 nov. 2026, demande du propriétaire) : retour de la photo du salon, très floutée
-  // et éclaircie sur le fond crème, comme la maquette ; plus d'aplat sombre.
-  const fondSalon: string | null = salon?.coverUrl ?? null;
   // Sur cet écran seulement, l'heure et la batterie du téléphone passent en BLANC (sur le violet) ;
   // elles redeviennent foncées en quittant l'accueil.
   useEffect(() => {
@@ -163,109 +160,128 @@ export function ProHome() {
   }, []);
 
   const ps = pageStats.data;
-  const maxViews = Math.max(1, ...(ps?.byDay.map((d) => d.views) ?? [1]));
-
   const noel = useThemeNoel();
+  const [next] = upcoming;
+  const nb = allToday.length;
+
   return (
-    <Screen bottom={NAV_PAD} gap={16} className="h12 h12-claude">
-      <header
-        className={`h12-top${fondSalon ? ' photo' : ''}`}
-        style={fondSalon ? { ['--fond-salon' as string]: `url("${fondSalon}")` } : undefined}
-      >
-        {/* Noël (thème de saison réglé par le super admin) : neige fine dans l'en-tête, « Bonnes fêtes ». */}
-        {noel && <Neige />}
-        <div className="h12-hd">
-          <div className="min-w-0 flex-1">
-            <span className="h12-date">
-              {dateLine}
-              {noel && <span className="h12-fetes">{t('Bonnes fêtes')}</span>}
-            </span>
-            <span className="h12-hi flex items-center gap-2">
-              <span className="truncate">
-                {t('Bonjour')} {firstName}
-              </span>
-              <Link to="/pro/abonnement" className="flex-none" aria-label={t('Mon abonnement')}>
-                <PlanTag plan={plan} trial={planInfo?.trial} />
-              </Link>
-            </span>
+    <Screen bottom={NAV_PAD + 64} gap={0} className="a7">
+      {/* Noël (thème de saison réglé par le super admin) : neige fine, « Bonnes fêtes » en or. */}
+      {noel && <Neige />}
+      <div className="a7-hd">
+        <div className="min-w-0 flex-1">
+          <div className="a7-d">
+            <span className="a7-cap">{dateLine}</span>
+            {noel && (
+              <>
+                {' · '}
+                <em>{t('Bonnes fêtes')}</em>
+              </>
+            )}
           </div>
+          <h1 className="a7-hi" dir="auto">
+            {t('Bonjour')} {firstName}
+          </h1>
+        </div>
+        <div className="a7-r">
           {/* Scanner la carte Wallet d'une cliente au comptoir (11 déc. 2026) → sa fiche. */}
           <ScanCardButton />
-          <button type="button" className="h12-bell" aria-label={nonLues ? `${t('Notifications')} · ${nonLues}` : t('Notifications')} onClick={() => setBell(true)}>
-            <I icon={Bell} size={20} strokeWidth={1.8} />
-            {nonLues > 0 && <i aria-hidden />}
+          <button type="button" className="h12-bell a7-bell" aria-label={nonLues ? `${t('Notifications')} · ${nonLues}` : t('Notifications')} onClick={() => setBell(true)}>
+            <I icon={Bell} size={20} strokeWidth={2} />
+            {nonLues > 0 && <em>{nonLues > 9 ? '9+' : nonLues}</em>}
           </button>
         </div>
-        {salon && <PageHorsLigne salon={salon} />}
-        {salon && <ProStoryRail salon={salon} short={link.short} pending={pending.data?.items.length ?? 0} />}
-        <HomeUpcoming all={allToday} upcoming={upcoming} now={now} salon={salon} setStatus={setStatus} onPeek={setPeek} />
-      </header>
+      </div>
+      {salon && <PageHorsLigne salon={salon} />}
+      {salon && <ProStoryRail salon={salon} short={link.short} url={link.url} pending={pending.data?.items.length ?? 0} />}
+
+      <div className="a7-h">
+        <b>{nb === 0 ? t("Aucun rendez-vous aujourd'hui") : nb === 1 ? t("1 rendez-vous aujourd'hui") : t("{n} rendez-vous aujourd'hui", { n: nb })}</b>
+        <Link to="/pro/agenda">{t('Agenda')}</Link>
+      </div>
+      {todayList.isPending && <Skeleton className="h-[9rem] w-full !rounded-[14px]" />}
+      {todayList.isError && <ErrorMessage error={todayList.error} retry={() => todayList.refetch()} />}
+      {setStatus.error && <ErrorMessage error={setStatus.error} />}
+      {next ? (
+        <Prochain b={next} now={now} salon={salon} setStatus={setStatus} onPeek={setPeek} />
+      ) : (
+        todayList.isSuccess && (
+          <div className="a7-card a7-vide">
+            <span>{nb ? t('Plus rien de prévu aujourd’hui') : t('Journée libre pour le moment')}</span>
+          </div>
+        )
+      )}
 
       {salon && (
-        <section className="h12-card h12-link" aria-label={t('Votre lien de réservation')}>
-          <span className="h12-l">{t('Votre lien de réservation')}</span>
-          <span className="h12-u" dir="ltr">
-            {link.short}
-          </span>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              className="h11-b soft"
-              onClick={() => {
-                copy(link.url);
-                setToast({ text: t('Lien copié'), kind: 'ok' });
-              }}
-            >
-              <I icon={Copy} size={17} strokeWidth={2} /> {t('Copier')}
-            </button>
-            <button type="button" className="h11-b grad" onClick={() => setSheet({ kind: 'qr' })}>
-              <I icon={QrCode} size={17} strokeWidth={2} /> {t('Code QR')}
-            </button>
+        <>
+          <div className="a7-h">
+            <b>{t('Votre lien de réservation')}</b>
+            <span className={`a7-enl${salon.isPublished ? '' : ' off'}`}>{salon.isPublished ? t('En ligne') : t('Hors ligne')}</span>
           </div>
-          <button type="button" className="h11-b out" onClick={() => setSheet({ kind: 'dispo' })}>
-            <I icon={CalendarClock} size={17} strokeWidth={2} /> {t('Partager mes disponibilités')}
-          </button>
-        </section>
+          <LienCarte
+            salon={salon}
+            url={link.url}
+            short={link.short}
+            onCopy={(text, msg) => {
+              copy(text);
+              setToast({ text: msg, kind: 'ok' });
+            }}
+            onQr={() => setSheet({ kind: 'qr' })}
+            onDispo={() => setSheet({ kind: 'dispo' })}
+          />
+        </>
       )}
 
       {salon && <QuickCloseBanner />}
 
-      {setStatus.error && <ErrorMessage error={setStatus.error} />}
-      {todayList.isPending && <Skeleton className="h-[6rem] w-full !rounded-[var(--radius-card)]" />}
-      {todayList.isError && <ErrorMessage error={todayList.error} retry={() => todayList.refetch()} />}
       {ps && (
-        <section className="flex flex-col gap-2" aria-label={t('Ma page')}>
-          <h2 className="h12-h">
-            {t('Ma page')} <Link to="/pro/ma-page">{t('D’où viennent vos clientes')}</Link>
-          </h2>
-          {/* Toucher la carte ouvre le détail : provenances, nouvelles clientes, ce que Salon DZ rapporte. */}
-          <Link to="/pro/ma-page" className="h12-card block" aria-label={t('Voir le détail de ma page')}>
-            <div className="h12-kp">
+        <>
+          <div className="a7-h">
+            <b>{t('Ma page')}</b>
+            <Link to="/pro/ma-page">{t('Cette semaine')}</Link>
+          </div>
+          <Link to="/pro/ma-page" className="a7-card a7-mp" aria-label={t('Voir le détail de ma page')}>
+            <div className="a7-kp">
               <div>
                 <b>{ps.total}</b>
                 <span>{t('visites')}</span>
               </div>
+              <i aria-hidden />
               <div>
-                <b className="acc">{ps.bookings}</b>
+                <b>{ps.bookings}</b>
                 <span>{t('réservations')}</span>
               </div>
             </div>
-            <div className="h12-bars" role="img" aria-label={`${t('Visites par jour')} : ${ps.byDay.map((d) => d.views).join(', ')}`}>
-              {ps.byDay.map((d) => (
-                <div key={d.date}>
-                  <i className={d.date === today ? 'on' : ''} style={{ height: `${Math.max(3, Math.round((d.views / maxViews) * 40))}px` }} />
-                  <span>
-                    {new Intl.DateTimeFormat(formatLocale(), { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(`${d.date}T12:00:00Z`))}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <Provenances bySource={ps.bySource} />
           </Link>
-        </section>
+        </>
       )}
 
-      {/* Pas de story tant que la page n'est pas en ligne : son lien mènerait à « Salon introuvable ». */}
-      {salon?.isPublished && <StoryCard salon={salon} url={link.url} short={link.short} />}
+      {planInfo?.plan && (
+        <Link to="/pro/abonnement" className="a7-card a7-ab">
+          <span className="a7-ri">
+            <I icon={Crown} size={19} strokeWidth={2} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <b>{planInfo.trial && planInfo.plan !== 'free' ? t('{offre} · essai', { offre: t(planById(planInfo.plan).name) }) : t(planById(planInfo.plan).name)}</b>
+            {planInfo.until && planInfo.plan !== 'free' && (
+              <small>
+                {t("Jusqu'au {date}", {
+                  date: new Intl.DateTimeFormat(formatLocale(), { day: 'numeric', month: 'long', timeZone: 'Africa/Algiers' }).format(new Date(planInfo.until)),
+                })}
+              </small>
+            )}
+          </span>
+          <I icon={ChevronRight} size={18} strokeWidth={2} />
+        </Link>
+      )}
+
+      {salon && (
+        <Link to="/pro/rendez-vous/nouveau" className="a7-cta">
+          <I icon={Plus} size={19} strokeWidth={2.2} />
+          {t('Nouveau rendez-vous')}
+        </Link>
+      )}
 
       {toast &&
         createPortal(
@@ -296,6 +312,236 @@ export function ProHome() {
       {vitrine === 'oui' && salon && <PhotosDemande salon={salon} onClose={() => setVitrine('non')} />}
       {revealMode && salon && <TrialReveal salonId={salon.id} mode={revealMode} until={planInfo?.until} onClose={fermerReveal} />}
     </Screen>
+  );
+}
+
+/* ================================================================== prochain rendez-vous */
+
+/** « Dans 25 min », « Dans 1 h 05 », ou pendant la prestation « Encore 10 min ». */
+function until(b: BookingWithStaff, now: number): { text: string; live: boolean } {
+  const start = new Date(b.startsAt).getTime();
+  const end = new Date(b.endsAt).getTime();
+  if (start <= now) return { text: t('Encore {n} min', { n: Math.max(1, Math.round((end - now) / 60_000)) }), live: true };
+  const min = Math.max(1, Math.round((start - now) / 60_000));
+  if (min < 60) return { text: t('Dans {n} min', { n: min }), live: false };
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return { text: m ? t('Dans {h} h {m}', { h, m: String(m).padStart(2, '0') }) : t('Dans {h} h', { h }), live: false };
+}
+
+/**
+ * LE prochain rendez-vous : étiquette et temps restant, heure de début et de fin, cliente, prestation, prix ;
+ * en pied « Envoyer le rappel » (WhatsApp, message de rappel du salon), SMS et appel — plus besoin de la
+ * page Rappels. Une demande à valider garde Refuser / Accepter. Le rappel se confirme sur la carte.
+ */
+function Prochain({
+  b,
+  now,
+  salon,
+  setStatus,
+  onPeek,
+}: {
+  b: BookingWithStaff;
+  now: number;
+  salon: SalonOwnerView | null;
+  setStatus: ReturnType<typeof useProBookingMutations>['setStatus'];
+  onPeek: (id: string) => void;
+}) {
+  const when = until(b, now);
+  const pending = b.status === 'pending';
+  const ask = usePendingReminder();
+  const asking = ask?.id === b.id ? ask : null;
+  const done = useReminded()[b.id];
+  useAskInline(asking ? b.id : null);
+  const remind = b.status === 'confirmed' && !when.live && !done;
+  const text = remind && salon ? encodeURIComponent(fillReminder(readReminderMessage(salon.id), b, salon)) : '';
+  const phone = b.clientPhone?.replace(/\D/g, '') ?? '';
+  const tried = (via: 'whatsapp' | 'sms' | 'call') => remind && salon && startReminder(b, via);
+  return (
+    <article className="a7-card a7-rdv">
+      <button type="button" className="a7-rdv-b" onClick={() => onPeek(b.id)}>
+        <span className="a7-t">
+          <span className={`a7-lbl${pending ? ' wait' : when.live ? ' live' : ''}`}>
+            {pending ? t('À valider') : when.live ? t('En ce moment') : t('Prochain rendez-vous')}
+          </span>
+          <span className="a7-when">{when.text}</span>
+        </span>
+        <span className="a7-m">
+          <span className="a7-tbx">
+            <b dir="ltr">{formatTimeDZ(b.startsAt)}</b>
+            <small dir="ltr">{formatTimeDZ(b.endsAt)}</small>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="a7-nm" dir="auto">
+              {b.clientName}
+            </span>
+            <span className="a7-ps" dir="auto">
+              {b.serviceName} · {formatDuration(b.durationMinutes)}
+            </span>
+          </span>
+          <span className="a7-pr" dir="ltr">
+            {formatPrix(b.priceDa, b.priceFrom)}
+          </span>
+        </span>
+      </button>
+      {pending && !when.live ? (
+        <div className="a7-f">
+          <Button icon={ICONE.refuser} sm className="ag9-n r" onClick={() => onPeek(b.id)}>
+            {t('Refuser')}
+          </Button>
+          <Button
+            icon={ICONE.accepter}
+            sm
+            className="ag9-b"
+            loading={setStatus.isPending && setStatus.variables?.id === b.id}
+            onClick={() => setStatus.mutate({ id: b.id, status: 'confirmed' })}
+          >
+            {t('Accepter')}
+          </Button>
+        </div>
+      ) : asking ? (
+        <div className="a7-f">
+          <span className="a7-q" dir="auto">
+            {asking.via === 'call' ? t('Avez-vous joint {name} ?', { name: asking.name }) : t('Message envoyé à {name} ?', { name: asking.name })}
+          </span>
+          <button type="button" className="a7-ci" aria-label={t('Non')} onClick={() => answerReminder(false)}>
+            <I icon={X} size={17} />
+          </button>
+          <button type="button" className="a7-ci ok" aria-label={t('Oui')} onClick={() => answerReminder(true)}>
+            <I icon={Check} size={17} />
+          </button>
+        </div>
+      ) : phone ? (
+        <div className="a7-f">
+          {done ? (
+            <span className="a7-ok">
+              <I icon={Check} size={16} strokeWidth={2.4} />
+              {remindedLabel(done)}
+            </span>
+          ) : (
+            <button
+              type="button"
+              className="a7-rap"
+              onClick={() => {
+                // Pas `wa.me` : sa redirection casse les émojis du message.
+                window.open(`https://api.whatsapp.com/send?phone=${phone}${text ? `&text=${text}` : ''}`, '_blank', 'noopener');
+                tried('whatsapp');
+              }}
+            >
+              <WhatsAppGlyph size={17} />
+              {remind ? t('Envoyer le rappel') : t('WhatsApp')}
+            </button>
+          )}
+          {/* `?&body=` : la seule écriture comprise à la fois par Android et l'iPhone. */}
+          <a href={`sms:${b.clientPhone}${text ? `?&body=${text}` : ''}`} className="a7-ci sms" aria-label={t('SMS')} onClick={() => tried('sms')}>
+            <I icon={Send} size={15} />
+            <small>SMS</small>
+          </a>
+          <a href={`tel:${b.clientPhone}`} className="a7-ci" aria-label={t('Appeler')} onClick={() => tried('call')}>
+            <I icon={Phone} size={17} />
+          </a>
+        </div>
+      ) : null}
+    </article>
+  );
+}
+
+/* ================================================================== lien de réservation */
+
+function LienCarte({
+  salon,
+  url,
+  short,
+  onCopy,
+  onQr,
+  onDispo,
+}: {
+  salon: SalonOwnerView;
+  url: string;
+  short: string;
+  onCopy: (text: string, msg: string) => void;
+  onQr: () => void;
+  onDispo: () => void;
+}) {
+  const today = toLocalDateKey();
+  const { date, hours } = useStoryDefaultDay(salon);
+  const libres = date === today ? hours.length : 0;
+  const message = t('Réservez votre rendez-vous chez {name} : {url}', { name: salon.name, url });
+  return (
+    <div className="a7-card a7-lien">
+      <div className="a7-lk">
+        <b dir="ltr">{short}</b>
+        <button type="button" className="a7-ci" aria-label={t('Copier')} onClick={() => onCopy(url, t('Lien copié'))}>
+          <I icon={Copy} size={17} />
+        </button>
+      </div>
+      <div className="a7-dest">
+        <button type="button" onClick={() => window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank', 'noopener')}>
+          <span className="lg">
+            <WhatsAppLogo size={22} />
+          </span>
+          <b>{t('WhatsApp')}</b>
+          <small>{t('Envoyer le lien')}</small>
+        </button>
+        <button type="button" onClick={() => onCopy(url, t('Lien copié pour votre bio Instagram'))}>
+          <span className="lg">
+            <InstagramLogo size={21} />
+          </span>
+          <b>{t('Instagram')}</b>
+          <small>{t('Mettre en bio')}</small>
+        </button>
+        <button type="button" onClick={onQr}>
+          <span className="lg">
+            <I icon={QrCode} size={20} />
+          </span>
+          <b>{t('Affiche QR')}</b>
+          <small>{t('À imprimer')}</small>
+        </button>
+      </div>
+      <button type="button" className="a7-bt" onClick={onDispo}>
+        <I icon={CalendarClock} size={18} />
+        {libres === 0
+          ? t('Partager mes disponibilités')
+          : libres === 1
+            ? t('Remplir mon créneau libre')
+            : t('Remplir mes {n} créneaux libres', { n: libres })}
+      </button>
+    </div>
+  );
+}
+
+/* ================================================================== provenances */
+
+const SOURCES: { key: PageViewSource; nom: string; logo: ReactNode }[] = [
+  { key: 'marketplace', nom: 'Salon DZ', logo: <Wordmark forme="symbole" size={0.3} /> },
+  { key: 'instagram', nom: 'Instagram', logo: <InstagramLogo size={16} /> },
+  { key: 'link', nom: 'Lien', logo: <I icon={Link2} size={15} /> },
+  { key: 'qr', nom: 'Code QR', logo: <I icon={QrCode} size={15} /> },
+  { key: 'snapchat', nom: 'Snapchat', logo: <SnapchatLogo size={16} /> },
+];
+
+/** « D'où viennent vos clientes » : petites barres côte à côte, le chiffre au-dessus, le logo dessous. */
+function Provenances({ bySource }: { bySource: Record<PageViewSource, number> }) {
+  const max = Math.max(1, ...SOURCES.map((s) => bySource[s.key] ?? 0));
+  return (
+    <div className="a7-src">
+      <b>{t('D’où viennent vos clientes')}</b>
+      <div className="a7-cols">
+        {SOURCES.map((s, i) => {
+          const v = bySource[s.key] ?? 0;
+          return (
+            <div key={s.key} className="a7-col" style={{ ['--i' as string]: i } as CSSProperties}>
+              <em>{v}</em>
+              <span className="bar" style={{ height: `${Math.round(18 + (v / max) * 64)}px` }}>
+                <i style={v ? undefined : { opacity: 0 }} />
+              </span>
+              <span className="lg">{s.logo}</span>
+              <small>{t(s.nom)}</small>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
