@@ -4992,8 +4992,6 @@ html:root .a7-r .h12-bell {
 .mp-bt { height: 52px; border-radius: 26px; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .mp-bt:disabled { opacity: 0.5; }
 .mp-bt.mp-w { background: #111; color: #fff; }
-/* fichier en préparation : petit anneau de progression dans le bouton Partager */
-.mp-pct { width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(#fff calc(var(--p, 0) * 360deg), rgb(255 255 255 / 0.25) 0); -webkit-mask: radial-gradient(circle, transparent 5.5px, #000 6px); mask: radial-gradient(circle, transparent 5.5px, #000 6px); }
 .mp-bt.mp-g { background: #fff; color: var(--color-text); border: 1px solid var(--color-line); }
 /* préparation */
 /* fenêtre de partage */

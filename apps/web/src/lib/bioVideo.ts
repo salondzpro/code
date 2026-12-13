@@ -23,7 +23,7 @@ const H = 1280;
 export const BIO_VIDEO_SIZE = { width: W, height: H };
 export const BIO_VIDEO_MS = 23400;
 /** Change avec le dessin : les vidéos déjà préparées sont refaites. */
-const DESIGN = 14;
+const DESIGN = 15;
 
 /* Charte (styles/claude.css, tokens.css) + les noirs et couleurs d'état de la vidéo des pros. */
 const INK = '#2f2c28';
@@ -144,7 +144,8 @@ export async function loadBioVideo(salon: SalonOwnerView, link: string, date: st
     rating: salon.ratingCount ? `${salon.ratingAvg.toFixed(1).replace('.', ',')} (${salon.ratingCount})` : '',
     ratingValue: salon.ratingCount ? salon.ratingAvg : 0,
     initials: salon.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase(),
-    confirmed: salon.autoConfirm,
+    // Un reel montre toujours la réservation aboutie : « Rendez-vous confirmé » (13 déc. 2026, demande du propriétaire).
+    confirmed: true,
     men,
     // Rose de l'espace féminin (--color-women), bleu doux de la charte pour les salons d'hommes.
     accent: men ? '#6a9bcc' : '#f06a9b',
@@ -177,7 +178,7 @@ export function bioVideoVersion(salon: SalonOwnerView, link: string, instagram: 
     .map((s) => `${s.id}:${s.name}:${s.priceDa}`)
     .sort();
   // La langue aussi : les textes changent avec elle ; le compte Instagram aussi.
-  return JSON.stringify([DESIGN, getLocale(), salon.genderTarget, link, instagram ?? '', salon.coverUrl, salon.logoUrl, salon.autoConfirm, salon.ratingCount, services]);
+  return JSON.stringify([DESIGN, getLocale(), salon.genderTarget, link, instagram ?? '', salon.coverUrl, salon.logoUrl, salon.ratingCount, services]);
 }
 
 /**

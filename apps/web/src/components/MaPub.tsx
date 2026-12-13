@@ -5,7 +5,7 @@
  * fichier, la vidéo se joue déjà et l'avancement s'affiche dans « Partager ». « Partager » ouvre une fenêtre
  * Instagram, TikTok, Statut WhatsApp, Snapchat.
  */
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronRight, Download, Play, Share2, Volume2, VolumeX, X } from 'lucide-react';
 import type { SalonOwnerView } from '@salondz/types';
@@ -141,7 +141,6 @@ export function MaPub({
   const mine = store.key === fileKey;
   const video = mine ? store.blob : null;
   const failed = mine && store.failed;
-  const progress = mine ? store.progress : 0;
   const recordable = bioVideoTypes().length > 0;
   const photo = profilePhotos(salon)[0];
 
@@ -201,7 +200,16 @@ export function MaPub({
   };
 
   const preparing = !video && !failed;
-  const pct = Math.round(progress * 100);
+  // Pas de compteur (13 déc. 2026, demande du propriétaire) : les boutons sont toujours prêts. Touchés avant la
+  // fin de la fabrication, la fenêtre de partage s'ouvre dès que le fichier est là (on y enregistre aussi).
+  const [enAttente, setEnAttente] = useState(false);
+  const ouvrirPartage = () => (video ? setPartage(true) : setEnAttente(true));
+  useEffect(() => {
+    if (video && enAttente) {
+      setEnAttente(false);
+      setPartage(true);
+    }
+  }, [video, enAttente]);
 
   return (
     <Fenetre label={t('Ma pub')} className="mp" onClose={onClose}>
@@ -245,20 +253,11 @@ export function MaPub({
           </div>
 
           <div className="mp-act">
-            <button type="button" className="mp-bt mp-w" disabled={!video} onClick={() => setPartage(true)}>
-              {preparing ? (
-                <>
-                  <span className="mp-pct" style={{ ['--p' as string]: progress } as CSSProperties} aria-hidden />
-                  {t('{n} %', { n: pct })}
-                </>
-              ) : (
-                <>
-                  <I icon={Share2} size={18} />
-                  {t('Partager')}
-                </>
-              )}
+            <button type="button" className="mp-bt mp-w" onClick={ouvrirPartage}>
+              <I icon={Share2} size={18} />
+              {t('Partager')}
             </button>
-            <button type="button" className="mp-bt mp-g" disabled={!video} onClick={() => video && void saveImage(video, fileName)}>
+            <button type="button" className="mp-bt mp-g" onClick={() => (video ? void saveImage(video, fileName) : ouvrirPartage())}>
               <I icon={Download} size={18} />
               {t('Télécharger')}
             </button>
