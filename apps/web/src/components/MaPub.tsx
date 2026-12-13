@@ -141,7 +141,7 @@ export function MaPub({
   const recordable = bioVideoTypes().length > 0;
   const maj = useMiseAJour(salon.id, version.includes('|') ? version.slice(0, version.lastIndexOf('|')) : version);
   const photo = profilePhotos(salon)[0];
-  const nServices = Math.min(4, salon.services.filter((s) => s.isActive).length);
+  const nServices = Math.min(5, salon.services.filter((s) => s.isActive).length);
 
   useEffect(() => {
     prepareVideo(fileKey, load, format);
