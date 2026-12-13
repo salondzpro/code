@@ -1,5 +1,5 @@
 /**
- * LA BANDE SON DE « MA VIDÉO » (18 nov. 2026, demande du propriétaire : « des bruits de clic tout au
+ * LA BANDE SON DE « MA PUB » — effets refaits le 13 déc. 2026 (sons d'interface sobres, voir plus bas) ; (18 nov. 2026, demande du propriétaire : « des bruits de clic tout au
  * long, un petit fond de musique, des effets sonores et une voix off »).
  *
  * Tout est fabriqué sur le téléphone, dans un `OfflineAudioContext`, sans fichier de musique : aucune
@@ -53,44 +53,67 @@ function envGain(ctx: BaseAudioContext, at: number, peak: number, attack: number
   return g;
 }
 
-/** Le clic de souris : un petit claquement sec, deux couches (bruit filtré + tic aigu). */
+/*
+ * EFFETS « INTERFACE » (13 déc. 2026, demande du propriétaire : « un son d'expert, comme chez Apple ») :
+ * des sons courts, propres et discrets, qui accompagnent l'image sans la couvrir. Le toucher = un « tic »
+ * très bref et aigu doublé d'un léger retour grave (la sensation du moteur de vibration) ; le changement
+ * d'écran = un souffle d'air feutré qui glisse de gauche à droite ; la confirmation = deux notes de verre
+ * qui résonnent doucement. Une réverbération courte et douce relie le tout.
+ */
+
+/** Le toucher : un « tic » net (2 ms de bruit très aigu) et un petit retour grave, comme le Taptic Engine. */
 function click(ctx: BaseAudioContext, noise: AudioBuffer, at: number, out: AudioNode) {
   const n = ctx.createBufferSource();
   n.buffer = noise;
   const hp = ctx.createBiquadFilter();
-  hp.type = 'bandpass';
-  hp.frequency.value = 3800;
-  hp.Q.value = 1.2;
+  hp.type = 'highpass';
+  hp.frequency.value = 3200;
+  const pk = ctx.createBiquadFilter();
+  pk.type = 'peaking';
+  pk.frequency.value = 6500;
+  pk.gain.value = 6;
   n.connect(hp);
-  hp.connect(envGain(ctx, at, 0.9, 0.001, 0.035, out));
-  n.start(at, (at * 0.37) % 0.5, 0.06);
+  hp.connect(pk);
+  pk.connect(envGain(ctx, at, 0.32, 0.0006, 0.012, out));
+  n.start(at, (at * 0.37) % 0.5, 0.03);
+  // le retour grave, très court : on le « sent » plus qu'on ne l'entend
   const o = ctx.createOscillator();
-  o.type = 'triangle';
-  o.frequency.setValueAtTime(1800, at);
-  o.frequency.exponentialRampToValueAtTime(900, at + 0.03);
-  o.connect(envGain(ctx, at, 0.35, 0.001, 0.04, out));
+  o.type = 'sine';
+  o.frequency.setValueAtTime(190, at);
+  o.frequency.exponentialRampToValueAtTime(110, at + 0.025);
+  o.connect(envGain(ctx, at, 0.22, 0.0015, 0.03, out));
   o.start(at);
-  o.stop(at + 0.08);
+  o.stop(at + 0.06);
 }
 
-/** Le souffle d'un écran qui passe : bruit dont le filtre monte puis redescend. */
-function whoosh(ctx: BaseAudioContext, noise: AudioBuffer, at: number, out: AudioNode, level = 0.32) {
+/** Le changement d'écran : un souffle d'air feutré, bref, qui glisse de gauche à droite. */
+function whoosh(ctx: BaseAudioContext, noise: AudioBuffer, at: number, out: AudioNode, level = 0.11) {
   const n = ctx.createBufferSource();
   n.buffer = noise;
-  const bp = ctx.createBiquadFilter();
-  bp.type = 'bandpass';
-  bp.Q.value = 0.9;
-  bp.frequency.setValueAtTime(400, at);
-  bp.frequency.exponentialRampToValueAtTime(2600, at + 0.18);
-  bp.frequency.exponentialRampToValueAtTime(700, at + 0.42);
-  n.connect(bp);
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 700;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.Q.value = 0.7;
+  lp.frequency.setValueAtTime(1400, at);
+  lp.frequency.exponentialRampToValueAtTime(7000, at + 0.14);
+  lp.frequency.exponentialRampToValueAtTime(1800, at + 0.32);
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, at);
-  g.gain.linearRampToValueAtTime(level, at + 0.14);
-  g.gain.linearRampToValueAtTime(0, at + 0.45);
-  bp.connect(g);
-  g.connect(out);
-  n.start(at, 0.3, 0.5);
+  g.gain.linearRampToValueAtTime(level, at + 0.1);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.34);
+  n.connect(hp);
+  hp.connect(lp);
+  lp.connect(g);
+  if (typeof (ctx as AudioContext).createStereoPanner === 'function') {
+    const pan = ctx.createStereoPanner();
+    pan.pan.setValueAtTime(-0.45, at);
+    pan.pan.linearRampToValueAtTime(0.45, at + 0.34);
+    g.connect(pan);
+    pan.connect(out);
+  } else g.connect(out);
+  n.start(at, 0.3, 0.4);
 }
 
 /** Une touche du clavier du téléphone. */
@@ -106,72 +129,98 @@ function key(ctx: BaseAudioContext, noise: AudioBuffer, at: number, out: AudioNo
   n.start(at, 0.1, 0.04);
 }
 
-/** Carillon : notes claires qui s'éteignent lentement. */
-function chime(ctx: BaseAudioContext, at: number, notes: number[], out: AudioNode, level = 0.22, gap = 0.09) {
+/** Notes de verre : sinus pur + partiel de cloche discret, attaque douce, extinction longue et propre. */
+function chime(ctx: BaseAudioContext, at: number, notes: number[], out: AudioNode, level = 0.22, gap = 0.11) {
   notes.forEach((f, i) => {
     const t = at + i * gap;
-    [1, 2].forEach((h) => {
+    (
+      [
+        [1, level],
+        [2.76, level * 0.08],
+        [5.4, level * 0.025],
+      ] as const
+    ).forEach(([mult, lv]) => {
       const o = ctx.createOscillator();
       o.type = 'sine';
-      o.frequency.value = f * h;
-      o.connect(envGain(ctx, t, level / h / h, 0.005, 1.1, out));
+      o.frequency.value = f * mult;
+      o.connect(envGain(ctx, t, lv, 0.006, mult > 1 ? 0.35 : 0.9, out));
       o.start(t);
-      o.stop(t + 1.3);
+      o.stop(t + 1.1);
     });
   });
 }
 
-/** « Pop » : le logo qui se pose. */
+/** L'ouverture : une note grave très douce qui « s'ouvre », sans claquement. */
 function pop(ctx: BaseAudioContext, at: number, out: AudioNode) {
   const o = ctx.createOscillator();
   o.type = 'sine';
-  o.frequency.setValueAtTime(220, at);
-  o.frequency.exponentialRampToValueAtTime(880, at + 0.09);
-  o.connect(envGain(ctx, at, 0.4, 0.005, 0.16, out));
+  o.frequency.setValueAtTime(330, at);
+  o.frequency.exponentialRampToValueAtTime(495, at + 0.12);
+  o.connect(envGain(ctx, at, 0.12, 0.02, 0.3, out));
   o.start(at);
-  o.stop(at + 0.25);
+  o.stop(at + 0.4);
 }
 
-/** Impact sourd (« boom » de bande-annonce) : la photo du salon qui apparaît. */
+/** La plongée dans le lien : une « respiration » grave et feutrée, jamais un boum de bande-annonce. */
 function impact(ctx: BaseAudioContext, noise: AudioBuffer, at: number, out: AudioNode) {
   const o = ctx.createOscillator();
   o.type = 'sine';
-  o.frequency.setValueAtTime(90, at);
-  o.frequency.exponentialRampToValueAtTime(38, at + 0.6);
-  o.connect(envGain(ctx, at, 0.75, 0.004, 0.9, out));
+  o.frequency.setValueAtTime(120, at);
+  o.frequency.exponentialRampToValueAtTime(70, at + 0.35);
+  o.connect(envGain(ctx, at, 0.2, 0.01, 0.4, out));
   o.start(at);
-  o.stop(at + 1);
+  o.stop(at + 0.5);
   const n = ctx.createBufferSource();
   n.buffer = noise;
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.frequency.value = 700;
+  lp.frequency.setValueAtTime(3000, at);
+  lp.frequency.exponentialRampToValueAtTime(400, at + 0.4);
   n.connect(lp);
-  lp.connect(envGain(ctx, at, 0.25, 0.002, 0.35, out));
-  n.start(at);
-  n.stop(at + 0.5);
+  lp.connect(envGain(ctx, at, 0.06, 0.02, 0.4, out));
+  n.start(at, 0.2, 0.5);
 }
 
-/** Montée (« riser ») : souffle filtré qui s'ouvre jusqu'à l'instant `at`, avant la confirmation. */
+/** Montée : un souffle d'air qui s'éclaircit doucement jusqu'à l'instant `at`. */
 function riser(ctx: BaseAudioContext, noise: AudioBuffer, at: number, dur: number, out: AudioNode) {
   const from = Math.max(0, at - dur);
   const n = ctx.createBufferSource();
   n.buffer = noise;
   n.loop = true;
-  const bp = ctx.createBiquadFilter();
-  bp.type = 'bandpass';
-  bp.Q.value = 1.4;
-  bp.frequency.setValueAtTime(300, from);
-  bp.frequency.exponentialRampToValueAtTime(5200, at);
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.setValueAtTime(600, from);
+  hp.frequency.exponentialRampToValueAtTime(3500, at);
   const gn = ctx.createGain();
   gn.gain.setValueAtTime(0.0001, from);
-  gn.gain.exponentialRampToValueAtTime(0.16, at - 0.02);
-  gn.gain.linearRampToValueAtTime(0, at + 0.05);
-  n.connect(bp);
-  bp.connect(gn);
+  gn.gain.exponentialRampToValueAtTime(0.05, at - 0.03);
+  gn.gain.linearRampToValueAtTime(0, at + 0.04);
+  n.connect(hp);
+  hp.connect(gn);
   gn.connect(out);
   n.start(from);
   n.stop(at + 0.1);
+}
+
+/** Réverbération courte et douce (salle claire), fabriquée sur place : un bruit qui s'éteint en 1,2 s. */
+function reverb(ctx: BaseAudioContext, out: AudioNode): AudioNode {
+  const len = Math.floor(ctx.sampleRate * 1.2);
+  const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c += 1) {
+    const d = ir.getChannelData(c);
+    let s = 777 + c * 31;
+    for (let i = 0; i < len; i += 1) {
+      s = (s * 1103515245 + 12345) & 0x7fffffff;
+      d[i] = (s / 0x3fffffff - 1) * Math.pow(1 - i / len, 3.2);
+    }
+  }
+  const conv = ctx.createConvolver();
+  conv.buffer = ir;
+  const wet = ctx.createGain();
+  wet.gain.value = 0.22;
+  conv.connect(wet);
+  wet.connect(out);
+  return conv;
 }
 
 /* ------------------------------ La musique ------------------------------ */
@@ -286,8 +335,10 @@ export async function renderBioSound(cues: BioSoundCues, durationMs: number, voi
   outGain.connect(ctx.destination);
 
   const fx = ctx.createGain();
-  fx.gain.value = 0.8;
+  fx.gain.value = 0.9;
   fx.connect(master);
+  // les effets passent aussi, un peu, dans la réverbération : ils sonnent « dans l'espace », pas collés
+  fx.connect(reverb(ctx, master));
 
   // La musique entre en fondu, s'efface sous la voix, et sort en fondu.
   const musicBus = ctx.createGain();
@@ -333,13 +384,14 @@ export async function renderBioSound(cues: BioSoundCues, durationMs: number, voi
   if (cues.riser != null) riser(ctx, noise, s(cues.riser), 1.1, fx);
   cues.whooshes.forEach((ms) => whoosh(ctx, noise, s(ms), fx));
   // Mouvements de caméra : un souffle plus léger que les changements d'écran.
-  (cues.zooms ?? []).forEach((ms) => whoosh(ctx, noise, s(ms), fx, 0.12));
+  (cues.zooms ?? []).forEach((ms) => whoosh(ctx, noise, s(ms), fx, 0.06));
   cues.taps.forEach((ms) => click(ctx, noise, s(ms), fx));
   cues.typing.forEach(([from, to, letters]) => {
     for (let i = 0; i < letters; i += 1) key(ctx, noise, s(from + ((to - from) * i) / Math.max(1, letters)), fx);
   });
-  chime(ctx, s(cues.success), [hz(76), hz(83), hz(88)], fx);
-  chime(ctx, s(cues.stores), [hz(81), hz(88)], fx, 0.16, 0.12);
+  // confirmation : deux notes de verre (mi, puis la à la quinte) ; boutiques : une seule note, plus douce
+  chime(ctx, s(cues.success), [hz(88), hz(93)], fx);
+  chime(ctx, s(cues.stores), [hz(96)], fx, 0.08);
 
   return ctx.startRendering();
 }
