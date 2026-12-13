@@ -32,7 +32,19 @@ const FILL = '#f0eee6';
 const SANS = '"Poppins", "Cairo", system-ui, sans-serif';
 const f = (weight: number, size: number) => `${weight} ${size}px ${SANS}`;
 
-type Picture = HTMLImageElement | null;
+type Picture = HTMLImageElement | HTMLCanvasElement | null;
+
+/** Photo réduite une fois (côté max `max` px) : la redessiner en grand à chaque image coûtait cher. */
+function reduire(img: HTMLImageElement | null, max = 720): Picture {
+  if (!img) return null;
+  const k = Math.min(1, max / Math.max(img.width, img.height));
+  if (k >= 1) return img;
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * k);
+  c.height = Math.round(img.height * k);
+  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
 
 export type BioVideoData = {
   salon: string;
@@ -84,12 +96,12 @@ export async function loadBioVideo(salon: SalonOwnerView, link: string, date: st
   const active = salon.services.filter((s) => s.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
   const cinq = active.slice(0, 5);
   const photos = profilePhotos(salon);
-  const [logo, cover, ...rest] = await Promise.all([
+  const [logo, cover, ...rest] = (await Promise.all([
     salon.logoUrl ? loadImage(salon.logoUrl) : null,
     loadImage(photos[0]!),
     ...photos.slice(0, 3).map((p) => loadImage(p)),
     ...cinq.map((s) => (s.photos?.[0]?.url ? loadImage(s.photos[0].url) : null)),
-  ]);
+  ])).map((img, i) => reduire(img, i < 2 ? 720 : 240));
   const grid = rest.slice(0, Math.min(3, photos.length));
   const servicePhotos = rest.slice(grid.length);
   const services = cinq.map((s, i) => ({
@@ -133,9 +145,9 @@ export async function loadBioVideo(salon: SalonOwnerView, link: string, date: st
     days: [0, 1, 2, 3].map((n) => jour(plusJours(date, n))),
     dateLong: jour(date),
     hours: heures,
-    logo,
-    cover,
-    grid: grid.filter((x): x is HTMLImageElement => !!x),
+    logo: logo ?? null,
+    cover: cover ?? null,
+    grid: grid.filter((x): x is HTMLImageElement | HTMLCanvasElement => !!x),
   };
 }
 
@@ -296,6 +308,27 @@ function tilt(g: CanvasRenderingContext2D, cx: number, cy: number, ry: number, r
   g.restore();
 }
 
+/**
+ * Carte arrondie et son ombre douce, dessinées UNE fois dans une image puis recopiées (13 déc. 2026 :
+ * une ombre floue recalculée à chaque image ralentissait toute la fabrication de la vidéo).
+ */
+const cartes = new Map<string, HTMLCanvasElement>();
+function carteOmbree(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string, blur: number, dy: number, alpha: number, stroke?: string, lw = 1) {
+  const key = [w, h, r, fill, blur, dy, alpha, stroke ?? '', lw].join('|');
+  let c = cartes.get(key);
+  const pad = blur * 2 + Math.abs(dy);
+  if (!c) {
+    c = document.createElement('canvas');
+    c.width = Math.ceil(w + pad * 2);
+    c.height = Math.ceil(h + pad * 2);
+    const cg = c.getContext('2d')!;
+    shadowed(cg, blur, dy, alpha, () => box(cg, pad, pad, w, h, r, fill));
+    if (stroke) box(cg, pad, pad, w, h, r, null, stroke, lw);
+    cartes.set(key, c);
+  }
+  g.drawImage(c, x - pad, y - pad);
+}
+
 /** Ombre portée douce sous une carte (aplat, jamais de halo coloré). */
 function shadowed(g: CanvasRenderingContext2D, blur: number, dy: number, alpha: number, draw: () => void) {
   g.save();
@@ -411,7 +444,17 @@ const ei = (x: number) => {
 const fenetre = (ms: number, a: number, b: number, fin = 200) => Math.min(out((ms - a) / 300), 1 - out((ms - (b - fin)) / fin));
 
 /** Le fond clair de l'accueil : blanc, halo pêche à gauche, halo lavande à droite. */
+let fondCache: HTMLCanvasElement | null = null;
 function fondClair(g: CanvasRenderingContext2D) {
+  if (!fondCache) {
+    fondCache = document.createElement('canvas');
+    fondCache.width = W;
+    fondCache.height = H;
+    peindreFond(fondCache.getContext('2d')!);
+  }
+  g.drawImage(fondCache, 0, 0);
+}
+function peindreFond(g: CanvasRenderingContext2D) {
   bg(g, BG);
   for (const [x, y, c] of [
     [-40, 760, '241,217,198'],
@@ -665,20 +708,33 @@ function ecranOk(g: CanvasRenderingContext2D, d: BioVideoData, ms: number) {
 
 /** Le téléphone penché, centre (cx, cy) ; `ecran` dessine au repère 390 × 844 ; `dessus` au même repère, hors de l'écran. */
 const ECRAN_K = 416 / 390;
-function telephone(g: CanvasRenderingContext2D, cx: number, cy: number, ry: number, rx: number, rz: number, s: number, alpha: number, ecran: () => void, dessus: () => void) {
+/** L'écran est dessiné à plat dans sa propre image, puis posé d'un coup dans le téléphone penché : bien plus rapide. */
+let ecranCache: HTMLCanvasElement | null = null;
+function telephone(g: CanvasRenderingContext2D, cx: number, cy: number, ry: number, rx: number, rz: number, s: number, alpha: number, ecran: (e: CanvasRenderingContext2D) => void, dessus: () => void) {
   if (alpha <= 0) return;
+  if (!ecranCache) {
+    ecranCache = document.createElement('canvas');
+    ecranCache.width = 416;
+    ecranCache.height = 896;
+  }
+  const e = ecranCache.getContext('2d')!;
+  e.setTransform(1, 0, 0, 1, 0, 0);
+  e.globalAlpha = 1;
+  e.textBaseline = 'alphabetic';
+  e.fillStyle = '#ffffff';
+  e.fillRect(0, 0, 416, 896);
+  e.scale(ECRAN_K, ECRAN_K);
+  ecran(e);
   g.save();
   g.globalAlpha = alpha;
   tilt(g, cx, cy, ry, rx, s, () => {
     g.rotate(rz);
-    shadowed(g, 80, 50, 0.35, () => box(g, -220, -460, 440, 920, 72, '#101012'));
+    carteOmbree(g, -220, -460, 440, 920, 72, '#101012', 80, 50, 0.35);
     g.save();
     g.beginPath();
     g.roundRect(-208, -448, 416, 896, 60);
     g.clip();
-    g.translate(-208, -448);
-    g.scale(ECRAN_K, ECRAN_K);
-    ecran();
+    g.drawImage(ecranCache!, -208, -448);
     g.restore();
     g.save();
     g.translate(-208, -448);
@@ -689,13 +745,16 @@ function telephone(g: CanvasRenderingContext2D, cx: number, cy: number, ry: numb
   g.restore();
 }
 
+/** L'écran de l'image en cours, recopié (au repère 390 × 844). */
+const ecranCopie = (g: CanvasRenderingContext2D) => ecranCache && g.drawImage(ecranCache, 0, 0, 416 / ECRAN_K, 896 / ECRAN_K);
+
 /** Un morceau de l'écran qui se soulève hors du téléphone (`lift` de 0 à 1). */
 function soulever(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, lift: number, ecran: () => void) {
   if (lift <= 0) return;
   g.save();
   g.translate(x + w / 2 + lift * 16, y + h / 2);
   g.scale(1 + lift * 0.22, 1 + lift * 0.22);
-  shadowed(g, 36 * lift, 20 * lift, 0.45, () => box(g, -w / 2, -h / 2, w, h, r, '#ffffff'));
+  carteOmbree(g, -w / 2, -h / 2, w, h, r, '#ffffff', 30, 18, 0.4);
   g.beginPath();
   g.roundRect(-w / 2, -h / 2, w, h, r);
   g.clip();
@@ -742,7 +801,7 @@ function tempsPrix(g: CanvasRenderingContext2D, ms: number, d: BioVideoData) {
     g.globalAlpha = clamp((ms - a) / 150) * (1 - sortie);
     tilt(g, 360 + (1 - u) * 520 - sortie * 600, y + 64, (1 - u) * -0.6, 0, 1, () => {
       g.rotate((1 - u) * 0.07);
-      shadowed(g, 50, 24, 0.18, () => box(g, -300, -64, 600, 128, 36, '#ffffff', TRAIT, 2));
+      carteOmbree(g, -300, -64, 600, 128, 36, '#ffffff', 50, 24, 0.18, TRAIT, 2);
       picture(g, s.photo ?? d.grid[i % Math.max(1, d.grid.length)] ?? d.cover, -264, -40, 80, 80, 24);
       line(g, s.name, -160, -4, serif(500, 33), INK, 'left', 270);
       line(g, s.meta, -160, 34, f(400, 24), SOUS);
@@ -763,7 +822,7 @@ function tempsLien(g: CanvasRenderingContext2D, ms: number, d: BioVideoData) {
     g.globalAlpha = o;
     g.translate(360, 602 + (1 - u) * 320);
     g.scale(1 + z * 0.5, (1 + z * 0.5) * mix(0.82, 1, clamp(u)));
-    shadowed(g, 120, 60, 0.6, () => box(g, -328, -210, 656, 420, 48, '#ffffff'));
+    carteOmbree(g, -328, -210, 656, 420, 48, '#ffffff', 120, 60, 0.6);
     rond(g, d, 0, -82, 84, INK);
     line(g, d.salon, 0, 62, fitSerif(g, d.salon, 42, 600), INK, 'center', 600);
     line(g, [d.job, d.city].filter(Boolean).join(' · '), 0, 102, f(400, 26), SOUS, 'center', 600);
@@ -805,59 +864,59 @@ function tempsTelephone(g: CanvasRenderingContext2D, ms: number, d: BioVideoData
   const rz = -0.05 + Math.sin(s * 0.7) * 0.025;
   const defile = ei((ms - T.page - 1000) / 900) * 290;
   const ligne0 = 540 - 290;
-  let ecran: () => void;
+  let ecran: (e: CanvasRenderingContext2D) => void;
   let dessus: () => void;
   if (ms < T.quand) {
-    ecran = () => ecranSalon(g, d, defile, ms >= TAP.choisir);
+    ecran = (e) => ecranSalon(e, d, defile, ms >= TAP.choisir);
     dessus = () => {
       const p = ms > TAP.choisir ? back((ms - TAP.choisir) / 400) * (1 - out((ms - TAP.choisir - 550) / 200)) : 0;
-      soulever(g, 0, ligne0, 390, 76, 10, p, () => ecranSalon(g, d, 290, true));
+      soulever(g, 0, ligne0, 390, 76, 10, p, () => ecranCopie(g));
       finger(g, 337, ligne0 + 38, ms, TAP.choisir);
     };
   } else if (ms < T.fini) {
     const k = ei((ms - T.quand) / 450);
-    ecran = () => {
+    ecran = (e) => {
       if (k < 1) {
-        g.save();
-        g.translate(-k * 120, 0);
-        ecranSalon(g, d, 290, true);
-        g.restore();
+        e.save();
+        e.translate(-k * 120, 0);
+        ecranSalon(e, d, 290, true);
+        e.restore();
       }
-      g.save();
-      g.translate((1 - k) * 390, 0);
-      ecranQuand(g, d, ms);
-      g.restore();
+      e.save();
+      e.translate((1 - k) * 390, 0);
+      ecranQuand(e, d, ms);
+      e.restore();
     };
     const hx = 16 + (d.hourIndex % 3) * 122;
     const hy = 452 + Math.floor(d.hourIndex / 3) * 48;
     dessus = () => {
       const p = ms > TAP.heure + 100 ? back((ms - TAP.heure - 100) / 400) * (1 - out((ms - TAP.heure - 700) / 250)) : 0;
-      soulever(g, hx, hy, 114, 40, 8, p, () => ecranQuand(g, d, ms));
+      soulever(g, hx, hy, 114, 40, 8, p, () => ecranCopie(g));
       finger(g, 45, 393, ms, TAP.jour);
       finger(g, hx + 57, hy + 20, ms, TAP.heure);
     };
   } else if (ms < T.ok) {
     const k = ei((ms - T.fini) / 450);
-    ecran = () => {
+    ecran = (e) => {
       if (k < 1) {
-        g.save();
-        g.translate(-k * 120, 0);
-        ecranQuand(g, d, ms);
-        g.restore();
+        e.save();
+        e.translate(-k * 120, 0);
+        ecranQuand(e, d, ms);
+        e.restore();
       }
-      g.save();
-      g.translate((1 - k) * 390, 0);
-      ecranFini(g, d);
-      g.restore();
+      e.save();
+      e.translate((1 - k) * 390, 0);
+      ecranFini(e, d);
+      e.restore();
       const voile = out((ms - TAP.google - 300) / 500);
       if (voile > 0) {
-        g.fillStyle = `rgba(255,255,255,${voile * 0.9})`;
-        g.fillRect(0, 0, 390, 844);
+        e.fillStyle = `rgba(255,255,255,${voile * 0.9})`;
+        e.fillRect(0, 0, 390, 844);
       }
     };
     dessus = () => finger(g, 195, 436, ms, TAP.google);
   } else {
-    ecran = () => ecranOk(g, d, ms);
+    ecran = (e) => ecranOk(e, d, ms);
     dessus = () => undefined;
   }
   telephone(g, 360, 796 + (1 - clamp(inn)) * 120 + sortie * 240, ry, rx, rz, zoom, clamp((ms - TAP.lien - 250) / 150) * (1 - sortie), ecran, dessus);

@@ -5,9 +5,9 @@
  * lien, Instagram) ; « Partager » (blanc) et « Télécharger ». « Partager » ouvre une fenêtre Instagram,
  * TikTok, Statut WhatsApp, Snapchat. Pendant la fabrication du fichier : un anneau et trois étapes.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
-import { Check, ChevronRight, Download, ImagePlus, Link2, Play, Share2, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import { ChevronRight, Download, ImagePlus, Link2, Play, Share2, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { toLocalDateKey, formatLocale } from '@salondz/constants';
 import type { SalonOwnerView } from '@salondz/types';
 import { I } from './ui';
@@ -111,6 +111,44 @@ function LectureEnregistree({ load, fileKey, format, onTime }: { load: () => Pro
   return <canvas ref={canvas} {...bioFormatSize(format)} aria-label={t('Votre vidéo')} />;
 }
 
+/**
+ * Pendant la fabrication du fichier, la vidéo se JOUE déjà : dessinée en direct (30 images/s, sans son),
+ * pour que le pro n'attende pas devant un compteur (13 déc. 2026, demande du propriétaire).
+ */
+function ApercuDirect({ load, format, onTime }: { load: () => Promise<BioVideoData>; format: BioFormat; onTime: (ms: number) => void }) {
+  const canvas = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    const c = canvas.current;
+    const g = c?.getContext('2d');
+    if (!c || !g) return;
+    let dead = false;
+    let raf = 0;
+    void Promise.all([load(), loadVideoFonts()]).then(([data]) => {
+      if (dead) return;
+      const draw = bioFormatDrawer(format, data);
+      const start = performance.now();
+      let last = -1;
+      const tick = (now: number) => {
+        const ms = (now - start) % BIO_VIDEO_MS;
+        const image = Math.floor(ms / (1000 / 30));
+        if (image !== last) {
+          last = image;
+          draw(g, ms);
+          onTime(ms);
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    });
+    return () => {
+      dead = true;
+      cancelAnimationFrame(raf);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [format]);
+  return <canvas ref={canvas} {...bioFormatSize(format)} aria-label={t('Votre vidéo')} />;
+}
+
 export function MaPub({
   salon,
   load,
@@ -200,8 +238,6 @@ export function MaPub({
 
   const preparing = !video && !failed;
   const pct = Math.round(progress * 100);
-  const R = 52;
-  const C = 2 * Math.PI * R;
 
   return (
     <Fenetre label={t('Ma pub')} className="mp" onClose={onClose}>
@@ -221,37 +257,12 @@ export function MaPub({
         </button>
       </div>
 
-      {preparing ? (
-        <div className="mp-prep">
-          <div className="mp-ring">
-            <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden>
-              <circle cx="60" cy="60" r={R} fill="none" stroke="var(--color-line)" strokeWidth="6" />
-              <circle cx="60" cy="60" r={R} fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${(C * progress).toFixed(1)} ${C.toFixed(1)}`} />
-            </svg>
-            <b>{pct} %</b>
-          </div>
-          <h3>{t('Votre pub se prépare')}</h3>
-          <p>{maj.changed ? t('Un prix a changé : la vidéo se met à jour.') : t('La vidéo se fabrique à partir de votre salon.')}</p>
-          <div className="mp-steps">
-            <div className={progress > 0 ? 'ok' : 'en'}>
-              <i>{progress > 0 && <I icon={Check} size={13} strokeWidth={3} />}</i>
-              {t('Photo et prestations')}
-            </div>
-            <div className={progress > 0 ? 'en' : 'at'}>
-              <i />
-              {t('Montage de la vidéo')}
-            </div>
-            <div className="at">
-              <i />
-              {t('Prête à partager')}
-            </div>
-          </div>
-        </div>
-      ) : (
-        <>
+      <>
           <div className={`mp-vid${format === 'carre' ? ' carre' : ''}`}>
             {src ? (
               <video ref={el} src={src} loop playsInline onClick={toggle} onTimeUpdate={(e) => setMs(e.currentTarget.currentTime * 1000)} />
+            ) : preparing ? (
+              <ApercuDirect load={load} format={format} onTime={setMs} />
             ) : failed && recordable ? (
               <LectureEnregistree load={load} fileKey={fileKey} format={format} onTime={setMs} />
             ) : (
@@ -280,7 +291,7 @@ export function MaPub({
           </div>
 
           <div className="mp-info">
-            <h3>{t('Votre pub est prête')}</h3>
+            <h3>{preparing ? t('Votre pub se prépare') : t('Votre pub est prête')}</h3>
             <p>{maj.label}</p>
             <div className="mp-chips">
               {photo && (
@@ -309,16 +320,24 @@ export function MaPub({
 
           <div className="mp-act">
             <button type="button" className="mp-bt mp-w" disabled={!video} onClick={() => setPartage(true)}>
-              <I icon={Share2} size={18} />
-              {t('Partager')}
+              {preparing ? (
+                <>
+                  <span className="mp-pct" style={{ ['--p' as string]: progress } as CSSProperties} aria-hidden />
+                  {t('{n} %', { n: pct })}
+                </>
+              ) : (
+                <>
+                  <I icon={Share2} size={18} />
+                  {t('Partager')}
+                </>
+              )}
             </button>
             <button type="button" className="mp-bt mp-g" disabled={!video} onClick={() => video && void saveImage(video, fileName)}>
               <I icon={Download} size={18} />
               {t('Télécharger')}
             </button>
           </div>
-        </>
-      )}
+      </>
 
       {partage && (
         <>
