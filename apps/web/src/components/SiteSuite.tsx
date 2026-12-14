@@ -38,7 +38,7 @@ import { t } from '@/i18n';
 import '@/styles/site-suite.css';
 
 /** Chiffres affichés (14 déc. 2026). `rdv` et `salons` : chiffres donnés par le propriétaire. */
-const CHIFFRES = { rdv: 670, salons: 229, note: 4.6 };
+const CHIFFRES = { rdv: 670, salons: 209, note: 4.6 };
 
 const calme = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const v = (o: Record<string, string | number>) => o as CSSProperties;
