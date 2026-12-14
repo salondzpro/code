@@ -214,9 +214,9 @@ export function ProHome() {
             </span>
             <b>{nb ? t('Plus rien de prévu') : t('Journée libre')}</b>
             {salon?.isPublished && (
-              <button type="button" onClick={() => setSheet({ kind: 'dispo' })}>
+              <button type="button" aria-label={t('Partager mes créneaux')} onClick={() => setSheet({ kind: 'dispo' })}>
                 <I icon={Send} size={15} />
-                {t('Partager mes créneaux')}
+                {t('Mes créneaux')}
               </button>
             )}
           </div>
