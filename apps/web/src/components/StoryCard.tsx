@@ -3,17 +3,28 @@
  * salon ou une photo du téléphone, et le jour dans une liste. Aujourd'hui par défaut s'il reste des
  * disponibilités, sinon demain. La photo ajoutée reste sur le téléphone.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronDown, ImagePlus } from 'lucide-react';
 import { addDaysToKey, formatLocale, minutesToTime, toLocalDateKey } from '@salondz/constants';
 import type { SalonOwnerView } from '@salondz/types';
 import { InstagramGlyph, SnapchatLogo } from './BrandIcons';
 import { I, Skeleton } from './ui';
-import { StoryLive } from './StoryLive';
-import { canMakeStoryVideo, shareStory, storyMessage, type StoryChannel, type StoryInput } from '@/lib/storyImage';
+import { shareStory, storyMessage, type StoryChannel, type StoryInput } from '@/lib/storyImage';
 import { storyFileName, useStoryFile } from '@/lib/useStoryFile';
 import { fullStoryDate, hoursOf, rangesOf, useStoryDefaultDay, useStorySlots } from '@/lib/useStorySlots';
 import { t } from '@/i18n';
+
+/** Adresse locale d'un fichier, libérée quand il change. */
+function useObjectUrl(blob: Blob | null): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!blob) return setUrl(null);
+    const u = URL.createObjectURL(blob);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [blob]);
+  return url;
+}
 
 export function StoryCard({ salon, url, short }: { salon: SalonOwnerView; url: string; short: string }) {
   const today = toLocalDateKey();
@@ -49,9 +60,11 @@ export function StoryCard({ salon, url, short }: { salon: SalonOwnerView; url: s
   };
 
   const input: StoryInput | null = times.length
-    ? { model: 'elegance', photo, logo: salon.logoUrl, dayLabel: label(date), dateLabel: fullStoryDate(date), times, salon: salon.name, link: short }
+    ? { model: 'affiche', photo, logo: salon.logoUrl, dayLabel: label(date), dateLabel: fullStoryDate(date), times, salon: salon.name, link: short }
     : null;
-  const ready = useStoryFile(input, canMakeStoryVideo());
+  // Une IMAGE, jamais une vidéo (14 déc. 2026, demande du propriétaire) : l'affiche de `storyPoster.ts`.
+  const ready = useStoryFile(input, false);
+  const apercu = useObjectUrl(ready.blob);
   const image = ready.blob;
   const preparing = !!input && !image;
 
@@ -109,7 +122,7 @@ export function StoryCard({ salon, url, short }: { salon: SalonOwnerView; url: s
         <div className="h12-sl">
           <div className="h12-sp">
             {input ? (
-              <StoryLive input={input} play />
+              apercu ? <img src={apercu} alt={t('Votre story')} /> : <Skeleton className="h-full w-full" />
             ) : loaded && !times.length ? (
               <span>{hours.length ? t('Choisissez au moins une heure.') : t('Plus de créneau libre ce jour-là.')}</span>
             ) : (
@@ -166,7 +179,7 @@ export function StoryCard({ salon, url, short }: { salon: SalonOwnerView; url: s
           <div className="h12-sb">
             <button type="button" className="ig" disabled={!image} aria-busy={busy === 'instagram' || undefined} onClick={() => void share('instagram')}>
               {busy === 'instagram' || preparing ? <span className="btn-spin" aria-hidden /> : <InstagramGlyph size={20} />}
-              {preparing && ready.progress > 0 ? t('Vidéo… {n} %', { n: Math.round(ready.progress * 100) }) : t('Story Instagram')}
+              {t('Story Instagram')}
             </button>
             {/* Instagram et Snapchat (5 déc. 2026, demande du propriétaire) : les deux réseaux où les pros
                 publient leurs stories ; le statut WhatsApp n'est plus proposé ici. */}

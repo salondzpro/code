@@ -16,7 +16,7 @@ export const STORY_MS = 8000;
 /** Instant « tout est en place » : c'est l'image fixe. */
 export const STORY_STILL = Number.POSITIVE_INFINITY;
 
-export type StoryModel = 'photo' | 'violet' | 'clair' | 'elegance';
+export type StoryModel = 'photo' | 'violet' | 'clair' | 'elegance' | 'affiche';
 
 export interface StoryArt {
   model: StoryModel;
@@ -88,7 +88,7 @@ function cover(g: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y:
 
 type Theme = { text: string; sub: string; card: string; cardText: string; cardLine: string | null; icon: string; iconFg: string; chip: string; chipText: string; bar: string; barText: string; step: string; stepText: string };
 
-const THEMES: Record<Exclude<StoryModel, 'elegance'>, Theme> = {
+const THEMES: Record<Exclude<StoryModel, 'elegance' | 'affiche'>, Theme> = {
   photo: {
     text: '#ffffff',
     sub: 'rgba(255,255,255,.86)',
@@ -493,7 +493,8 @@ export function drawStoryFrame(g: CanvasRenderingContext2D, a: StoryArt, ms: num
   g.textAlign = 'left';
   g.direction = 'ltr';
   R = !!a.rtl;
-  if (a.model === 'elegance') {
+  // L'affiche (image fixe, `storyPoster.ts`) n'a pas de version animée : la vue animée retombe sur « Élégance ».
+  if (a.model === 'elegance' || a.model === 'affiche') {
     drawElegance(g, a, ms);
     g.restore();
     return;

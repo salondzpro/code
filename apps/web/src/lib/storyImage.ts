@@ -5,6 +5,7 @@
 import { isNativeApp, shareFileNative } from './nativeFile';
 import { STORY_H, STORY_MS, STORY_STILL, STORY_W, drawStoryFrame, type StoryArt, type StoryModel } from './storyArt';
 import { encodeVideo } from './videoEncode';
+import { drawStoryPoster } from './storyPoster';
 import { getLocale, t } from '@/i18n';
 
 export type { StoryModel } from './storyArt';
@@ -70,7 +71,11 @@ export async function drawStory(o: StoryInput): Promise<Blob | null> {
   c.height = STORY_H;
   const g = c.getContext('2d');
   if (!g) return null;
-  drawStoryFrame(g, art, STORY_STILL);
+  if (art.model === 'affiche') {
+    // L'affiche (14 déc. 2026) : image fixe aux polices de la charte (Lora, Poppins).
+    await Promise.all(['500 120px "Lora"', '400 30px "Poppins"', '600 46px "Poppins"'].map((x) => document.fonts.load(x).catch(() => undefined)));
+    drawStoryPoster(g, art, { reservation: t('Réservation en ligne'), dispo: t('Places disponibles'), reserver: t('Réservez sur') });
+  } else drawStoryFrame(g, art, STORY_STILL);
   return new Promise((resolve) => c.toBlob((b) => resolve(b), 'image/png'));
 }
 
