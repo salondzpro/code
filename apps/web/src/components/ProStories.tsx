@@ -1,8 +1,8 @@
 /**
  * Les stories de l'accueil pro (13 déc. 2026, maquette `maquettes/accueil-pro-7` appliquée à la demande du
  * propriétaire) : Ma story, Ma pub, Conseils, Nouveautés, Fidélité. Chaque rond porte un anneau EN
- * SEGMENTS (un par contenu : 3 conseils = 3 segments) en pêche, rose et lavande, qui se dessine à
- * l'ouverture et passe en gris une fois vu ; étiquettes « N libres » sur Ma story et la durée sur Ma pub.
+ * (14 déc. 2026) des CARTES VERTICALES au format story : fine barre « nouveau » en haut, qui pâlit une fois vu ;
+ * « N libres » sur Ma story, la durée sur Ma pub, le nombre de conseils, l'état de la fidélité.
  * Chaque rond ouvre directement sa fenêtre (`Fenetre`, fond de l'accueil) : Ma story, Ma pub, et les cartes
  * des Conseils, Nouveautés ou de la Fidélité.
  */
@@ -56,36 +56,6 @@ function writeSeen(key: string, value: string) {
   } catch {
     /* navigation privée : le rond restera allumé */
   }
-}
-
-/** Anneau en segments, dessiné à l'ouverture (`.s7-rg circle`). */
-function Anneau({ n }: { n: number }) {
-  const r = 33;
-  const C = 2 * Math.PI * r;
-  const gap = n > 1 ? 7 : 0;
-  const l = C / n - gap;
-  return (
-    <svg className="s7-rg" viewBox="-2 -2 72 72" aria-hidden>
-      <defs>
-        <linearGradient id="s7-grad" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#f0b89a" />
-          <stop offset=".5" stopColor="#e98fb0" />
-          <stop offset="1" stopColor="#9fb4f2" />
-        </linearGradient>
-      </defs>
-      {Array.from({ length: n }, (_, k) => (
-        <circle
-          key={k}
-          cx="34"
-          cy="34"
-          r={r}
-          stroke="url(#s7-grad)"
-          style={{ ['--l' as string]: l.toFixed(1), ['--k' as string]: k } as CSSProperties}
-          transform={`rotate(${-90 + (360 / n) * k + (gap / C) * 180} 34 34)`}
-        />
-      ))}
-    </svg>
-  );
 }
 
 /** Conseils, Nouveautés, Fidélité : leurs cartes dans la `Fenetre` commune des ronds. */
@@ -272,55 +242,94 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params, news.isFetched]);
 
-  const ronds: { g: Groupe; nom: string; fond: ReactNode; badge?: ReactNode }[] = [
+  // CARTES VERTICALES (14 déc. 2026, piste B de /maquettes/accueil-raccourcis/ choisie par le propriétaire) :
+  // des vignettes au format story qu'on fait glisser ; une fine barre en haut remplace l'anneau « nouveau ».
+  const nbConseils = tips.filter((x) => !x.quotidien).length;
+  const ronds: { g: Groupe; nom: string; ton: 'photo' | 'clair' | 'encre'; image?: string; contenu: ReactNode }[] = [
     // « Ma pub » en premier (13 déc. 2026, demande du propriétaire), puis « Ma story ».
     {
       g: 'pub',
       nom: t('Ma pub'),
-      fond: (
-        <span className="s7-ph" style={photos[0] ? { backgroundImage: `url("${photos[0]}")` } : undefined}>
-          <Play size={20} strokeWidth={2.4} fill="currentColor" aria-hidden />
+      ton: 'photo',
+      image: photos[0],
+      contenu: (
+        <span className="s7-bas">
+          <Play size={12} strokeWidth={2.6} fill="currentColor" aria-hidden />
+          {PUB_DUREE}
         </span>
       ),
-      badge: <span className="s7-nw k">{PUB_DUREE}</span>,
     },
     ...(salon.isPublished
       ? [
           {
             g: 'story' as const,
             nom: t('Ma story'),
-            fond: <span className="s7-ph" style={photo ? { backgroundImage: `url("${photo}")` } : undefined} />,
-            badge: (
+            ton: 'photo' as const,
+            image: photo,
+            contenu: (
               <>
-                <span className="s7-add" aria-hidden>
+                <span className="s7-plus" aria-hidden>
                   <I icon={Plus} size={12} strokeWidth={3} />
                 </span>
-                {libres > 0 && <span className="s7-nw lib">{t('{n} libres', { n: libres })}</span>}
+                <span className="s7-bas">{libres > 0 ? t('{n} libres', { n: libres }) : t('Créer')}</span>
               </>
             ),
           },
         ]
       : []),
-    // Rond « Conseils » seulement s'il y a un VRAI conseil pour ce pro, pas les seuls gestes du quotidien
-    // (13 déc. 2026, demande du propriétaire). Pas de rond « Nouveautés » : leur fenêtre s'ouvre depuis la
-    // notification « Nouveauté Salon DZ » (`/pro?conseil=1`).
-    ...(tips.some((x) => !x.quotidien) ? [{ g: 'conseil' as const, nom: t('Conseils'), fond: <span className="s7-ink"><I icon={Lightbulb} size={23} /></span> }] : []),
-    ...(loyalty.isFetched ? [{ g: 'fid' as const, nom: t('Fidélité'), fond: <span className="s7-bl"><I icon={Gift} size={22} /></span> }] : []),
+    // « Conseils » seulement s'il y a un VRAI conseil (13 déc. 2026). Pas de « Nouveautés » : leur fenêtre s'ouvre
+    // depuis la notification « Nouveauté Salon DZ » (`/pro?conseil=1`).
+    ...(nbConseils
+      ? [
+          {
+            g: 'conseil' as const,
+            nom: t('Conseils'),
+            ton: 'clair' as const,
+            contenu: (
+              <>
+                <span className="s7-gros">{nbConseils}</span>
+                <span className="s7-mini">{t('À FAIRE')}</span>
+              </>
+            ),
+          },
+        ]
+      : []),
+    ...(loyalty.isFetched
+      ? [
+          {
+            g: 'fid' as const,
+            nom: t('Fidélité'),
+            ton: 'encre' as const,
+            contenu: (
+              <>
+                <I icon={Gift} size={26} strokeWidth={1.8} />
+                <span className="s7-mini">{fidOn ? t('ACTIVE') : t('À ACTIVER')}</span>
+              </>
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (
     <>
-      <div className="s7" role="group" aria-label={t('Stories')}>
-        {ronds.map((r, i) => (
-          <button key={r.g} type="button" className={`s7-so${vu(r.g) ? ' vu' : ''}`} style={{ ['--i' as string]: i } as CSSProperties} onClick={() => ouvrir(r.g)}>
-            <span className="s7-c">
-              {r.fond}
-              <Anneau n={Math.max(1, slides.filter((x) => x.g === r.g).length)} />
-              {r.badge}
-            </span>
-            {r.nom}
-          </button>
-        ))}
+      <div className="s7" role="group" aria-label={t('Raccourcis')}>
+        {ronds.map((r, i) => {
+          const n = Math.max(1, Math.min(4, slides.filter((x) => x.g === r.g).length));
+          return (
+            <button key={r.g} type="button" className={`s7-so${vu(r.g) ? ' vu' : ''}`} style={{ ['--i' as string]: i } as CSSProperties} onClick={() => ouvrir(r.g)}>
+              <span className={`s7-v ${r.ton}`} style={r.image ? { backgroundImage: `url("${r.image}")` } : undefined}>
+                <span className="s7-barre" aria-hidden>
+                  {Array.from({ length: n }, (_, k) => (
+                    <i key={k} style={{ ['--k' as string]: k } as CSSProperties} />
+                  ))}
+                </span>
+                {r.contenu}
+              </span>
+              <span className="s7-nom">{r.nom}</span>
+            </button>
+          );
+        })}
       </div>
       {open && (
         <FenetreGroupe

@@ -4661,87 +4661,63 @@ html:root .a7-r .h12-bell {
 .a7-libre b { flex: 1; min-width: 0; font-family: var(--font-serif); font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .a7-libre button { flex: none; height: 38px; padding: 0 14px; border-radius: 19px; background: var(--surface-ink); color: #fff; font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
 
-/* Stories */
-.s7 { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 16px -16px 0; padding: 4px 16px 6px; }
+/* Raccourcis de l'accueil : cartes verticales au format story (14 déc. 2026, piste B choisie) */
+.s7 { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 16px -16px 0; padding: 4px 16px 10px; scroll-snap-type: x proximity; }
 .s7::-webkit-scrollbar { display: none; }
 .s7-so {
   flex: none;
+  width: 100px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 7px;
-  width: 70px;
-  font-size: 12px;
+  scroll-snap-align: start;
   color: var(--color-text);
   opacity: 0;
-  transform: translateY(10px) scale(0.9);
+  transform: translateY(12px) scale(0.94);
   animation: s7-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
   animation-delay: calc(var(--i) * 80ms + 100ms);
   -webkit-tap-highlight-color: transparent;
 }
-.s7-so.vu { color: var(--color-subtle); }
-.s7-c { position: relative; width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.s7-so:active .s7-c { transform: scale(0.9); }
-.s7-rg { position: absolute; inset: 0; overflow: visible; }
-.s7-rg circle {
-  fill: none;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-dasharray: var(--l) 400;
-  stroke-dashoffset: var(--l);
-  animation: s7-trace 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  animation-delay: calc(var(--k) * 120ms + 200ms);
-}
-.s7-so.vu .s7-rg circle { stroke: #d8d8de !important; stroke-width: 1.6; }
-.s7-c > span:first-child {
-  width: 62px;
-  height: 62px;
-  border-radius: 50%;
-  background: center / cover;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  box-shadow: 0 0 0 2.5px #fff;
+.s7-v {
+  position: relative;
+  width: 100px;
+  height: 146px;
+  border-radius: 18px;
   overflow: hidden;
+  background: center / cover #2a2a2e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 14px 26px -18px rgb(20 20 40 / 0.5);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.s7-ph { filter: saturate(1.1) contrast(1.04); background-color: #2a2a2e; }
-.s7-ink { background: var(--color-text) !important; color: #fff; }
-.s7-bl { background: #fff !important; color: var(--color-text) !important; box-shadow: 0 0 0 2.5px #fff, inset 0 0 0 1px var(--color-line) !important; }
-.s7-add {
-  position: absolute;
-  right: -1px;
-  bottom: -1px;
-  width: 23px;
-  height: 23px;
-  border-radius: 50%;
-  background: var(--surface-ink);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  border: 2.5px solid #fff;
-  box-shadow: var(--gloss-shadow);
-}
-.s7-nw {
-  position: absolute;
-  left: 50%;
-  bottom: -7px;
-  transform: translateX(-50%);
-  font-size: 9.5px;
-  font-weight: 600;
-  background: #fff;
-  color: var(--color-text);
-  border-radius: 8px;
-  padding: 2px 7px;
-  box-shadow: 0 0 0 1px var(--color-line), 0 4px 10px -6px rgb(0 0 0 / 0.35);
-  white-space: nowrap;
-}
-.s7-nw.lib { left: 42%; }
-.s7-nw.k { background: var(--surface-ink); color: #fff; box-shadow: var(--gloss-shadow); }
+.s7-so:active .s7-v { transform: scale(0.94); }
+.s7-v.photo { color: #fff; filter: saturate(1.08); }
+.s7-v.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.18) 0%, transparent 28%, transparent 48%, rgb(0 0 0 / 0.62) 100%); }
+.s7-v.clair { background: #fff; color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-line), 0 14px 26px -20px rgb(20 20 40 / 0.35); }
+.s7-v.encre { background: var(--surface-ink); color: #fff; }
+.s7-v > * { position: relative; z-index: 1; }
+/* la barre « nouveau » : un segment par contenu, qui se remplit à l'ouverture et pâlit une fois vu */
+.s7-barre { position: absolute !important; left: 8px; right: 8px; top: 8px; display: flex; gap: 3px; }
+.s7-barre i { flex: 1; height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.4); overflow: hidden; position: relative; }
+.s7-barre i::after { content: ''; position: absolute; inset: 0; background: #fff; transform-origin: left; transform: scaleX(0); animation: s7-barre 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; animation-delay: calc(var(--k) * 120ms + 300ms); }
+.s7-v.clair .s7-barre i { background: var(--color-line); }
+.s7-v.clair .s7-barre i::after { background: #e0457b; }
+.s7-so.vu .s7-barre i::after { animation: none; transform: scaleX(0); }
+.s7-bas { position: absolute !important; left: 9px; right: 9px; bottom: 9px; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+.s7-plus { position: absolute !important; top: 18px; right: 8px; width: 22px; height: 22px; border-radius: 50%; background: rgb(255 255 255 / 0.92); color: var(--color-text); display: grid; place-items: center; }
+.s7-gros { font-family: var(--font-serif); font-size: 34px; line-height: 34px; font-weight: 500; }
+.s7-mini { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; opacity: 0.75; }
+.s7-nom { font-size: 12.5px; font-weight: 500; }
+.s7-so.vu .s7-nom { color: var(--color-subtle); }
+@keyframes s7-barre { to { transform: scaleX(1); } }
 @keyframes s7-in { to { opacity: 1; transform: none; } }
-@keyframes s7-trace { to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .s7-so, .s7-rg circle { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
+  .s7-so, .s7-barre i::after { animation: none; opacity: 1; transform: none; }
 }
 
 /* Prochain rendez-vous */
