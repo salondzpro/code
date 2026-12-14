@@ -4997,6 +4997,14 @@ html:root .a7-r .h12-bell {
 .mp-grab { width: 36px; height: 5px; border-radius: 3px; background: #dcdce0; margin: 0 auto 12px; }
 .mp-sheet h4 { font-family: var(--font-serif); font-size: 20px; font-weight: 500; }
 .mp-sub { font-size: 13px; color: var(--color-subtle); margin-top: 2px; }
+.mp-guide { list-style: none; margin: 14px 0 2px; padding: 0; display: grid; gap: 8px; }
+.mp-guide li { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 14px; line-height: 19px; color: var(--color-text); opacity: 0; animation: mp-pas 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; animation-delay: calc(var(--k) * 110ms + 120ms); }
+.mp-guide li > b { width: 24px; height: 24px; border-radius: 50%; background: var(--surface-ink); color: #fff; font-size: 12.5px; font-weight: 600; display: grid; place-items: center; flex: none; }
+.mp-guide li > span { flex: 1; min-width: 0; }
+.mp-guide strong { font-weight: 600; }
+.mp-guide button { margin-inline-start: 34px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--color-line); background: #fff; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); max-width: calc(100% - 34px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-guide button.ok { border-color: var(--color-ok); color: var(--color-ok-fg); background: var(--color-ok-bg); }
+@keyframes mp-pas { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .mp-dest { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
 .mp-dest button { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 12px; color: var(--color-text); }
 .mp-dest .lg { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; border: 1px solid var(--color-line); background: #fff; }

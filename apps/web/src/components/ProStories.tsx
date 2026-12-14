@@ -240,6 +240,14 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params, news.isFetched]);
 
+  // Ouvert depuis la notification de la nouveauté « Ma pub » (`/pro?pub=1`) : la vidéo directement (14 déc. 2026).
+  useEffect(() => {
+    if (params.get('pub') !== '1') return;
+    setParams((p) => (p.delete('pub'), p), { replace: true });
+    ouvrir('pub');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
+
   // CARTES VERTICALES (14 déc. 2026, piste B de /maquettes/accueil-raccourcis/ choisie par le propriétaire) :
   // des vignettes au format story qu'on fait glisser ; une fine barre en haut remplace l'anneau « nouveau ».
   const nbConseils = tips.filter((x) => !x.quotidien).length;

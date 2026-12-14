@@ -5,9 +5,9 @@
  * fichier, la vidéo se joue déjà et l'avancement s'affiche dans « Partager ». « Partager » ouvre une fenêtre
  * Instagram, TikTok, Statut WhatsApp, Snapchat.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
-import { ChevronRight, Download, Play, Share2, Volume2, VolumeX, X } from 'lucide-react';
+import { Check, ChevronRight, Copy, Download, Play, Share2, Volume2, VolumeX, X } from 'lucide-react';
 import type { SalonOwnerView } from '@salondz/types';
 import { I } from './ui';
 import { Fenetre } from './Fenetre';
@@ -199,6 +199,12 @@ export function MaPub({
     }
   };
 
+  const [copie, setCopie] = useState(false);
+  const copier = () => {
+    void navigator.clipboard?.writeText(link).catch(() => undefined);
+    setCopie(true);
+    window.setTimeout(() => setCopie(false), 1800);
+  };
   const preparing = !video && !failed;
   // Pas de compteur (13 déc. 2026, demande du propriétaire) : les boutons sont toujours prêts. Touchés avant la
   // fin de la fabrication, la fenêtre de partage s'ouvre dès que le fichier est là (on y enregistre aussi).
@@ -270,7 +276,27 @@ export function MaPub({
           <div className="mp-sheet" role="dialog" aria-modal="true" aria-label={t('Partager ma pub')}>
             <div className="mp-grab" aria-hidden />
             <h4>{t('Partager ma pub')}</h4>
-            <div className="mp-sub">{t('Le lien de réservation est déjà dans la vidéo')}</div>
+            {/* Le pas-à-pas du Reel Instagram (14 déc. 2026, demande du propriétaire : « ultra précis ») */}
+            <ol className="mp-guide">
+              <li style={{ ['--k' as string]: 0 } as CSSProperties}>
+                <b>1</b>
+                <span>
+                  {t('Touchez')} <strong>{t('Instagram')}</strong>, {t('puis')} <strong>{t('Reels')}</strong>
+                </span>
+              </li>
+              <li style={{ ['--k' as string]: 1 } as CSSProperties}>
+                <b>2</b>
+                <span>{t('Publiez : la vidéo montre déjà comment réserver chez vous')}</span>
+              </li>
+              <li style={{ ['--k' as string]: 2 } as CSSProperties}>
+                <b>3</b>
+                <span>{t('Votre lien dans votre bio Instagram')}</span>
+                <button type="button" className={copie ? 'ok' : ''} onClick={copier}>
+                  <I icon={copie ? Check : Copy} size={14} />
+                  {copie ? t('Copié') : link.replace(/^https?:\/\//, '')}
+                </button>
+              </li>
+            </ol>
             <div className="mp-dest">
               <button type="button" disabled={busy} onClick={() => void envoyer('instagram')}>
                 <span className="lg">
@@ -312,7 +338,7 @@ export function MaPub({
               </span>
               <div>
                 {handle ? t('Mon Instagram') : t('Ajouter mon Instagram')}
-                <small>{t('Votre compte apparaît à la fin de la vidéo')}</small>
+                <small>{t('Votre compte apparaît dans la vidéo')}</small>
               </div>
               <I icon={ChevronRight} size={18} />
             </button>
