@@ -5070,8 +5070,8 @@ html.pro-theme[data-native]:has(.scr.a7) body::before {
 .nr-tel { position: absolute; left: 50%; top: 26px; width: 132px; height: 262px; margin-left: -66px; border-radius: 26px; background: #141416; padding: 7px; box-shadow: 0 26px 40px -18px rgb(90 30 60 / 0.55); z-index: 1; animation: nr-tel 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards; }
 .nr-ecrans { position: relative; width: 100%; height: 100%; border-radius: 20px; overflow: hidden; background: #fff; }
 .nr-e { position: absolute; inset: 0; padding: 14px 10px; display: flex; flex-direction: column; gap: 6px; animation: nr-ecran 9s ease-in-out infinite; }
-.nr-e.page { animation-delay: 3s; }
-.nr-e.ok { animation-delay: 6s; align-items: center; justify-content: center; }
+.nr-e.page { animation-delay: -6s; }
+.nr-e.ok { animation-delay: -3s; align-items: center; justify-content: center; }
 .nr-e b { display: block; height: 7px; width: 70%; border-radius: 4px; background: #e6e6ea; }
 .nr-e b.c { width: 46%; }
 .nr-e.ig .av { width: 38px; height: 38px; border-radius: 50%; background: conic-gradient(#feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 8px #141416; }
