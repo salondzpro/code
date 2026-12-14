@@ -8,6 +8,7 @@
  *      clair ; « Je suis client » (carte encre, le choix principal) / « Je suis professionnel » (carte
  *      blanche, badge « Gratuit ») → porte pro `/pro/commencer` ;
  *   2. client : « Vous êtes… » Femme / Homme en tuiles photo → marché de la place de marché ;
+ *   (14 déc. 2026) SITE seulement : la suite de la page (`components/SiteSuite.tsx`) sous l'étape « qui ».
  *   3. position demandée SEULEMENT si elle ne l'est pas encore (`positionADemander`), puis la place de
  *      marché, déjà filtrée sur le bon côté.
  *
@@ -15,7 +16,7 @@
  * `ClientLayout` : ni en-tête ni barre du bas. Styles `.ch-*` en fin de `claude.css` (modificateur
  * d'étape `.ch--<étape>`).
  */
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronLeft, ChevronRight, Search, Store } from 'lucide-react';
 import type { Market } from '@salondz/constants';
@@ -32,6 +33,9 @@ import { MARCHE } from '@/lib/flavor';
 import { t } from '@/i18n';
 
 export const RECHERCHE_VUE = 'salondz:recherche:vu';
+
+/** Suite de la page du SITE (chiffres, fonctionnalités…), chargée à part : l'application ne la télécharge jamais. */
+const SiteSuite = lazy(() => import('@/components/SiteSuite').then((m) => ({ default: m.SiteSuite })));
 
 type Etape = 'qui' | 'genre' | 'position';
 
@@ -202,6 +206,17 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
           </div>
         )}
       </main>
+      {site && etape === 'qui' && (
+        <Suspense fallback={null}>
+          <SiteSuite
+            onPro={pro}
+            onClient={() => {
+              window.scrollTo({ top: 0 });
+              client();
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

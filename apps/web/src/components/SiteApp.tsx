@@ -50,11 +50,23 @@ export function SiteEcran({ pro = false, connexion, children }: { pro?: boolean;
   );
 }
 
-/** Un iPhone dessiné (cadre, Dynamic Island, barre d'état) autour d'un VRAI écran de l'application. */
-export function Telephone({ src }: { src: string }) {
+/**
+ * Un iPhone dessiné (cadre, Dynamic Island, barre d'état) autour d'un VRAI écran de l'application.
+ * `ecrans` + `actif` : plusieurs écrans empilés, l'actif en fondu (`SiteSuite`) ; `children` : par-dessus l'écran.
+ */
+export function Telephone({ src, ecrans, actif = 0, children }: { src: string; ecrans?: string[]; actif?: number; children?: ReactNode }) {
   return (
     <div className="vt-ph" aria-hidden>
-      <img src={src} alt="" loading="lazy" />
+      {ecrans ? (
+        <span className="vt-ecrans">
+          {ecrans.map((e, i) => (
+            <img key={e} src={e} alt="" loading="lazy" className={i === actif ? 'on' : ''} />
+          ))}
+        </span>
+      ) : (
+        <img src={src} alt="" loading="lazy" />
+      )}
+      {children}
       <span className="vt-sb">
         <b>9:41</b>
         <i>
