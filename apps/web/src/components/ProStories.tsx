@@ -8,7 +8,7 @@
  */
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Check, ChevronRight, Clock3, Gift, Lightbulb, Power, Megaphone, Play, Plus, Sparkles, X, type LucideIcon } from 'lucide-react';
+import { CalendarPlus, Check, ChevronRight, Clock3, Gift, Lightbulb, Power, Megaphone, Play, Plus, Sparkles, X, type LucideIcon } from 'lucide-react';
 import { useApi, useLabelSocials } from '@salondz/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { minutesToTime, toLocalDateKey } from '@salondz/constants';
@@ -19,7 +19,7 @@ import { MaPub, PUB_DUREE } from './MaPub';
 import { Fenetre } from './Fenetre';
 import { StoryCard } from './StoryCard';
 import { bioVideoVersion, loadBioVideo } from '@/lib/bioVideo';
-import { proProfile, profilePhotos, profileQuestion } from '@/lib/proProfile';
+import { proProfile, profileQuestion } from '@/lib/proProfile';
 import { MAX_TIPS, proTips, type ProTip } from '@/lib/proTips';
 import { useStoryDefaultDay } from '@/lib/useStorySlots';
 import { prepareVideo } from '@/lib/bioVideoStore';
@@ -156,8 +156,6 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
     [salon, pending, dayIndex, question, plan.data, loyalty.data, promos.data, unanswered.data, contact.data, instagramHandle, socials.isFetched, short],
   );
 
-  const photos = useMemo(() => profilePhotos(salon), [salon]);
-  const photo = salon.coverUrl ?? photos[0];
   const loadVideo = () => loadBioVideo(salon, short, date, hours.map((h) => minutesToTime(h.start)), instagramHandle);
   const version = useMemo(() => bioVideoVersion(salon, short, instagramHandle), [salon, short, instagramHandle]);
   const fileKey = `${version}|${date}`;
@@ -245,18 +243,37 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
   // CARTES VERTICALES (14 déc. 2026, piste B de /maquettes/accueil-raccourcis/ choisie par le propriétaire) :
   // des vignettes au format story qu'on fait glisser ; une fine barre en haut remplace l'anneau « nouveau ».
   const nbConseils = tips.filter((x) => !x.quotidien).length;
-  const ronds: { g: Groupe; nom: string; ton: 'photo' | 'clair' | 'encre'; image?: string; contenu: ReactNode }[] = [
+  // Sans VRAIE photo du pro, jamais d'image d'illustration (14 déc. 2026, demande du propriétaire) : des cartes
+  // dessinées et animées à la place (bobine + lecture pour Ma pub, ses vraies heures libres pour Ma story).
+  const sienne = salon.coverUrl ?? salon.photos[0]?.url ?? salon.works[0]?.url ?? null;
+  const heuresLibres = hours.slice(0, 3).map((h) => minutesToTime(h.start));
+  const ronds: { g: Groupe; nom: string; ton: 'photo' | 'clair' | 'encre' | 'rose'; image?: string; contenu: ReactNode }[] = [
     // « Ma pub » en premier (13 déc. 2026, demande du propriétaire), puis « Ma story ».
     {
       g: 'pub',
       nom: t('Ma pub'),
-      ton: 'photo',
-      image: photos[0],
+      ton: sienne ? 'photo' : 'encre',
+      image: sienne ?? undefined,
       contenu: (
-        <span className="s7-bas">
-          <Play size={12} strokeWidth={2.6} fill="currentColor" aria-hidden />
-          {PUB_DUREE}
-        </span>
+        <>
+          {!sienne && (
+            <>
+              <span className="s7-film" aria-hidden>
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="s7-lire" aria-hidden>
+                <Play size={18} strokeWidth={2.4} fill="currentColor" />
+              </span>
+            </>
+          )}
+          <span className="s7-bas">
+            <Play size={12} strokeWidth={2.6} fill="currentColor" aria-hidden />
+            {PUB_DUREE}
+          </span>
+        </>
       ),
     },
     ...(salon.isPublished
@@ -264,13 +281,23 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
           {
             g: 'story' as const,
             nom: t('Ma story'),
-            ton: 'photo' as const,
-            image: photo,
+            ton: sienne ? ('photo' as const) : ('rose' as const),
+            image: sienne ?? undefined,
             contenu: (
               <>
                 <span className="s7-plus" aria-hidden>
                   <I icon={Plus} size={12} strokeWidth={3} />
                 </span>
+                {!sienne && heuresLibres.length > 0 && (
+                  <span className="s7-heures" aria-hidden>
+                    {heuresLibres.map((h, k) => (
+                      <i key={h} style={{ ['--k' as string]: k } as CSSProperties}>
+                        {h}
+                      </i>
+                    ))}
+                  </span>
+                )}
+                {!sienne && heuresLibres.length === 0 && <I icon={CalendarPlus} size={28} strokeWidth={1.7} />}
                 <span className="s7-bas">{libres > 0 ? t('{n} libres', { n: libres }) : t('Créer')}</span>
               </>
             ),
