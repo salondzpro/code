@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Maquette · Pub Instagram pour les pros (14 déc. 2026)</title>
+<!-- PLANCHE À VALIDER (14 déc. 2026, demande du propriétaire) : la pub Instagram (Reels, 9:16) qui fait
+     comprendre Salon DZ aux professionnelles et les fait s'inscrire. Accroche dans les 3 premières secondes
+     (les « dispo ? » qui pleuvent), la solution, le parcours en trois temps, les questions qu'elles se posent,
+     l'appel à l'action. Rien d'inventé : aucun chiffre, aucun témoignage ; « 3 mois offerts » = l'essai Max
+     réel de chaque nouveau salon. Pas encore de fichier vidéo. -->
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(/fonts/poppins-400.woff2)}@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2)}@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2)}@font-face{font-family:Lora;font-weight:400 600;src:url(/fonts/lora-400-600.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,sans-serif;color:#2f2c28;background:#f3f3f5;-webkit-font-smoothing:antialiased}
+.hero{text-align:center;padding:36px 18px 6px}.hero small{font-size:14px;color:#6a675f}
+.hero h1{font-family:Lora,serif;font-weight:500;font-size:clamp(26px,6vw,40px);margin-top:6px}
+.hero p{font-size:15px;line-height:22px;color:#6a675f;max-width:640px;margin:8px auto 0}
+.vw{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 16px 8px}
+.ctl{display:flex;gap:10px}.ctl button{height:46px;padding:0 20px;border-radius:23px;border:0;background:#141416;color:#fff;font:500 15px Poppins;cursor:pointer}.ctl button.o{background:#fff;color:#2f2c28;border:1px solid #ececef}
+.sb2{max-width:1500px;margin:0 auto;padding:22px 16px 6px}.sb2 h2{font-family:Lora,serif;font-weight:500;font-size:22px;text-align:center}
+.strip{display:flex;gap:14px;overflow-x:auto;padding:18px 4px;justify-content:safe center}
+.strip figure{flex:none;width:180px}.strip .mini{width:180px;height:320px;position:relative;overflow:hidden;border-radius:16px}.strip .mini .stg{transform:scale(.5);transform-origin:0 0}
+.strip figcaption{font-size:12.5px;color:#6a675f;margin-top:8px;line-height:17px}.strip figcaption b{display:block;color:#2f2c28;font-weight:500;font-size:13.5px}
+.notes{max-width:1000px;margin:0 auto;padding:6px 16px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.notes div{background:#fff;border:1px solid #ececef;border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:20px;color:#6a675f}.notes b{display:block;color:#2f2c28;font-weight:500;font-size:15px;margin-bottom:3px}
+/* la vidéo 360 × 640 */
+.stg{position:relative;width:360px;height:640px;border-radius:26px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(20,20,40,.45);transform-origin:top center;isolation:isolate;font-family:Poppins}
+.l{position:absolute}.fond{inset:0}.bl{border-radius:50%;filter:blur(60px)}
+.mots{left:0;right:0;top:46px;text-align:center}.mots .p{display:block;font:500 16px Poppins}.mots .g{display:block;font-family:Lora,serif;font-weight:500;font-size:var(--fs,48px);line-height:1.1;white-space:nowrap;margin-top:2px}.mots .g span{display:inline-block;white-space:pre}
+.bulle{position:absolute;width:max-content;max-width:220px;padding:9px 13px;border-radius:18px;font-size:14px;line-height:19px;background:#fff;color:#2f2c28;box-shadow:0 10px 20px -12px rgba(0,0,0,.5)}
+.bulle small{display:block;font-size:10.5px;color:#8e8e93;margin-bottom:2px;font-weight:600}
+.compteur{position:absolute;left:50%;top:552px;transform:translateX(-50%);height:34px;padding:0 14px;border-radius:17px;background:#e0457b;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;white-space:nowrap}
+.tel{position:absolute;left:70px;top:150px;width:220px;height:450px;border-radius:36px;background:#0e0e10;padding:6px;box-shadow:0 40px 60px -30px rgba(0,0,0,.5)}
+.ecr{position:absolute;inset:6px;border-radius:30px;overflow:hidden;background:#fff;font-size:12px}
+.notif{position:absolute;left:14px;right:14px;border-radius:16px;background:rgba(255,255,255,.92);padding:10px 12px;display:flex;gap:9px;align-items:flex-start;box-shadow:0 12px 24px -14px rgba(0,0,0,.6)}
+.notif .ic{width:30px;height:30px;border-radius:8px;background:#141416;display:grid;place-items:center;flex:none}
+.notif b{display:block;font-size:12px}.notif span{font-size:11px;color:#5c5c62;line-height:15px;display:block}
+.q{position:absolute;left:28px;right:28px;border-radius:22px;background:#fff;padding:14px 18px;box-shadow:0 26px 40px -24px rgba(20,20,40,.45)}
+.q .qq{font-size:13px;color:#6a675f;font-weight:500}.q .rr{font-family:Lora,serif;font-size:21px;line-height:26px;margin-top:6px}
+.q .ok{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#e7eedf;color:#4b6e3d;align-items:center;justify-content:center;vertical-align:-3px;margin-right:6px}
+.hand{position:absolute;width:44px;height:47px;z-index:9}
+</style>
+</head>
+<body>
+<section class="hero"><small>Pub Instagram pour les professionnelles · à valider</small><h1>« Encore un “dispo ?” »</h1><p>Un Reel de 26 s pour la publicité Instagram : il accroche en 3 secondes avec la vraie douleur des pros (répondre « dispo ? » toute la journée), montre la solution en trois temps, répond à leurs questions, et finit sur l'inscription gratuite.</p></section>
+<div class="vw"><div class="stg" id="v"></div><div class="ctl"><button id="jouer">Rejouer</button><button class="o" id="lent">Ralenti</button></div></div>
+<section class="sb2"><h2>Image par image</h2><div class="strip" id="strip"></div></section>
+<div class="notes">
+  <div><b>0–3 s · L'accroche</b>Fond noir, les messages tombent de partout : « Salam, dispo demain ? », « C'est combien le brushing ? »… Le grand mot « DISPO ? » claque, un compteur « 12 messages non lus » apparaît. Chaque pro s'y reconnaît.</div>
+  <div><b>3–14 s · La solution</b>« Et si vos clientes réservaient SEULES ? » — puis trois temps sur un téléphone : sa page prête en 3 minutes avec ses prix, le lien dans sa bio Instagram touché par une cliente, la notification « Nouvelle réservation » qui tombe.</div>
+  <div><b>14–21 s · Ses questions</b>Trois cartes qui se retournent : « C'est payant ? » → Inscription gratuite.<br>3&nbsp;mois offerts. « Il me faut un site ? » → Non, votre page est prête. « Mes clientes doivent installer une appli ? » → Non, un lien suffit.</div>
+  <div><b>21–26 s · L'appel</b>« Plus de clientes, moins de messages. » Le logo SALON DZ, le bouton « Créer ma page gratuite » et salondz.com. Le bouton de la pub Instagram (« S'inscrire ») renvoie vers salondz.com/?source=instagram.</div>
+  <div><b>Ce qui est vrai</b>Aucun chiffre ni avis inventé. Gratuit = offre Gratuite réelle ; « 3 mois offerts » = l'essai Max donné à chaque nouveau salon ; « 3 minutes » = l'inscription en 3 écrans avec prestations pré-remplies.</div>
+  <div><b>Son</b>Une musique douce, un « tic » discret à chaque message qui tombe pendant l'accroche, une note claire à la notification de réservation. Pas de souffle à chaque transition.</div>
+</div>
+<script>
+const D = 26;
+const cl = (x) => Math.min(1, Math.max(0, x));
+const eo = (x) => 1 - Math.pow(1 - cl(x), 3);
+const eb = (x) => { x = cl(x); const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const ei = (x) => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const SP = "M231 0H79A55 48.4 0 0 0 24 48.4A55 48.4 0 0 0 79 96.8H220A44.8 44.5 0 0 1 264.8 141.3A44.8 44.5 0 0 1 220 185.8H0L25.2 211H220A76 67.9 0 0 0 296 143.1A76 67.9 0 0 0 220 75.2H79A29.8 28 0 0 1 49.2 47.2A29.8 28 0 0 1 79 19.2H240.5L243 12Z";
+const HAND = 'M8 1.2c1.2 0 2.1.9 2.1 2.1v6.2c.4-.6 1-.9 1.8-.9 1.1 0 2 .8 2.1 1.9.4-.5 1-.8 1.7-.8 1.1 0 2 .8 2.1 1.9.4-.4.9-.6 1.5-.6 1.2 0 2.1.9 2.1 2.1v3.6c0 3.9-2.9 6.9-6.8 6.9h-2.3c-2.2 0-3.6-.7-5-2.2l-4-4.3c-.8-.9-.8-2.2.1-3 .9-.8 2.2-.7 3 .1l1.5 1.6V3.3c0-1.2.9-2.1 2.1-2.1z';
+function main(t, tap, x, y) {
+  const a = eo((t - (tap - .55)) / .45), d = eo((t - tap - .3) / .3);
+  if (a <= 0 || d >= 1) return '';
+  const c = (t - tap) / .35, down = Math.abs(t - tap) < .1 ? .85 : 1;
+  const rays = c > 0 && c < 1 ? `<g stroke="#111214" stroke-width="1.2" stroke-linecap="round" opacity="${1 - c}">${[-2.4, -1.57, -.75].map((g) => { const r0 = 3.6 + c * 3, r1 = r0 + 3.4; return `<line x1="${8 + Math.cos(g) * r0}" y1="${1.2 + Math.sin(g) * r0}" x2="${8 + Math.cos(g) * r1}" y2="${1.2 + Math.sin(g) * r1}"/>`; }).join('')}</g>` : '';
+  return `<svg class="hand" viewBox="-4 -6 30 32" style="left:${x - 10 + (1 - a) * 60 + d * 40}px;top:${y - 5 + (1 - a) * 80 + d * 50}px;opacity:${Math.min(a, 1 - d)};transform:scale(${down}) rotate(-10deg);transform-origin:10px 5px">${rays}<path d="${HAND}" fill="rgba(0,0,0,.25)" transform="translate(1.2 1.6)"/><path d="${HAND}" fill="#fff" stroke="#111214" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.1 9.5v3.4M14 10.4v2.7M17.8 11.5v2" stroke="#111214" stroke-width="1" stroke-linecap="round"/></svg>`;
+}
+function mots(t, a, b, petit, grand, coul) {
+  const o = Math.min(eo((t - a) / .25), 1 - eo((t - (b - .2)) / .2));
+  if (o <= 0) return '';
+  const pe = eo((t - a) / .35);
+  const L = [...grand].map((ch, i) => { const u = eb((t - a - .12 - i * .05) / .36); return `<span style="opacity:${cl((t - a - .12 - i * .05) / .18)};transform:translateY(${(1 - u) * 24}px) scale(${.7 + .3 * u})">${ch}</span>`; }).join('');
+  const fs = grand.length > 10 ? Math.max(30, Math.floor(48 * 10 / grand.length)) : 48;
+  return `<div class="l mots" style="opacity:${o};color:${coul};--fs:${fs}px"><span class="p" style="opacity:${pe}">${petit}</span><span class="g">${L}</span></div>`;
+}
+const MSG = [['Salam, dispo demain ?', 'Nesrine', 22, 156, -4], ['C’est combien le brushing ?', 'Amel', 118, 222, 3], ['Une place samedi ?', 'Lydia', 34, 288, -2], ['Dispo ce soir ??', 'Sara', 170, 352, 4], ['Il reste de la place pour une pose gel ?', 'Imene', 20, 414, -3], ['Vous êtes ouverte demain ?', 'Kahina', 128, 478, 2]];
+function fondClair(h) { h.push(`<div class="l fond" style="background:#faf7f5"></div><div class="l bl" style="width:260px;height:340px;left:-160px;top:260px;background:#f1d9c6;opacity:.65"></div><div class="l bl" style="width:260px;height:340px;right:-160px;top:90px;background:#d8ddf1;opacity:.7"></div>`); }
+
+function frame(t) {
+  const h = [];
+  fondClair(h);
+  // 1 · L'ACCROCHE (0–3,2 s) : les « dispo ? » qui pleuvent sur fond noir
+  const noir = t < 3.3 ? 1 - eo((t - 3.0) / .3) : 0;
+  if (noir > 0) h.push(`<div class="l fond" style="background:#141416;opacity:${noir}"></div>`);
+  if (t < 3.4) {
+    MSG.forEach(([m, n, x, y, r], i) => {
+      const a = .12 + i * .28, u = eb((t - a) / .4), sort = eo((t - 3.0) / .35);
+      if (t < a) return;
+      const shake = t > 2.2 && t < 2.6 ? Math.sin(t * 90) * 2 : 0;
+      h.push(`<div class="bulle" style="left:${x + shake}px;top:${y - sort * 60}px;opacity:${cl((t - a) / .12) * (1 - sort)};transform:rotate(${r}deg) scale(${.6 + .4 * u})"><small>${n}</small>${m}</div>`);
+    });
+    if (t > 1.9) { const u = eb((t - 1.9) / .4); h.push(`<div class="compteur" style="opacity:${cl((t - 1.9) / .15) * (1 - eo((t - 3) / .3))};transform:translateX(-50%) scale(${u})">12 messages non lus</div>`); }
+    h.push(mots(t, .05, 3.2, 'encore un', '« DISPO ? »', '#fff'));
+  }
+  // 2 · LA BASCULE (3,2–6 s)
+  h.push(mots(t, 3.3, 6.0, 'et si vos clientes réservaient', 'SEULES ?', '#2f2c28'));
+  if (t >= 3.6 && t < 6.1) {
+    const u = eb((t - 3.7) / .6), o = Math.min(cl((t - 3.7) / .2), 1 - eo((t - 5.8) / .3));
+    h.push(`<div class="l" style="left:0;right:0;top:270px;text-align:center;opacity:${o};transform:scale(${.6 + .4 * u})"><span style="display:inline-grid;place-items:center;width:110px;height:110px;border-radius:30px;background:#141416;box-shadow:0 30px 50px -24px rgba(0,0,0,.6)"><svg width="62" height="44" viewBox="0 0 300 211"><path d="${SP}" fill="#fff"/></svg></span><div style="margin-top:18px;font:500 15px Poppins;letter-spacing:.42em">SALON DZ</div><div style="margin-top:14px;font-size:14px;color:#6a675f">Vos rendez-vous, réservés en ligne 24 h / 24</div></div>`);
+  }
+  // 3 · LES TROIS TEMPS (6–14 s) sur un téléphone
+  if (t >= 6 && t < 14.4) {
+    const inn = eb((t - 6) / .6), sortie = eo((t - 14) / .4);
+    let ecran = '';
+    if (t < 8.8) {
+      // sa page prête : ses prestations aux prix algériens, déjà remplies
+      const L = [['Brushing', '800 DA'], ['Coupe femme', '1 200 DA'], ['Pose gel', '2 500 DA'], ['Cils', '4 500 DA'], ['Soin visage', '2 000 DA']];
+      ecran = `<div style="padding:30px 14px"><div style="font:600 16px Poppins">Vos prestations</div><div style="font-size:11px;color:#6a675f;margin-top:2px">Prix modifiables</div>${L.map((l, i) => { const k = eo((t - 6.6 - i * .18) / .3); return `<div style="display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #f0f0f2;opacity:${k};transform:translateX(${(1 - k) * 20}px)"><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l[0]}</span><b style="font-weight:600;white-space:nowrap">${l[1]}</b><i style="flex:none;width:26px;height:16px;border-radius:8px;background:#34c759;position:relative"><i style="position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff"></i></i></div>`; }).join('')}<div style="margin-top:14px;height:38px;border-radius:12px;background:#141416;color:#fff;display:grid;place-items:center;font-weight:600;transform:scale(${Math.abs(t - 8.3) < .1 ? .95 : 1})">Mettre mon salon en ligne</div></div>`;
+    } else if (t < 11.6) {
+      // le lien dans sa bio Instagram, touché par une cliente
+      const hl = t > 10.4 && t < 10.8 ? 'background:rgba(0,55,107,.12);' : '';
+      ecran = `<div style="padding:30px 14px"><div style="display:flex;gap:12px;align-items:center"><span style="width:54px;height:54px;border-radius:50%;padding:2px;background:conic-gradient(#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)"><span style="display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:2px solid #fff;background:#141416;color:#fff;font:600 15px Poppins">VS</span></span><b style="font:600 13px -apple-system,sans-serif">Votre salon</b></div><div style="margin-top:12px;font-size:11.5px;line-height:16px">Coiffure · Ongles · Alger</div><div style="${hl}margin-top:6px;font:600 11.5px -apple-system,sans-serif;color:#00376b;padding:3px 4px;border-radius:5px;display:inline-block"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#00376b" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-1px;margin-right:3px"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>salondz.com/votre-salon</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:14px">${Array.from({ length: 9 }, () => '<i style="aspect-ratio:1;background:#ececee;border-radius:3px"></i>').join('')}</div></div>`;
+    } else {
+      // la notification qui tombe sur l'écran verrouillé
+      const k = eb((t - 11.9) / .5);
+      ecran = `<div style="position:absolute;inset:0;background:linear-gradient(180deg,#3b2a35,#121216)"></div><div style="position:absolute;left:0;right:0;top:46px;text-align:center;color:#fff;font:600 46px -apple-system,sans-serif">9:41</div><div class="notif" style="top:${150 + (1 - k) * -80}px;opacity:${cl((t - 11.9) / .15)}"><span class="ic"><svg width="18" height="13" viewBox="0 0 300 211"><path d="${SP}" fill="#fff"/></svg></span><div><b>Nouvelle réservation</b><span>Sarah · Pose gel · demain à 16:00</span></div></div>`;
+    }
+    const taps = main(t, 8.3, 70 + 6 + 105, 150 + 6 + 320) + main(t, 10.5, 70 + 6 + 150, 150 + 6 + 126);
+    h.push(`<div class="tel" style="opacity:${cl((t - 6) / .2) * (1 - sortie)};transform:translateY(${(1 - inn) * 120 + sortie * 80}px)"><div class="ecr">${ecran}</div></div>${taps}`);
+    h.push(mots(t, 6.05, 8.8, 'votre page prête', 'EN 3 MIN', '#2f2c28'));
+    h.push(mots(t, 8.8, 11.6, 'un lien dans', 'VOTRE BIO', '#2f2c28'));
+    h.push(mots(t, 11.6, 14.3, 'elles réservent, vous êtes', 'PRÉVENUE', '#2f2c28'));
+  }
+  // 4 · LEURS QUESTIONS (14,4–21 s) : trois cartes qui se retournent
+  const QR = [['C’est payant ?', 'Inscription gratuite.<br>3&nbsp;mois offerts.'], ['Il me faut un site ?', 'Non : votre page est prête.'], ['Mes clientes doivent installer une appli ?', 'Non : un lien suffit.']];
+  if (t >= 14.4 && t < 21.2) {
+    h.push(mots(t, 14.45, 21.1, 'vos questions', 'NOS RÉPONSES', '#2f2c28'));
+    QR.forEach(([q, r], i) => {
+      const a = 14.9 + i * 1.9, u = eb((t - a) / .55), o = cl((t - a) / .2) * (1 - eo((t - 20.8) / .3));
+      if (t < a) return;
+      const flip = Math.cos((1 - cl((t - a - .5) / .4)) * Math.PI / 2);
+      h.push(`<div class="q" style="top:${178 + i * 122}px;opacity:${o};transform:perspective(600px) rotateX(${(1 - u) * 60}deg) translateY(${(1 - u) * 30}px)"><div class="qq">${q}</div><div class="rr" style="opacity:${t > a + .5 ? 1 : 0};transform:scaleY(${t > a + .5 ? flip : 1})"><span class="ok">✓</span>${r}</div></div>`);
+    });
+  }
+  // 5 · L'APPEL (21,2–26 s)
+  if (t >= 21.2) {
+    const u = eb((t - 21.3) / .6), o = cl((t - 21.3) / .25);
+    h.push(`<div class="l" style="left:0;right:0;top:120px;text-align:center;opacity:${o};transform:translateY(${(1 - u) * 30}px)"><span style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:24px;background:#141416"><svg width="46" height="33" viewBox="0 0 300 211"><path d="${SP}" fill="#fff"/></svg></span><div style="margin-top:14px;font:500 13px Poppins;letter-spacing:.42em">SALON DZ</div><div style="font-family:Lora,serif;font-weight:500;font-size:36px;line-height:42px;margin:26px 24px 0">Plus de clientes,<br>moins de messages.</div></div>`);
+    const u2 = eb((t - 22.2) / .55);
+    h.push(`<div class="l" style="left:28px;right:28px;top:404px;opacity:${cl((t - 22.2) / .2)};transform:scale(${.85 + .15 * u2})"><div style="height:58px;border-radius:29px;background:#141416;color:#fff;display:flex;align-items:center;justify-content:center;font:600 16px Poppins;box-shadow:0 20px 30px -16px rgba(0,0,0,.5)">Créer ma page gratuite</div><div style="text-align:center;margin-top:12px;font-size:14px;color:#6a675f">salondz.com · 3 mois offerts</div></div>`);
+  }
+  return h.join('');
+}
+const v = document.getElementById('v'); v.className = 'stg';
+let t0 = performance.now(), vit = 1;
+function loop(now) { const t = (((now - t0) / 1000) * vit) % (D + .8); v.innerHTML = frame(Math.min(t, D)); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+document.getElementById('jouer').onclick = () => { t0 = performance.now(); };
+document.getElementById('lent').onclick = (e) => { vit = vit === 1 ? .35 : 1; e.target.textContent = vit === 1 ? 'Ralenti' : 'Vitesse normale'; t0 = performance.now(); };
+const SC = [[1.2, 'Les messages tombent', 'L’accroche'], [2.6, '« DISPO ? »', '12 messages non lus'], [4.8, 'SEULES ?', 'Le logo Salon DZ'], [7.6, 'EN 3 MIN', 'Ses prestations, prêtes'], [10.5, 'VOTRE BIO', 'Le lien touché'], [12.8, 'PRÉVENUE', 'Nouvelle réservation'], [16.2, 'C’est payant ?', 'Gratuit, 3 mois offerts'], [20.2, 'Les 3 réponses', ''], [23.5, 'L’appel', 'Créer ma page gratuite']];
+document.getElementById('strip').innerHTML = SC.map(([t, n, d]) => `<figure><div class="mini"><div class="stg">${frame(t)}</div></div><figcaption><b>${t.toFixed(1)} s · ${n}</b>${d}</figcaption></figure>`).join('');
+function fit() { const s = Math.min(1, (innerWidth - 32) / 360); v.style.transform = `scale(${s})`; v.parentNode.style.marginBottom = `${(s - 1) * 640}px`; }
+fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>
