@@ -196,7 +196,8 @@ export function ProHome() {
       {salon && <ProStoryRail salon={salon} short={link.short} url={link.url} pending={pending.data?.items.length ?? 0} />}
 
       <div className="a7-h">
-        <b>{nb === 0 ? t("Aucun rendez-vous aujourd'hui") : nb === 1 ? t("1 rendez-vous aujourd'hui") : t("{n} rendez-vous aujourd'hui", { n: nb })}</b>
+        {/* Journée vide : le titre ne répète plus ce que dit la carte (14 déc. 2026, demande du propriétaire). */}
+        <b>{nb === 0 ? t("Aujourd'hui") : nb === 1 ? t("1 rendez-vous aujourd'hui") : t("{n} rendez-vous aujourd'hui", { n: nb })}</b>
         <Link to="/pro/agenda">{t('Agenda')}</Link>
       </div>
       {todayList.isPending && <Skeleton className="h-[9rem] w-full !rounded-[14px]" />}
@@ -206,8 +207,18 @@ export function ProHome() {
         <Prochain b={next} now={now} salon={salon} setStatus={setStatus} onPeek={setPeek} />
       ) : (
         todayList.isSuccess && (
-          <div className="a7-card a7-vide">
-            <span>{nb ? t('Plus rien de prévu aujourd’hui') : t('Journée libre pour le moment')}</span>
+          // Une seule information et l'action qui sert : remplir la journée en partageant ses créneaux.
+          <div className="a7-card a7-libre">
+            <span className="a7-libre-ic" aria-hidden>
+              <I icon={CalendarClock} size={20} />
+            </span>
+            <b>{nb ? t('Plus rien de prévu') : t('Journée libre')}</b>
+            {salon?.isPublished && (
+              <button type="button" onClick={() => setSheet({ kind: 'dispo' })}>
+                <I icon={Send} size={15} />
+                {t('Partager mes créneaux')}
+              </button>
+            )}
           </div>
         )
       )}
