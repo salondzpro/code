@@ -17,6 +17,7 @@ import { I } from './ui';
 import { usePlan } from './Plans';
 import { MaPub, PUB_DUREE } from './MaPub';
 import { Fenetre } from './Fenetre';
+import { NouveauteReel, useNouveauteReel } from './NouveauteReel';
 import { StoryCard } from './StoryCard';
 import { bioVideoVersion, loadBioVideo } from '@/lib/bioVideo';
 import { proProfile, profileQuestion } from '@/lib/proProfile';
@@ -240,10 +241,14 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params, news.isFetched]);
 
+  // L'annonce « Votre Réel est prêt » (14 déc. 2026) : une fois par salon, sauf si l'on arrive déjà par la notification.
+  const [nouveaute, fermerNouveaute] = useNouveauteReel(salon.isPublished ? salon.id : undefined);
+
   // Ouvert depuis la notification de la nouveauté « Ma pub » (`/pro?pub=1`) : la vidéo directement (14 déc. 2026).
   useEffect(() => {
     if (params.get('pub') !== '1') return;
     setParams((p) => (p.delete('pub'), p), { replace: true });
+    fermerNouveaute();
     ouvrir('pub');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
@@ -384,6 +389,15 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
           handle={instagramHandle?.replace(/^@/, '') ?? null}
           link={short}
           onClose={() => setPub(false)}
+        />
+      )}
+      {nouveaute && !pub && (
+        <NouveauteReel
+          onClose={fermerNouveaute}
+          onVoir={() => {
+            fermerNouveaute();
+            ouvrir('pub');
+          }}
         />
       )}
       {story && (

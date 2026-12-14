@@ -5060,3 +5060,50 @@ html.pro-theme[data-native] body::before {
 html.pro-theme[data-native]:has(.scr.a7) body::before {
   background: color-mix(in srgb, var(--color-bg-accueil) 75%, transparent);
 }
+
+/* ================================================================== NOUVEAUTÉ « VOTRE RÉEL EST PRÊT » (14 déc. 2026)
+   `components/NouveauteReel.tsx` : une fois par salon à l'arrivée sur l'accueil. Scène colorée (rose → lavande),
+   mini téléphone qui rejoue le parcours du reel, étiquettes qui flottent, « Voir mon Réel ». */
+.fen.nr { gap: 16px; }
+.nr-scene { position: relative; height: 300px; border-radius: 24px; overflow: hidden; background: linear-gradient(135deg, #ffd6e4 0%, #f7dff3 48%, #dde3fb 100%); flex: none; }
+.nr-scene::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 100%, rgb(255 255 255 / 0.55), transparent 70%); pointer-events: none; }
+.nr-tel { position: absolute; left: 50%; top: 26px; width: 132px; height: 262px; margin-left: -66px; border-radius: 26px; background: #141416; padding: 7px; box-shadow: 0 26px 40px -18px rgb(90 30 60 / 0.55); z-index: 1; animation: nr-tel 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards; }
+.nr-ecrans { position: relative; width: 100%; height: 100%; border-radius: 20px; overflow: hidden; background: #fff; }
+.nr-e { position: absolute; inset: 0; padding: 14px 10px; display: flex; flex-direction: column; gap: 6px; animation: nr-ecran 9s ease-in-out infinite; }
+.nr-e.page { animation-delay: 3s; }
+.nr-e.ok { animation-delay: 6s; align-items: center; justify-content: center; }
+.nr-e b { display: block; height: 7px; width: 70%; border-radius: 4px; background: #e6e6ea; }
+.nr-e b.c { width: 46%; }
+.nr-e.ig .av { width: 38px; height: 38px; border-radius: 50%; background: conic-gradient(#feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 8px #141416; }
+.nr-e.ig .lien { height: 8px; width: 80%; border-radius: 4px; background: #00376b; opacity: 0.75; animation: nr-lien 9s ease-in-out infinite; }
+.nr-e.ig .grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 4px; }
+.nr-e.ig .grille i { aspect-ratio: 1; border-radius: 4px; background: #ececee; }
+.nr-e.page { padding: 0 0 10px; }
+.nr-e.page .cov { height: 64px; background: linear-gradient(135deg, #3a3a40, #1d1d22); }
+.nr-e.page b { margin: 4px 10px 2px; }
+.nr-e.page .lg { display: flex; align-items: center; justify-content: space-between; margin: 0 10px; padding: 6px 0; border-top: 1px solid #f0f0f2; }
+.nr-e.page .lg span { height: 6px; width: 48%; border-radius: 3px; background: #dedee3; }
+.nr-e.page .lg em { width: 30px; height: 14px; border-radius: 5px; background: #141416; }
+.nr-e.ok .rond { width: 52px; height: 52px; border-radius: 50%; background: #e7eedf; color: #4b6e3d; display: grid; place-items: center; margin-bottom: 6px; }
+.nr-e.ok b { width: 64%; }
+.nr-lire { position: absolute; right: -14px; bottom: 26px; width: 40px; height: 40px; border-radius: 50%; background: #e0457b; color: #fff; display: grid; place-items: center; padding-left: 2px; box-shadow: 0 10px 18px -8px rgb(224 69 123 / 0.8); }
+.nr-lire::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgb(224 69 123 / 0.55); animation: s7-respire 2.2s ease-out infinite; }
+.nr-tag { position: absolute; left: var(--x); top: var(--y); z-index: 2; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 17px; background: #fff; color: var(--color-text); font-size: 13px; font-weight: 600; box-shadow: 0 10px 20px -12px rgb(60 20 50 / 0.45); animation: nr-tag 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards, nr-flotte 3.4s ease-in-out infinite alternate; animation-delay: calc(var(--d) + 0.5s), var(--d); }
+.nr-tag.rose { background: #e0457b; color: #fff; }
+.nr-tag.encre { background: #141416; color: #fff; }
+.nr-txt { text-align: center; padding: 0 6px; }
+.nr-nouveau { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: #e0457b; background: #fdeef3; border-radius: 10px; padding: 4px 10px; }
+.nr-txt h3 { font-family: var(--font-serif); font-weight: 500; font-size: 28px; line-height: 34px; margin-top: 10px; }
+.nr-txt p { font-size: 14px; line-height: 20px; color: var(--color-muted); margin-top: 6px; }
+.nr-act { display: grid; gap: 6px; }
+.nr-go { height: 52px; border-radius: 26px; background: #141416; color: #fff; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.nr-tard { height: 40px; font-size: 14px; color: var(--color-muted); }
+@keyframes nr-tel { from { opacity: 0; transform: translateY(60px) scale(0.86) rotate(-6deg); } to { opacity: 1; transform: none; } }
+@keyframes nr-ecran { 0%, 30% { transform: translateX(0); opacity: 1; } 34%, 96% { transform: translateX(-110%); opacity: 0; } 97% { transform: translateX(110%); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+@keyframes nr-lien { 0%, 16% { transform: scale(1); } 20% { transform: scale(1.08); background: #e0457b; } 26%, 100% { transform: scale(1); } }
+@keyframes nr-tag { from { opacity: 0; transform: translateY(14px) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes nr-flotte { from { translate: 0 0; } to { translate: 0 -7px; } }
+@media (prefers-reduced-motion: reduce) {
+  .nr-tel, .nr-e, .nr-tag, .nr-lire::after, .nr-e.ig .lien { animation: none !important; }
+  .nr-e.page, .nr-e.ok { display: none; }
+}
