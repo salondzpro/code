@@ -80,6 +80,9 @@ void loadDictionary(getLocale())
     const { router } = await import('./app/router');
     const go = (path: string) => void router.navigate(path);
     await initNative(go);
+    // Rechargé par une mise à jour juste après le toucher d'une notification : on rouvre son écran.
+    const { reprendreEcran } = await import('./lib/reprise');
+    reprendreEcran(go);
     const { wireNativePushTaps } = await import('./lib/nativePush');
     await wireNativePushTaps(go);
   });

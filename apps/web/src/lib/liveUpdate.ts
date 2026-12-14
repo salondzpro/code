@@ -22,6 +22,7 @@
  * une permission ou une icône exigent toujours une nouvelle version dans les boutiques.
  */
 import { connexionExterneEnCours } from './connexionExterne';
+import { ecranCourant, retenirEcran } from './reprise';
 import { Capacitor } from '@capacitor/core';
 import { PRO_ONLY } from './flavor';
 import { env } from './env';
@@ -91,6 +92,8 @@ async function latest(): Promise<Latest | null> {
  */
 export const RECHARGE_MAJ = 'salondz:maj:rechargement';
 function noterRechargement(): void {
+  // L'écran courant est rouvert après le rechargement (une notification touchée y mène, par exemple).
+  retenirEcran(ecranCourant(), true);
   try {
     localStorage.setItem(RECHARGE_MAJ, String(Date.now()));
   } catch {

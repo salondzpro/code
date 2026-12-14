@@ -15,6 +15,7 @@
 import type { ApiClient } from '@salondz/api-client';
 import { PRO_ONLY } from './flavor';
 import { cheminNotif } from './notifRoute';
+import { retenirEcran } from './reprise';
 import { nePlusOublier, retenirAOublier } from './pushOubli';
 
 type PushModule = typeof import('@capacitor/push-notifications');
@@ -275,7 +276,10 @@ export async function wireNativePushTaps(navigate: (path: string) => void): Prom
       if (cible && PRO_ONLY && cible !== 'pro' && ouvrirAutreAppli(cible, cheminNotif(d.url, rdv, false))) return;
       // Toujours dans l'espace de CETTE application (pro ou client), jamais « Page introuvable ».
       // Salon DZ sert aussi les pros (10 déc. 2026) : une notification pro s'ouvre dans l'espace pro.
-      navigate(cheminNotif(d.url, rdv, PRO_ONLY || cible === 'pro'));
+      const chemin = cheminNotif(d.url, rdv, PRO_ONLY || cible === 'pro');
+      // Retenu aussi : si une mise à jour recharge l'application juste après, on y revient (`reprise.ts`).
+      retenirEcran(chemin);
+      navigate(chemin);
     });
     await Push.addListener('pushNotificationReceived', (notification) => {
       const data = (notification.data ?? {}) as Record<string, unknown>;

@@ -10,8 +10,8 @@ import { randomUUID } from 'node:crypto';
 const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
 // Toujours la production : le .env local pointe VITE_API_URL sur localhost.
 const API = 'https://api.salondz.com';
-const TITRE = 'Nouveau : votre reel Instagram est prêt';
-const TEXTE = 'Une vidéo qui montre à vos clients comment réserver chez vous, avec vos prix et votre lien. Touchez pour la télécharger et la publier en Reel.';
+const TITRE = '🎉 Votre Réel est prêt';
+const TEXTE = 'Montrez à vos clients comment réserver chez vous. Touchez pour le publier sur Instagram.';
 
 let pros = 0;
 for (let from = 0; ; from += 1000) {
