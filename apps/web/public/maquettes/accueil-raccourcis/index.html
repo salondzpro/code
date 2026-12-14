@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Maquette · Accueil pro, remplacer les ronds (14 déc. 2026)</title>
+<!-- PLANCHE À VALIDER (14 déc. 2026, demande du propriétaire : « les ronds de Ma story, Ma pub… je ne les trouve pas
+     beaux, fais mieux »). Trois pistes pour la rangée du haut de l'accueil pro, dans la charte (fond #fafafb + halos,
+     cartes blanches, Lora pour les titres, Poppins, encre, rose d'accent). Rien n'est codé. -->
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(/fonts/poppins-400.woff2)}@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2)}@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2)}@font-face{font-family:Lora;font-weight:400 600;src:url(/fonts/lora-400-600.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,sans-serif;color:#2f2c28;background:#f3f3f5;-webkit-font-smoothing:antialiased}
+.hero{text-align:center;padding:36px 18px 8px}.hero small{font-size:14px;color:#6a675f}
+.hero h1{font-family:Lora,serif;font-weight:500;font-size:clamp(26px,6vw,38px);margin-top:6px}
+.hero p{font-size:15px;line-height:22px;color:#6a675f;max-width:600px;margin:8px auto 0}
+.pistes{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:26px 14px 30px}
+.piste{width:390px;max-width:100%}
+.piste h2{font-family:Lora,serif;font-weight:500;font-size:22px;margin:0 6px}
+.piste h2 em{font-style:normal;font-family:Poppins;font-size:12px;font-weight:600;color:#fff;background:#e0457b;border-radius:10px;padding:3px 9px;margin-left:8px;vertical-align:4px}
+.piste p.d{font-size:13.5px;line-height:20px;color:#6a675f;margin:6px 6px 12px}
+/* l'écran d'accueil, haut seulement */
+.ecran{position:relative;width:100%;border-radius:30px;overflow:hidden;background:#fafafb;box-shadow:0 30px 60px -30px rgba(20,20,40,.35);padding:18px 16px 22px;isolation:isolate}
+.ecran::before,.ecran::after{content:'';position:absolute;z-index:-1;width:260px;height:380px;border-radius:50%;filter:blur(70px);opacity:.4}
+.ecran::before{left:-170px;top:180px;background:#f1d9c6}.ecran::after{right:-170px;top:40px;background:#d8ddf1}
+.d0{font-size:13.5px;color:#6a675f}.hi{font-family:Lora,serif;font-weight:500;font-size:34px;line-height:40px;margin-top:2px}
+.sous{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 10px}.sous b{font-family:Lora,serif;font-weight:500;font-size:21px}.sous a{font-size:14px;color:#2f2c28}
+.carte{background:#fff;border:1px solid #ececef;border-radius:16px;padding:14px 16px;font-size:14px;color:#6a675f}
+.ph{background:url(/demo/cover-femmes.webp) center/cover}
+.ink{background:#141416;color:#fff}
+.mini{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- PISTE A : widgets « bento » ---------- */
+.bento{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:96px 96px;gap:10px;margin-top:18px}
+.w{position:relative;border-radius:22px;overflow:hidden;padding:14px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 30px -20px rgba(20,20,40,.35)}
+.w.pub{grid-row:span 2;color:#fff}
+.w.pub::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.65));z-index:0}
+.w.pub>*{position:relative;z-index:1}
+.w .play{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center}
+.w .play i{border-left:13px solid #141416;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+.w h3{font-family:Lora,serif;font-weight:500;font-size:22px;line-height:24px}
+.w small{font-size:12px;opacity:.8}
+.w.blanc{background:#fff;border:1px solid #ececef}
+.w .gros{font-family:Lora,serif;font-weight:500;font-size:30px;line-height:30px}
+.w .lig{display:flex;justify-content:space-between;align-items:flex-start}
+.w .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#fdeef3;color:#e0457b}
+.w .lbl{font-size:13px;font-weight:500;color:#2f2c28}
+.w .ok{font-size:11.5px;font-weight:600;color:#4b6e3d;background:#e7eedf;border-radius:9px;padding:2px 8px}
+
+/* ---------- PISTE B : cartes verticales « reels » ---------- */
+.reels{display:flex;gap:10px;margin:18px -16px 0;padding:0 16px;overflow:hidden}
+.r{flex:none;width:104px}
+.r .v{position:relative;height:150px;border-radius:18px;overflow:hidden;box-shadow:0 14px 26px -18px rgba(20,20,40,.45)}
+.r .v .barre{position:absolute;left:8px;right:8px;top:8px;height:3px;border-radius:2px;background:rgba(255,255,255,.45)}
+.r .v .barre b{display:block;height:100%;width:40%;background:#fff;border-radius:2px}
+.r .v .bas{position:absolute;left:8px;right:8px;bottom:8px;color:#fff;font-size:11.5px;font-weight:600}
+.r .v.ph::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.6))}
+.r .v .bas{z-index:1}
+.r .n{margin-top:7px;font-size:13px;font-weight:500;text-align:center}
+.r .v.clair{background:#fff;border:1px solid #ececef;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;color:#2f2c28}
+.r .v.clair .gros{font-family:Lora,serif;font-size:30px}
+
+/* ---------- PISTE C : rangée de « capsules » ---------- */
+.caps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.cap{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #ececef;border-radius:18px;padding:11px 12px;box-shadow:0 10px 24px -20px rgba(20,20,40,.35)}
+.cap .vig{width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center}
+.cap b{display:block;font-size:14px;font-weight:500}
+.cap small{display:block;font-size:12px;color:#6a675f;margin-top:1px}
+.cap small.rose{color:#e0457b;font-weight:600}
+.notes{max-width:980px;margin:0 auto;padding:0 16px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.notes div{background:#fff;border:1px solid #ececef;border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:20px;color:#6a675f}
+.notes b{display:block;color:#2f2c28;font-weight:500;font-size:15px;margin-bottom:3px}
+svg{display:block}
+</style>
+</head>
+<body>
+<section class="hero"><small>Accueil pro · à choisir</small><h1>Remplacer les ronds</h1><p>Trois pistes pour la rangée du haut (Ma pub, Ma story, Conseils, Fidélité). Même contenu, mêmes fenêtres à l'ouverture ; seule la présentation change.</p></section>
+
+<div class="pistes">
+  <!-- A -->
+  <div class="piste">
+    <h2>A · Widgets « bento »<em>recommandé</em></h2>
+    <p class="d">Comme les widgets de l'iPhone : une grande tuile pour Ma pub (sa vidéo), des tuiles qui donnent l'information utile d'un coup d'œil (3 créneaux libres, 2 conseils, fidélité activée).</p>
+    <div class="ecran">
+      <div class="d0">Lundi 14 décembre</div><div class="hi">Bonjour Yasmine</div>
+      <div class="bento">
+        <div class="w pub ph"><div class="play"><i></i></div><div><h3>Ma pub</h3><small>Prête · 0:26</small></div></div>
+        <div class="w blanc"><div class="lig"><span class="lbl">Ma story</span><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></div><div><span class="gros">3</span> <small style="color:#6a675f">créneaux libres</small></div></div>
+        <div class="w ink" style="display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0">
+          <div style="padding:12px 12px;border-right:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;justify-content:space-between"><span style="font-size:12.5px;opacity:.8">Conseils</span><span class="gros" style="font-family:Lora,serif;font-size:26px">2</span></div>
+          <div style="padding:12px 12px;display:flex;flex-direction:column;justify-content:space-between"><span style="font-size:12.5px;opacity:.8">Fidélité</span><span class="ok" style="align-self:flex-start;background:#2f4a26;color:#cfe6c1">Active</span></div>
+        </div>
+      </div>
+      <div class="sous"><b>4 rendez-vous aujourd'hui</b><a>Agenda</a></div>
+      <div class="carte">Prochain rendez-vous · 16:00 · Sarah M.</div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="piste">
+    <h2>B · Cartes verticales</h2>
+    <p class="d">Des vignettes au format story qu'on fait glisser, comme les reels : Ma pub montre une image de sa vidéo, Ma story son affiche du jour. Une fine barre en haut remplace l'anneau « nouveau ».</p>
+    <div class="ecran">
+      <div class="d0">Lundi 14 décembre</div><div class="hi">Bonjour Yasmine</div>
+      <div class="reels">
+        <div class="r"><div class="v ph"><div class="barre"><b></b></div><div class="bas">▶ 0:26</div></div><div class="n">Ma pub</div></div>
+        <div class="r"><div class="v ph" style="background-image:url(/demo/f-pose-gel.webp)"><div class="barre"><b style="width:100%"></b></div><div class="bas">3 libres</div></div><div class="n">Ma story</div></div>
+        <div class="r"><div class="v clair"><span class="gros">2</span><span class="mini" style="color:#6a675f">conseils</span></div><div class="n">Conseils</div></div>
+        <div class="r"><div class="v ink" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8C10 4 7 4 7 6.5S10 8 12 8zm0 0c2-4 5-4 5-1.5S14 8 12 8z"/></svg><span class="mini">Active</span></div><div class="n">Fidélité</div></div>
+      </div>
+      <div class="sous"><b>4 rendez-vous aujourd'hui</b><a>Agenda</a></div>
+      <div class="carte">Prochain rendez-vous · 16:00 · Sarah M.</div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="piste">
+    <h2>C · Capsules</h2>
+    <p class="d">Le plus sobre : quatre capsules blanches sur deux lignes, une vignette à gauche, le nom et l'information dessous. Prend peu de place, se lit tout de suite.</p>
+    <div class="ecran">
+      <div class="d0">Lundi 14 décembre</div><div class="hi">Bonjour Yasmine</div>
+      <div class="caps">
+        <div class="cap"><span class="vig ph" style="position:relative"><span style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center"><i style="border-left:7px solid #141416;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:2px"></i></span></span></span><div><b>Ma pub</b><small>Prête · 0:26</small></div></div>
+        <div class="cap"><span class="vig ph" style="background-image:url(/demo/f-pose-gel.webp)"></span><div><b>Ma story</b><small class="rose">3 créneaux libres</small></div></div>
+        <div class="cap"><span class="vig ink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></span><div><b>Conseils</b><small>2 à faire</small></div></div>
+        <div class="cap"><span class="vig" style="background:#e7eedf;color:#4b6e3d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8C10 4 7 4 7 6.5S10 8 12 8zm0 0c2-4 5-4 5-1.5S14 8 12 8z"/></svg></span><div><b>Fidélité</b><small style="color:#4b6e3d;font-weight:600">Activée</small></div></div>
+      </div>
+      <div class="sous"><b>4 rendez-vous aujourd'hui</b><a>Agenda</a></div>
+      <div class="carte">Prochain rendez-vous · 16:00 · Sarah M.</div>
+    </div>
+  </div>
+</div>
+
+<div class="notes">
+  <div><b>Pourquoi je recommande A</b>Chaque tuile dit quelque chose d'utile avant même d'être touchée (créneaux libres, pub prête, conseils, fidélité). La vidéo de Ma pub en grande tuile donne envie de la partager. C'est le langage des widgets iPhone : moderne, compris de tous.</div>
+  <div><b>Ce qui ne change pas</b>Le toucher ouvre les mêmes fenêtres qu'aujourd'hui. Conseils n'apparaît que s'il y a un vrai conseil ; sinon la tuile laisse la place à Fidélité seule.</div>
+  <div><b>Données</b>Toutes viennent du salon : nombre réel de créneaux libres du jour, durée réelle de la pub, état réel de la fidélité. Aucune information inventée.</div>
+</div>
+</body>
+</html>
