@@ -246,7 +246,7 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
   // Sans VRAIE photo du pro, jamais d'image d'illustration (14 déc. 2026, demande du propriétaire) : des cartes
   // dessinées et animées à la place (bobine + lecture pour Ma pub, ses vraies heures libres pour Ma story).
   const sienne = salon.coverUrl ?? salon.photos[0]?.url ?? salon.works[0]?.url ?? null;
-  const heuresLibres = hours.slice(0, 3).map((h) => minutesToTime(h.start));
+  const heuresLibres = hours.slice(0, 2).map((h) => minutesToTime(h.start));
   const ronds: { g: Groupe; nom: string; ton: 'photo' | 'clair' | 'encre' | 'rose'; image?: string; contenu: ReactNode }[] = [
     // « Ma pub » en premier (13 déc. 2026, demande du propriétaire), puis « Ma story ».
     {
