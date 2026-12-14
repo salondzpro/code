@@ -8,7 +8,8 @@ import { createClient } from '@supabase/supabase-js';
 import { randomUUID } from 'node:crypto';
 
 const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
-const API = (process.env.VITE_API_URL || 'https://api.salondz.com').replace(/\/$/, '');
+// Toujours la production : le .env local pointe VITE_API_URL sur localhost.
+const API = 'https://api.salondz.com';
 const TITRE = 'Nouveau : votre reel Instagram est prêt';
 const TEXTE = 'Une vidéo qui montre à vos clients comment réserver chez vous, avec vos prix et votre lien. Touchez pour la télécharger et la publier en Reel.';
 
