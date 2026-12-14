@@ -4662,7 +4662,7 @@ html:root .a7-r .h12-bell {
 .a7-libre button { flex: none; height: 38px; padding: 0 14px; border-radius: 19px; background: var(--surface-ink); color: #fff; font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
 
 /* Raccourcis de l'accueil : cartes verticales au format story (14 déc. 2026, piste B choisie) */
-.s7 { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 16px -16px 0; padding: 4px 16px 10px; scroll-snap-type: x proximity; }
+.s7 { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 16px -16px 0; padding: 4px 16px 10px; scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
 .s7::-webkit-scrollbar { display: none; }
 .s7-so {
   flex: none;
