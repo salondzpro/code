@@ -568,3 +568,57 @@ a.adx-row:hover {
     grid-column: span 2;
   }
 }
+
+/* Double authentification (14 déc. 2026) */
+.adx-2fa {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+.adx-2fa-etapes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 20px;
+  color: var(--color-muted);
+  font-size: calc(13.5px * var(--fz, 1));
+  list-style: decimal;
+}
+.adx-2fa-qr {
+  align-self: center;
+  padding: 10px;
+  border-radius: var(--radius-card);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.adx-2fa-cle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: var(--radius-btn);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: var(--color-muted);
+  font-size: calc(13px * var(--fz, 1));
+}
+.adx-2fa-cle span {
+  color: var(--color-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.04em;
+}
+.adx-2fa-p {
+  color: var(--color-muted);
+  text-align: center;
+}
+.adx-2fa-out {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-size: calc(13px * var(--fz, 1));
+}

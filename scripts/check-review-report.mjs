@@ -13,6 +13,7 @@
  * Tout est jetable (quatre comptes `@salondz.test`, nettoyés dans un `finally`) : aucun compte réel n'est touché.
  */
 import { createClient } from '@supabase/supabase-js';
+import { sessionAal2 } from './deux-etapes.mjs';
 
 const API = process.env.CHECK_API_URL ?? 'https://api.salondz.com';
 const { SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_PUBLISHABLE_KEY } = process.env;
@@ -115,6 +116,7 @@ try {
   ok((await call('GET', '/admin/reports', reporter.token)).status === 403, 'un compte ordinaire ne lit pas la file (403)');
   const donne = await db.from('platform_admins').insert({ user_id: admin.id, level: 'support' });
   if (donne.error) throw donne.error;
+  admin.token = await sessionAal2(admin.token); // double authentification (14 déc. 2026)
   const file = await call('GET', '/admin/reports', admin.token);
   const mine = (file.json?.items ?? []).filter((r) => r.reviewId === reviewId);
   ok(file.status === 200 && mine.length === 2, `la file contient les deux signalements (${mine.length})`);

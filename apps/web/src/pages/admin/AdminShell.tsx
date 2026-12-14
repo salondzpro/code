@@ -19,6 +19,7 @@ import { Button, I } from '@/components/ui';
 import { Wordmark } from '@/components/Wordmark';
 import { ICONE } from '@/lib/actionIcons';
 import { AdminSearch } from './AdminSearch';
+import { AdminDeuxEtapes } from './AdminDeuxEtapes';
 import { PageLoading } from '@/components/PageLoading';
 import { t } from '@/i18n';
 import './admin.css';
@@ -167,7 +168,7 @@ export function AdminLayout() {
   useEffect(() => setPlus(false), [pathname]);
   // Compteurs du menu (signalements ouverts, paiements en attente) : la même requête que l'accueil.
   const { api } = useApi();
-  const tableau = useQuery({ queryKey: ['admin', 'tableau'], queryFn: () => api.admin.tableau(), staleTime: 60_000, enabled: !!session && me.isSuccess });
+  const tableau = useQuery({ queryKey: ['admin', 'tableau'], queryFn: () => api.admin.tableau(), staleTime: 60_000, enabled: !!session && me.isSuccess && me.data?.mfa !== false });
   const aTraiter = tableau.data?.aTraiter;
 
   // Verrouillage : sans geste pendant 20 min, la session se ferme et l'on revient à la
@@ -211,6 +212,9 @@ export function AdminLayout() {
   // Connecté mais pas administrateur (ou réponse illisible) : le portail d'administration le dit et
   // propose de se connecter avec le bon compte (23 nov. 2026, demande du propriétaire).
   if (me.isError) return <Navigate to="/admin/connexion?refus=1" replace />;
+  // Double authentification (14 déc. 2026) : mot de passe fait, code Google Authenticator pas encore.
+  if (me.data?.mfa === false)
+    return <AdminDeuxEtapes onSortir={() => void signOut({ voile: false }).finally(() => window.location.assign('/admin/connexion'))} />;
 
   const owner = me.data?.level === 'owner';
   const liens = NAV;

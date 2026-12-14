@@ -90,7 +90,7 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
   });
 
   /** Qui suis-je ? L'interface s'en sert pour afficher ou non les actions du niveau `owner`. */
-  app.get('/me', async (req) => ({ id: req.admin!.id, level: req.admin!.level }));
+  app.get('/me', async (req) => ({ id: req.admin!.id, level: req.admin!.level, mfa: req.admin!.mfa }));
 
   /** Mesure d'audience (8 déc. 2026) : visites, pages, sorties, parcours et constats sur N jours. */
   app.get('/audience', { schema: { querystring: z.object({ days: z.coerce.number().int().min(1).max(180).default(30) }) } }, async (req) =>

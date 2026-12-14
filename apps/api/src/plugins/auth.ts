@@ -25,6 +25,8 @@ export interface AuthUser {
   authAt: number | null;
   /** Session Supabase du jeton (`session_id`) : un appareil inscrit aux notifications lui est lié. */
   sessionId: string | null;
+  /** Niveau d'authentification du jeton : `aal2` = code Google Authenticator saisi (14 déc. 2026). */
+  aal: string | null;
 }
 
 /**
@@ -42,6 +44,8 @@ export const ADMIN_SESSION_MAX_HOURS = 12;
 export interface PlatformAdmin {
   id: string;
   level: 'support' | 'owner';
+  /** Code de Google Authenticator saisi dans cette session (`aal2`). */
+  mfa: boolean;
 }
 
 declare module 'fastify' {
@@ -150,6 +154,7 @@ export default fp(async (app) => {
         token,
         authAt,
         sessionId: typeof payload.session_id === 'string' ? payload.session_id : null,
+        aal: typeof payload.aal === 'string' ? payload.aal : null,
       };
     } catch (err) {
       req.log.debug({ err }, 'JWT invalide');
@@ -289,7 +294,17 @@ export default fp(async (app) => {
     if (authAt && Date.now() / 1000 - authAt > ADMIN_SESSION_MAX_HOURS * 3600) {
       throw new AppError(403, 'ADMIN_REAUTH', 'Pour votre sécurité, reconnectez-vous pour continuer dans l’administration.');
     }
-    req.admin = { id: req.user!.id, level: row.level };
+    /**
+     * DOUBLE AUTHENTIFICATION (14 déc. 2026, demande du propriétaire) : toute l'administration exige
+     * une session `aal2` — mot de passe PUIS code à 6 chiffres de Google Authenticator (TOTP de
+     * Supabase Auth). Seul `/admin/me` répond avant le code : l'écran y lit qu'il faut le demander
+     * (ou l'installer). Le pilotage d'un salon (`resolveActing`) passe aussi par ici.
+     */
+    const mfa = req.user!.aal === 'aal2';
+    req.admin = { id: req.user!.id, level: row.level, mfa };
+    if (!mfa && req.routeOptions.url !== '/v1/admin/me') {
+      throw new AppError(403, 'ADMIN_MFA', 'Saisissez le code de Google Authenticator pour continuer dans l’administration.');
+    }
   });
 
   app.decorate('requireOwner', async (req: FastifyRequest, reply: FastifyReply) => {

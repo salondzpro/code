@@ -11,6 +11,7 @@
  */
 import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
+import { sessionAal2 } from './deux-etapes.mjs';
 
 const API = process.env.CHECK_API_URL ?? 'https://api.salondz.com';
 const { SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_PUBLISHABLE_KEY } = process.env;
@@ -59,6 +60,7 @@ try {
   adminId = admin.id;
   const up = await db.from('platform_admins').upsert({ user_id: admin.id, level: 'owner', disabled_at: null }, { onConflict: 'user_id' });
   if (up.error) throw up.error;
+  admin.token = await sessionAal2(admin.token); // double authentification (14 déc. 2026)
   const pro = await account('pro', 'pro', 'Nadia Message');
   const salon = await call('POST', '/v1/pro/salon', pro.token, {
     name: `Atelier Test ${RUN}`, wilayaCode: 16, city: 'Alger Centre', address: '12 rue Test', phone: '05 51 23 45 67', genderTarget: 'women', categoryIds: ['coiffure'],

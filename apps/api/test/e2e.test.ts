@@ -14,6 +14,7 @@ import { salonPublicResponse } from '../src/schemas/public';
 import { config } from '../src/config';
 import { db } from '../src/lib/supabase';
 import { issueControlToken } from '../src/lib/control';
+import { sessionAal2 } from '../../../scripts/deux-etapes.mjs';
 
 const RUN = Date.now().toString(36);
 const PASSWORD = `Test-${RUN}-Aa1!`;
@@ -1066,6 +1067,9 @@ test("administration : la porte est fermée, et l'ouverture laisse une trace", a
   // 2) On donne l'accès au compte du pro : c'est un compte ordinaire, l'accès vit à côté.
   const donne = await db.from('platform_admins').insert({ user_id: pro.id, level: 'owner' });
   assert.equal(donne.error, null);
+  // Double authentification (14 déc. 2026) : sans le code, tout sauf /admin/me est refusé.
+  assert.equal((await call('GET', '/v1/admin/overview', pro.token)).json().error?.code, 'ADMIN_MFA');
+  pro.token = await sessionAal2(pro.token);
   try {
     const moi = await call('GET', '/v1/admin/me', pro.token);
     assert.equal(moi.statusCode, 200, moi.body);
@@ -1148,6 +1152,8 @@ test('administration : piloter l’espace d’un professionnel avec un jeton, et
     { user_id: autreAdmin.id, level: 'support' },
   ]);
   assert.equal(donne.error, null);
+  admin.token = await sessionAal2(admin.token);
+  autreAdmin.token = await sessionAal2(autreAdmin.token);
   try {
     // 2) Délivrance : un jeton, son échéance (deux heures), le salon désigné.
     const ouvre = await call('POST', `/v1/admin/salons/${salonId}/control`, admin.token);

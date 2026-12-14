@@ -8,6 +8,7 @@
  *   node --env-file=.env scripts/admin.mjs list
  *   node --env-file=.env scripts/admin.mjs grant <email> [support|owner]
  *   node --env-file=.env scripts/admin.mjs revoke <email>
+ *   node --env-file=.env scripts/admin.mjs mfa-reset <email>   (téléphone perdu : retire Google Authenticator, à réinstaller à la connexion)
  *
  * Le compte doit déjà exister (s'être inscrit une fois sur salondz.com).
  */
@@ -81,7 +82,22 @@ if (action === 'list') {
   if (error) throw error;
   console.log(`✔ Accès retiré à ${email}.`);
   await liste();
+} else if (action === 'mfa-reset') {
+  // DOUBLE AUTHENTIFICATION (14 déc. 2026) : téléphone perdu ou changé. On retire les codes
+  // Google Authenticator du compte ; à la prochaine connexion, l'administration en fait installer un neuf.
+  if (!email) {
+    console.error('Usage : mfa-reset <email>');
+    process.exit(1);
+  }
+  const id = await parEmail(email);
+  const { data, error } = await db.auth.admin.mfa.listFactors({ userId: id });
+  if (error) throw error;
+  for (const f of data.factors ?? []) {
+    const d = await db.auth.admin.mfa.deleteFactor({ userId: id, id: f.id });
+    if (d.error) throw d.error;
+  }
+  console.log(`✔ ${data.factors?.length ?? 0} code(s) Google Authenticator retiré(s) pour ${email}.`);
 } else {
-  console.log('Usage : list | grant <email> [support|owner] | revoke <email>');
+  console.log('Usage : list | grant <email> [support|owner] | revoke <email> | mfa-reset <email>');
   process.exit(1);
 }

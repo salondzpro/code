@@ -974,7 +974,8 @@ export function createApiClient(opts: ApiClientOptions) {
      * serveur : l'interface ne protège rien, une adresse devinée ne donne rien.
      */
     admin: {
-      me: () => get<{ id: string; level: AdminLevel }>('/admin/me'),
+      /** `mfa` faux : le code Google Authenticator n'a pas encore été saisi dans cette session (14 déc. 2026). */
+      me: () => get<{ id: string; level: AdminLevel; mfa?: boolean }>('/admin/me'),
       overview: () => get<AdminOverview>('/admin/overview'),
       tableau: () => get<AdminTableau>('/admin/tableau'),
       finances: () => get<AdminFinances>('/admin/finances'),

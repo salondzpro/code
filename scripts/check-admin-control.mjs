@@ -23,6 +23,7 @@
  * processus est tué en route). Aucun compte réel n'est touché.
  */
 import { createClient } from '@supabase/supabase-js';
+import { sessionAal2 } from './deux-etapes.mjs';
 
 const API = process.env.CHECK_API_URL ?? 'https://api.salondz.com';
 const { SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_PUBLISHABLE_KEY } = process.env;
@@ -124,6 +125,8 @@ try {
     { user_id: pro.id, level: 'support' },
   ]);
   if (donne.error) throw donne.error;
+  // Double authentification (14 déc. 2026) : l'administration exige le code Google Authenticator.
+  admin.token = await sessionAal2(admin.token);
 
   console.log('\n2. Le jeton ouvre l’espace du professionnel');
   const ouvre = await call('POST', `/admin/salons/${salonId}/control`, admin.token);
