@@ -4711,7 +4711,7 @@ html:root .a7-r .h12-bell {
 .s7-v.rose .s7-barre i::after { background: #e0457b; }
 .s7-v.rose .s7-plus { background: #fff; }
 .s7-v.rose .s7-bas { color: #c9285f; }
-.s7-heures { display: flex; flex-direction: column; align-items: center; gap: 5px; margin-top: -6px; }
+.s7-heures { display: flex; flex-direction: column; align-items: center; gap: 5px; margin-top: 14px; }
 .s7-heures i { font-style: normal; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; background: #fff; border-radius: 9px; padding: 3px 9px; box-shadow: 0 6px 12px -8px rgb(201 40 95 / 0.45); opacity: 0; animation: s7-heure 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, s7-flotte 3.2s ease-in-out infinite alternate; animation-delay: calc(var(--k) * 140ms + 450ms), calc(var(--k) * 400ms + 1s); }
 @keyframes s7-film { from { transform: translateX(0); } to { transform: translateX(-66px); } }
 @keyframes s7-respire { 0% { transform: scale(0.85); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
