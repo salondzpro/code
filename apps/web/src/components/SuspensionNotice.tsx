@@ -30,6 +30,8 @@ function Bandeau({ titre, motif }: { titre: string; motif: string | null }) {
 export function SalonSuspendedNotice() {
   const salon = useMe().data?.salon ?? null;
   if (!salon?.suspendedAt) return null;
+  // Salon vitrine de la plateforme (captures, tests) : masqué au public exprès, rien à expliquer à son propriétaire.
+  if (salon.suspensionLevel === 'hidden' && salon.suspendedReason?.startsWith('Salon vitrine')) return null;
   return (
     <Bandeau
       titre={
