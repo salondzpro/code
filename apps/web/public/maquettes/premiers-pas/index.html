@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Maquette · Premiers pas (16 déc. 2026)</title>
+<!-- PLANCHE À VALIDER (16 déc. 2026) — 1) choix de la langue au premier lancement (Salon DZ et Salon DZ Pro,
+     français par défaut) ; 2) guide de la professionnelle après l'inscription : bienvenue, visite guidée en
+     5 bulles, carte « Votre page » à compléter. Écriture de la production (Lora / Poppins, #2f2c28, trait
+     #ececef, verre foncé). Rien n'est codé. -->
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(/fonts/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:400 600;src:url(/fonts/lora-400-600.woff2) format("woff2")}
+@font-face{font-family:Cairo;font-weight:400 700;src:url(/fonts/cairo-arabic.woff2) format("woff2")}
+:root{--txt:#2f2c28;--mut:#6a675f;--sub:#8f8d86;--line:#ececef;--ink:#1d1d20;--glass:rgba(18,18,21,.92);--gsh:inset 0 0 0 1px rgba(255,255,255,.12),0 8px 22px -10px rgba(20,20,22,.45);--ok:#5f8a4e;--okbg:#e7eedf;--okfg:#4b6e3d;--serif:Lora,Georgia,serif;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97)}
+body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoothing:antialiased;background:#f4f4f6;overflow-x:hidden}
+.hero{text-align:center;padding:48px 20px 4px}
+.hero small{font-size:14px;color:var(--mut)}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(28px,6vw,44px);line-height:1.15;margin-top:8px}
+.sec{max-width:1120px;margin:0 auto;padding:34px 16px 0}
+.sec>h2{font-family:var(--serif);font-weight:500;font-size:26px;text-align:center}
+.sec>p{font-size:14.5px;color:var(--mut);text-align:center;margin-top:6px}
+.stage{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;padding:24px 0 10px}
+.stage figure{text-align:center}
+.stage figcaption{font-size:13px;color:var(--mut);margin-bottom:10px;min-height:18px}
+.phw{position:relative;margin:0 auto}
+.ph{position:absolute;top:0;left:0;width:410px;height:864px;border-radius:60px;background:#111;padding:10px;transform-origin:0 0;box-shadow:0 40px 80px -40px rgba(20,20,40,.45)}
+.ctl{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.ctl button{height:36px;padding:0 14px;border-radius:18px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:500}
+.notes{max-width:1000px;margin:0 auto;padding:18px 16px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.notes div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:20px;color:var(--mut)}
+.notes b{display:block;color:var(--txt);font-weight:500;font-size:15px;margin-bottom:3px}
+.foot{height:60px}
+
+/* ============ cadre d'écran */
+.scr{position:relative;width:390px;height:844px;overflow:hidden;border-radius:50px;background:#fff;text-align:left;isolation:isolate;font-size:14.7px}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000;z-index:90}
+.sb{position:absolute;top:0;left:0;right:0;height:52px;z-index:89;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 46px;font-weight:600;font-size:16px;color:#111;pointer-events:none;direction:ltr}
+.hi{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#111;z-index:95}
+.vw{position:absolute;inset:0;display:flex;flex-direction:column}
+.vw[hidden]{display:none}
+.in{animation:in .5s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.btn{height:54px;border-radius:16px;background:var(--glass);color:#fff;box-shadow:var(--gsh);font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.lnk{height:44px;font-size:15px;font-weight:500;color:var(--mut);width:100%}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ============ 1. LANGUE */
+.lg{padding:96px 22px 40px;background:#fff}
+.lg .logo{height:58px;display:block;margin:0 auto}
+.lg .logo.pro{height:44px;margin-top:10px}
+.lg .hello{position:relative;height:62px;margin-top:64px;text-align:center}
+.lg .hello span{position:absolute;inset:0;font-family:var(--serif);font-size:40px;line-height:62px;font-weight:500;opacity:0;transform:translateY(-10px);transition:opacity .25s ease,transform .25s ease}
+.lg .hello span.on{opacity:1;transform:none;transition:opacity .6s .2s var(--ease),transform .6s .2s var(--ease)}
+.lg .hello span[lang=ar]{font-family:Cairo,system-ui;font-weight:600;font-size:38px}
+.lg .q{text-align:center;font-size:15px;color:var(--mut);margin-top:6px;min-height:22px}
+.lg .q[dir=rtl]{font-family:Cairo,system-ui;font-size:16px}
+.lst{margin-top:auto;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.opt{display:flex;align-items:center;gap:14px;width:100%;height:68px;padding:0 18px;text-align:start;transition:background .2s}
+.opt+.opt{border-top:1px solid var(--line)}
+.opt .fl{position:relative;width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.opt .fl svg{position:absolute;top:0;left:50%;width:51px;height:34px;transform:translateX(-50%)}
+.opt b{flex:1;font-size:17px;font-weight:500}
+.opt b[lang=ar]{font-family:Cairo,system-ui;font-size:18px;font-weight:600}
+.opt .rd{width:24px;height:24px;border-radius:50%;border:1.6px solid #d6d6db;display:grid;place-items:center;transition:.25s var(--ease);color:#fff}
+.opt .rd svg{width:14px;height:14px;stroke-width:3;opacity:0;transform:scale(.4);transition:.25s var(--ease)}
+.opt.on{background:#f7f7f8}
+.opt.on .rd{background:var(--ink);border-color:var(--ink)}
+.opt.on .rd svg{opacity:1;transform:none}
+.lg .btn{margin-top:16px}
+.lg .btn[dir=rtl]{font-family:Cairo,system-ui;font-size:17px}
+.lg .btn[dir=rtl] svg{transform:scaleX(-1)}
+.lg[dir=rtl] .opt{text-align:right}
+
+/* ============ 2a. BIENVENUE PRO */
+.wl{padding:92px 24px 40px;background:#fff}
+.wl .ok{width:76px;height:76px;border-radius:50%;background:var(--okbg);color:var(--okfg);display:grid;place-items:center;margin:0 auto}
+.wl .ok svg{width:36px;height:36px;stroke-width:2.6;stroke-dasharray:30;stroke-dashoffset:30;animation:trace .7s .25s var(--ease) forwards}
+@keyframes trace{to{stroke-dashoffset:0}}
+.wl h3{font-family:var(--serif);font-size:30px;line-height:38px;font-weight:500;text-align:center;margin-top:22px}
+.wl .lnkp{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;height:36px;padding:0 14px;border-radius:18px;background:#f4f4f6;font-size:14px;font-weight:500;width:max-content}
+.wl .lnkp svg{width:15px;height:15px;color:var(--okfg);stroke-width:2.6}
+.gain{margin-top:34px;display:flex;flex-direction:column;gap:22px}
+.gain>div{display:flex;gap:14px;align-items:flex-start;opacity:0;animation:in .5s var(--ease) forwards}
+.gain>div:nth-child(1){animation-delay:.45s}.gain>div:nth-child(2){animation-delay:.6s}.gain>div:nth-child(3){animation-delay:.75s}
+.gain .ic{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.gain b{display:block;font-size:16px;font-weight:500;line-height:22px}
+.gain span{font-size:14px;color:var(--mut);line-height:20px}
+.wl .bas{margin-top:auto}
+.wl .btn small{font-size:13px;opacity:.6;font-weight:400}
+
+/* ============ 2b. ACCUEIL PRO (fond) */
+.home{background:#fafafb}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:58px 16px 150px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;padding:4px 2px 0}
+.hd .d{font-size:13.5px;color:var(--mut)}
+.hd h2{font-family:var(--serif);font-size:29px;line-height:36px;font-weight:500;margin-top:2px}
+.rb{width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+.sc{display:flex;gap:10px;margin:16px -16px 0;padding:2px 16px 4px;overflow:hidden}
+.sc>div{flex:none;width:100px;height:146px;border-radius:16px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;font-weight:500}
+.sc .ph1{background:center/cover;color:#fff;border:0}
+.sc .ph1::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.sc .ph1>*{position:relative}
+.sc .ph1 em{position:absolute;top:8px;left:8px;font-style:normal;font-size:11px;background:rgba(18,18,21,.7);border-radius:8px;padding:2px 7px;display:flex;gap:4px;align-items:center}
+.sc .k{background:var(--ink);color:#fff;border:0}
+.sc .big{font-family:var(--serif);font-size:30px;line-height:34px;margin-bottom:auto}
+.h{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 10px}
+.h b{font-family:var(--serif);font-size:20px;font-weight:500}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.lab{font-size:13px;color:var(--sub)}
+.lk{display:flex;align-items:center;gap:10px;margin-top:4px}.lk b{flex:1;font-size:15.5px;font-weight:500}
+.enl{height:24px;padding:0 9px;border-radius:12px;background:var(--okbg);color:var(--okfg);font-size:12px;font-weight:500;display:inline-flex;align-items:center}
+.bts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.bt{height:44px;border-radius:10px;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.bt.dk{background:var(--glass);color:#fff;box-shadow:var(--gsh)}
+.bt.o{background:#fff;border:1px solid var(--line)}
+.empty{display:flex;align-items:center;gap:12px}
+.empty .ic{width:46px;height:46px;border-radius:50%;background:#f4f4f6;display:grid;place-items:center;flex:none}
+.empty b{display:block;font-size:15px;font-weight:500}.empty span{font-size:13px;color:var(--sub)}
+.nav{position:absolute;left:14px;right:14px;bottom:20px;height:74px;border-radius:37px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:inset 0 0 0 1px #fff,0 0 0 1px rgba(47,44,40,.05),0 14px 34px -14px rgba(40,30,10,.3);display:flex;align-items:center;justify-content:space-between;padding:0 7px;z-index:40}
+.nav>span{position:relative;height:60px;width:62px;border-radius:30px;display:grid;place-items:center}
+.nav>span.on{width:80px;background:#fff;box-shadow:0 0 0 1px rgba(47,44,40,.04),0 8px 18px -8px rgba(40,30,10,.32)}
+.nav>span.ag{width:64px;height:64px;border-radius:50%;background:var(--glass);color:#fff;box-shadow:var(--gsh)}
+
+/* ============ 2c. CARTE « VOTRE PAGE » */
+.gd{margin-top:16px;padding:16px 16px 6px;overflow:hidden;transition:opacity .4s,transform .4s,max-height .5s var(--ease),margin .5s,padding .5s;max-height:900px}
+.gd.cache{display:none}.gd.fini{opacity:0;transform:scale(.96);max-height:0;margin-top:0;padding-top:0;padding-bottom:0;border-width:0}
+.gd .top{display:flex;align-items:center;gap:14px}
+.ring{position:relative;width:56px;height:56px;flex:none}
+.ring svg{width:56px;height:56px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.ring .bg{stroke:#efeff2}.ring .fg{stroke:var(--ink);stroke-dasharray:150.8;transition:stroke-dashoffset .7s var(--ease)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:16px;font-weight:500}
+.gd .top b.t{display:block;font-family:var(--serif);font-size:19px;font-weight:500;line-height:24px}
+.gd .top span{font-size:13.5px;color:var(--mut)}
+.task{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;text-align:left;border-top:1px solid var(--line)}
+.gd .top+.task{margin-top:14px}
+.task .ic{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;transition:.3s var(--ease)}
+.task>div{flex:1;min-width:0}
+.task b{display:block;font-size:15px;font-weight:500;line-height:20px}
+.task small{display:block;font-size:13px;color:var(--sub);line-height:18px}
+.task .go{color:var(--sub)}
+.task.fait .ic{background:var(--okbg);border-color:var(--okbg);color:var(--okfg)}
+.task.fait b{color:var(--sub);text-decoration:line-through;text-decoration-color:#c9c9cf}
+.task.fait small,.task.fait .go{display:none}
+.task.fait{display:none}
+.gd.voir .task.fait{display:flex}
+.gd .more{font-size:13px;font-weight:500;color:var(--mut);text-decoration:underline;text-underline-offset:3px;padding:10px 0 8px;display:block}
+.task .tag{font-size:11px;font-weight:500;color:var(--mut);background:#f4f4f6;border-radius:8px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+
+/* ============ 2d. VISITE GUIDÉE */
+.tour{position:absolute;inset:0;z-index:70;pointer-events:none}
+.tour.on{pointer-events:auto}
+.spot{position:absolute;border-radius:16px;box-shadow:0 0 0 9999px rgba(17,17,20,.66);transition:all .5s var(--ease);opacity:0}
+.tour.on .spot{opacity:1}
+.spot::after{content:"";position:absolute;inset:-5px;border-radius:inherit;border:2px solid #fff}
+.bub{position:absolute;left:16px;right:16px;background:#fff;border-radius:20px;padding:18px 18px 14px;box-shadow:0 20px 40px -16px rgba(0,0,0,.45);transition:top .5s var(--ease),opacity .3s;opacity:0}
+.tour.on .bub{opacity:1}
+.bub .st{display:flex;gap:5px;margin-bottom:12px}
+.bub .st i{height:4px;flex:1;border-radius:2px;background:#ececef;transition:background .3s}
+.bub .st i.on{background:var(--ink)}
+.bub h4{font-family:var(--serif);font-size:20px;line-height:26px;font-weight:500}
+.bub p{font-size:14.5px;line-height:21px;color:var(--mut);margin-top:4px}
+.bub .row{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.bub .row .pas{font-size:14px;color:var(--sub);font-weight:500;height:40px}
+.bub .row .sv{height:44px;padding:0 18px;border-radius:22px;background:var(--glass);color:#fff;box-shadow:var(--gsh);font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px}
+.bub .arw{position:absolute;width:16px;height:16px;background:#fff;transform:rotate(45deg);border-radius:3px}
+
+/* ============ fenêtre du bas (tâche) */
+.dim{position:absolute;inset:0;background:rgba(17,17,20,.4);z-index:80;opacity:0;pointer-events:none;transition:opacity .3s}
+.dim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:81;background:#fff;border-radius:28px 28px 0 0;padding:10px 20px 34px;transform:translateY(105%);transition:transform .45s var(--ease)}
+.sheet.on{transform:none}
+.sheet .grip{width:40px;height:5px;border-radius:3px;background:#dcdce0;margin:0 auto 16px}
+.sheet h4{font-family:var(--serif);font-size:22px;font-weight:500;line-height:28px}
+.sheet p{font-size:14.5px;color:var(--mut);margin-top:4px;line-height:21px}
+.sheet .vis{margin:18px 0;border-radius:16px;background:#f4f4f6;min-height:120px;display:grid;place-items:center;color:var(--sub);overflow:hidden}
+.sheet .btn{margin-top:4px}
+.toast{position:absolute;top:58px;left:50%;transform:translate(-50%,-12px);opacity:0;background:#fff;font-size:13.5px;font-weight:500;padding:10px 16px;border-radius:22px;z-index:96;transition:.3s;white-space:nowrap;pointer-events:none;box-shadow:0 12px 32px -10px rgba(0,0,0,.3),0 0 0 1px var(--line);display:flex;gap:8px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.gain>div{opacity:1}}
+</style>
+</head>
+<body>
+<section class="hero"><small>Premiers pas · proposition</small><h1>La langue d'abord, puis un guide qui fait gagner des clientes</h1></section>
+
+<section class="sec">
+  <h2>1 · Premier lancement : la langue</h2>
+  <p>Salon DZ et Salon DZ Pro · français coché d'office · touchez une langue</p>
+  <div class="stage">
+    <figure><figcaption>Salon DZ</figcaption><div class="phw" id="p-client"></div></figure>
+    <figure><figcaption>Salon DZ Pro</figcaption><div class="phw" id="p-pro"></div></figure>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>2 · Après l'inscription d'une professionnelle</h2>
+  <p>Bienvenue → visite en 5 bulles → carte « Votre page » à compléter · tout se touche</p>
+  <div class="stage">
+    <figure><figcaption id="cap-guide">Bienvenue</figcaption><div class="phw" id="p-guide"></div>
+      <div class="ctl"><button data-go="wl">Bienvenue</button><button data-go="tour">Visite guidée</button><button data-go="page">Votre page</button></div>
+    </figure>
+  </div>
+</section>
+
+<div class="notes">
+  <div><b>Langue : une seule fois</b>Avant tout le reste, dans les deux applis. Français coché d'office (plus la langue du téléphone). « Bienvenue · أهلا بك · Welcome » défile ; toucher une langue traduit tout de suite le bouton et la question, et passe l'arabe de droite à gauche. Ensuite, on la change dans les réglages (LangSwitch).</div>
+  <div><b>Bienvenue pro</b>Juste après « Mettre mon salon en ligne » : la coche, son lien, et les trois raisons qui comptent pour une pro algérienne — nouvelles clientes, moins de lapins, zéro message. Un bouton « Découvrir en 30 s », « Plus tard » à côté.</div>
+  <div><b>Visite guidée : 5 bulles</b>Sur son vrai accueil, la zone éclairée et une phrase : son lien, Demandes, Agenda, Ma pub, Clientes. « Passer » à tout moment ; on la revoit depuis Aide.</div>
+  <div><b>Carte « Votre page »</b>En haut de l'accueil tant qu'elle n'est pas finie. Prestations et adresse déjà cochées (faites à l'inscription) : elle part de 2 sur 7. Chaque ligne ouvre l'action directement ; la carte disparaît à 100 %.</div>
+  <div><b>Ordre des tâches</b>Ce qui fait venir des clientes d'abord : photo de couverture, photos du travail, lien en bio Instagram, notifications (ne rater aucune demande), horaires, puis versement (facultatif, contre les rendez-vous non honorés).</div>
+  <div><b>Aucun chiffre promis</b>Les phrases disent ce que ça change, jamais un pourcentage inventé.</div>
+</div>
+<div class="foot"></div>
+
+<template id="t-lang">
+  <div class="scr"><div class="island"></div><div class="sb"><span>9:41</span><span>5G</span></div>
+    <div class="vw lg">
+      <img class="logo" alt="" />
+      <div class="hello"><span class="on">Bienvenue</span><span lang="ar" dir="rtl">أهلا بك</span><span lang="en">Welcome</span></div>
+      <p class="q">Choisissez votre langue</p>
+      <div class="lst" role="radiogroup">
+        <button class="opt on" data-l="fr"><span class="fl" data-f="fr"></span><b>Français</b><span class="rd"><svg class="i"><use href="#i-check"/></svg></span></button>
+        <button class="opt" data-l="ar"><span class="fl" data-f="ar"></span><b lang="ar">العربية</b><span class="rd"><svg class="i"><use href="#i-check"/></svg></span></button>
+        <button class="opt" data-l="en"><span class="fl" data-f="en"></span><b>English</b><span class="rd"><svg class="i"><use href="#i-check"/></svg></span></button>
+      </div>
+      <button class="btn go"><span>Continuer</span><svg class="i"><use href="#i-arrow"/></svg></button>
+    </div>
+    <div class="toast"></div>
+    <div class="hi"></div>
+  </div>
+</template>
+
+<template id="t-guide">
+  <div class="scr"><div class="island"></div><div class="sb"><span>9:41</span><span>5G</span></div>
+    <!-- Bienvenue -->
+    <div class="vw wl" data-v="wl">
+      <div class="ok"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h3>Votre salon est en ligne</h3>
+      <div class="lnkp"><svg class="i"><use href="#i-check"/></svg>salondz.com/katia-beauty</div>
+      <div class="gain">
+        <div><span class="ic"><svg class="i"><use href="#i-users"/></svg></span><p><b>De nouvelles clientes</b><span>Elles vous trouvent sur Salon DZ et réservent depuis votre Instagram.</span></p></div>
+        <div><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span><p><b>Moins de rendez-vous oubliés</b><span>Un rappel WhatsApp en un toucher, la veille ou le jour même.</span></p></div>
+        <div><span class="ic"><svg class="i"><use href="#i-moon"/></svg></span><p><b>Plus de messages à gérer</b><span>Elles choisissent seules l'heure libre, même la nuit.</span></p></div>
+      </div>
+      <div class="bas">
+        <button class="btn" data-act="tour"><svg class="i"><use href="#i-play"/></svg>Découvrir en 30 s</button>
+        <button class="lnk" data-act="skip">Plus tard</button>
+      </div>
+    </div>
+    <!-- Accueil pro -->
+    <div class="vw home" data-v="home" hidden>
+      <div class="scroll">
+        <div class="hd"><div><span class="d">Mercredi 16 décembre</span><h2>Bonjour Katia</h2></div><span class="rb"><svg class="i"><use href="#i-bell"/></svg></span></div>
+
+        <div class="card gd" id="gd">
+          <div class="top">
+            <div class="ring"><svg viewBox="0 0 56 56"><circle class="bg" cx="28" cy="28" r="24"/><circle class="fg" cx="28" cy="28" r="24"/></svg><b id="pct">2/7</b></div>
+            <div><b class="t">Votre page</b><span id="gd-s">Encore 5 étapes pour attirer vos clientes</span></div>
+          </div>
+          <div id="tasks"></div>
+          <button class="more" id="more">Voir ce qui est fait</button>
+        </div>
+
+        <div class="sc" id="sc">
+          <div class="ph1" data-tour="pub" style="background-image:url(/demo/f-pose-gel.webp)"><em><svg class="i" style="width:11px;height:11px"><use href="#i-play"/></svg>0:20</em><span>Ma pub</span></div>
+          <div class="ph1" style="background-image:url(/demo/f-nail-art.webp)"><span>Ma story</span></div>
+          <div><span class="big">3</span><span>Conseils</span></div>
+          <div class="k"><svg class="i" style="margin-bottom:auto"><use href="#i-gift"/></svg><span>Fidélité</span></div>
+        </div>
+
+        <div class="h"><b>Prochain rendez-vous</b></div>
+        <div class="card empty"><span class="ic"><svg class="i"><use href="#i-cal"/></svg></span><div><b>Aucun rendez-vous</b><span>Partagez votre lien pour recevoir les premiers</span></div></div>
+
+        <div class="h"><b>Votre lien</b></div>
+        <div class="card" data-tour="lien">
+          <span class="lab">Réservation en ligne</span>
+          <div class="lk"><b>salondz.com/katia-beauty</b><span class="enl">En ligne</span></div>
+          <div class="bts"><button class="bt dk"><svg class="i"><use href="#i-copy"/></svg>Copier</button><button class="bt o"><svg class="i" viewBox="0 0 24 24" style="stroke:none"><use href="#i-ig"/></svg>Bio Insta</button></div>
+        </div>
+      </div>
+      <div class="nav">
+        <span class="on"><svg class="i"><use href="#i-home"/></svg></span>
+        <span data-tour="dem"><svg class="i"><use href="#i-inbox"/></svg></span>
+        <span class="ag" data-tour="ag"><svg class="i"><use href="#i-cal"/></svg></span>
+        <span data-tour="cli"><svg class="i"><use href="#i-users"/></svg></span>
+        <span><svg class="i"><use href="#i-menu"/></svg></span>
+      </div>
+      <div class="tour" id="tour">
+        <div class="spot" id="spot"></div>
+        <div class="bub" id="bub"><span class="arw" id="arw"></span>
+          <div class="st"><i></i><i></i><i></i><i></i><i></i></div>
+          <h4></h4><p></p>
+          <div class="row"><button class="pas" data-act="stop">Passer</button><button class="sv" data-act="next"><span>Suivant</span><svg class="i"><use href="#i-arrow"/></svg></button></div>
+        </div>
+      </div>
+      <div class="dim" id="dim"></div>
+      <div class="sheet" id="sheet"><div class="grip"></div><h4></h4><p></p><div class="vis"></div><button class="btn" data-act="done"></button><button class="lnk" data-act="close">Plus tard</button></div>
+    </div>
+    <div class="toast"></div>
+    <div class="hi"></div>
+  </div>
+</template>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-scis" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".25" stop-color="#FA7E1E"/><stop offset=".5" stop-color="#D62976"/><stop offset=".75" stop-color="#962FBF"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><path fill="url(#igg)" d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.9.419.419.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 0 1-2.88 0 1.44 1.44 0 0 1 2.88 0z"/></symbol>
+</svg>
+
+<script>
+/* ---------- mise à l'échelle des téléphones (lisible au téléphone) */
+function poser(el, tpl){
+  const ph = document.createElement('div'); ph.className = 'ph';
+  ph.appendChild(document.getElementById(tpl).content.cloneNode(true));
+  el.appendChild(ph);
+  const fit = () => { const s = Math.min(.82, (window.innerWidth - 32) / 410); ph.style.transform = `scale(${s})`; el.style.width = 410*s+'px'; el.style.height = 864*s+'px'; };
+  fit(); addEventListener('resize', fit);
+  return ph;
+}
+function toast(scr, html){ const t = scr.querySelector('.toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('on'), 1800); }
+const ICO = (id, st='') => `<svg class="i" style="${st}"><use href="#i-${id}"/></svg>`;
+
+/* ---------- drapeaux (mêmes tracés que LangSwitch) */
+const FLAG = {
+  fr:'<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/></svg>',
+  ar:'<svg viewBox="0 0 30 20"><rect width="15" height="20" fill="#006233"/><rect x="15" width="15" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.2" fill="#D21034"/><circle cx="16.6" cy="10" r="4.2" fill="#fff"/><path d="M18.2 7.6l.62 1.9h2l-1.62 1.18.62 1.9-1.62-1.18-1.62 1.18.62-1.9-1.62-1.18h2z" fill="#D21034"/></svg>',
+  en:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="3.4"/></svg>'
+};
+
+/* ---------- 1. LANGUE */
+const TXT = { fr:{q:'Choisissez votre langue',go:'Continuer',dir:'ltr',ok:'Salon DZ s’ouvre en français'},
+              ar:{q:'اختر لغتك',go:'متابعة',dir:'rtl',ok:'Salon DZ s’ouvre en arabe'},
+              en:{q:'Choose your language',go:'Continue',dir:'ltr',ok:'Salon DZ s’ouvre en anglais'} };
+function langue(id, pro){
+  const ph = poser(document.getElementById(id), 't-lang');
+  const scr = ph.querySelector('.scr'), v = scr.querySelector('.lg');
+  const logo = v.querySelector('.logo'); logo.src = pro ? '/logo/salondz-pro.svg' : '/logo/salondz-empile.svg'; if (pro) logo.classList.add('pro');
+  v.querySelectorAll('[data-f]').forEach(s => s.innerHTML = FLAG[s.dataset.f]);
+  const hs = [...v.querySelectorAll('.hello span')]; let k = 0;
+  setInterval(()=>{ hs[k].classList.remove('on'); k=(k+1)%3; hs[k].classList.add('on'); }, 2200);
+  const q = v.querySelector('.q'), go = v.querySelector('.go');
+  v.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    v.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o===b));
+    const L = TXT[b.dataset.l];
+    v.dir = L.dir; q.textContent = L.q; q.dir = L.dir; go.dir = L.dir; go.querySelector('span').textContent = L.go;
+    q.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});
+  });
+  go.onclick = () => { const l = v.querySelector('.opt.on').dataset.l; toast(scr, ICO('check','width:16px;height:16px;color:#4b6e3d')+TXT[l].ok.replace('Salon DZ', pro?'Salon DZ Pro':'Salon DZ')); };
+}
+langue('p-client', false); langue('p-pro', true);
+
+/* ---------- 2. GUIDE PRO */
+const gph = poser(document.getElementById('p-guide'), 't-guide');
+const G = gph.querySelector('.scr');
+const vWl = G.querySelector('[data-v=wl]'), vHome = G.querySelector('[data-v=home]');
+const cap = document.getElementById('cap-guide');
+
+const TACHES = [
+  {id:'presta', ic:'scis', t:'Prestations et prix', fait:true},
+  {id:'adr', ic:'pin', t:'Adresse du salon', fait:true},
+  {id:'cover', ic:'img', t:'Photo de couverture', s:'La première chose qu’une cliente voit', sh:'Votre photo de couverture', sp:'Votre salon, votre vitrine ou votre plus beau travail.', btn:'Choisir une photo', bi:'img'},
+  {id:'photos', ic:'grid', t:'3 photos de votre travail', s:'Elles choisissent sur vos réalisations', sh:'Montrez votre travail', sp:'Ajoutez au moins 3 photos de vos réalisations.', btn:'Ajouter des photos', bi:'img'},
+  {id:'bio', ic:'ig', t:'Lien dans votre bio Instagram', s:'Vos abonnées réservent sans vous écrire', sh:'Votre lien dans la bio', sp:'Lien copié. Instagram → Modifier le profil → Liens → collez.', btn:'Copier et ouvrir Instagram', bi:'copy'},
+  {id:'notif', ic:'bell', t:'Activer les notifications', s:'Pour ne rater aucune demande', sh:'Notifications', sp:'Chaque réservation sonne sur votre téléphone.', btn:'Activer', bi:'bell'},
+  {id:'hor', ic:'clock', t:'Vérifier vos horaires', s:'Samedi → jeudi, 9 h – 19 h', sh:'Vos horaires', sp:'Les clientes ne réservent que dans ces heures.', btn:'C’est bon', bi:'check'},
+  {id:'dep', ic:'wallet', t:'Versement à la réservation', s:'Fini les rendez-vous non honorés', opt:true, sh:'Demander un versement', sp:'Un acompte par BaridiMob bloque le créneau. Vous choisissez qui le paie.', btn:'Activer le versement', bi:'wallet'},
+];
+const tasksEl = G.querySelector('#tasks'), gd = G.querySelector('#gd');
+function dessinerTaches(){
+  tasksEl.innerHTML = TACHES.map(x => `<button class="task ${x.fait?'fait':''}" data-t="${x.id}">
+    <span class="ic">${x.fait ? ICO('check') : (x.ic==='ig' ? '<svg class="i" viewBox="0 0 24 24" style="stroke:none"><use href="#i-ig"/></svg>' : ICO(x.ic))}</span>
+    <div><b>${x.t}${x.opt?'<span class="tag">Facultatif</span>':''}</b>${x.s?`<small>${x.s}</small>`:''}</div>
+    <span class="go">${ICO('chev','width:18px;height:18px')}</span></button>`).join('');
+  const oblig = TACHES.filter(x=>!x.opt), n = oblig.filter(x=>x.fait).length;
+  G.querySelector('#pct').textContent = `${n}/${oblig.length}`;
+  G.querySelector('.ring .fg').style.strokeDashoffset = 150.8 * (1 - n/oblig.length);
+  const reste = oblig.length - n;
+  G.querySelector('#gd-s').textContent = reste ? `Encore ${reste} étape${reste>1?'s':''} pour attirer vos clientes` : 'Tout est prêt';
+  tasksEl.querySelectorAll('.task:not(.fait)').forEach(b => b.onclick = () => ouvrir(b.dataset.t));
+  if (!reste) setTimeout(()=>{ gd.classList.add('fini'); toast(G, ICO('check','width:16px;height:16px;color:#4b6e3d')+'Votre page est complète'); }, 700);
+}
+G.querySelector('#more').onclick = e => { gd.classList.toggle('voir'); e.target.textContent = gd.classList.contains('voir') ? 'Masquer ce qui est fait' : 'Voir ce qui est fait'; };
+
+const sheet = G.querySelector('#sheet'), dim = G.querySelector('#dim'); let enCours = null;
+function ouvrir(id){
+  const x = TACHES.find(t=>t.id===id); enCours = x;
+  sheet.querySelector('h4').textContent = x.sh; sheet.querySelector('p').textContent = x.sp;
+  const vis = sheet.querySelector('.vis');
+  vis.innerHTML = id==='cover' ? '<div style="width:100%;height:150px;background:center/cover url(/demo/cover-femmes.webp)"></div>'
+    : id==='photos' ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;height:120px"><span style="background:center/cover url(/demo/f-pose-gel.webp)"></span><span style="background:center/cover url(/demo/f-nail-art.webp)"></span><span style="background:center/cover url(/demo/f-extension-cils.webp)"></span></div>'
+    : ICO(x.bi==='check'?'clock':x.bi,'width:34px;height:34px');
+  sheet.querySelector('[data-act=done]').innerHTML = (x.bi==='ig'?'':ICO(x.bi)) + x.btn;
+  sheet.classList.add('on'); dim.classList.add('on');
+}
+function fermer(){ sheet.classList.remove('on'); dim.classList.remove('on'); }
+dim.onclick = fermer;
+sheet.querySelector('[data-act=close]').onclick = fermer;
+sheet.querySelector('[data-act=done]').onclick = () => { if (enCours) enCours.fait = true; fermer(); setTimeout(dessinerTaches, 320); };
+
+/* visite guidée */
+const ETAPES = [
+  {sel:'[data-tour=lien]', t:'Votre lien de réservation', p:'Mettez-le dans votre bio Instagram : vos clientes réservent seules, même à minuit.'},
+  {sel:'[data-tour=dem]', t:'Vos demandes', p:'Chaque nouvelle réservation arrive ici. Vous acceptez d’un toucher.'},
+  {sel:'[data-tour=ag]', t:'Votre agenda', p:'Toute la journée d’un coup d’œil. Ajoutez aussi celles qui appellent.'},
+  {sel:'[data-tour=pub]', t:'Ma pub', p:'Une vidéo prête à poster, avec vos photos et vos prix. Plus de vues, plus de clientes.'},
+  {sel:'[data-tour=cli]', t:'Vos clientes', p:'Leur historique, un rappel WhatsApp avant chaque rendez-vous, la fidélité pour qu’elles reviennent.'},
+];
+const tour = G.querySelector('#tour'), spot = G.querySelector('#spot'), bub = G.querySelector('#bub'), arw = G.querySelector('#arw'); let et = 0;
+function montrer(i){
+  et = i; const e = ETAPES[i], cible = vHome.querySelector(e.sel), sc = vHome.querySelector('.scroll');
+  if (sc.contains(cible)) { sc.scrollTop = Math.max(0, cible.offsetTop - 330); }
+  setTimeout(()=>{
+    const r = cible.getBoundingClientRect(), b = G.getBoundingClientRect(), s = b.width/390;
+    const x = (r.left-b.left)/s, y = (r.top-b.top)/s, w = r.width/s, h = r.height/s;
+    const rond = cible.closest('.nav');
+    Object.assign(spot.style,{left:x-4+'px',top:y-4+'px',width:w+8+'px',height:h+8+'px',borderRadius: rond? '40px':'18px'});
+    bub.querySelector('h4').textContent = e.t; bub.querySelector('p').textContent = e.p;
+    bub.querySelectorAll('.st i').forEach((s,k)=>s.classList.toggle('on', k<=i));
+    bub.querySelector('.sv span').textContent = i===ETAPES.length-1 ? 'C’est parti' : 'Suivant';
+    const bh = bub.offsetHeight, dessous = y + h + 22 + bh < 800;
+    const by = dessous ? y + h + 20 : y - bh - 20;
+    bub.style.top = by+'px';
+    Object.assign(arw.style,{left: Math.min(330, Math.max(14, x + w/2 - 16 - 8))+'px', top: dessous ? '-7px' : 'auto', bottom: dessous ? 'auto' : '-7px'});
+  }, 60);
+}
+function lancerTour(){ gd.classList.add('cache'); montrer(0); tour.classList.add('on'); }
+function finTour(){ tour.classList.remove('on'); gd.classList.remove('cache'); gd.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'}); vHome.querySelector('.scroll').scrollTo({top:0,behavior:'smooth'}); cap.textContent='Votre page'; }
+bub.querySelector('[data-act=next]').onclick = () => et < ETAPES.length-1 ? montrer(et+1) : finTour();
+bub.querySelector('[data-act=stop]').onclick = finTour;
+
+function vue(v){
+  vWl.hidden = v!=='wl'; vHome.hidden = v==='wl';
+  tour.classList.remove('on'); gd.classList.remove('cache'); fermer();
+  if (v==='wl'){ cap.textContent='Bienvenue'; vWl.querySelectorAll('.ok svg,.gain>div').forEach(n=>{n.style.animation='none'; n.offsetHeight; n.style.animation='';}); }
+  if (v!=='wl'){ TACHES.forEach((x,i)=>x.fait = i<2); gd.classList.remove('fini','voir'); G.querySelector('#more').textContent='Voir ce qui est fait'; dessinerTaches(); vHome.querySelector('.scroll').scrollTop=0; }
+  if (v==='tour'){ cap.textContent='Visite guidée'; setTimeout(lancerTour, 250); }
+  if (v==='page'){ cap.textContent='Votre page'; }
+}
+vWl.querySelector('[data-act=tour]').onclick = () => vue('tour');
+vWl.querySelector('[data-act=skip]').onclick = () => vue('page');
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => vue(b.dataset.go));
+dessinerTaches();
+</script>
+</body>
+</html>
