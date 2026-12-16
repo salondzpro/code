@@ -41,6 +41,7 @@ import {
   Check,
   ChevronDown,
   Copy,
+  Download,
   CalendarSync,
   IdCard,
   Eye,
@@ -130,6 +131,8 @@ export const ICONE = {
   plus: ChevronDown,
   // Partage
   partager: Share,
+  /** Installer l'application web du super admin sur l'écran d'accueil (16 déc. 2026). */
+  installerAppli: Download,
   copier: Copy,
   apercu: Eye,
   /** Mettre sa page en ligne (publier le salon). */

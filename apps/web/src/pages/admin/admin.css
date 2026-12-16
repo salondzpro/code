@@ -622,3 +622,44 @@ a.adx-row:hover {
   color: var(--color-muted);
   font-size: calc(13px * var(--fz, 1));
 }
+
+/* Application web du super admin (16 déc. 2026) : proposition d'installation, téléphone seulement. */
+.adx-inst {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 14px 0;
+  padding: 10px 10px 10px 12px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.adx-inst img {
+  flex: none;
+  border-radius: 10px;
+}
+.adx-inst-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+.adx-inst-t span {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.adx-inst-t span svg {
+  display: inline;
+  vertical-align: -2px;
+}
+.adx-inst-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--color-muted);
+}

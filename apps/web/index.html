@@ -25,6 +25,27 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Salon DZ" />
+    <script>
+      // APPLICATION WEB DU SUPER ADMIN (16 déc. 2026) : sous /admin (ou sur admin.salondz.com), le
+      // navigateur doit lire la fiche de l'administration AVANT toute autre — « Ajouter à l'écran
+      // d'accueil » installe alors « SDZ Admin », qui s'ouvre sur /admin. Le reste du site garde sa fiche.
+      (function () {
+        var l = location;
+        if (!/^\/admin(\/|$)/.test(l.pathname) && !/^admin\./.test(l.hostname)) return;
+        var q = function (s) { return document.querySelector(s); };
+        q('link[rel="manifest"]').href = '/admin.webmanifest';
+        q('link[rel="apple-touch-icon"]').href = '/admin-app/apple-touch-icon.png';
+        q('meta[name="apple-mobile-web-app-title"]').content = 'SDZ Admin';
+        q('meta[name="theme-color"]').content = '#111214';
+        // Android (Chrome) : la proposition d'installation arrive souvent avant React ; on la garde
+        // pour le bouton « Installer » de l'administration (`pages/admin/AdminInstaller.tsx`).
+        addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          window.__sdzInstall = e;
+          dispatchEvent(new Event('sdz-install'));
+        });
+      })();
+    </script>
     <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin />
     <!--seo-->

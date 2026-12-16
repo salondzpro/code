@@ -20,6 +20,7 @@ import { Wordmark } from '@/components/Wordmark';
 import { ICONE } from '@/lib/actionIcons';
 import { AdminSearch } from './AdminSearch';
 import { AdminDeuxEtapes } from './AdminDeuxEtapes';
+import { AdminInstaller } from './AdminInstaller';
 import { PageLoading } from '@/components/PageLoading';
 import { t } from '@/i18n';
 import './admin.css';
@@ -259,6 +260,7 @@ export function AdminLayout() {
           <AdminSearch owner={owner} />
           <span className="ad-niv">{owner ? t('Propriétaire') : t('Support')}</span>
         </header>
+        <AdminInstaller />
         {onglets && (
           <nav className="adx-tabs" aria-label={t('Rubriques')}>
             {onglets.map((o) => (
