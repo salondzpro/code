@@ -39,7 +39,7 @@ INTERDIT : un petit point / rond plein (« • », `<i>` rond de 6-10 px, puce c
 - Une ligne cochée mais incomplète n'est jamais ignorée en silence : elle est signalée.
 
 ## JAMAIS « MAX OFFERT 3 MOIS » SUR UN SUPPORT — RÈGLE N° 3 quater (16 déc. 2026, demande du propriétaire)
-Ne jamais écrire sur un flyer, une pub, un visuel, une légende ou un texte marketing la phrase de l'offre « Max offert 3 mois », « 3 mois offerts », « Offre Max offerte 3 mois » ni aucune variante (« essai 3 mois », « 3 mois gratuits »…). Dire à la place « Inscription gratuite » ou « Aucun paiement pour commencer ». Le mécanisme d'essai dans l'application n'est pas concerné par cette règle de communication.
+Ne jamais écrire sur un flyer, une pub, un visuel, une légende ou un texte marketing la phrase de l'offre « Max offert 3 mois », « 3 mois offerts », « Offre Max offerte 3 mois » ni aucune variante (« essai 3 mois », « 3 mois gratuits »…). Ne pas écrire non plus « Inscription gratuite » ni « Aucun paiement pour commencer » (refusé le même jour) : mettre à la place les badges « Disponible sur App Store » et « Disponible sur Google Play ». Le mécanisme d'essai dans l'application n'est pas concerné par cette règle de communication.
 
 ## SÉPARATION STRICTE DES APPLICATIONS CLIENT ET PRO — RÈGLE N° 4 (16 nov. 2026, demande du propriétaire)
 - **Deux applications indépendantes** : Salon DZ (comptes CLIENTS seulement) et Salon DZ Pro (comptes PROFESSIONNELS seulement). Le rôle d'un compte est fixé à l'inscription par le portail emprunté et ne change JAMAIS (`POST /me/role` ne fait que reconfirmer ; `POST /pro/salon` refuse un compte client).
