@@ -39,7 +39,7 @@ function Logo({ reseau, size }: { reseau: AdminCampagnePub['reseau']; size: numb
 }
 
 const argent = (n: number, devise: string) =>
-  new Intl.NumberFormat('fr-FR', { style: 'currency', currency: devise || 'EUR', maximumFractionDigits: 2 }).format(n);
+  new Intl.NumberFormat('fr-FR', { style: 'currency', currency: devise || 'EUR', maximumFractionDigits: n > 0 && n < 0.1 ? 3 : 2 }).format(n);
 const entier = (n: number) => new Intl.NumberFormat('fr-FR').format(Math.round(n));
 const jour = (d: string | null) =>
   d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Africa/Algiers' }) : '';
