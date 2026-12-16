@@ -38,6 +38,7 @@ import { recommander, type EntreeRecommandations } from '../lib/moteur/recommand
 import { lireDepenses } from '../lib/acquisitionPro';
 import { MOTEUR_RYTHME_DEFAUT, MOTEUR_RYTHME_JOURS, WILAYAS } from '@salondz/constants';
 import { statsLatence } from '../lib/latence';
+import { lirePubs } from '../lib/pubs';
 import { financesAdmin, tableauAdmin } from '../lib/tableauAdmin';
 import { PRO_MESSAGES } from '@salondz/constants';
 import { issueControlToken } from '../lib/control';
@@ -245,6 +246,11 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
 
   /** Finances (13 déc. 2026) : encaissé par la plateforme, paiements, échéances, montant des salons. */
   app.get('/finances', async () => financesAdmin());
+
+  /** Campagnes pub (16 déc. 2026) : chiffres des réseaux (Zernio) + ce qu'elles ont amené chez nous. */
+  app.get('/pubs', { preHandler: app.requireOwner, schema: { querystring: z.object({ frais: z.enum(['1']).optional() }) } }, async (req) =>
+    lirePubs(req.query.frais === '1'),
+  );
 
   // ------------------------------------------------------------------ professionnels
   app.get(

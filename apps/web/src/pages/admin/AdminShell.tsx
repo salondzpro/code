@@ -42,6 +42,10 @@ export const GROUPES: Record<string, Onglet[]> = {
     { to: '/admin/finances', label: 'Finances' },
     { to: '/admin/abonnements', label: 'Abonnements' },
   ],
+  pubs: [
+    { to: '/admin/marketing', label: 'Marketing' },
+    { to: '/admin/pubs', label: 'Campagnes pub', owner: true },
+  ],
   notifs: [
     { to: '/admin/notifications', label: 'Campagnes' },
     { to: '/admin/conseils', label: 'Conseils aux pros' },
@@ -65,7 +69,7 @@ const NAV: Lien[] = [
   { to: '/admin/comptes', label: 'Comptes', icon: ContactRound, section: 'Place de marché' },
   { to: '/admin/rendez-vous', label: 'Rendez-vous', icon: CalendarSearch, section: 'Place de marché' },
   { to: '/admin/finances', label: 'Finances', icon: Wallet, section: 'Argent', groupe: 'argent', compte: 'argent' },
-  { to: '/admin/marketing', label: 'Marketing', icon: Clapperboard, section: 'Relation' },
+  { to: '/admin/marketing', label: 'Marketing', icon: Clapperboard, section: 'Relation', groupe: 'pubs' },
   { to: '/admin/notifications', label: 'Notifications', icon: BellRing, section: 'Relation', groupe: 'notifs' },
   { to: '/admin/signalements', label: 'Support', icon: LifeBuoy, section: 'Relation', compte: 'support' },
   { to: '/admin/fraude', label: 'Sécurité', icon: ShieldAlert, section: 'Confiance', groupe: 'securite' },

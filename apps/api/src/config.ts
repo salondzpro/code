@@ -32,6 +32,8 @@ const schema = z.object({
   RESEND_API_KEY: z.string().optional(),
   /** Synthèse des avis par IA (`lib/reviewSummary.ts`). Absente : pas de synthèse, rien d'autre ne change. */
   ANTHROPIC_API_KEY: z.string().optional(),
+  /** Zernio (pubs Meta / TikTok / Snapchat) : page « Campagnes pub » de l'administration, lecture seule. */
+  ZERNIO_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default('Salon DZ <noreply@salondz.com>'),
   /** Codes de connexion par WhatsApp (`lib/whatsapp.ts`). Absentes : connexion par numéro indisponible. */
   WHATSAPP_TOKEN: z.string().optional(),

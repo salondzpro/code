@@ -272,6 +272,38 @@ export interface AdminTableau extends AdminOverview {
   nouveauxSalons: { id: string; name: string; city: string | null; createdAt: string; isPublished: boolean; bookings30: number }[];
 }
 
+/** Campagnes pub (16 déc. 2026) : chiffres du réseau + ce que la campagne a amené chez nous. */
+export interface AdminCampagnePub {
+  id: string;
+  reseau: 'instagram' | 'facebook' | 'tiktok' | 'snapchat';
+  nom: string;
+  statut: 'en_cours' | 'pause' | 'terminee';
+  debut: string | null;
+  fin: string | null;
+  budget: { type: 'daily' | 'lifetime'; montant: number } | null;
+  devise: string;
+  depense: number;
+  vues: number;
+  touchees: number;
+  clics: number;
+  parClic: number | null;
+  visuel: string | null;
+  video: boolean;
+  voir: string | null;
+  gerer: string;
+  source: string | null;
+  visites: number;
+  prosInscrits: number;
+  salonsEnLigne: number;
+  alerte: string | null;
+}
+export interface AdminPubs {
+  branche: boolean;
+  majA: string;
+  campagnes: AdminCampagnePub[];
+  erreurs: string[];
+}
+
 /** Finances de la plateforme (13 déc. 2026). */
 export interface AdminFinances {
   encaisse: number;
@@ -979,6 +1011,7 @@ export function createApiClient(opts: ApiClientOptions) {
       overview: () => get<AdminOverview>('/admin/overview'),
       tableau: () => get<AdminTableau>('/admin/tableau'),
       finances: () => get<AdminFinances>('/admin/finances'),
+      pubs: (frais?: boolean) => get<AdminPubs>('/admin/pubs', (frais ? { frais: '1' } : {}) as Query),
       salons: (q: { q?: string; status?: 'published' | 'draft'; wilaya?: number; activite?: 'actifs' | 'sans'; cursor?: string; limit?: number } = {}) =>
         get<Paginated<AdminSalonRow> & { total: number }>('/admin/salons', q as Query),
       salon: (id: string) => get<AdminSalonSheet>(`/admin/salons/${id}`),

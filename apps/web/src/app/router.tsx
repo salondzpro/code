@@ -149,6 +149,7 @@ const AdminHealth = lazyNamed(() => import('@/pages/admin/AdminHealth'), 'AdminH
 const AdminTeam = lazyNamed(() => import('@/pages/admin/AdminTeam'), 'AdminTeam');
 const AdminFraude = lazyNamed(() => import('@/pages/admin/AdminFraude'), 'AdminFraude');
 const AdminFinances = lazyNamed(() => import('@/pages/admin/AdminFinances'), 'AdminFinances');
+const AdminPubs = lazyNamed(() => import('@/pages/admin/AdminPubs'), 'AdminPubs');
 
 /**
  * Routes CLIENT. Dans la variante professionnelle (`VITE_APP_FLAVOR=pro`) elles ne sont pas
@@ -415,6 +416,7 @@ export const router = createBrowserRouter([
           { path: 'notifications', element: <AdminCampaigns /> },
           { path: 'abonnements', element: <AdminPlans /> },
           { path: 'finances', element: <AdminFinances /> },
+          { path: 'pubs', element: <AdminPubs /> },
           { path: 'marketing', element: <AdminMarketing /> },
           { path: 'statistiques', element: <AdminAudience /> },
           { path: 'moteur', element: <AdminMoteur /> },
