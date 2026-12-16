@@ -26,10 +26,10 @@ export interface DemoAccount {
 
 export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
   { key: 'hommes', email: 'pro-homme@salondz.com', role: 'pro', fullName: 'Karim Bouzid', phone: '+213550100001', gender: 'male', market: null, label: 'Professionnel · Hommes', hint: 'Barbier, 13 prestations', login: true },
-  { key: 'femmes', email: 'pro-femme@salondz.com', role: 'pro', fullName: 'Yasmine Haddad', phone: '+213550100002', gender: 'female', market: null, label: 'Professionnel · Femmes', hint: 'Cheveux, ongles, cils, soins', login: true },
+  { key: 'femmes', email: 'pro-femme@salondz.com', role: 'pro', fullName: 'Imene Haddad', phone: '+213550100002', gender: 'female', market: null, label: 'Professionnel · Femmes', hint: 'Cheveux, ongles, cils, soins', login: true },
   { key: 'clienthomme', email: 'client@salondz.com', role: 'client', fullName: 'Yacine Benali', phone: '+213550100003', gender: 'male', market: 'men', label: 'Client', hint: 'Rendez-vous, historique, avis', login: true },
   // Cliente du salon femmes : elle PEUPLE le monde de démonstration (historique, avis du salon de
-  // Yasmine) mais ne sert pas à se connecter — trois accès suffisent, un par rôle à montrer.
+  // Imene) mais ne sert pas à se connecter — trois accès suffisent, un par rôle à montrer.
   { key: 'clientfemme', email: 'clientfemme@salondz.internal', role: 'client', fullName: 'Amel Kaci', phone: '+213550100004', gender: 'female', market: 'women', label: 'Cliente · Femme', hint: 'Rendez-vous, historique, avis', login: false },
 ];
 
@@ -95,29 +95,21 @@ export const DEMO_SERVICES_MEN: readonly DemoService[] = [
   { key: 'h-coupe-lissage', name: 'Coupe + lissage', minutes: 60, priceDa: 4000, categoryId: 'lissage' },
 ];
 
-/** Salon de Yasmine (femmes) : cheveux, onglerie, cils et sourcils, soins de peau. */
+/** Salon d'Imene (femmes) : onglerie et cils, prix du marché algérien. */
 export const DEMO_SERVICES_WOMEN: readonly DemoService[] = [
-  { key: 'f-coupe', name: 'Coupe femme', minutes: 30, priceDa: 1200, categoryId: 'coiffure-lissage' },
-  { key: 'f-brushing', name: 'Brushing', minutes: 30, priceDa: 800, categoryId: 'coiffure-lissage' },
-  { key: 'f-coloration', name: 'Coloration', minutes: 60, priceDa: 3500, categoryId: 'coiffure-lissage', description: 'Coloration complète, produits sans ammoniaque.' },
-  { key: 'f-balayage', name: 'Balayage', minutes: 120, priceDa: 7000, categoryId: 'coiffure-lissage' },
-  { key: 'f-lissage-bresilien', name: 'Lissage brésilien', minutes: 120, priceDa: 8000, categoryId: 'coiffure-lissage', description: 'Lissage à la kératine, tenue 3 à 5 mois.' },
-  { key: 'f-soin-proteine', name: 'Soin protéine', minutes: 45, priceDa: 2500, categoryId: 'coiffure-lissage' },
-  { key: 'f-chignon-mariee', name: 'Chignon mariée', minutes: 90, priceDa: 6000, categoryId: 'coiffure-lissage', description: 'Essai inclus, tenue toute la soirée.' },
-  { key: 'f-tresses', name: 'Tresses', minutes: 90, priceDa: 3000, categoryId: 'coiffure-lissage' },
-  { key: 'f-manucure', name: 'Manucure classique', minutes: 30, priceDa: 800, categoryId: 'ongles' },
-  { key: 'f-pose-gel', name: 'Pose gel', minutes: 60, priceDa: 2500, categoryId: 'ongles', description: 'Gel sans HEMA, tenue 3 à 4 semaines.' },
-  { key: 'f-semi-permanent', name: 'Vernis semi-permanent', minutes: 40, priceDa: 1500, categoryId: 'ongles' },
-  { key: 'f-nail-art', name: 'Nail art', minutes: 30, priceDa: 1000, categoryId: 'ongles' },
-  { key: 'f-pedicure', name: 'Pédicure', minutes: 45, priceDa: 1500, categoryId: 'ongles' },
-  { key: 'f-extension-cils', name: 'Extension de cils', minutes: 90, priceDa: 4500, categoryId: 'cils', description: 'Cil à cil ou volume russe, effet naturel ou intense.' },
+  { key: 'f-pose-gel', name: 'Pose gel', minutes: 60, priceDa: 2500, categoryId: 'ongles', description: 'Gel sans HEMA sur ongles naturels, tenue 3 à 4 semaines.' },
+  { key: 'f-nail-art', name: 'Capsules + gel', minutes: 90, priceDa: 3500, categoryId: 'ongles', description: 'Allongement capsules américaines, forme et longueur au choix.' },
+  { key: 'f-semi-permanent', name: 'Remplissage gel', minutes: 60, priceDa: 2000, categoryId: 'ongles' },
+  { key: 'f-manucure', name: 'Vernis semi-permanent mains', minutes: 40, priceDa: 1500, categoryId: 'ongles' },
+  { key: 'f-nail-art', name: 'French manucure', minutes: 45, priceDa: 1800, categoryId: 'ongles' },
+  { key: 'f-nail-art', name: 'Nail art (déco)', minutes: 30, priceDa: 1000, categoryId: 'ongles', description: 'Strass, dessins, chrome ou effet marbre.' },
+  { key: 'f-manucure', name: 'Manucure russe', minutes: 45, priceDa: 1500, categoryId: 'ongles' },
+  { key: 'f-pedicure', name: 'Semi-permanent pieds', minutes: 45, priceDa: 1500, categoryId: 'ongles' },
+  { key: 'f-pedicure', name: 'Pédicure spa', minutes: 60, priceDa: 2000, categoryId: 'ongles' },
+  { key: 'f-semi-permanent', name: 'Dépose gel', minutes: 20, priceDa: 500, categoryId: 'ongles' },
+  { key: 'f-extension-cils', name: 'Extension de cils cil à cil', minutes: 90, priceDa: 4500, categoryId: 'cils', description: 'Effet naturel, tenue 3 à 4 semaines.' },
+  { key: 'f-extension-cils', name: 'Volume russe', minutes: 120, priceDa: 5500, categoryId: 'cils' },
   { key: 'f-rehaussement-cils', name: 'Rehaussement de cils', minutes: 45, priceDa: 2500, categoryId: 'cils' },
-  { key: 'f-teinture-cils', name: 'Teinture cils et sourcils', minutes: 30, priceDa: 1200, categoryId: 'cils' },
-  { key: 'f-sourcils', name: 'Restructuration des sourcils', minutes: 20, priceDa: 600, categoryId: 'sourcils' },
-  { key: 'f-sourcils-fil', name: 'Épilation des sourcils au fil', minutes: 15, priceDa: 400, categoryId: 'sourcils' },
-  { key: 'f-nettoyage-peau', name: 'Nettoyage de peau', minutes: 45, priceDa: 2000, categoryId: 'soins', description: 'Démaquillage, gommage, vapeur, extraction et masque.' },
-  { key: 'f-soin-hydratant', name: 'Soin hydratant', minutes: 30, priceDa: 1800, categoryId: 'soins' },
-  { key: 'f-epilation-visage', name: 'Épilation du visage', minutes: 15, priceDa: 500, categoryId: 'soins' },
 ];
 
 /** Visuels des salons et des profils (mêmes fichiers `demo/<key>.webp`). */

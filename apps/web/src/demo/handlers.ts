@@ -851,7 +851,7 @@ const loyaltyOf = (c: Ctx, salonId: string): LoyaltyProgram => {
   const kept = demoLoyalty.get(salonId);
   if (kept) return kept;
   const s = c.w.salons.find((x) => x.id === salonId);
-  const demo = s?.slug === 'karim-barber-club' || s?.slug === 'yasmine-beauty-studio';
+  const demo = s?.slug === 'karim-barber-club' || s?.slug === 'nails-by-imene';
   return normalizeLoyalty(
     demo
       ? s!.genderTarget === 'men'

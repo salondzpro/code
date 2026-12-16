@@ -72,7 +72,7 @@ export interface World {
   lastEventAt: Record<string, string>;
 }
 
-const WORLD_VERSION = 7;
+const WORLD_VERSION = 8;
 const STORAGE = 'salondz:demo:world';
 
 export const uid = (): string =>
@@ -153,25 +153,25 @@ export const SALON_SPECS: SalonSpec[] = [
   {
     id: '0d0e0000-0000-4000-8000-00000000a002',
     owner: 'femmes',
-    slug: 'yasmine-beauty-studio',
-    name: 'Yasmine Beauty Studio',
+    slug: 'nails-by-imene',
+    name: 'Nails by Imene',
     description:
-      'Institut à Hydra, sur rendez-vous uniquement : coiffure et lissages, onglerie, extensions de cils, sourcils et soins du visage. Produits sans ammoniaque, espace réservé aux femmes.',
-    city: 'Hydra',
-    zone: 'Hydra',
-    address: '8 rue Ahmed Kara',
-    lat: 36.746,
-    lng: 3.03,
+      'Onglerie à Bab Ezzouar, sur rendez-vous uniquement : pose gel, capsules, semi-permanent, nail art et extensions de cils. Espace réservé aux femmes.',
+    city: 'Alger',
+    zone: 'Bab Ezzouar',
+    address: 'Cité 5 Juillet, Bab Ezzouar',
+    lat: 36.722,
+    lng: 3.183,
     gender: 'women',
-    categories: ['coiffure-lissage', 'ongles', 'cils', 'sourcils', 'soins'],
+    categories: ['ongles', 'cils'],
     services: DEMO_SERVICES_WOMEN,
-    cover: DEMO_VISUAL_KEYS.coverWomen,
+    cover: 'cover-imene',
     logo: DEMO_VISUAL_KEYS.logoWomen,
     staff2: { name: 'Lina', avatar: DEMO_VISUAL_KEYS.staffWomen2 },
     hours: [['09:00', '18:00'], ['09:00', '18:00'], ['09:00', '18:00'], ['09:00', '18:00'], ['09:00', '18:00'], null, ['09:00', '18:00']],
     autoConfirm: false,
     cancelMinHours: 24,
-    showcase: ['f-pose-gel', 'f-extension-cils', 'f-balayage', 'f-chignon-mariee'],
+    showcase: ['f-pose-gel', 'f-nail-art', 'f-semi-permanent', 'f-extension-cils'],
   },
 ];
 
@@ -495,7 +495,7 @@ export function buildWorld(): World {
     seedDecorReviews(w, s, d.gender);
   }
   const men = w.salons.find((s) => s.slug === 'karim-barber-club')!;
-  const women = w.salons.find((s) => s.slug === 'yasmine-beauty-studio')!;
+  const women = w.salons.find((s) => s.slug === 'nails-by-imene')!;
   seedClientHistory(w, DEMO_ACCOUNTS.find((a) => a.key === 'clienthomme')!, men);
   seedClientHistory(w, DEMO_ACCOUNTS.find((a) => a.key === 'clientfemme')!, women);
   advance(w, Date.now());
