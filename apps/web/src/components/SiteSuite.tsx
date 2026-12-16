@@ -773,7 +773,10 @@ export function SiteSuite({ onPro, onClient }: { onPro: () => void; onClient: ()
           <Link to="/confidentialite">{t('Confidentialité')}</Link>
           <Link to="/mentions-legales">{t('Mentions légales')}</Link>
         </nav>
-        <small>{t('© 2026 Salon DZ · Fait en Algérie')}</small>
+        <small>
+          {/* Accès discret au Super Admin (16 déc. 2026, demande du propriétaire) : la connexion et la double authentification restent la barrière. */}
+          <Link to="/admin" className="text-inherit no-underline">{t('© 2026 Salon DZ · Fait en Algérie')}</Link>
+        </small>
       </footer>
 
       <nav className={`ss-collant${collant ? ' on' : ''}`} aria-hidden={!collant}>
