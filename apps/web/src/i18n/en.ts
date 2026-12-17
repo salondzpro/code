@@ -3186,4 +3186,9 @@ export const en: Record<string, string> = {
   "Sans données personnelles": "No personal data",
   "Autres": "Others",
   "{n} nouvelle": "{n} new",
+  "vs sem. dernière": "vs last week",
+  "{n} sans réponse": "{n} unanswered",
+  "{n} répondu": "{n} answered",
+  "{n} répondus": "{n} answered",
+  "Sans réponse": "Unanswered",
 };

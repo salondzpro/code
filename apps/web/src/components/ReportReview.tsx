@@ -18,7 +18,8 @@ import { errorText } from '@/components/ErrorMessage';
 import { BottomSheet, Button, Dim, I } from '@/components/ui';
 import { t } from '@/i18n';
 
-export function ReportReviewButton({ reviewId }: { reviewId: string }) {
+/** `rond` : petit rond à drapeau (espace pro, 17 déc. 2026) au lieu du lien souligné. */
+export function ReportReviewButton({ reviewId, rond }: { reviewId: string; rond?: boolean }) {
   const { session } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -40,13 +41,19 @@ export function ReportReviewButton({ reviewId }: { reviewId: string }) {
 
   return (
     <>
-      <button
-        type="button"
-        className="mt-0.5 inline-flex items-center gap-1 self-start text-[0.857rem] text-muted underline"
-        onClick={start}
-      >
-        <I icon={Flag} size={14} /> {t('Signaler')}
-      </button>
+      {rond ? (
+        <button type="button" className="rvp-fl" aria-label={t('Signaler')} onClick={start}>
+          <I icon={Flag} size={15} />
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="mt-0.5 inline-flex items-center gap-1 self-start text-[0.857rem] text-muted underline"
+          onClick={start}
+        >
+          <I icon={Flag} size={14} /> {t('Signaler')}
+        </button>
+      )}
       {open && (
         <>
           <Dim onClose={close} />

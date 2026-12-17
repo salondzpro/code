@@ -4,7 +4,7 @@
  * l'écart avec la période précédente se dit en dinars. Toucher une barre affiche ce jour-là.
  */
 import { useState } from 'react';
-import { Download, TrendingDown, TrendingUp } from 'lucide-react';
+import { CalendarCheck, Check, Clock, Download, TrendingDown, TrendingUp } from 'lucide-react';
 import { useProStatsRange } from '@salondz/api-client';
 import {
   DAY_LABELS_SHORT_FR,
@@ -14,7 +14,7 @@ import {
   toLocalDateKey,
   weekKeys,
 } from '@salondz/constants';
-import { I, IconButton, TopBar, SectionLabel, Segmented, Skeleton } from '@/components/ui';
+import { BackButton, I, IconButton, Segmented, Skeleton } from '@/components/ui';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { t } from '@/i18n';
@@ -77,10 +77,10 @@ export function Revenue() {
   const diff = s && prevStats.data && prevStats.data.revenueDa > 0 ? s.revenueDa - prevStats.data.revenueDa : null;
   const prevLabel =
     period === 'day'
-      ? t("par rapport à hier")
+      ? t('vs hier')
       : period === 'week'
-        ? t('par rapport à la semaine dernière')
-        : t('par rapport au mois dernier');
+        ? t('vs sem. dernière')
+        : t('vs mois dernier');
   const [picked, setPicked] = useState<string | null>(null);
   const max = Math.max(1, ...(s?.byDay.map((d) => d.revenueDa) ?? [1]));
   const exportCsv = () => {
@@ -106,124 +106,152 @@ export function Revenue() {
       ? null
       : r.label;
 
+  const total = shown ? shown.revenueDa : (s?.revenueDa ?? 0);
+  const services = [...(s?.byService ?? [])].sort((a, b) => b.revenueDa - a.revenueDa);
+  const maxService = Math.max(1, ...services.map((x) => x.revenueDa));
+  const jour = (d: string) =>
+    period === 'week'
+      ? t(DAY_LABELS_SHORT_FR[dayOfWeekFromKey(d)])
+      : d === today ||
+          (Number(d.slice(8, 10)) % 5 === 1 &&
+            !(d.slice(0, 7) === today.slice(0, 7) && Math.abs(Number(d.slice(8, 10)) - Number(today.slice(8, 10))) < 3))
+        ? String(Number(d.slice(8, 10)))
+        : '';
+
   return (
-    <Screen bottom={NAV_PAD} gap={12}>
-      <TopBar
-        backTo="/pro"
-        title={t("Chiffre d'affaires")}
-        right={
-          <IconButton lg aria-label={t("Exporter")} onClick={exportCsv}>
-            <I icon={Download} size={20} />
-          </IconButton>
-        }
-      />
-      <Segmented
-        label={t("Période")}
-        value={period}
-        onChange={(v) => {
-          setPeriod(v);
-          setPicked(null);
-        }}
-        options={[
-          { value: 'day', label: t("Aujourd'hui") },
-          { value: 'week', label: t("Semaine") },
-          { value: 'month', label: t("Mois") },
-        ]}
-      />
+    // Maquette validée `maquettes/ca-avis/` (17 déc. 2026) : montant en grand, barres par jour,
+    // encaissé en une carte, prestations classées.
+    <Screen bottom={NAV_PAD} gap={0}>
+      <div className="mpg-hd">
+        <BackButton to="/pro" />
+        <h1>{t("Chiffre d'affaires")}</h1>
+        <IconButton aria-label={t('Exporter')} onClick={exportCsv}>
+          <I icon={Download} size={19} />
+        </IconButton>
+      </div>
+      <div className="mpg-seg">
+        <Segmented
+          label={t('Période')}
+          value={period}
+          onChange={(v) => {
+            setPeriod(v);
+            setPicked(null);
+          }}
+          options={[
+            { value: 'day', label: t("Aujourd'hui") },
+            { value: 'week', label: t('Semaine') },
+            { value: 'month', label: t('Mois') },
+          ]}
+        />
+      </div>
+
       {stats.isPending ? (
-        <Skeleton className="h-[12rem] w-full !rounded-[var(--radius-card)]" />
+        <Skeleton className="mt-4 h-[14rem] w-full !rounded-[14px]" />
       ) : stats.isError ? (
         <ErrorMessage error={stats.error} retry={() => stats.refetch()} />
       ) : (
-        <>
-          <div className="crd !gap-3">
-            <div>
-              <div className="text-[2.286rem] font-semibold leading-none tracking-[-1px]" dir="ltr">
-                {formatDA(shown ? shown.revenueDa : s!.revenueDa)}
-              </div>
-              <div className="p mt-2">
-                {when && `${when} · `}
+        <div key={period} className="mpg">
+          <section className="mpg-card mpg-gain">
+            <span className="rvn-k">{shown ? when : r.label}</span>
+            <b className="mpg-v" dir="ltr">
+              {formatDA(total)}
+            </b>
+            <span className="mpg-pills">
+              <span>
+                <I icon={CalendarCheck} size={15} />
                 {count > 0 ? t('{n} rendez-vous', { n: count }) : t('Aucun rendez-vous')}
-              </div>
+              </span>
               {!shown && diff != null && diff !== 0 && (
-                <div className={`rv-diff ${diff > 0 ? 'up' : 'down'}`}>
+                <span className={diff > 0 ? 'ok' : 'no'}>
                   <I icon={diff > 0 ? TrendingUp : TrendingDown} size={15} />
                   <span dir="ltr">
                     {diff > 0 ? '+' : '−'}
                     {formatDA(Math.abs(diff))}
-                  </span>{' '}
-                  <span className="font-normal text-muted">{prevLabel}</span>
-                </div>
+                  </span>
+                  {prevLabel}
+                </span>
               )}
-            </div>
+            </span>
             {period !== 'day' && (
-              <div className="flex items-end gap-1.5" style={{ height: 130 }}>
-                {s!.byDay.map((d) => {
-                  const isToday = d.date === today;
-                  const h = Math.max(6, Math.round((d.revenueDa / max) * 100));
+              <div className={`rvn-cols${period === 'month' ? ' mois' : ''}`}>
+                {s!.byDay.map((d, i) => {
+                  const h = Math.round(12 + (d.revenueDa / max) * 92);
                   return (
                     <button
                       type="button"
                       key={d.date}
-                      className="flex flex-1 flex-col items-center justify-end gap-1.5"
-                      style={{ minWidth: 0 }}
+                      className={`${d.date === today ? 'auj' : ''}${picked === d.date ? ' on' : ''}`}
+                      style={{ ['--i' as string]: period === 'month' ? 0 : i }}
                       aria-pressed={picked === d.date}
                       aria-label={`${d.date} · ${formatDA(d.revenueDa)}`}
                       onClick={() => setPicked((x) => (x === d.date ? null : d.date))}
                     >
-                      <div
-                        className={`rv-bar w-full rounded-[var(--radius-card-sm)] ${picked === d.date ? 'bg-ink' : picked ? 'bg-line' : isToday ? 'bg-ink' : 'bg-line'}`}
-                        style={{ height: h }}
-                      />
-                      {period === 'week' ? (
-                        <span className={`text-[0.857rem] ${isToday ? 'font-semibold' : 'text-muted'}`}>
-                          {t(DAY_LABELS_SHORT_FR[dayOfWeekFromKey(d.date)])}
-                        </span>
-                      ) : (
-                        (Number(d.date.slice(8, 10)) % 5 === 1 || isToday) && (
-                          <span className={`text-[0.857rem] ${isToday ? 'font-semibold' : 'text-muted'}`}>
-                            {Number(d.date.slice(8, 10))}
-                          </span>
-                        )
-                      )}
+                      <span className="bar" style={{ height: h }}>
+                        <i />
+                      </span>
+                      <small>{jour(d.date)}</small>
                     </button>
                   );
                 })}
               </div>
             )}
-          </div>
+          </section>
+
           {s!.collectedDa + s!.remainingDa > 0 && (
-            <div className="g2">
-              <div className="crd !gap-1 !p-3.5">
-                <span className="flex items-center gap-1.5 text-[1rem] text-muted">
-                  <span className="rv-dot on" /> {t('Encaissé')}
-                </span>
-                <span className="text-[1.286rem] font-semibold" dir="ltr">{formatDA(s!.collectedDa)}</span>
+            <section className="mpg-card rvn-enc">
+              <span className="mpg-stack" aria-hidden>
+                {s!.collectedDa > 0 && <i style={{ flex: s!.collectedDa, background: 'var(--color-ok)' }} />}
+                {s!.remainingDa > 0 && <i style={{ flex: s!.remainingDa, background: '#d9d9de', ['--i' as string]: 1 }} />}
+              </span>
+              <div className="two">
+                <div>
+                  <span>
+                    <em className="ok">
+                      <I icon={Check} size={13} strokeWidth={3} />
+                    </em>
+                    {t('Encaissé')}
+                  </span>
+                  <b dir="ltr">{formatDA(s!.collectedDa)}</b>
+                </div>
+                <i />
+                <div>
+                  <span>
+                    <em>
+                      <I icon={Clock} size={13} />
+                    </em>
+                    {t('À encaisser')}
+                  </span>
+                  <b dir="ltr">{formatDA(s!.remainingDa)}</b>
+                </div>
               </div>
-              <div className="crd !gap-1 !p-3.5">
-                <span className="flex items-center gap-1.5 text-[1rem] text-muted">
-                  <span className="rv-dot" /> {t('À encaisser')}
-                </span>
-                <span className="text-[1.286rem] font-semibold" dir="ltr">{formatDA(s!.remainingDa)}</span>
-              </div>
-            </div>
+            </section>
           )}
-          {s!.byService.length > 0 && (
+
+          {services.length > 0 && (
             <>
-              <SectionLabel>{t("Par prestation")}</SectionLabel>
-              <div className="crd !gap-0 !py-1">
-                {s!.byService.map((x) => (
-                  <div key={x.name} className="li !py-2.5">
-                    <span className="min-w-0 flex-1 truncate text-[1rem] font-semibold">
-                      {x.name} <span className="font-normal text-muted">× {x.bookings}</span>
+              <div className="a7-h">
+                <b>{t('Par prestation')}</b>
+              </div>
+              <section className="mpg-card mpg-src">
+                {services.map((x, i) => (
+                  <div key={x.name} className="mpg-row">
+                    <span className="rvn-rk">{i + 1}</span>
+                    <span className="c">
+                      <span className="tt">
+                        <b>{x.name}</b>
+                        <em dir="ltr">{formatDA(x.revenueDa)}</em>
+                      </span>
+                      <span className="br" aria-hidden>
+                        <i style={{ width: `${Math.max(3, Math.round((x.revenueDa / maxService) * 100))}%`, ['--i' as string]: i }} />
+                      </span>
+                      <small>{t('{n} rendez-vous', { n: x.bookings })}</small>
                     </span>
-                    <span className="flex-none text-[1rem] font-semibold" dir="ltr">{formatDA(x.revenueDa)}</span>
                   </div>
                 ))}
-              </div>
+              </section>
             </>
           )}
-        </>
+        </div>
       )}
     </Screen>
   );

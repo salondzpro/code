@@ -11,7 +11,7 @@
  */
 import { ICONE } from '@/lib/actionIcons';
 import { useState } from 'react';
-import { MessageSquareQuote, Star } from 'lucide-react';
+import { Check, Clock, Pencil, Reply, Star } from 'lucide-react';
 import {
   pagesItems,
   useProReviewsInfinite,
@@ -24,7 +24,7 @@ import { formatDateShortDZ } from '@salondz/constants';
 import { LoadMore } from '@/components/LoadMore';
 import { errorText } from '@/components/ErrorMessage';
 import { ErrorMessage } from '@/components/ErrorMessage';
-import { BottomSheet, Button, Dim, I, Pill, Skeleton, Textarea, TopBar } from '@/components/ui';
+import { BackButton, BottomSheet, Button, Dim, I, Skeleton, Textarea } from '@/components/ui';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { ReportReviewButton } from '@/components/ReportReview';
 import { ReviewSummary } from '@/components/ReviewExtras';
@@ -99,38 +99,59 @@ export function ProReviews() {
 
   if (!salon) return <PageLoading />;
   const note = new Intl.NumberFormat(formatLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(salon.ratingAvg);
+  const repondus = Math.max(0, salon.ratingCount - waiting);
 
   return (
-    <Screen bottom={NAV_PAD} gap={12}>
-      <TopBar
-        backTo="/pro"
-        title={t('Avis')}
-        right={
-          salon.ratingCount > 0 ? (
-            <span className="rv-head" aria-label={t('{a} sur 5 · {n} avis', { a: note, n: salon.ratingCount })}>
-              {t('{n} avis', { n: salon.ratingCount })}
-              <span className="rv-ring">
-                <svg viewBox="0 0 100 100" aria-hidden>
-                  <circle cx="50" cy="50" r="44" pathLength="100" />
-                  <circle className="on" cx="50" cy="50" r="44" pathLength="100" strokeDasharray={`${(salon.ratingAvg / 5) * 100} 100`} />
-                </svg>
-                <b dir="ltr">{note}</b>
-              </span>
-            </span>
-          ) : undefined
-        }
-      />
+    // Maquette validée `maquettes/ca-avis/` (17 déc. 2026) : note en grand, onglets soulignés, avis en cartes.
+    <Screen bottom={NAV_PAD} gap={0}>
+      <div className="mpg-hd">
+        <BackButton to="/pro" />
+        <h1>{t('Avis')}</h1>
+      </div>
 
-      {salon.ratingCount > 0 && <ReviewSummary salon={salon} />}
+      {salon.ratingCount > 0 && (
+        <section className="mpg-card mpg-gain" aria-label={t('{a} sur 5 · {n} avis', { a: note, n: salon.ratingCount })}>
+          <div className="rvp-note">
+            <b className="mpg-v" dir="ltr">
+              {note}
+            </b>
+            <span>
+              <Etoiles n={salon.ratingAvg} size={20} />
+              <small>{t(salon.ratingCount === 1 ? '{n} avis' : '{n} avis', { n: salon.ratingCount })}</small>
+            </span>
+          </div>
+          <span className="mpg-pills">
+            {waiting > 0 && (
+              <span className="no">
+                <I icon={Clock} size={15} />
+                {t('{n} sans réponse', { n: waiting })}
+              </span>
+            )}
+            {repondus > 0 && (
+              <span>
+                <I icon={Check} size={15} />
+                {t(repondus === 1 ? '{n} répondu' : '{n} répondus', { n: repondus })}
+              </span>
+            )}
+          </span>
+        </section>
+      )}
+
+      {salon.ratingCount > 0 && (
+        <div className="mt-3">
+          <ReviewSummary salon={salon} />
+        </div>
+      )}
 
       {waiting > 0 && (
-        <div className="pills bleed" role="group" aria-label={t('Filtrer les avis')}>
-          <Pill on={!onlyWaiting} onClick={() => setOnlyWaiting(false)}>
+        <div className="rvp-seg" role="tablist" aria-label={t('Filtrer les avis')}>
+          <button type="button" role="tab" aria-selected={!onlyWaiting} className={onlyWaiting ? '' : 'on'} onClick={() => setOnlyWaiting(false)}>
             {t('Tous')}
-          </Pill>
-          <Pill on={onlyWaiting} onClick={() => setOnlyWaiting(true)}>
-            {t('Sans réponse · {n}', { n: waiting })}
-          </Pill>
+          </button>
+          <button type="button" role="tab" aria-selected={onlyWaiting} className={onlyWaiting ? 'on' : ''} onClick={() => setOnlyWaiting(true)}>
+            {t('Sans réponse')}
+            <em>{waiting}</em>
+          </button>
         </div>
       )}
 
@@ -138,72 +159,82 @@ export function ProReviews() {
         <ErrorMessage error={reviews.error} retry={() => void reviews.refetch()} />
       ) : reviews.isPending ? (
         <>
-          <Skeleton className="h-[8rem] w-full !rounded-[var(--radius-card)]" />
-          <Skeleton className="h-[8rem] w-full !rounded-[var(--radius-card)]" />
+          <Skeleton className="mt-3 h-[8rem] w-full !rounded-[14px]" />
+          <Skeleton className="mt-3 h-[8rem] w-full !rounded-[14px]" />
         </>
       ) : items.length === 0 ? (
         <div className="flex flex-col items-center gap-3 px-4 pt-8 text-center">
           <span className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-fill text-muted">
             <I icon={Star} size={30} />
           </span>
-          <div className="text-[1.143rem] font-semibold">
+          <div className="font-serif text-[1.286rem] font-medium">
             {onlyWaiting ? t('Tous vos avis ont une réponse') : t('Aucun avis pour le moment')}
           </div>
-          <p className="p">
-            {onlyWaiting
-              ? t('Rien n’attend de vous ici.')
-              : t('Vos clients pourront noter leur rendez-vous une fois la prestation terminée.')}
-          </p>
         </div>
       ) : (
         items.map((r) => (
-          <div key={r.id} className="crd !gap-2">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-[1.143rem] font-semibold" aria-label={t('{n} sur 5', { n: r.rating })}>
-                {'★'.repeat(r.rating)}
-                <span className="text-disabled">{'★'.repeat(5 - r.rating)}</span>
+          <section key={r.id} className="mpg-card rvp">
+            <div className="rvp-t">
+              <span className="rvp-av" aria-hidden>
+                {(r.authorName || '?').trim().charAt(0).toUpperCase()}
               </span>
-              <span className="text-[0.857rem] text-muted">{formatDateShortDZ(r.createdAt)}</span>
+              <span className="c">
+                <b>{r.authorName}</b>
+                <small>
+                  {r.serviceName ? `${r.serviceName} · ` : ''}
+                  {formatDateShortDZ(r.createdAt)}
+                </small>
+              </span>
+              {/* Un avis mensonger fait d'abord du tort au professionnel : c'est lui qui le voit en premier. */}
+              <ReportReviewButton reviewId={r.id} rond />
             </div>
-            <span className="text-[1rem]">
-              <b>{r.authorName}</b>
-              {r.serviceName && <span className="text-muted"> · {r.serviceName}</span>}
+            <span aria-label={t('{n} sur 5', { n: r.rating })}>
+              <Etoiles n={r.rating} size={15} />
             </span>
-            {r.comment && <p className="p text-[1rem]">{r.comment}</p>}
-            {/* Un avis mensonger fait d'abord du tort au professionnel : c'est lui qui le voit en premier. */}
-            <ReportReviewButton reviewId={r.id} />
+            {r.comment && <p className="rvp-p">{r.comment}</p>}
 
             {r.reply ? (
-              <div className="sf !py-2.5">
-                <span className="block text-[0.857rem] font-semibold text-muted">
+              <div className="rvp-rep">
+                <span className="l">
                   {t('Votre réponse')}
+                  <button type="button" onClick={() => setOpen(r)}>
+                    <I icon={Pencil} size={13} />
+                    {t('Modifier')}
+                  </button>
                 </span>
-                <p className="text-[1rem]">{r.reply}</p>
-                <button
-                  type="button"
-                  className="mt-1.5 text-[1rem] font-semibold underline"
-                  onClick={() => setOpen(r)}
-                >
-                  {t('Modifier')}
-                </button>
+                <p>{r.reply}</p>
               </div>
             ) : (
-              <Button variant="g" className="!justify-center" onClick={() => setOpen(r)}>
-                <I icon={MessageSquareQuote} size={18} /> {t('Répondre')}
-              </Button>
+              <button type="button" className="rvp-go" onClick={() => setOpen(r)}>
+                <I icon={Reply} size={17} />
+                {t('Répondre')}
+              </button>
             )}
-          </div>
+          </section>
         ))
       )}
 
-      <LoadMore
-        hasMore={reviews.hasNextPage}
-        loading={reviews.isFetchingNextPage}
-        onMore={() => void reviews.fetchNextPage()}
-        label={t("Voir plus d'avis")}
-      />
+      <div className="mt-3">
+        <LoadMore
+          hasMore={reviews.hasNextPage}
+          loading={reviews.isFetchingNextPage}
+          onMore={() => void reviews.fetchNextPage()}
+          label={t("Voir plus d'avis")}
+        />
+      </div>
 
       {open && <ReplySheet review={open} onClose={() => setOpen(null)} />}
     </Screen>
+  );
+}
+
+/** Étoiles pleines dessinées (encre), les manquantes en gris clair. */
+function Etoiles({ n, size }: { n: number; size: number }) {
+  return (
+    <span className="rvp-st" aria-hidden>
+      {[1, 2, 3, 4, 5].map((k) => (
+        <Star key={k} size={size} strokeWidth={0} fill="currentColor" className={k <= Math.round(n) ? '' : 'off'} />
+      ))}
+    </span>
   );
 }

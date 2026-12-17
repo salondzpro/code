@@ -3175,4 +3175,9 @@ export const ar: Record<string, string> = {
   "Sans données personnelles": "بدون بيانات شخصية",
   "Autres": "أخرى",
   "{n} nouvelle": "{n} جديدة",
+  "vs sem. dernière": "مقارنة بالأسبوع الماضي",
+  "{n} sans réponse": "{n} بدون رد",
+  "{n} répondu": "{n} تم الرد",
+  "{n} répondus": "{n} تم الرد",
+  "Sans réponse": "بدون رد",
 };
