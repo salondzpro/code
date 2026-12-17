@@ -15,7 +15,7 @@ import { Camera, Check, CircleUserRound, Image as ImageIcon, Images, Plus } from
 import type { SalonOwnerView } from '@salondz/types';
 import { SALON_MAX_PHOTOS, SALON_MAX_WORKS } from '@salondz/constants';
 import { useProSalonMutations } from '@salondz/api-client';
-import { BottomSheet, Button, Dim, I } from '@/components/ui';
+import { BottomSheet, Dim, I } from '@/components/ui';
 import { COVER_ASPECT, ImageCropper } from '@/components/ImageCropper';
 import { errorText } from '@/components/ErrorMessage';
 import { uploadSalonPhoto } from '@/lib/upload';
@@ -341,16 +341,11 @@ export function PhotosDemande({ salon, onClose }: { salon: SalonOwnerView; onClo
           </div>
         </div>
 
-        <div className="vp-barre" aria-hidden>
-          {ETAPES.map((e) => (
-            <span key={e} className={f[e] ? 'on' : ''} />
-          ))}
+        <div className="nr-txt" key={complet ? 'fin' : 'debut'}>
+          <span className="nr-nouveau">{complet ? t('PRÊTE') : t('{n} sur 3', { n: ETAPES.filter((e) => f[e]).length })}</span>
+          <h3>{complet ? t('Votre vitrine est prête') : t('Votre vitrine')}</h3>
+          <p>{complet ? t('Vos clientes voient votre travail.') : t('Les clientes réservent sur photos.')}</p>
         </div>
-
-        <div className="vp-t" key={complet ? 'fin' : 'debut'}>
-          {complet ? t('Votre vitrine est prête') : t('Votre vitrine')}
-        </div>
-        <p className="vp-p">{complet ? t('Vos clientes voient votre travail.') : t('Les clientes réservent sur photos.')}</p>
 
         <div className="vp-etapes">
           {ETAPES.map((e, i) => (
@@ -394,19 +389,21 @@ export function PhotosDemande({ salon, onClose }: { salon: SalonOwnerView; onClo
           </p>
         )}
 
-        <div className="g2 vp-act">
+        <div className="nr-act vp-act2">
           {complet ? (
-            <Button icon={ICONE.enregistrer} onClick={onClose} className="col-span-2 vp-fin">
+            <button type="button" className="nr-go" onClick={onClose}>
+              <I icon={ICONE.enregistrer} size={17} />
               {t('Terminer')}
-            </Button>
+            </button>
           ) : (
             <>
-              <Button icon={ICONE.plusTard} variant="g" onClick={plusTard} disabled={busy !== null}>
+              <button type="button" className="nr-go" disabled={busy !== null} onClick={() => prochaine && ouvrir(prochaine)}>
+                <I icon={ICONE.ajouter} size={17} />
+                {busy !== null ? t('Envoi…') : prochaine ? ACTION[prochaine] : t('Ajouter')}
+              </button>
+              <button type="button" className="nr-tard" onClick={plusTard} disabled={busy !== null}>
                 {t('Plus tard')}
-              </Button>
-              <Button icon={ICONE.ajouter} loading={busy !== null} onClick={() => prochaine && ouvrir(prochaine)}>
-                {prochaine ? ACTION[prochaine] : t('Ajouter')}
-              </Button>
+              </button>
             </>
           )}
         </div>

@@ -8,17 +8,16 @@
  * Lien des pubs : `salondz.com/pro/rejoindre?source=<réseau>&c=<campagne>`.
  */
 import { useEffect } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { BellRing, CalendarCheck, Wallet } from 'lucide-react';
-import { Telephone, TeteVitrine } from '@/components/SiteApp';
+import { SiteCarte, Telephone, TeteVitrine } from '@/components/SiteApp';
 import { Wordmark } from '@/components/Wordmark';
-import { Button, I } from '@/components/ui';
+import { I } from '@/components/ui';
 import { ICONE } from '@/lib/actionIcons';
 import { etape as mesurer } from '@/lib/audience';
 import { t } from '@/i18n';
 
 export function ProRejoindre() {
-  const navigate = useNavigate();
   useEffect(() => {
     mesurer('landing_page_view');
   }, []);
@@ -68,16 +67,17 @@ export function ProRejoindre() {
             <b>+670</b> {t('rendez-vous')}
           </span>
         </p>
-        <Button
-          icon={ICONE.creerCompte}
-          onClick={() => {
-            mesurer('professional_cta_click');
-            navigate('/pro/acces/creer');
-          }}
-        >
-          {t('Créer mon espace pro')}
-        </Button>
-        <p className="rj-sous">{t('1 minute, depuis votre téléphone')}</p>
+        {/* Même carte d'action que salondz.com et /professionnels (règle n° 0) */}
+        <div className="ch-cards">
+          <SiteCarte
+            main
+            to="/pro/acces/creer"
+            onClick={() => mesurer('professional_cta_click')}
+            icon={ICONE.creerEspace}
+            titre={t('Créer mon espace pro')}
+            detail={t('1 minute, depuis votre téléphone')}
+          />
+        </div>
       </footer>
     </div>
   );

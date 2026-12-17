@@ -25,7 +25,13 @@ export function useNouveauteReel(salonId: string | undefined): [boolean, () => v
       vue = true;
     }
     if (vue) return;
-    const id = window.setTimeout(() => setOuverte(true), 1200);
+    // Une seule fenêtre à la fois : on attend que celle déjà ouverte (3 mois offerts, réseaux, vitrine) soit refermée.
+    let id = 0;
+    const essayer = () => {
+      if (document.querySelector('[aria-modal="true"]')) id = window.setTimeout(essayer, 1000);
+      else setOuverte(true);
+    };
+    id = window.setTimeout(essayer, 1200);
     return () => window.clearTimeout(id);
   }, [salonId]);
   const fermer = () => {

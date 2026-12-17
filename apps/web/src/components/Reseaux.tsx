@@ -5,11 +5,12 @@
  *  - `ReseauxDemande` : la fenêtre de fin d'inscription, sur l'accueil pro, UNE fois (rien d'obligatoire) ;
  *  - `BoutonReseau` : le bouton de la page du salon, côté clientes (un seul réseau).
  */
-import { useEffect, useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { nettoyerCompte, RESEAU_COMPTE_MAX, type ReseauPage, type ReseauPublic } from '@salondz/constants';
 import { useSaveProReseaux } from '@salondz/api-client';
-import { BottomSheet, Button, Dim, I } from '@/components/ui';
+import { I } from '@/components/ui';
+import { Fenetre } from '@/components/Fenetre';
 import { InstagramLogo, SnapchatLogo } from '@/components/BrandIcons';
 import { errorText } from '@/components/ErrorMessage';
 import { openExternal } from '@/lib/openExternal';
@@ -63,69 +64,85 @@ export function ChampReseau({
   );
 }
 
-/** Fenêtre de fin d'inscription : logos qui arrivent, deux champs, Enregistrer ou Plus tard. */
+/** Fenêtre de fin d'inscription, au gabarit de la fenêtre du Réel (règle n° 0, 17 déc. 2026) : scène aux
+ *  logos qui flottent, titre, deux champs, Enregistrer ou Plus tard. */
 export function ReseauxDemande({ onClose }: { onClose: () => void }) {
   const save = useSaveProReseaux();
   const [instagram, setInstagram] = useState('');
   const [snapchat, setSnapchat] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
+  const fait = useRef(false);
 
-  useEffect(() => {
-    const id = window.setTimeout(() => navigator.vibrate?.(12), 650);
-    return () => window.clearTimeout(id);
-  }, []);
-
-  // « Plus tard » : la fenêtre ne revient pas ; tout se retrouve dans Paramètres → Réseaux sociaux.
-  const plusTard = () => {
-    save.mutate({ demande: true });
+  // Refermer sans enregistrer (Plus tard, voile, poignée) : la fenêtre ne revient pas ; tout se retrouve dans Paramètres → Réseaux sociaux.
+  const quitter = () => {
+    if (!fait.current) save.mutate({ demande: true });
     onClose();
   };
-  const enregistrer = async () => {
+  const enregistrer = async (fermer: () => void) => {
     const ig = nettoyerCompte(instagram);
     const sc = nettoyerCompte(snapchat);
-    if (!ig && !sc) return plusTard();
+    if (!ig && !sc) return fermer();
     setErreur(null);
     try {
       await save.mutateAsync({ instagram: ig, snapchat: sc, reseau: ig ? 'instagram' : 'snapchat', demande: true });
-      onClose();
+      fait.current = true;
+      fermer();
     } catch (e) {
       setErreur(errorText(e));
     }
   };
 
+  const tag = (x: string, y: string, d: string) => ({ ['--x' as string]: x, ['--y' as string]: y, ['--d' as string]: d }) as CSSProperties;
   return (
-    <>
-      <Dim onClose={plusTard} />
-      <BottomSheet modal className="rs-sheet">
-        <div className="rs-logos" aria-hidden>
-          <span className="rs-tuile ig">
-            <InstagramLogo size={44} />
-          </span>
-          <span className="rs-tuile sc">
-            <SnapchatLogo size={56} />
-          </span>
-        </div>
-        <div className="rs-t">{t('Vos réseaux sociaux')}</div>
-        <p className="rs-p">{t('Vos clientes vous suivent depuis votre page.')}</p>
-        <div className="rs-champs">
-          <ChampReseau reseau="instagram" value={instagram} onChange={setInstagram} style={{ ['--i' as string]: 0 }} />
-          <ChampReseau reseau="snapchat" value={snapchat} onChange={setSnapchat} style={{ ['--i' as string]: 1 }} />
-        </div>
-        {erreur && (
-          <p className="text-[0.929rem] text-danger" role="alert">
-            {erreur}
-          </p>
-        )}
-        <div className="g2 rs-act">
-          <Button icon={ICONE.plusTard} variant="g" onClick={plusTard}>
-            {t('Plus tard')}
-          </Button>
-          <Button icon={ICONE.enregistrer} loading={save.isPending} onClick={() => void enregistrer()}>
-            {t('Enregistrer')}
-          </Button>
-        </div>
-      </BottomSheet>
-    </>
+    <Fenetre label={t('Vos réseaux sociaux')} className="nr" onClose={quitter}>
+      {(fermer) => (
+        <>
+          <div className="nr-scene rs-scene" aria-hidden>
+            <span className="nr-tag encre" style={tag('8%', '16%', '0s')}>
+              {t('Suivre')}
+            </span>
+            <span className="nr-tag rose" style={tag('64%', '12%', '.6s')}>
+              {t('Votre page')}
+            </span>
+            <span className="nr-tag" style={tag('60%', '74%', '1.2s')}>
+              <I icon={ICONE.valider} size={14} strokeWidth={3} />
+              {t('Nouvelles clientes')}
+            </span>
+            <div className="rs-logos">
+              <span className="rs-tuile ig">
+                <InstagramLogo size={44} />
+              </span>
+              <span className="rs-tuile sc">
+                <SnapchatLogo size={56} />
+              </span>
+            </div>
+          </div>
+          <div className="nr-txt">
+            <span className="nr-nouveau">{t('RÉSEAUX')}</span>
+            <h3>{t('Vos réseaux sociaux')}</h3>
+            <p>{t('Vos clientes vous suivent depuis votre page.')}</p>
+          </div>
+          <div className="rs-champs">
+            <ChampReseau reseau="instagram" value={instagram} onChange={setInstagram} style={{ ['--i' as string]: 0 }} />
+            <ChampReseau reseau="snapchat" value={snapchat} onChange={setSnapchat} style={{ ['--i' as string]: 1 }} />
+          </div>
+          {erreur && (
+            <p className="tv-err" role="alert">
+              {erreur}
+            </p>
+          )}
+          <div className="nr-act">
+            <button type="button" className="nr-go" disabled={save.isPending} onClick={() => void enregistrer(fermer)}>
+              <I icon={ICONE.enregistrer} size={17} />
+              {t('Enregistrer')}
+            </button>
+            <button type="button" className="nr-tard" onClick={fermer} disabled={save.isPending}>
+              {t('Plus tard')}
+            </button>
+          </div>
+        </>
+      )}
+    </Fenetre>
   );
 }
 

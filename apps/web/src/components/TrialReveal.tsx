@@ -92,7 +92,7 @@ export function TrialReveal({ salonId, mode, until, onClose }: { salonId: string
             <span className="nr-tag rose" style={tag('66%', '10%', '.6s')}>
               {t('Promotions')}
             </span>
-            <span className="nr-tag" style={tag('64%', '72%', '1.2s')}>
+            <span className="nr-tag" style={tag('56%', '76%', '1.2s')}>
               <I icon={Check} size={14} strokeWidth={3} />
               {t('Versement CCP')}
             </span>
