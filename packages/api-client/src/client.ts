@@ -329,6 +329,14 @@ export interface AdminFinances {
   }[];
 }
 
+/** L'application d'un compte, d'après des PREUVES (passage de l'application, jeton de téléphone) — 17 déc. 2026. */
+export interface AdminAppliEtat {
+  appli: 'pro' | 'salondz' | null;
+  systeme: 'ios' | 'android' | null;
+  vueLe: string | null;
+  notifications: boolean;
+}
+
 export interface AdminSalonRow {
   id: string;
   slug: string;
@@ -354,6 +362,7 @@ export interface AdminSalonRow {
   lastBookingAt: string | null;
   ratingAvg: number;
   ratingCount: number;
+  appli?: AdminAppliEtat | null;
 }
 
 export interface AdminProfileRow {
@@ -437,6 +446,7 @@ export interface AdminSalonSheet {
   suspension: Suspension;
   owner: { id: string; fullName: string | null; phone: string | null; avatarUrl: string | null; createdAt: string } | null;
   ownerEmail: string | null;
+  appli?: AdminAppliEtat | null;
   bookings: AdminBookingRow[];
   reviews: { id: string; rating: number; comment: string | null; createdAt: string; reply: string | null; hiddenAt: string | null; hiddenReason: string | null }[];
   audit: AdminAuditRow[];
@@ -462,6 +472,7 @@ export interface AdminProfileSheet {
   salon: { id: string; slug: string; name: string; isPublished: boolean } | null;
   /** Nombres seulement : le contenu du carnet n'est jamais montré à l'administration. */
   contacts: { device: number; manual: number; visible: boolean };
+  appli?: AdminAppliEtat | null;
 }
 
 /**
@@ -1060,10 +1071,10 @@ export function createApiClient(opts: ApiClientOptions) {
       /** Campagnes de notifications (25 nov. 2026) : publics filtrés, envoi immédiat / programmé / répété. */
       /** Message prédéfini (`PRO_MESSAGES`) à un salon : e-mail et/ou notification (5 déc. 2026). */
       messageSalon: (id: string, body: { message: string; email: boolean; push: boolean }) =>
-        post<{ email: 'sent' | 'no_address' | 'skipped'; push: 'queued' | 'no_device' | 'skipped'; devices: number }>(`/admin/salons/${id}/message`, body),
+        post<{ email: 'sent' | 'no_address' | 'skipped'; push: 'queued' | 'no_device' | 'skipped'; devices: number; appli?: AdminAppliEtat | null }>(`/admin/salons/${id}/message`, body),
       /** Notification écrite par le super admin, à UN compte (client ou pro), 7 déc. 2026. */
       notifyProfile: (id: string, body: { title: string; body: string; url?: string }) =>
-        post<{ role: 'client' | 'pro'; devices: number; created: number }>(`/admin/profiles/${id}/notify`, body),
+        post<{ role: 'client' | 'pro'; devices: number; created: number; appli?: AdminAppliEtat | null }>(`/admin/profiles/${id}/notify`, body),
       campaigns: () => get<{ items: AdminCampaign[] }>('/admin/campaigns'),
       campaignPreview: (audience: CampaignAudience) =>
         post<{ total: number; clients: number; pros: number; reachable: number }>('/admin/campaigns/preview', { audience }),

@@ -14,6 +14,7 @@ import { LoadMore } from '@/components/LoadMore';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { Avatar, Button, I, Skeleton } from '@/components/ui';
 import { useEnterSalon } from './useEnterSalon';
+import { AppliPastille } from './AppliPro';
 import { t } from '@/i18n';
 
 type Vue = 'tous' | 'actifs' | 'sans' | 'brouillons';
@@ -151,6 +152,7 @@ export function AdminSalons() {
                   <Th c="name">{t('Salon')}</Th>
                   <Th c="city">{t('Ville')}</Th>
                   <th>{t('État')}</th>
+                  <th>{t('Application')}</th>
                   <Th c="bookings30" num>{t('RDV 30 j')}</Th>
                   <Th c="cancelled30" num>{t('Annulés')}</Th>
                   <Th c="revenue30" num>{t('Montant 30 j')}</Th>
@@ -176,6 +178,9 @@ export function AdminSalons() {
                     </td>
                     <td>
                       <Etat s={s} />
+                    </td>
+                    <td>
+                      <AppliPastille a={s.appli} />
                     </td>
                     <td className="num">{s.bookings30 || <span className="adx-zero">0</span>}</td>
                     <td className={`num ${s.cancelled30 ? 'adx-alerte' : ''}`}>{s.cancelled30 || <span className="adx-zero">0</span>}</td>
@@ -208,6 +213,7 @@ export function AdminSalons() {
                     <I icon={ChevronRight} size={17} className="shrink-0 text-disabled rtl:-scale-x-100" />
                   </Link>
                   <div className="adx-scard-kv">
+                    <AppliPastille a={s.appli} />
                     <span>
                       <b>{s.bookings30}</b> {t('RDV 30 j')}
                     </span>

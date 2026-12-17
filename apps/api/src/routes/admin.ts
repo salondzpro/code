@@ -27,6 +27,7 @@ import { trace } from '../lib/audit';
 import { readThemeMode, writeThemeMode } from '../lib/theme';
 import { readLabelSettings, readLabelSocials, readLabelStyle, writeLabelSettings } from '../lib/labelSettings';
 import { addProNews, notifyProsOfNews, readProNews, removeProNews } from '../lib/proNews';
+import { etatAppli, etatsAppli } from '../lib/appliPro';
 import { cancelCampaign, createCampaign, notifyPerson, previewAudience, readCampaigns, runCampaign, testCampaign } from '../lib/campaigns';
 import { enforceFreeLimits, readAllPlans, writePlan, readPlanSettings, writePlanSettings } from '../lib/plans';
 import { listRushes, readAcqStats, rushReadUrl, rushUploadUrl } from '../lib/marketing';
@@ -284,7 +285,10 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
         rows = unwrap(await lire(limit, offset)) as Record<string, unknown>[];
         total = rows.length ? Number(rows[0]!.total_count) : 0;
       }
-      const items = rows.map(({ total_count: _t, ...r }) => camelize(r));
+      const items = rows.map(({ total_count: _t, ...r }) => camelize(r)) as Record<string, unknown>[];
+      // Application du propriétaire (17 déc. 2026) : preuves seulement, voir lib/appliPro.ts.
+      const appli = await etatsAppli(items.map((r) => String(r.ownerId))).catch(() => null);
+      for (const r of items) r.appli = appli?.get(String(r.ownerId)) ?? null;
       return { items, total, nextCursor: items.length === limit ? String(offset + limit) : null };
     },
   );
@@ -339,6 +343,7 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       bookings: camelize(bookings.data ?? []),
       reviews: camelize(reviews.data ?? []),
       audit: camelize(audit.data ?? []),
+      appli: await etatAppli(ownerId, 'pro').catch(() => null),
     };
   });
 
@@ -393,6 +398,8 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     ]);
     const compte = await db.auth.admin.getUserById(id).catch(() => null);
     const compteurs = await contactCounts([id]);
+    const role = profil.data.role === 'pro' ? 'pro' : 'client';
+    const appli = await etatAppli(id, role).catch(() => null);
     const contacts = compteurs.get(id);
     return {
       profile: camelize(profil.data),
@@ -402,6 +409,7 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       blockedBy: camelize(blocked.data ?? []),
       salon: salon.data ? camelize(salon.data) : null,
       contacts: { device: contacts?.device ?? 0, manual: contacts?.manual ?? 0, visible: ADMIN_CAN_VIEW_CONTACTS_TEST },
+      appli,
     };
   });
 
@@ -969,7 +977,7 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       const r = await notifyPerson(req.log, req.params.id, req.user!.id, b);
       if (!r) throw notFound('Compte');
       await trace(req, 'profile_notify', 'profile', req.params.id, `${b.title} · ${r.devices} appareil(s)`);
-      return r;
+      return { ...r, appli: await etatAppli(req.params.id, r.role).catch(() => null) };
     },
   );
 
@@ -991,7 +999,8 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       const r = await sendProMessage(req.log, { salonId: req.params.id, messageId: req.body.message, email: req.body.email, push: req.body.push });
       const canaux = [req.body.email ? `e-mail ${r.email}` : null, req.body.push ? `notification ${r.push}` : null].filter(Boolean).join(' · ');
       await trace(req, 'pro_message', 'salon', req.params.id, `${req.body.message} · ${canaux}`);
-      return r;
+      const owner = await db.from('salons').select('owner_id').eq('id', req.params.id).maybeSingle();
+      return { ...r, appli: owner.data ? await etatAppli(owner.data.owner_id as string, 'pro').catch(() => null) : null };
     },
   );
 

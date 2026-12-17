@@ -14,9 +14,11 @@ import { Button, Checkbox } from '@/components/ui';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { ICONE } from '@/lib/actionIcons';
 import { t } from '@/i18n';
+import type { AdminAppliEtat } from '@salondz/api-client';
+import { appliPhrase } from './AppliPro';
 import { NotifierCompte, PERSO } from './NotifierCompte';
 
-export function ContacterPro({ salonId, salonName, ownerId, ownerName, ownerEmail }: { salonId: string; salonName: string; ownerId: string | null; ownerName: string | null; ownerEmail: string | null }) {
+export function ContacterPro({ salonId, salonName, ownerId, ownerName, ownerEmail, appli }: { salonId: string; salonName: string; ownerId: string | null; ownerName: string | null; ownerEmail: string | null; appli?: AdminAppliEtat | null }) {
   const { messageSalon } = useAdminActions();
   const [id, setId] = useState(PRO_MESSAGES[0]!.id);
   const [email, setEmail] = useState(true);
@@ -75,7 +77,10 @@ export function ContacterPro({ salonId, salonName, ownerId, ownerName, ownerEmai
         <Checkbox on={email} onChange={setEmail} label={t('E-mail')} />
       </label>
       <label className="flex items-center justify-between gap-3">
-        <span className="block text-[1rem]">{t('Notification sur son téléphone')}</span>
+        <span className="min-w-0">
+          <span className="block text-[1rem]">{t('Notification sur son téléphone')}</span>
+          {appli && <span className="block text-[0.857rem] text-muted">{appliPhrase(appli)}</span>}
+        </span>
         <Checkbox on={push} onChange={setPush} label={t('Notification sur son téléphone')} />
       </label>
 
@@ -90,7 +95,7 @@ export function ContacterPro({ salonId, salonName, ownerId, ownerName, ownerEmai
             r.push === 'queued'
               ? t('Notification envoyée sur {n} téléphone(s).', { n: r.devices })
               : r.push === 'no_device'
-                ? t('Aucun téléphone inscrit : la notification attend dans son application.')
+                ? [t('Aucun téléphone ne la recevra : elle attend dans son application.'), appliPhrase(r.appli ?? appli)].filter(Boolean).join(' ')
                 : null,
           ]
             .filter(Boolean)

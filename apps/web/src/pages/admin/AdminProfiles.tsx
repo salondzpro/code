@@ -17,6 +17,7 @@ import { NotFoundState } from '@/pages/NotFound';
 import { Avatar, Badge, Button, Field, I, Input, Pill, Skeleton, StatusBadge, TopBar } from '@/components/ui';
 import { Screen } from '@/components/AppFrame';
 import { ReasonSheet } from './ReasonSheet';
+import { appliPhrase } from './AppliPro';
 import { NotifierCompte } from './NotifierCompte';
 import { FraudeCompte } from './FraudeCompte';
 import { LOCALES, t } from '@/i18n';
@@ -140,7 +141,7 @@ export function AdminProfile() {
   if (fiche.isPending)
     return <Screen gap={12}><Skeleton className="h-[8rem] w-full !rounded-[var(--radius-card)]" /></Screen>;
 
-  const { profile: p, email, bookings, reviews, blockedBy, salon, contacts: salonContacts } = fiche.data;
+  const { profile: p, email, bookings, reviews, blockedBy, salon, contacts: salonContacts, appli } = fiche.data;
   const suspendu = !!p.suspendedAt;
   const enCours =
     actions.suspendProfile.isPending ||
@@ -236,6 +237,12 @@ export function AdminProfile() {
       )}
 
       <div className="crd !gap-0 !py-1">
+        {appli && (
+          <div className="li">
+            <span>{t('Application')}</span>
+            <b className="text-end">{appliPhrase(appli)}</b>
+          </div>
+        )}
         <div className="li">
           <span>{t('Inscrit le')}</span>
           <b>{formatDateShortDZ(p.createdAt)}</b>

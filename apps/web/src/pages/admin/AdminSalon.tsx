@@ -68,7 +68,7 @@ export function AdminSalon() {
       </Screen>
     );
 
-  const { salon: s, suspension, owner, ownerEmail, bookings, reviews, audit } = fiche.data;
+  const { salon: s, suspension, owner, ownerEmail, bookings, reviews, audit, appli } = fiche.data;
   const suspendu = !!suspension.suspendedAt;
   const masque = suspension.suspensionLevel === 'hidden';
 
@@ -116,7 +116,7 @@ export function AdminSalon() {
       </div>
 
       <span className="h3">{t('Contacter le professionnel')}</span>
-      <ContacterPro salonId={s.id} salonName={s.name} ownerId={owner?.id ?? null} ownerName={owner?.fullName ?? null} ownerEmail={ownerEmail} />
+      <ContacterPro salonId={s.id} salonName={s.name} ownerId={owner?.id ?? null} ownerName={owner?.fullName ?? null} ownerEmail={ownerEmail} appli={appli} />
 
       <span className="h3">{t('Décisions de la plateforme')}</span>
       <div className="crd !gap-3">

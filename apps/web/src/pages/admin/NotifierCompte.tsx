@@ -14,6 +14,7 @@ import { ErrorMessage } from '@/components/ErrorMessage';
 import { ICONE } from '@/lib/actionIcons';
 import { DEST_CLIENT, DEST_PRO, Destination } from './AdminCampaigns';
 import { t } from '@/i18n';
+import { appliPhrase } from './AppliPro';
 
 export const PERSO = '__perso';
 
@@ -119,7 +120,7 @@ export function NotifierCompte({
         <p className="p text-[0.929rem]" role="status">
           {r.devices > 0
             ? t('Notification envoyée sur {n} téléphone(s).', { n: r.devices })
-            : t('Aucun téléphone inscrit : la notification attend dans son application.')}
+            : [t('Aucun téléphone ne la recevra : elle attend dans son application.'), appliPhrase(r.appli)].filter(Boolean).join(' ')}
         </p>
       )}
     </div>
