@@ -16,9 +16,9 @@ import { Link } from 'react-router';
 
 /** Les visuels de la fiche App Store de Salon DZ (`scripts/make-store-visuals.mjs`), sur de vrais écrans. */
 const VOLETS = [
-  { k: 'Salon DZ', t1: 'Votre beauté,', t2: 'réservée en 3 taps.', s: 'Les créneaux libres du jour, près de chez vous.', ecran: 'c-salons' },
-  { k: 'Réservation', t1: 'Choisissez', t2: 'votre heure.', s: 'Sans appeler. Les prix en dinars.', ecran: 'c-quand' },
-  { k: 'Chaque salon', t1: 'Prestations,', t2: 'photos et avis.', s: 'Tout ce qu’il faut pour choisir.', ecran: 'c-salon' },
+  { k: 'Salon DZ', t1: 'Votre beauté,', t2: 'réservée en 3 taps.', ecran: 'c-salons' },
+  { k: 'Réservation', t1: 'Choisissez', t2: 'votre heure.', ecran: 'c-quand' },
+  { k: 'Chaque salon', t1: 'Prestations,', t2: 'photos et avis.', ecran: 'c-salon' },
 ];
 
 const FEMMES = [
@@ -53,7 +53,7 @@ export function Home() {
   return (
     <SiteEcran connexion="/acces">
       <Volets
-        liste={VOLETS.map((v) => ({ k: t(v.k), t1: t(v.t1), t2: t(v.t2), s: t(v.s), ecran: `/site/ecrans/${v.ecran}.webp` }))}
+        liste={VOLETS.map((v) => ({ k: t(v.k), t1: t(v.t1), t2: t(v.t2), ecran: `/site/ecrans/${v.ecran}.webp` }))}
       />
       <div className="ch-cards">
         <SiteCarte
@@ -86,7 +86,7 @@ export function Home() {
 
       <section className="sa-sec">
         <div className="ch-cards">
-          <SiteCarte to="/professionnels" icon={Store} badge={t('Gratuit')} titre={t('Vous êtes professionnel ?')} detail={t('Découvrir Salon DZ Pro')} />
+          <SiteCarte to="/professionnels" icon={Store} titre={t('Vous êtes professionnel ?')} />
         </div>
       </section>
     </SiteEcran>

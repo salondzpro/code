@@ -22,11 +22,11 @@ import { t } from '@/i18n';
 
 /** Les visuels de la fiche App Store de Salon DZ Pro (`scripts/make-store-visuals.mjs`), sur de vrais écrans. */
 const VOLETS = [
-  { k: 'Salon DZ Pro', t1: 'Votre salon', t2: 'se remplit seul.', s: 'Vos clientes réservent seules, jour et nuit.', ecran: 'p-accueil' },
-  { k: 'Agenda d’équipe', t1: 'Votre journée,', t2: 'heure par heure.', s: 'Chaque membre dans sa colonne, chaque statut dans sa couleur.', ecran: 'p-agenda' },
-  { k: 'Demandes', t1: 'Acceptez', t2: 'd’un geste.', s: 'Les réservations arrivent seules, jour et nuit.', ecran: 'p-demandes' },
-  { k: 'Ma page', t1: 'D’où viennent', t2: 'vos clientes.', s: 'Et ce que Salon DZ vous rapporte.', ecran: 'p-mapage' },
-  { k: 'Fichier clientes', t1: 'Toutes vos clientes,', t2: 'au même endroit.', s: 'Historique, notes, fidélité.', ecran: 'p-clients' },
+  { k: 'Salon DZ Pro', t1: 'Votre salon', t2: 'se remplit seul.', ecran: 'p-accueil' },
+  { k: 'Agenda d’équipe', t1: 'Votre journée,', t2: 'heure par heure.', ecran: 'p-agenda' },
+  { k: 'Demandes', t1: 'Acceptez', t2: 'd’un geste.', ecran: 'p-demandes' },
+  { k: 'Ma page', t1: 'D’où viennent', t2: 'vos clientes.', ecran: 'p-mapage' },
+  { k: 'Fichier clientes', t1: 'Toutes vos clientes,', t2: 'au même endroit.', ecran: 'p-clients' },
 ];
 
 /** Réponses VRAIES (reprises de l'ancienne page principale du 10 déc. 2026). */
@@ -72,8 +72,8 @@ export function ProSite() {
         to={creer}
         onClick={clic}
         icon={ICONE.creerEspace}
-        titre={session ? t('Ouvrir mon espace') : t('Créer mon espace gratuit')}
-        detail={session ? undefined : t('Sans carte bancaire')}
+        titre={session ? t('Ouvrir mon espace') : t('Créer mon espace')}
+        
       />
       {!session && <SiteCarte to={entrer} icon={ICONE.seConnecter} titre={t('J’ai déjà un compte')} />}
     </div>
@@ -82,7 +82,7 @@ export function ProSite() {
   return (
     <SiteEcran pro connexion={entrer}>
       <Volets
-        liste={VOLETS.map((v) => ({ k: t(v.k), t1: t(v.t1), t2: t(v.t2), s: v.s && t(v.s), ecran: `/site/ecrans/${v.ecran}.webp` }))}
+        liste={VOLETS.map((v) => ({ k: t(v.k), t1: t(v.t1), t2: t(v.t2), ecran: `/site/ecrans/${v.ecran}.webp` }))}
       />
       {actions}
       {!session && <DemoPro />}

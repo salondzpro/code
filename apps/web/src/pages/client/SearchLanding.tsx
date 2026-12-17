@@ -97,7 +97,6 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
   // et elle mène droit à la création du compte (1 visite sur 27 passait le carrousel de la porte pro).
   const cartePro = (
     <button type="button" className={`ch-card${site ? ' main ch-pro' : ''}`} onClick={pro}>
-      <span className="ch-free">{t('Gratuit')}</span>
       <span className="ch-ic">
         <I icon={Store} size={22} />
       </span>

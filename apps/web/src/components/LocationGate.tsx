@@ -40,7 +40,6 @@ export function LocationGate() {
               <I icon={MapPin} size={30} strokeWidth={1.6} />
             </span>
             <h3>{t('Les salons près de vous')}</h3>
-            <p>{t('Autorisez votre position pour voir les salons autour de vous.')}</p>
           </div>
           <div className="nr-act">
             <button type="button" className="nr-go" disabled={enCours} onClick={accepter}>

@@ -75,7 +75,6 @@ export function ProRejoindre() {
             onClick={() => mesurer('professional_cta_click')}
             icon={ICONE.creerEspace}
             titre={t('Créer mon espace pro')}
-            detail={t('1 minute, depuis votre téléphone')}
           />
         </div>
       </footer>

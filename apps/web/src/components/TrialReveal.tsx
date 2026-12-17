@@ -117,8 +117,8 @@ export function TrialReveal({ salonId, mode, until, onClose }: { salonId: string
             <h3>{t('{n} mois de Max offerts', { n: PLAN_TRIAL_MONTHS })}</h3>
             <p>
               {etat === 'ouvert' && fin
-                ? t('Jusqu’au {date}. Rien n’est débité sans votre accord.', { date: formatDateShortDZ(fin) })
-                : t('Toutes les fonctions Max. Rien n’est débité sans votre accord.')}
+                ? t('Jusqu’au {date}.', { date: formatDateShortDZ(fin) })
+                : t('Rien n’est débité sans votre accord.')}
             </p>
             {erreur && (
               <p className="tv-err" role="alert">
