@@ -5338,7 +5338,7 @@ html:root .rq-sw > .dmx-c { position: relative; z-index: 1; touch-action: pan-y;
 .dmx-st.p { background: var(--color-pending-bg); color: var(--color-pending-fg); }
 .dmx-st.v { background: var(--color-info-bg); color: var(--color-info-fg); }
 .dmx-pr { font-family: var(--font-serif); font-size: 18px; font-weight: 500; white-space: nowrap; }
-.dmx-m { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; text-align: start; color: inherit; }
+.dmx-m { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 0; text-align: start; color: inherit; }
 .dmx-tb { width: 66px; height: 56px; border: 1px solid var(--color-line); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; background: var(--color-surface); }
 .dmx-tb b { font-family: var(--font-serif); font-size: 21px; line-height: 24px; font-weight: 500; }
 .dmx-tb small { text-transform: capitalize; font-size: 11.5px; color: var(--color-muted); font-weight: 500; max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

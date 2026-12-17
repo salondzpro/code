@@ -19,7 +19,6 @@ import { CibleIA } from '@/lib/customIcons';
 import { TitreIA } from '@/pages/pro/ProMarketing';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { I, SettingRow } from '@/components/ui';
-import { useLabelUrl } from '@/lib/publicLinks';
 import { QuickCloseButton } from '@/components/QuickClose';
 import { t } from '@/i18n';
 
@@ -41,7 +40,6 @@ export function Parametres() {
   const reseaux = useProReseaux(!!salon);
   const affiche = reseaux.data ? reseauAffiche(reseaux.data) : null;
   const team = (salon?.staff.filter((m) => m.isActive).length ?? 0) > 1;
-  const { short } = useLabelUrl(salon?.slug ?? '');
   const m = marketing.data;
   return (
     <Screen bottom={NAV_PAD} gap={0} className="pmx rfx">
@@ -59,8 +57,8 @@ export function Parametres() {
           </span>
           <span className="c">
             <b>{salon.name}</b>
-            <small dir="ltr">{short}</small>
-            {salon.isPublished ? <Etat ton="ok">{t('En ligne')}</Etat> : <Etat ton="off">{t('Hors ligne')}</Etat>}
+            {/* Lien et état vivent dans Mon salon : ici, seulement l'alerte (zéro information en double). */}
+            {!salon.isPublished && <Etat ton="p">{t('Hors ligne')}</Etat>}
           </span>
           <I icon={ChevronRight} size={20} className="shrink-0 text-disabled rtl:rotate-180" />
         </Link>

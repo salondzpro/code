@@ -11,7 +11,7 @@
  */
 import { ICONE } from '@/lib/actionIcons';
 import { useState } from 'react';
-import { Check, Clock, Pencil, Reply, Star } from 'lucide-react';
+import { Pencil, Reply, Star } from 'lucide-react';
 import {
   pagesItems,
   useProReviewsInfinite,
@@ -99,7 +99,6 @@ export function ProReviews() {
 
   if (!salon) return <PageLoading />;
   const note = new Intl.NumberFormat(formatLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(salon.ratingAvg);
-  const repondus = Math.max(0, salon.ratingCount - waiting);
 
   return (
     // Maquette validée `maquettes/ca-avis/` (17 déc. 2026) : note en grand, onglets soulignés, avis en cartes.
@@ -120,20 +119,6 @@ export function ProReviews() {
               <small>{t(salon.ratingCount === 1 ? '{n} avis' : '{n} avis', { n: salon.ratingCount })}</small>
             </span>
           </div>
-          <span className="mpg-pills">
-            {waiting > 0 && (
-              <span className="no">
-                <I icon={Clock} size={15} />
-                {t('{n} sans réponse', { n: waiting })}
-              </span>
-            )}
-            {repondus > 0 && (
-              <span>
-                <I icon={Check} size={15} />
-                {t(repondus === 1 ? '{n} répondu' : '{n} répondus', { n: repondus })}
-              </span>
-            )}
-          </span>
         </section>
       )}
 

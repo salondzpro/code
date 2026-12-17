@@ -12,7 +12,7 @@
  */
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { CalendarClock, Check, Clock, Eye, MoreHorizontal, X } from 'lucide-react';
+import { CalendarClock, Check, Eye, MoreHorizontal, X } from 'lucide-react';
 import { useProBookingMutations } from '@salondz/api-client';
 import { formatLocale, formatTimeDZ, toLocalDateKey, formatPrix } from '@salondz/constants';
 import type { BookingWithStaff } from '@salondz/types';
@@ -202,8 +202,9 @@ export function RequestCard({
             <I icon={X} size={22} strokeWidth={2.4} />
           </span>
         </span>
-        {/* CARTE DE L'ACCUEIL (17 déc. 2026, maquette validée `maquettes/demandes/`) : état et prix en
-            haut, l'heure dans sa boîte, le nom en Lora, puis Refuser / Confirmer en grands boutons. */}
+        {/* CARTE DE L'ACCUEIL (17 déc. 2026, maquette validée `maquettes/demandes/`) : l'heure dans sa
+            boîte, le nom en Lora, le prix, puis Refuser / Confirmer. Pas de pastille d'état : l'onglet
+            et le titre de famille le disent déjà (zéro information en double). */}
         <article
           className="dmx-c"
           style={{
@@ -222,19 +223,6 @@ export function RequestCard({
             }
           }}
         >
-          <span className="dmx-top">
-            <span className={`dmx-st ${b.depositStatus === 'submitted' ? 'v' : 'p'}`}>
-              <I icon={b.depositStatus === 'submitted' ? Eye : Clock} size={14} strokeWidth={2.2} />
-              {b.depositStatus === 'submitted'
-                ? t('Reçu à vérifier')
-                : b.depositStatus === 'awaiting' || b.depositStatus === 'rejected'
-                  ? t('Versement attendu')
-                  : t('Nouvelle demande')}
-            </span>
-            <b className="dmx-pr" dir="ltr">
-              {formatPrix(b.priceDa, b.priceFrom)}
-            </b>
-          </span>
           <button type="button" className="dmx-m" onClick={() => onOpen(b.id)}>
             <span className="dmx-tb" dir="ltr">
               <b>{formatTimeDZ(b.startsAt)}</b>
@@ -248,6 +236,9 @@ export function RequestCard({
               </span>
               {showDeposit && <DepositChip booking={b} />}
             </span>
+            <b className="dmx-pr" dir="ltr">
+              {formatPrix(b.priceDa, b.priceFrom)}
+            </b>
           </button>
           <span className="dmx-f">
             {b.depositStatus !== 'submitted' && (

@@ -11,7 +11,7 @@
  * Le réseau, jamais la personne : aucune donnée personnelle n'est suivie.
  */
 import { useState } from 'react';
-import { CalendarCheck, Link2, Lock, QrCode, UserPlus } from 'lucide-react';
+import { Link2, Lock, QrCode, UserPlus } from 'lucide-react';
 import { useProPageStats, useProSalon } from '@salondz/api-client';
 import { addDaysToKey, formatDA, toLocalDateKey } from '@salondz/constants';
 import type { BookingOrigin, ProPageStats } from '@salondz/types';
@@ -189,10 +189,6 @@ export function MaPage() {
             </b>
             <span className="mpg-pills">
               <span className="ok">
-                <I icon={CalendarCheck} size={15} />
-                {nb(mp.bookings, '{n} réservation', '{n} réservations')}
-              </span>
-              <span>
                 <I icon={UserPlus} size={15} />
                 {nb(mp.newClients, '{n} nouvelle cliente', '{n} nouvelles clientes')}
               </span>
