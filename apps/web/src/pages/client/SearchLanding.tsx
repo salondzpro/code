@@ -148,7 +148,7 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
       <main className="ch-main" key={etape}>
         {etape === 'qui' && (
           <>
-            <TeteVitrine k="Salon DZ" t1={t('Bienvenue sur')} t2="Salon DZ" h1 />
+            <TeteVitrine k="" t1={t('Bienvenue')} t2="" h1 />
             {/* Site : plus d'écran de place de marché en tête, il parlait aux clientes avant les pros. */}
             {!site && (
               <div className="vt-entree">

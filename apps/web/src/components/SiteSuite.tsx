@@ -511,7 +511,7 @@ export function SiteSuite({ onPro, onClient }: { onPro: () => void; onClient: ()
       {/* CHIFFRES */}
       <section className="ss-b" id="chiffres">
         <div className="ss-panneau" data-r>
-          <Tete k={t('Salon DZ en chiffres')} t1={t('Ça réserve.')} t2={t('Tous les jours.')} debut />
+          <Tete k={t('En chiffres')} t1={t('Ça réserve.')} t2={t('Tous les jours.')} debut />
           <div className="ss-grille">
             <div className="ss-n big">
               <span className="ss-n-ic">
@@ -521,7 +521,7 @@ export function SiteSuite({ onPro, onClient }: { onPro: () => void; onClient: ()
                 <sup>+</sup>
                 <Compteur fin={CHIFFRES.rdv} />
               </span>
-              <span className="ss-l">{t('rendez-vous pris sur Salon DZ')}</span>
+              <span className="ss-l">{t('rendez-vous pris')}</span>
               <span className="ss-fl">
                 <I icon={TrendingUp} size={14} />
                 {t('En hausse chaque semaine')}
@@ -578,7 +578,7 @@ export function SiteSuite({ onPro, onClient }: { onPro: () => void; onClient: ()
 
       {/* FONCTIONNALITÉS PRO */}
       <section className="ss-b">
-        <Tete k="Salon DZ Pro" t1={t('Tout votre salon,')} t2={t('dans la poche.')} />
+        <Tete k={t('Espace pro')} t1={t('Tout votre salon,')} t2={t('dans la poche.')} />
         <Lecteur />
       </section>
 
@@ -741,7 +741,6 @@ export function SiteSuite({ onPro, onClient }: { onPro: () => void; onClient: ()
         <div className="ss-final" data-r>
           <div className="ss-fphoto" />
           <div className="ss-voile" />
-          <span className="vt-k">Salon DZ Pro</span>
           <h2 className="ss-t grand">
             <span>{t('Vos clientes réservent seules.')}</span>
             <span className="g">{t('Vous, vous posez.')}</span>
@@ -749,17 +748,13 @@ export function SiteSuite({ onPro, onClient }: { onPro: () => void; onClient: ()
           <div className="ss-boutons">
             <button type="button" className="ss-btn blanc" data-mag onClick={onPro}>
               <I icon={Store} size={19} />
-              {t('Créer mon espace gratuit')}
+              {t('Créer mon espace')}
             </button>
             <button type="button" className="ss-btn verre" data-mag onClick={onClient}>
               <I icon={Search} size={19} />
               {t('Trouver un salon')}
             </button>
           </div>
-          <span className="ss-cadeau">
-            <I icon={Gift} size={16} />
-            {t('3 mois de Max offerts')}
-          </span>
         </div>
       </section>
 

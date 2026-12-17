@@ -95,10 +95,10 @@ export function TeteVitrine({ k, t1, t2, s, h1 = false }: { k: string; t1: strin
   const Titre = h1 ? 'h1' : 'h2';
   return (
     <div className="vt-tete">
-      <span className="vt-k">{k}</span>
+      {k && <span className="vt-k">{k}</span>}
       <Titre className="vt-t">
         <span>{t1}</span>
-        <span className="g">{t2}</span>
+        {t2 && <span className="g">{t2}</span>}
       </Titre>
       {s && <p className="vt-s">{s}</p>}
     </div>

@@ -467,7 +467,7 @@ html:root .ss-bx h3 { margin: 0; font: 600 22px/1.12 var(--font-vitrine); letter
 html:root .ss-bx h3 span { color: inherit; }
 html:root .ss-bx.encre { border-color: transparent; background: var(--color-ink); color: #ffffff; }
 html:root .ss-bx.encre h3 { color: #ffffff; }
-html:root .ss-bx.encre h3 span { color: rgb(255 255 255 / 0.45); }
+html:root .ss-bx.encre h3 span { color: inherit; }
 html:root .ss-vue { position: relative; display: grid; flex: 1; place-items: center; margin-top: 18px; }
 @media (min-width: 720px) { html:root .ss-bento { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1000px) {

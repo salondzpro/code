@@ -16,7 +16,7 @@ import { Link } from 'react-router';
 
 /** Les visuels de la fiche App Store de Salon DZ (`scripts/make-store-visuals.mjs`), sur de vrais écrans. */
 const VOLETS = [
-  { k: 'Salon DZ', t1: 'Votre beauté,', t2: 'réservée en 3 taps.', ecran: 'c-salons' },
+  { k: 'Clientes', t1: 'Votre beauté,', t2: 'réservée en 3 taps.', ecran: 'c-salons' },
   { k: 'Réservation', t1: 'Choisissez', t2: 'votre heure.', ecran: 'c-quand' },
   { k: 'Chaque salon', t1: 'Prestations,', t2: 'photos et avis.', ecran: 'c-salon' },
 ];

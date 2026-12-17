@@ -22,7 +22,7 @@ import { t } from '@/i18n';
 
 /** Les visuels de la fiche App Store de Salon DZ Pro (`scripts/make-store-visuals.mjs`), sur de vrais écrans. */
 const VOLETS = [
-  { k: 'Salon DZ Pro', t1: 'Votre salon', t2: 'se remplit seul.', ecran: 'p-accueil' },
+  { k: 'Accueil', t1: 'Votre salon', t2: 'se remplit seul.', ecran: 'p-accueil' },
   { k: 'Agenda d’équipe', t1: 'Votre journée,', t2: 'heure par heure.', ecran: 'p-agenda' },
   { k: 'Demandes', t1: 'Acceptez', t2: 'd’un geste.', ecran: 'p-demandes' },
   { k: 'Ma page', t1: 'D’où viennent', t2: 'vos clientes.', ecran: 'p-mapage' },
