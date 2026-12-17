@@ -102,7 +102,7 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
       </span>
       <span className="ch-txt">
         <b>{t('Je suis professionnel')}</b>
-        <small>{site ? t('Plus de clientes, moins de messages') : t('Gérer mon salon et mes réservations')}</small>
+        {!site && <small>{t('Gérer mon salon et mes réservations')}</small>}
       </span>
       <I icon={ChevronRight} size={20} className="ch-chev rtl:-scale-x-100" />
       {site && (
