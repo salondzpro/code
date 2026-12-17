@@ -12,9 +12,9 @@
  */
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { CalendarClock, Check, Eye, MoreHorizontal, X } from 'lucide-react';
+import { CalendarClock, Check, Clock, Eye, MoreHorizontal, X } from 'lucide-react';
 import { useProBookingMutations } from '@salondz/api-client';
-import { formatTimeDZ, relativeDayLabelDZ, toLocalDateKey, formatPrix } from '@salondz/constants';
+import { formatLocale, formatTimeDZ, toLocalDateKey, formatPrix } from '@salondz/constants';
 import type { BookingWithStaff } from '@salondz/types';
 import { BottomSheet, Button, Dim, I, StatusBadge } from './ui';
 import { DepositChip } from './DepositReview';
@@ -25,6 +25,14 @@ import { t } from '@/i18n';
 /** Distance au-delà de laquelle un glissement déclenche l'action (part de la largeur, bornée). */
 const swipeSeuil = (w: number) => Math.min(120, Math.max(80, w * 0.3));
 const ASTUCE_KEY = 'salondz:demandes:glisser-vu';
+
+/** « Auj. », « Demain » ou « Sam. 19 » : tient dans la boîte de l'heure. */
+function jourCourt(day: string, today: string) {
+  if (day === today) return t('Auj.');
+  const d = new Date(`${day}T12:00:00Z`);
+  if (day === toLocalDateKey(new Date(Date.now() + 864e5))) return t('Demain');
+  return new Intl.DateTimeFormat(formatLocale(), { weekday: 'short', day: 'numeric', timeZone: 'UTC' }).format(d);
+}
 
 export function RequestCard({
   b,
@@ -194,8 +202,10 @@ export function RequestCard({
             <I icon={X} size={22} strokeWidth={2.4} />
           </span>
         </span>
+        {/* CARTE DE L'ACCUEIL (17 déc. 2026, maquette validée `maquettes/demandes/`) : état et prix en
+            haut, l'heure dans sa boîte, le nom en Lora, puis Refuser / Confirmer en grands boutons. */}
         <article
-          className="rp-r rq-r"
+          className="dmx-c"
           style={{
             transform: dx ? `translate3d(${dx}px,0,0)` : undefined,
             transition: glide ? 'transform 240ms cubic-bezier(.2,.8,.2,1)' : 'none',
@@ -212,27 +222,48 @@ export function RequestCard({
             }
           }}
         >
-          <button type="button" className="rq-main" onClick={() => onOpen(b.id)}>
-            <b className="rp-t" dir="ltr">
-              {formatTimeDZ(b.startsAt)}
-              <small>{relativeDayLabelDZ(day, today)}</small>
+          <span className="dmx-top">
+            <span className={`dmx-st ${b.depositStatus === 'submitted' ? 'v' : 'p'}`}>
+              <I icon={b.depositStatus === 'submitted' ? Eye : Clock} size={14} strokeWidth={2.2} />
+              {b.depositStatus === 'submitted'
+                ? t('Reçu à vérifier')
+                : b.depositStatus === 'awaiting' || b.depositStatus === 'rejected'
+                  ? t('Versement attendu')
+                  : t('Nouvelle demande')}
+            </span>
+            <b className="dmx-pr" dir="ltr">
+              {formatPrix(b.priceDa, b.priceFrom)}
             </b>
+          </span>
+          <button type="button" className="dmx-m" onClick={() => onOpen(b.id)}>
+            <span className="dmx-tb" dir="ltr">
+              <b>{formatTimeDZ(b.startsAt)}</b>
+              <small>{jourCourt(day, today)}</small>
+            </span>
             <span className="min-w-0 flex-1">
-              <span className="rp-n">{b.clientName}</span>
-              <span className="rp-s">
+              <span className="dmx-n">{b.clientName}</span>
+              <span className="dmx-s">
                 {b.serviceName}
-                {showStaff && b.staff?.displayName ? ` · ${b.staff.displayName}` : ''} ·{' '}
-                <span dir="ltr">{formatPrix(b.priceDa, b.priceFrom)}</span>
+                {showStaff && b.staff?.displayName ? ` · ${b.staff.displayName}` : ''}
               </span>
               {showDeposit && <DepositChip booking={b} />}
             </span>
           </button>
-          <span className="rp-a">
+          <span className="dmx-f">
+            {b.depositStatus !== 'submitted' && (
+              <button
+                type="button"
+                className="dmx-b no"
+                disabled={busy}
+                onClick={() => onRefuse({ id: b.id, clientName: b.clientName })}
+              >
+                <I icon={X} size={17} strokeWidth={2.4} />
+                {t('Refuser')}
+              </button>
+            )}
             <button
               type="button"
-              className="rp-i yes"
-              aria-label={okLabel}
-              title={okLabel}
+              className={`dmx-b ${ouvreFenetre ? 'dk' : 'ok'}`}
               disabled={busy}
               aria-busy={setStatus.isPending || undefined}
               onClick={() => (ouvreFenetre ? onOpen(b.id) : setStatus.mutate({ id: b.id, status: 'confirmed' }))}
@@ -240,20 +271,11 @@ export function RequestCard({
               {setStatus.isPending ? (
                 <span className="btn-spin" aria-hidden />
               ) : (
-                <I icon={ouvreFenetre ? Eye : Check} size={19} strokeWidth={2.4} />
+                <I icon={ouvreFenetre ? Eye : Check} size={17} strokeWidth={2.6} />
               )}
+              {b.depositStatus === 'submitted' ? t('Vérifier le reçu') : okLabel}
             </button>
-            <button
-              type="button"
-              className="rp-i no"
-              aria-label={t('Refuser')}
-              title={t('Refuser')}
-              disabled={busy}
-              onClick={() => onRefuse({ id: b.id, clientName: b.clientName })}
-            >
-              <I icon={X} size={19} strokeWidth={2.4} />
-            </button>
-            <button type="button" className="rp-i" aria-label={t('Autres actions')} title={t('Autres actions')} onClick={() => setMore(true)}>
+            <button type="button" className="dmx-i" aria-label={t('Autres actions')} title={t('Autres actions')} onClick={() => setMore(true)}>
               <I icon={MoreHorizontal} size={19} />
             </button>
           </span>

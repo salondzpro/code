@@ -3180,4 +3180,8 @@ export const ar: Record<string, string> = {
   "{n} répondu": "{n} تم الرد",
   "{n} répondus": "{n} تم الرد",
   "Sans réponse": "بدون رد",
+  "Gagner plus": "اربح أكثر",
+  "Hors ligne": "غير متاح",
+  "{n} rdv": "{n} موعد",
+  "Vérifier le reçu": "تحقق من الوصل",
 };

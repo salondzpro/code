@@ -3191,4 +3191,8 @@ export const en: Record<string, string> = {
   "{n} répondu": "{n} answered",
   "{n} répondus": "{n} answered",
   "Sans réponse": "Unanswered",
+  "Gagner plus": "Earn more",
+  "Hors ligne": "Offline",
+  "{n} rdv": "{n} appt.",
+  "Vérifier le reçu": "Check receipt",
 };

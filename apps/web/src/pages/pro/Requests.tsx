@@ -13,14 +13,13 @@
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { CalendarCheck2, Inbox, Plus } from 'lucide-react';
+import { CalendarCheck2, Check, Clock, Inbox, Plus } from 'lucide-react';
 import { useProBookings, useProPendingBookings, useSeenOnDisplay } from '@salondz/api-client';
-import { addDaysToKey, formatDA, formatLocale, relativeDayLabelDZ, toLocalDateKey } from '@salondz/constants';
+import { addDaysToKey, formatDA, formatLocale, formatPrix, formatTimeDZ, relativeDayLabelDZ, toLocalDateKey } from '@salondz/constants';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { RefuseRequestSheet, type RefusedRequest } from '@/components/RefuseRequestSheet';
 import { BookingPeekSheet } from '@/components/BookingPeekSheet';
-import { RequestCard, TimelineList, TimelineRow } from '@/components/ProBookingCards';
-import { statutCouleur } from '@/lib/statusColors';
+import { RequestCard } from '@/components/ProBookingCards';
 import { Button, EmptyState, I, Skeleton } from '@/components/ui';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { t } from '@/i18n';
@@ -87,17 +86,14 @@ export function Requests() {
     );
 
   return (
-    <Screen bottom={NAV_PAD} gap={14} className="pla-list">
-      {/* Nouveau rendez-vous : le « + » de l'en-tête, toujours à portée — pas de second bouton ici. */}
-      {/* FAÇON PLANITY PRO (19 nov. 2026) : barre blanche, titre centré. */}
-      <div className="pla-bar">
-        <span aria-hidden />
+    <Screen bottom={NAV_PAD} gap={0} className="dmx">
+      {/* MAQUETTE VALIDÉE (17 déc. 2026, `maquettes/demandes/`) : titre Lora à gauche, onglets
+          soulignés, cartes de l'accueil. Nouveau rendez-vous : le « + » de la barre du bas. */}
+      <div className="mpg-hd">
         <h1>{t('Demandes')}</h1>
-        <span aria-hidden />
       </div>
 
-      {/* Mêmes onglets que Rappels : un mot souligné, le nombre à côté. */}
-      <div className="rp-tabs" role="tablist" aria-label={t('Demandes')}>
+      <div className="rvp-seg dmx-seg" role="tablist" aria-label={t('Demandes')}>
         {(
           [
             ['pending', t('À valider'), items.length],
@@ -113,7 +109,7 @@ export function Requests() {
             onClick={() => setChosen(value)}
           >
             {label}
-            {count > 0 && <span className="rq-c">{count}</span>}
+            {count > 0 && <em className={value === 'pending' ? 'p' : ''}>{count}</em>}
           </button>
         ))}
       </div>
@@ -129,9 +125,9 @@ export function Requests() {
         {groupes.map((g, gi) => (
           <section key={g.key} className="rq-grp" aria-label={g.titre}>
             {titres && (
-              <div className="rsv-day">
-                <span className="rsv-day-t">{g.titre}</span>
-                <span className="rsv-day-s">{g.list.length}</span>
+              <div className="a7-h dmx-h">
+                <h2>{g.titre}</h2>
+                <span>{g.list.length}</span>
               </div>
             )}
             {g.list.map((b, i) => (
@@ -157,30 +153,45 @@ export function Requests() {
       </div>
 
       {/* ------------------------------------------------------------ À venir */}
-      <div className={`rsv-panel flex flex-col gap-4 ${tab === 'upcoming' ? '' : 'hidden'}`}>
+      <div className={`rsv-panel flex flex-col ${tab === 'upcoming' ? '' : 'hidden'}`}>
         {next.isPending && <Skeleton className="h-[10rem] w-full !rounded-[var(--radius-card)]" />}
         {next.isError && <ErrorMessage error={next.error} retry={() => next.refetch()} />}
         {days.map(([key, list]) => {
           const total = list.reduce((a, b) => a + b.priceDa, 0);
           return (
-            <section key={key} className="flex flex-col gap-2" aria-label={relativeDayLabelDZ(key, today)}>
-              <div className="rsv-day">
-                <span className="min-w-0">
-                  <span className="rsv-day-t">{relativeDayLabelDZ(key, today)}</span>
+            <section key={key} className="flex flex-col" aria-label={relativeDayLabelDZ(key, today)}>
+              <div className="a7-h dmx-h">
+                <h2>
+                  {relativeDayLabelDZ(key, today)}
                   {/* « Aujourd'hui » et « Demain » ne disent pas la date : on l'ajoute. */}
-                  {(key === today || key === addDaysToKey(today, 1)) && (
-                    <span className="rsv-day-d">{dateOf(key)}</span>
-                  )}
-                </span>
-                <span className="rsv-day-s">
-                  {t('{n} rendez-vous', { n: list.length })} · {formatDA(total)}
+                  {(key === today || key === addDaysToKey(today, 1)) && <small>{dateOf(key)}</small>}
+                </h2>
+                <span dir="ltr">
+                  {t('{n} rdv', { n: list.length })} · {formatDA(total)}
                 </span>
               </div>
-              <TimelineList>
+              <div className="mpg-card dmx-l">
                 {list.map((b) => (
-                  <TimelineRow key={b.id} b={b} tone={statutCouleur(b)} onOpen={setPeek} />
+                  <button key={b.id} type="button" className="dmx-u" onClick={() => setPeek(b.id)}>
+                    <span className="dmx-tb sm" dir="ltr">
+                      <b>{formatTimeDZ(b.startsAt)}</b>
+                      <small>{formatTimeDZ(b.endsAt)}</small>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="dmx-n">{b.clientName}</span>
+                      <span className="dmx-s">
+                        <i className={b.status === 'confirmed' ? 'ok' : 'p'} aria-hidden>
+                          <I icon={b.status === 'confirmed' ? Check : Clock} size={11} strokeWidth={3} />
+                        </i>
+                        {b.serviceName}
+                      </span>
+                    </span>
+                    <b className="dmx-pr" dir="ltr">
+                      {formatPrix(b.priceDa, b.priceFrom)}
+                    </b>
+                  </button>
                 ))}
-              </TimelineList>
+              </div>
             </section>
           );
         })}

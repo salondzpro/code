@@ -5300,3 +5300,68 @@ html:root .mpg-hd .ib.ink { background: var(--surface-ink); border: 0; box-shado
 .rvp-rep p { margin: 4px 0 0; font-size: 14px; line-height: 21px; color: var(--color-text); }
 .rvp-go { margin-top: 14px; width: 100%; height: 44px; border-radius: 22px; background: var(--surface-ink); box-shadow: var(--gloss-shadow); color: #fff; font-size: 14.5px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .rvn-cols .bar i { animation: none; } }
+
+/* ===== PARAMÈTRES (17 déc. 2026, maquette validée `maquettes/parametres/`) — carte du salon, trois cartes
+   titrées, icônes en ronds, états en pastilles. Les lignes restent `SettingRow` (`.lst-r`). */
+.pmx .mpg-hd { justify-content: space-between; }
+html:root .pmx .lst { border: 1px solid var(--color-line); border-radius: 14px; box-shadow: none; background: var(--color-surface); padding: 2px 14px; }
+html:root .pmx .lst-r { gap: 12px; min-height: 0; padding: 12px 0; border-bottom: 1px solid var(--color-line); font-family: var(--font-sans); font-size: 15px; font-weight: 500; }
+html:root .pmx .lst-r:last-child { border-bottom: 0; }
+html:root .pmx .lst-r .ico { width: 40px; height: 40px; border-radius: 50%; background: var(--color-surface); border: 1px solid var(--color-line); color: var(--color-text); }
+html:root .pmx .lst-r.ia-row .ico { background: var(--surface-ink); border: 0; box-shadow: var(--gloss-shadow); color: #fff; }
+html:root .pmx .lst-t { gap: 4px; align-items: flex-start; }
+html:root .pmx .lst-t small { font-size: inherit; }
+.pmx-tg { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 22px; padding: 0 8px; border-radius: 11px; font-family: var(--font-sans); font-size: 11.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pmx-tg svg { flex: none; }
+.pmx-tg.ok { background: var(--color-ok-bg); color: var(--color-ok-fg); }
+.pmx-tg.p { background: var(--color-pending-bg); color: var(--color-pending-fg); }
+.pmx-tg.off { background: var(--color-fill); color: var(--color-muted); }
+.pmx-sal { display: flex; align-items: center; gap: 14px; margin-top: 16px; text-decoration: none; }
+.pmx-lg { width: 58px; height: 58px; border-radius: 50%; flex: none; overflow: hidden; display: grid; place-items: center; background: #f3eee8; box-shadow: 0 0 0 1px var(--color-line); font-family: var(--font-serif); font-size: 24px; color: var(--color-text); }
+.pmx-lg img { width: 100%; height: 100%; object-fit: cover; }
+.pmx-sal .c { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.pmx-sal b { font-family: var(--font-serif); font-size: 20px; line-height: 25px; font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pmx-sal small { font-size: 13px; color: var(--color-subtle); margin-bottom: 4px; }
+
+/* DEMANDES (17 déc. 2026, maquette validée `maquettes/demandes/`) : la carte du prochain
+   rendez-vous de l'accueil — état + prix, heure dans sa boîte, nom en Lora, Refuser / Confirmer. */
+.dmx-seg em { font-style: normal; margin-inline-start: 6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--color-line-soft); color: var(--color-muted); font-size: 11.5px; font-weight: 600; display: inline-grid; place-items: center; }
+.dmx-seg button.on em.p { background: var(--color-pending-bg); color: var(--color-pending-fg); }
+.dmx-h > h2 { margin: 0; font-family: var(--font-serif); font-size: 20px; font-weight: 500; color: var(--color-text); }
+.dmx-h > h2 small { font-family: var(--font-sans); font-size: 13px; font-weight: 400; color: var(--color-subtle); margin-inline-start: 6px; }
+.dmx-h > span { font-size: 13px; color: var(--color-subtle); white-space: nowrap; }
+html:root .rq-sw { margin-top: 12px; border-radius: 14px; }
+html:root .rq-sw > .dmx-c { position: relative; z-index: 1; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; will-change: transform; }
+.dmx-c { display: block; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; padding: 16px; color: var(--color-text); }
+.dmx-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dmx-st { height: 28px; padding: 0 10px; border-radius: 14px; font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dmx-st.p { background: var(--color-pending-bg); color: var(--color-pending-fg); }
+.dmx-st.v { background: var(--color-info-bg); color: var(--color-info-fg); }
+.dmx-pr { font-family: var(--font-serif); font-size: 18px; font-weight: 500; white-space: nowrap; }
+.dmx-m { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; text-align: start; color: inherit; }
+.dmx-tb { width: 66px; height: 56px; border: 1px solid var(--color-line); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; background: var(--color-surface); }
+.dmx-tb b { font-family: var(--font-serif); font-size: 21px; line-height: 24px; font-weight: 500; }
+.dmx-tb small { text-transform: capitalize; font-size: 11.5px; color: var(--color-muted); font-weight: 500; max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dmx-tb.sm { width: 58px; height: 50px; }
+.dmx-tb.sm b { font-size: 18px; line-height: 21px; }
+.dmx-n { display: block; font-family: var(--font-serif); font-size: 18px; line-height: 23px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dmx-s { display: block; font-size: 13px; color: var(--color-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dmx-m .dp-chip { margin-top: 6px; max-width: 100%; }
+.dmx-f { display: flex; gap: 8px; border-top: 1px solid var(--color-line); margin-top: 14px; padding-top: 12px; }
+.dmx-b { flex: 1; min-width: 0; height: 44px; border-radius: 22px; font-size: 14.5px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+.dmx-b.no { background: var(--color-surface); border: 1px solid #ecc9bb; color: var(--color-cancel-fg, #a8482a); }
+.dmx-b.ok { background: var(--color-ok); color: #fff; }
+.dmx-b.dk { background: var(--surface-ink); color: #fff; box-shadow: var(--gloss-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.dmx-b:disabled { opacity: 0.6; }
+.dmx-i { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--color-line); background: var(--color-surface); display: grid; place-items: center; color: var(--color-muted); flex: none; }
+.dmx-l { padding: 2px 16px; }
+.dmx-u { display: flex; align-items: center; gap: 12px; padding: 12px 0; width: 100%; text-align: start; color: var(--color-text); }
+.dmx-u + .dmx-u { border-top: 1px solid var(--color-line); }
+.dmx-u .dmx-n { font-size: 16.5px; line-height: 21px; }
+.dmx-u .dmx-pr { font-size: 16px; }
+.dmx-s i { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; vertical-align: -4px; margin-inline-end: 5px; }
+.dmx-s i.ok { background: var(--color-ok); }
+.dmx-s i.p { background: var(--color-pending); }
+/* Dans le cadre du glissement (overflow caché), le trait passe à l'intérieur : sinon le bord droit
+   tombe sur un demi-pixel et disparaît. */
+html:root .rq-sw > .dmx-c { border: 0; box-shadow: inset 0 0 0 1px var(--color-line); }
