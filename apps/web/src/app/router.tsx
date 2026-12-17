@@ -28,6 +28,7 @@ import { ProfileSetup } from '@/pages/auth/ProfileSetup';
 import { Market } from '@/pages/auth/Market';
 import { ProWelcome } from '@/pages/pro/Welcome';
 import { ProCommencer } from '@/pages/pro/Commencer';
+import { ProRejoindre } from '@/pages/pro/Rejoindre';
 import { AccesCreer, AccesVous, AccesEmail, AccesEnvoye, AccesMotDePasse, AccesOubli, AccesWhatsApp } from '@/pages/auth/Acces';
 import { ClientWelcome } from '@/pages/auth/Welcome';
 // Client (design C-H / C-F)
@@ -261,6 +262,8 @@ export const router = createBrowserRouter([
             : [
                 { path: '/pro/bienvenue', element: <ProWelcome /> },
                 { path: '/pro/commencer', element: <ProCommencer /> },
+                // Arrivée des pubs pros (17 déc. 2026) : un écran, un bouton vers la création du compte.
+                { path: '/pro/rejoindre', element: <ProRejoindre /> },
                 // Accès professionnel en un seul chemin, l'e-mail d'abord (13 nov. 2026).
                 { path: '/pro/acces', element: <AccesEmail /> },
                 { path: '/pro/acces/mot-de-passe', element: <AccesMotDePasse /> },

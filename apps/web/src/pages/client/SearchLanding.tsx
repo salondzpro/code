@@ -18,7 +18,7 @@
  */
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ChevronLeft, ChevronRight, Search, Store } from 'lucide-react';
+import { BellRing, CalendarCheck, ChevronLeft, ChevronRight, Search, Store, Wallet } from 'lucide-react';
 import type { Market } from '@salondz/constants';
 import { VisageFemme, VisageHomme } from '@/components/GenderFaces';
 import { LangSwitch } from '@/components/LangSwitch';
@@ -67,7 +67,7 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
   };
   const pro = () => {
     mesurer('professional_cta_click');
-    navigate('/pro/commencer');
+    navigate(site ? '/pro/acces/creer' : '/pro/commencer');
   };
   const genre = (m: Market) => {
     setChoix(m);
@@ -93,17 +93,38 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
     : ['/site/ongles.webp', '/site/cils.webp', '/site/coiffure.webp'];
   const titreLigne = etape === 'genre' ? t('Vous êtes…') : null;
 
+  // Site (17 déc. 2026) : la carte pro dit ce que la pro GAGNE, une notification y change toute seule,
+  // et elle mène droit à la création du compte (1 visite sur 27 passait le carrousel de la porte pro).
   const cartePro = (
-    <button type="button" className={`ch-card${site ? ' main' : ''}`} onClick={pro}>
+    <button type="button" className={`ch-card${site ? ' main ch-pro' : ''}`} onClick={pro}>
       <span className="ch-free">{t('Gratuit')}</span>
       <span className="ch-ic">
         <I icon={Store} size={22} />
       </span>
       <span className="ch-txt">
         <b>{t('Je suis professionnel')}</b>
-        <small>{t('Gérer mon salon et mes réservations')}</small>
+        <small>{site ? t('Plus de clientes, moins de messages') : t('Gérer mon salon et mes réservations')}</small>
       </span>
       <I icon={ChevronRight} size={20} className="ch-chev rtl:-scale-x-100" />
+      {site && (
+        <span className="ch-fil" aria-hidden>
+          <span>
+            <I icon={CalendarCheck} size={16} />
+            <b>{t('Nouvelle réservation')}</b>
+            <small>{t('Lina · Pose gel · 14:00')}</small>
+          </span>
+          <span>
+            <I icon={Wallet} size={16} />
+            <b>{t('Acompte reçu')}</b>
+            <small>{t('1 000 DA · BaridiMob')}</small>
+          </span>
+          <span>
+            <I icon={BellRing} size={16} />
+            <b>{t('Rappel envoyé')}</b>
+            <small>{t('Amel · demain 10:30')}</small>
+          </span>
+        </span>
+      )}
     </button>
   );
 
@@ -129,9 +150,12 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
         {etape === 'qui' && (
           <>
             <TeteVitrine k="Salon DZ" t1={t('Bienvenue sur')} t2="Salon DZ" h1 />
-            <div className="vt-entree">
-              <Telephone src="/site/ecrans/c-salons.webp" />
-            </div>
+            {/* Site : plus d'écran de place de marché en tête, il parlait aux clientes avant les pros. */}
+            {!site && (
+              <div className="vt-entree">
+                <Telephone src="/site/ecrans/c-salons.webp" />
+              </div>
+            )}
             <div className="ch-cards">
               {site && cartePro}
               <button type="button" className={`ch-card${site ? '' : ' main'}`} onClick={client}>
