@@ -15,12 +15,13 @@ export function useEnterSalon() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   return {
-    enter: (salon: { id: string; name: string }) =>
+    /** `vers` : écran de l'espace pro à ouvrir (accueil par défaut). */
+    enter: (salon: { id: string; name: string }, vers = '/pro') =>
       enterSalon.mutate(salon.id, {
         onSuccess: (acces) => {
           startActingAs({ id: salon.id, name: salon.name, token: acces.token, expiresAt: acces.expiresAt });
           qc.clear();
-          navigate('/pro');
+          navigate(vers);
         },
       }),
     pending: enterSalon.isPending,

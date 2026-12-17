@@ -518,7 +518,8 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
       const slug = slugify(req.query.slug ?? req.query.name ?? '');
       if (slug.length < 3) return { slug, available: false, status: 'invalid' as const };
       // `salonId` : celui de l'appelant s'il en a un (son lien actuel et ses anciens liens restent à lui).
-      const own = await db.from('salons').select('id').eq('owner_id', req.user!.id).maybeSingle();
+      const pilote = await app.resolveActing(req, reply);
+      const own = pilote ? { data: { id: pilote.id } } : await db.from('salons').select('id').eq('owner_id', req.user!.id).maybeSingle();
       const status = await statutLien(slug, own.data?.id ?? null);
       return { slug, available: status === 'available' || status === 'current', status };
     },
@@ -532,7 +533,7 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
       const salon = req.salon!;
       const slug = slugify(req.body.slug);
       if (slug.length < 3) throw badRequest('SLUG_INVALID', 'Le lien doit compter au moins 3 lettres ou chiffres.');
-      await changerLien(salon.id, salon.slug, slug);
+      await changerLien(salon.id, salon.slug, slug, !!req.actingAs);
       return loadOwnerView(salon.id);
     },
   );

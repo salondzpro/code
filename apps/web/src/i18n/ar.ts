@@ -3164,4 +3164,11 @@ export const ar: Record<string, string> = {
   "Les clientes réservent seules, 24h/24.": "الزبونات يحجزن بأنفسهن، 24/24.",
   "Tout de suite": "فورًا",
   "Coiffure homme": "حلاقة رجالية",
+  "Lien de réservation": "رابط الحجز",
+  "Disponible · l’ancien lien reste valable": "متاح · الرابط القديم يبقى صالحًا",
+  "Ce lien est déjà pris par un autre salon.": "هذا الرابط مستعمل من طرف صالون آخر.",
+  "Ce lien est réservé. Choisissez-en un autre.": "هذا الرابط محجوز. اختر رابطًا آخر.",
+  "Au moins 3 lettres ou chiffres.": "3 حروف أو أرقام على الأقل.",
+  "Modifier le nom et le lien": "تعديل الاسم والرابط",
+  "Pour tout modifier (nom, lien, catalogue, horaires), ouvrez son espace.": "لتعديل أي شيء (الاسم، الرابط، الخدمات، المواقيت)، افتح مساحته.",
 };

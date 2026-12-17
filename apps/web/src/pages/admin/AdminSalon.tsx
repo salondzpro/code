@@ -3,10 +3,10 @@
  * les yeux : son catalogue, son équipe, ses horaires. C'est tout l'intérêt quand il appelle en
  * disant « ma prestation n'apparaît pas » — on regarde la même chose que lui.
  *
- * La fiche ne se modifie pas ici : le catalogue, les prix et les horaires appartiennent au
- * professionnel. Pour les corriger AVEC lui, on ouvre son espace (« Ouvrir l'espace de ce
- * salon ») — chaque écriture faite ainsi part au journal, et un bandeau rappelle en permanence
- * chez qui l'on travaille.
+ * L'administration peut TOUT modifier (17 déc. 2026, demande du propriétaire) en ouvrant l'espace
+ * du salon (« Ouvrir l'espace de ce salon », ou « Modifier le nom et le lien » qui ouvre Mon salon) —
+ * chaque écriture faite ainsi part au journal, et un bandeau rappelle en permanence chez qui l'on
+ * travaille.
  *
  * Ce qui relève vraiment de la plateforme est ici : geler les réservations, masquer le salon,
  * masquer un avis, annuler un rendez-vous en son nom. Chacun avec un motif.
@@ -14,7 +14,7 @@
 import { ICONE } from '@/lib/actionIcons';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { EyeOff, ExternalLink, LogIn, Pause, Play } from 'lucide-react';
+import { EyeOff, ExternalLink, Link2, LogIn, Pause, Play } from 'lucide-react';
 import { useAdminActions, useAdminSalon } from '@salondz/api-client';
 import {
   DAY_LABELS_FR,
@@ -111,6 +111,9 @@ export function AdminSalon() {
         </a>
         <Button onClick={() => espace.enter({ id: s.id, name: s.name })} disabled={espace.pending}>
           <I icon={LogIn} size={18} /> {espace.pending ? t('Ouverture…') : t('Ouvrir l’espace de ce salon')}
+        </Button>
+        <Button variant="g" onClick={() => espace.enter({ id: s.id, name: s.name }, '/pro/mon-salon')} disabled={espace.pending}>
+          <I icon={Link2} size={18} /> {t('Modifier le nom et le lien')}
         </Button>
         {espace.error && <ErrorMessage error={espace.error} />}
       </div>
@@ -289,7 +292,7 @@ export function AdminSalon() {
       </div>
 
       <p className="p text-[0.857rem]">
-        {t('Le catalogue, les prix et les horaires appartiennent au professionnel : pour les corriger, ouvrez son espace plutôt que de décider à sa place.')}
+        {t('Pour tout modifier (nom, lien, catalogue, horaires), ouvrez son espace.')}
       </p>
 
       {geste?.quoi === 'freeze' && (

@@ -23,8 +23,9 @@ export async function statutLien(slug: string, salonId: string | null): Promise<
   return 'available';
 }
 
-/** Change le lien du salon ; l'ancien est gardé et continue de mener à la même page. */
-export async function changerLien(salonId: string, ancien: string, nouveau: string): Promise<void> {
+/** Change le lien du salon ; l’ancien est gardé et continue de mener à la même page.
+ *  `parAdmin` : l’administration (pilotage) n’a pas de limite de changements. */
+export async function changerLien(salonId: string, ancien: string, nouveau: string, parAdmin = false): Promise<void> {
   const statut = await statutLien(nouveau, salonId);
   if (statut === 'current') return;
   if (statut === 'reserved') throw conflict('SLUG_RESERVED', 'Ce lien est réservé par Salon DZ. Choisissez-en un autre.');
@@ -33,7 +34,7 @@ export async function changerLien(salonId: string, ancien: string, nouveau: stri
   const anciens = await db.from('salon_slug_aliases').select('slug').eq('salon_id', salonId);
   if (anciens.error) throw anciens.error;
   const dejaPorte = (anciens.data ?? []).some((a) => a.slug === nouveau);
-  if (!dejaPorte && (anciens.data ?? []).length >= SALON_SLUG_CHANGES_MAX)
+  if (!parAdmin && !dejaPorte && (anciens.data ?? []).length >= SALON_SLUG_CHANGES_MAX)
     throw conflict('SLUG_CHANGES_LIMIT', 'Vous avez déjà changé de lien plusieurs fois. Écrivez-nous pour le changer encore.');
 
   // L'ancien lien d'abord : s'il manquait, un autre salon pourrait le prendre entre-temps.

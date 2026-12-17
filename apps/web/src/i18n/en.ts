@@ -3175,4 +3175,11 @@ export const en: Record<string, string> = {
   "Partagez votre lien": "Share your link",
   "Les clientes réservent seules, 24h/24.": "Clients book on their own, 24/7.",
   "Tout de suite": "Right away",
+  "Lien de réservation": "Booking link",
+  "Disponible · l’ancien lien reste valable": "Available · your old link still works",
+  "Ce lien est déjà pris par un autre salon.": "This link is already taken by another salon.",
+  "Ce lien est réservé. Choisissez-en un autre.": "This link is reserved. Choose another one.",
+  "Au moins 3 lettres ou chiffres.": "At least 3 letters or numbers.",
+  "Modifier le nom et le lien": "Edit name and link",
+  "Pour tout modifier (nom, lien, catalogue, horaires), ouvrez son espace.": "To change anything (name, link, services, hours), open their workspace.",
 };
