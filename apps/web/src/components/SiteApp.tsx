@@ -208,7 +208,8 @@ export function SiteWhatsApp({ texte }: { texte?: string }) {
   return (
     <SiteCarte
       href={supportWhatsAppUrl(texte ?? t('Bonjour, j’ai une question sur Salon DZ.'))}
-      titre={t('Contactez-nous sur WhatsApp')}
+      titre={t('Contactez-nous')}
+      detail={t('Sur WhatsApp')}
       visuel={
         <span className="ch-ic">
           <WhatsAppLogo size={24} />
