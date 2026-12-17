@@ -17,6 +17,8 @@ import { Wordmark } from '@/components/Wordmark';
 import { I, IconButton } from '@/components/ui';
 import { MARCHE } from '@/lib/flavor';
 import { t } from '@/i18n';
+import { supportWhatsAppUrl } from '@salondz/constants';
+import { WhatsAppLogo } from '@/components/BrandIcons';
 
 /** Cadre d'une page du site : en-tête de l'application, colonne de l'application, pied discret. */
 export function SiteEcran({ pro = false, connexion, children }: { pro?: boolean; connexion: string; children: ReactNode }) {
@@ -198,6 +200,21 @@ export function SiteCarte({
     <Link className={cls} to={to ?? '/'} onClick={onClick}>
       {corps}
     </Link>
+  );
+}
+
+/** « Contactez-nous sur WhatsApp » (17 déc. 2026, demande du propriétaire) : même carte que les autres actions du site. */
+export function SiteWhatsApp({ texte }: { texte?: string }) {
+  return (
+    <SiteCarte
+      href={supportWhatsAppUrl(texte ?? t('Bonjour, j’ai une question sur Salon DZ.'))}
+      titre={t('Contactez-nous sur WhatsApp')}
+      visuel={
+        <span className="ch-ic">
+          <WhatsAppLogo size={24} />
+        </span>
+      }
+    />
   );
 }
 

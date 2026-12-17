@@ -9,7 +9,7 @@
  * des professionnels.
  */
 import { Search, Smartphone, Store } from 'lucide-react';
-import { SiteCarte, SiteEcran, SiteTitre, Volets } from '@/components/SiteApp';
+import { SiteCarte, SiteEcran, SiteTitre, SiteWhatsApp, Volets } from '@/components/SiteApp';
 import { I } from '@/components/ui';
 import { t } from '@/i18n';
 import { Link } from 'react-router';
@@ -73,6 +73,7 @@ export function Home() {
           }
         />
         <SiteCarte href="/app?audience=client" icon={Smartphone} titre={t('Télécharger l’application')} detail={t('App Store · Google Play')} />
+        <SiteWhatsApp />
       </div>
 
       <section className="sa-sec">

@@ -15,7 +15,7 @@ import { ICONE } from '@/lib/actionIcons';
 import { DemoPro } from '@/components/DemoPro';
 import { WhatsAppLogo } from '@/components/BrandIcons';
 import { OffreCarte, SupportWhatsApp, useOffres } from '@/components/Plans';
-import { SiteCarte, SiteEcran, SiteLignes, SiteTitre, Volets } from '@/components/SiteApp';
+import { SiteCarte, SiteEcran, SiteLignes, SiteTitre, SiteWhatsApp, Volets } from '@/components/SiteApp';
 import { LinkButton } from '@/components/ui';
 import { ECRANS } from '@/pages/pro/Commencer';
 import { t } from '@/i18n';
@@ -76,6 +76,7 @@ export function ProSite() {
         
       />
       {!session && <SiteCarte to={entrer} icon={ICONE.seConnecter} titre={t('J’ai déjà un compte')} />}
+      <SiteWhatsApp texte={t('Bonjour, j’ai une question sur Salon DZ Pro.')} />
     </div>
   );
 

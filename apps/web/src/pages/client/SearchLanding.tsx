@@ -23,7 +23,7 @@ import type { Market } from '@salondz/constants';
 import { VisageFemme, VisageHomme } from '@/components/GenderFaces';
 import { LangSwitch } from '@/components/LangSwitch';
 import { Wordmark } from '@/components/Wordmark';
-import { TeteVitrine, Telephone } from '@/components/SiteApp';
+import { SiteWhatsApp, TeteVitrine, Telephone } from '@/components/SiteApp';
 import { Button, I, IconButton } from '@/components/ui';
 import { ICONE } from '@/lib/actionIcons';
 import { etape as mesurer } from '@/lib/audience';
@@ -173,6 +173,7 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
                 <I icon={ChevronRight} size={20} className="ch-chev rtl:-scale-x-100" />
               </button>
               {!site && cartePro}
+              {site && <SiteWhatsApp />}
             </div>
             {/* Site : le vrai accueil de l'appli Pro SOUS les cartes (17 déc. 2026). */}
             {site && (
