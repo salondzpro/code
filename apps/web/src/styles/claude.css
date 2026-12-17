@@ -5122,3 +5122,63 @@ html:root .ch-ecran-pro {
 .vp-sheet .nr-txt { animation: rs-monte 0.5s ease 0.9s both; }
 .vp-act2 { animation: rs-monte 0.5s ease 1.2s both; }
 @media (prefers-reduced-motion: reduce) { .vp-sheet .nr-txt, .vp-act2 { animation: none; } }
+
+/* « Vous êtes… » refait (17 déc. 2026, maquette A validée) : deux grandes photos empilées qui
+   remplissent l'écran, étiquette en verre foncé (recette du verre sur photo) + rond blanc à flèche. */
+html:root .ch-genre {
+  grid-template-columns: 1fr;
+}
+html:root .ch-genre .ch-g {
+  aspect-ratio: auto;
+  height: clamp(210px, calc((100dvh - 250px) / 2), 340px);
+  padding: 14px;
+  align-items: flex-end;
+  justify-content: stretch;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px -26px rgb(0 0 0 / 0.5);
+}
+html:root .ch-genre .ch-g.on {
+  box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-ink);
+}
+html:root .ch-gv {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 12px 12px 18px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 18px;
+  background: rgb(18 18 21 / 0.42);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  color: #ffffff;
+  text-align: start;
+}
+html:root .ch-gv-t {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+html:root .ch-gv-t b {
+  font: 600 calc(22px * var(--fz, 1)) / 1 var(--font-vitrine);
+  letter-spacing: -0.03em;
+}
+html:root .ch-gv-t small {
+  font: 500 calc(12px * var(--fz, 1)) / 1.2 var(--font-sans);
+  color: rgb(255 255 255 / 0.8);
+}
+html:root .ch-gv-go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  color: var(--color-ink);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html:root .ch-gv { background: rgb(18 18 21 / 0.72); }
+}

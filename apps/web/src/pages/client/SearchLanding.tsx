@@ -20,7 +20,6 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { BellRing, CalendarCheck, ChevronLeft, ChevronRight, Search, Store, Wallet } from 'lucide-react';
 import type { Market } from '@salondz/constants';
-import { VisageFemme, VisageHomme } from '@/components/GenderFaces';
 import { LangSwitch } from '@/components/LangSwitch';
 import { Wordmark } from '@/components/Wordmark';
 import { SiteWhatsApp, TeteVitrine, Telephone } from '@/components/SiteApp';
@@ -192,12 +191,15 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
               aria-pressed={choix === 'women'}
               onClick={() => genre('women')}
             >
-              <img className="ch-g-ph" src="/site/coiffure.webp" alt="" />
-              <span className="ch-g-l">
-                <span className="ch-g-i f">
-                  <VisageFemme size={40} />
+              <img className="ch-g-ph" src="/site/ongles.webp" alt="" />
+              <span className="ch-gv">
+                <span className="ch-gv-t">
+                  <b>{t('Femme')}</b>
+                  <small>{t('Ongles · Cils · Coiffure')}</small>
                 </span>
-                {t('Femme')}
+                <span className="ch-gv-go">
+                  <I icon={ChevronRight} size={18} strokeWidth={2.4} className="rtl:-scale-x-100" />
+                </span>
               </span>
             </button>
             <button
@@ -207,11 +209,14 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
               onClick={() => genre('men')}
             >
               <img className="ch-g-ph" src="/site/hommes-barbe.webp" alt="" />
-              <span className="ch-g-l">
-                <span className="ch-g-i h">
-                  <VisageHomme size={40} />
+              <span className="ch-gv">
+                <span className="ch-gv-t">
+                  <b>{t('Homme')}</b>
+                  <small>{t('Coupe · Barbe · Soins')}</small>
                 </span>
-                {t('Homme')}
+                <span className="ch-gv-go">
+                  <I icon={ChevronRight} size={18} strokeWidth={2.4} className="rtl:-scale-x-100" />
+                </span>
               </span>
             </button>
           </div>
