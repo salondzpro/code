@@ -5182,3 +5182,68 @@ html:root .ch-gv-go {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   html:root .ch-gv { background: rgb(18 18 21 / 0.72); }
 }
+
+/* ===== MA PAGE (17 déc. 2026, maquette validée `maquettes/ma-page/`) — vocabulaire de l'accueil pro :
+   titre Lora à gauche + ronds, cartes blanches à trait, chiffres Lora, olive = Salon DZ seulement. */
+.mpg-hd { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
+.mpg-hd h1 { flex: 1; min-width: 0; margin: 0; font-family: var(--font-serif); font-size: 29px; line-height: 36px; font-weight: 500; color: var(--color-text); letter-spacing: 0; }
+html:root .mpg-hd .ib { width: 46px; height: 46px; border-radius: 50%; background: var(--color-surface); border: 1px solid var(--color-line); box-shadow: none; color: var(--color-text); }
+html:root .mpg-hd .ib.ink { background: var(--surface-ink); border: 0; box-shadow: var(--gloss-shadow); color: #fff; }
+.mpg-seg { margin-top: 14px; }
+.mpg { display: flex; flex-direction: column; }
+.mpg-card { display: block; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; padding: 16px; color: var(--color-text); }
+.mpg-gain { margin-top: 16px; padding-top: 18px; }
+.mpg-k { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+.mpg-s { width: 28px; height: 28px; border-radius: 8px; background: var(--surface-ink); box-shadow: var(--gloss-shadow); display: grid; place-items: center; flex: none; }
+.mpg-v { display: block; margin-top: 10px; font-family: var(--font-serif); font-weight: 500; font-size: 46px; line-height: 52px; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.mpg-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mpg-pills > span { height: 30px; padding: 0 11px; border-radius: 15px; border: 1px solid var(--color-line); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+.mpg-pills > span.ok { background: var(--color-ok-bg); border-color: transparent; color: var(--color-ok-fg); }
+.mpg-part { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-line); }
+.mpg-part .l { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; color: var(--color-subtle); }
+.mpg-part .l b { font-family: var(--font-serif); font-size: 17px; font-weight: 500; color: var(--color-text); }
+.mpg-stack { display: flex; gap: 3px; height: 10px; margin-top: 10px; }
+.mpg-stack i { display: block; height: 100%; min-width: 6px; border-radius: 5px; transform-origin: left; animation: mpg-pousse 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 150ms); }
+[dir='rtl'] .mpg-stack i, [dir='rtl'] .mpg-row .br i { transform-origin: right; }
+.mpg-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--color-muted); }
+.mpg-leg > span { display: inline-flex; align-items: center; gap: 6px; }
+.mpg-leg i { width: 8px; height: 8px; border-radius: 2px; }
+.mpg-kp { display: flex; align-items: center; }
+.mpg-kp > div { flex: 1; text-align: center; }
+.mpg-kp b { display: block; font-family: var(--font-serif); font-size: 32px; line-height: 38px; font-weight: 500; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.mpg-kp span { font-size: 13px; color: var(--color-subtle); }
+.mpg-kp > i { width: 1px; height: 46px; background: var(--color-line); }
+.mpg-kp .ok b { color: var(--color-ok-fg); }
+.mpg-chart { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-line); }
+.mpg-plot { position: relative; height: 120px; }
+.mpg-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mpg-plot .mpg-gd { stroke: var(--color-line); stroke-width: 1; stroke-dasharray: 3 4; }
+.mpg-plot .mpg-ar { fill: #f6f6f8; opacity: 0; animation: mpg-vu 0.6s ease 0.7s forwards; }
+.mpg-plot .mpg-ln { fill: none; stroke: var(--color-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: mpg-trace 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s forwards; }
+.mpg-plot .mpg-pt { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--color-surface); border: 2px solid var(--color-text); opacity: 0; animation: mpg-vu 0.3s ease 1.2s forwards; }
+.mpg-plot .mpg-tip { position: absolute; transform: translate(-88%, -130%); background: var(--surface-ink); color: #fff; font-size: 12px; font-weight: 500; padding: 5px 9px; border-radius: 9px; white-space: nowrap; box-shadow: var(--gloss-shadow); opacity: 0; animation: mpg-vu 0.3s ease 1.3s forwards; pointer-events: none; }
+.mpg-days { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11.5px; color: var(--color-subtle); }
+.mpg-days span { width: 0; display: flex; justify-content: center; white-space: nowrap; text-transform: capitalize; }
+.mpg-days span:first-child { width: auto; justify-content: flex-start; }
+.mpg-days span.on { width: auto; justify-content: flex-end; color: var(--color-text); font-weight: 600; }
+.mpg-src { padding: 2px 16px; }
+.mpg-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
+.mpg-row + .mpg-row { border-top: 1px solid var(--color-line); }
+.mpg-row .ri { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--color-line); background: var(--color-surface); display: grid; place-items: center; flex: none; color: var(--color-text); }
+.mpg-row .ri.s { background: var(--surface-ink); border: 0; box-shadow: var(--gloss-shadow); }
+.mpg-row .c { flex: 1; min-width: 0; }
+.mpg-row .tt { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.mpg-row .tt b { min-width: 0; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mpg-row .tt em { flex: none; font-family: var(--font-serif); font-style: normal; font-size: 16px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mpg-row .br { display: block; height: 6px; margin: 8px 0 6px; border-radius: 3px; background: var(--color-fill); overflow: hidden; }
+.mpg-row .br i { display: block; height: 100%; border-radius: 3px; background: var(--color-text); transform-origin: left; animation: mpg-pousse 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 250ms); }
+.mpg-row .br i.sdz { background: var(--color-ok); }
+.mpg-row small { display: block; font-size: 12.5px; color: var(--color-subtle); }
+.mpg-row.zero { opacity: 0.55; }
+.mpg-prv { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px 0 0; font-size: 12px; color: var(--color-subtle); }
+@keyframes mpg-pousse { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes mpg-trace { to { stroke-dashoffset: 0; } }
+@keyframes mpg-vu { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .mpg-stack i, .mpg-row .br i, .mpg-plot .mpg-ln, .mpg-plot .mpg-ar, .mpg-plot .mpg-pt, .mpg-plot .mpg-tip { animation: none; opacity: 1; stroke-dashoffset: 0; }
+}

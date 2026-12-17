@@ -3171,4 +3171,8 @@ export const ar: Record<string, string> = {
   "Au moins 3 lettres ou chiffres.": "3 حروف أو أرقام على الأقل.",
   "Modifier le nom et le lien": "تعديل الاسم والرابط",
   "Pour tout modifier (nom, lien, catalogue, horaires), ouvrez son espace.": "لتعديل أي شيء (الاسم، الرابط، الخدمات، المواقيت)، افتح مساحته.",
+  "Part de vos réservations en ligne": "حصتها من حجوزاتك عبر الإنترنت",
+  "Sans données personnelles": "بدون بيانات شخصية",
+  "Autres": "أخرى",
+  "{n} nouvelle": "{n} جديدة",
 };

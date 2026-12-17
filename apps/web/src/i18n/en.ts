@@ -3182,4 +3182,8 @@ export const en: Record<string, string> = {
   "Au moins 3 lettres ou chiffres.": "At least 3 letters or numbers.",
   "Modifier le nom et le lien": "Edit name and link",
   "Pour tout modifier (nom, lien, catalogue, horaires), ouvrez son espace.": "To change anything (name, link, services, hours), open their workspace.",
+  "Part de vos réservations en ligne": "Share of your online bookings",
+  "Sans données personnelles": "No personal data",
+  "Autres": "Others",
+  "{n} nouvelle": "{n} new",
 };
