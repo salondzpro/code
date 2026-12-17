@@ -5303,3 +5303,10 @@ html:root .ch-fil small {
     opacity: 1;
   }
 }
+html:root .ch-card.ch-pro .ch-txt small {
+  white-space: normal;
+}
+html:root .ch-ecran-pro {
+  min-height: 260px;
+  margin-top: 6px;
+}

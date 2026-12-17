@@ -175,6 +175,12 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
               </button>
               {!site && cartePro}
             </div>
+            {/* Site : le vrai accueil de l'appli Pro SOUS les cartes (17 déc. 2026). */}
+            {site && (
+              <div className="vt-entree ch-ecran-pro">
+                <Telephone src="/site/ecrans/p-accueil.webp" />
+              </div>
+            )}
           </>
         )}
 
