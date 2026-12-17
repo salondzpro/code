@@ -113,7 +113,7 @@ function FenetreGroupe({ titre, icon, encre, cartes, onClose }: { titre: string;
   );
 }
 
-export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwnerView; short: string; url: string; pending: number }) {
+export function ProStoryRail({ salon, short, url, pending, annonces = true }: { salon: SalonOwnerView; short: string; url: string; pending: number; /** Faux tant qu'une autre fenêtre de l'accueil doit passer avant (une seule à la fois). */ annonces?: boolean }) {
   const navigate = useNavigate();
   const today = toLocalDateKey();
   const { date, hours, ready } = useStoryDefaultDay(salon);
@@ -242,7 +242,7 @@ export function ProStoryRail({ salon, short, url, pending }: { salon: SalonOwner
   }, [params, news.isFetched]);
 
   // L'annonce « Votre Réel est prêt » (14 déc. 2026) : une fois par salon, sauf si l'on arrive déjà par la notification.
-  const [nouveaute, fermerNouveaute] = useNouveauteReel(salon.isPublished ? salon.id : undefined);
+  const [nouveaute, fermerNouveaute] = useNouveauteReel(salon.isPublished && annonces ? salon.id : undefined);
 
   // Ouvert depuis la notification de la nouveauté « Ma pub » (`/pro?pub=1`) : la vidéo directement (14 déc. 2026).
   useEffect(() => {

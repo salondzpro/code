@@ -101,8 +101,7 @@ export function TrialReveal({ salonId, mode, until, onClose }: { salonId: string
             </span>
             <div className="tv-carte">
               <div className="tv-hd">
-                <Wordmark size={0.7} pro forme="nom" />
-                <span className="tv-max">Max</span>
+                <Wordmark size={0.62} pro forme="nom" />
               </div>
               <span className="tv-roll">
                 <span key={chiffre} className="tv-digit">
@@ -110,11 +109,7 @@ export function TrialReveal({ salonId, mode, until, onClose }: { salonId: string
                 </span>
               </span>
               <span className="tv-mois">{t('mois offerts')}</span>
-              {etat === 'ouvert' && (
-                <span className="tv-ok">
-                  <I icon={Check} size={16} strokeWidth={3} />
-                </span>
-              )}
+              <span className="tv-max">Max</span>
             </div>
           </div>
           <div className="nr-txt">

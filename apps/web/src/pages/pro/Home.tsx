@@ -193,7 +193,7 @@ export function ProHome() {
         </div>
       </div>
       {salon && <PageHorsLigne salon={salon} />}
-      {salon && <ProStoryRail salon={salon} short={link.short} url={link.url} pending={pending.data?.items.length ?? 0} />}
+      {salon && <ProStoryRail salon={salon} short={link.short} url={link.url} pending={pending.data?.items.length ?? 0} annonces={vitrine === 'non' && !revealMode && !demanderReseaux} />}
 
       <div className="a7-h">
         {/* Journée vide : le titre ne répète plus ce que dit la carte (14 déc. 2026, demande du propriétaire). */}
