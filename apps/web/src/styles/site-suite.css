@@ -51,7 +51,7 @@ html:root .ss-t {
   color: var(--color-ink);
 }
 html:root .ss-t > span { display: block; }
-html:root .ss-t .g { color: var(--vitrine-gris); }
+html:root .ss-t .g { color: inherit; }
 html:root .ss-t.grand { margin-top: 14px; font-size: clamp(34px, 9.6vw, 72px); }
 html:root .ss-w {
   display: inline-block;
@@ -160,7 +160,7 @@ html:root .ss-panneau::before {
 html:root .ss-panneau > * { position: relative; }
 html:root .ss-panneau .vt-k { color: rgb(255 255 255 / 0.55); }
 html:root .ss-panneau .ss-t { color: #ffffff; }
-html:root .ss-panneau .ss-t .g { color: rgb(255 255 255 / 0.42); }
+html:root .ss-panneau .ss-t .g { color: inherit; }
 html:root .ss-grille {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -464,7 +464,7 @@ html:root .ss-bx {
 }
 html:root .ss-bx:hover { box-shadow: 0 30px 60px -34px rgb(0 0 0 / 0.35); }
 html:root .ss-bx h3 { margin: 0; font: 600 22px/1.12 var(--font-vitrine); letter-spacing: -0.035em; color: var(--color-ink); }
-html:root .ss-bx h3 span { color: var(--vitrine-gris); }
+html:root .ss-bx h3 span { color: inherit; }
 html:root .ss-bx.encre { border-color: transparent; background: var(--color-ink); color: #ffffff; }
 html:root .ss-bx.encre h3 { color: #ffffff; }
 html:root .ss-bx.encre h3 span { color: rgb(255 255 255 / 0.45); }
@@ -634,7 +634,7 @@ html:root .ss-wc-h { display: flex; align-items: center; justify-content: space-
 html:root .ss-wc-h img { height: 9px; }
 html:root .ss-wc-h small { font: 500 10px/1 var(--font-sans); color: var(--vitrine-texte); }
 html:root .ss-wc b { display: block; margin-top: 16px; font: 600 20px/1 var(--font-vitrine); letter-spacing: -0.03em; }
-html:root .ss-wc b span { color: var(--vitrine-gris); }
+html:root .ss-wc b span { color: inherit; }
 html:root .ss-wc-t { display: flex; gap: 5px; margin-top: 12px; }
 html:root .ss-wc-t i { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--color-ink); color: #ffffff; }
 html:root .ss-wc-t i.v { border: 1.5px dashed var(--color-line-strong); background: none; }
@@ -703,7 +703,7 @@ html:root .ss-voile { position: absolute; inset: 0; background: rgb(18 18 21 / 0
 html:root .ss-final > :not(.ss-fphoto):not(.ss-voile) { position: relative; }
 html:root .ss-final .vt-k { color: rgb(255 255 255 / 0.6); }
 html:root .ss-final .ss-t { color: #ffffff; }
-html:root .ss-final .ss-t .g { color: rgb(255 255 255 / 0.5); }
+html:root .ss-final .ss-t .g { color: inherit; }
 html:root .ss-boutons { display: flex; max-width: 380px; flex-direction: column; gap: 10px; margin: 30px auto 0; }
 html:root .ss-btn {
   display: flex;

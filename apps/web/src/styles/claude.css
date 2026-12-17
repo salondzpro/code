@@ -3447,7 +3447,7 @@ html:root .vt-t > span {
   display: block;
 }
 html:root .vt-t .g {
-  color: var(--vitrine-gris);
+  color: inherit; /* 17 déc. 2026 : jamais de titre en deux tons noir + gris */
 }
 html:root .vt-s {
   max-width: 30ch;
@@ -3835,7 +3835,7 @@ html:root .vt .sa-h2 {
 .wl-card { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 22px !important; overflow: hidden; }
 .wl-titre { margin: 0; text-align: center; font: 600 calc(25px * var(--fz, 1)) / 1.06 var(--font-vitrine); letter-spacing: -0.045em; color: var(--color-ink); }
 .wl-titre > span { display: block; }
-.wl-titre .g { color: var(--vitrine-gris); }
+.wl-titre .g { color: inherit; }
 .wl-s { margin: 0; max-width: 30ch; text-align: center; font: 400 calc(14.5px * var(--fz, 1)) / 1.4 var(--font-vitrine); letter-spacing: -0.01em; color: var(--vitrine-texte); }
 
 .wl-scene { position: relative; width: 100%; max-width: 320px; padding-top: 58px; perspective: 900px; }
