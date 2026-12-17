@@ -139,7 +139,7 @@ export function MaPage() {
   const nb = (n: number, un: string, plus: string) => t(n === 1 ? un : plus, { n });
 
   return (
-    <Screen bottom={NAV_PAD} gap={0}>
+    <Screen bottom={NAV_PAD} gap={0} className="rfx">
       <div className="mpg-hd">
         <BackButton to="/pro" />
         <h1>{t('Ma page')}</h1>

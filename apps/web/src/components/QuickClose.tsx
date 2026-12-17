@@ -8,7 +8,7 @@
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useState } from 'react';
 import { PickerSheet } from './Picker';
-import { DoorClosed, DoorOpen, Siren } from 'lucide-react';
+import { DoorClosed, DoorOpen, Power } from 'lucide-react';
 import { ApiError, useProBlockMutations, useProBlocks } from '@salondz/api-client';
 import {
   addDaysToKey,
@@ -100,21 +100,20 @@ export function QuickCloseButton({ openingHours }: { openingHours: OpeningHour[]
 
   return (
     <>
-      <Button
-        auto
-        sm
-        variant="g"
+      {/* Pilule blanche de l'en-tête des Paramètres (maquette validée du 17 déc. 2026). */}
+      <button
+        type="button"
+        className={`pmx-pz${active ? ' on' : ''}`}
         aria-label={
           active ? t("Rouvrir (fermé jusqu'à {time})", { time: formatTimeDZ(active.endsAt) }) : t('Arrêt/Pause')
         }
         title={active ? t('Rouvrir maintenant') : t('Arrêt/Pause')}
-        className={`!rounded-full !px-3.5 !py-2.5 !text-[1rem] ${active ? '!border-danger !bg-danger !text-white' : ''}`}
         disabled={create.isPending || remove.isPending}
         onClick={() => (active ? void reopen() : setChoosing(true))}
         data-testid="quick-close"
       >
-        <I icon={active ? DoorOpen : Siren} size={18} /> {active ? t('Rouvrir') : t('Arrêt/Pause')}
-      </Button>
+        <I icon={active ? DoorOpen : Power} size={17} strokeWidth={2} /> {active ? t('Rouvrir') : t('Pause')}
+      </button>
       {error && <Toast>{error}</Toast>}
       {conflit && (
         <>

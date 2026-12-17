@@ -103,7 +103,7 @@ export function ProReviews() {
 
   return (
     // Maquette validée `maquettes/ca-avis/` (17 déc. 2026) : note en grand, onglets soulignés, avis en cartes.
-    <Screen bottom={NAV_PAD} gap={0}>
+    <Screen bottom={NAV_PAD} gap={0} className="rfx">
       <div className="mpg-hd">
         <BackButton to="/pro" />
         <h1>{t('Avis')}</h1>

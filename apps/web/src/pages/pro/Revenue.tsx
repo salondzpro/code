@@ -121,7 +121,7 @@ export function Revenue() {
   return (
     // Maquette validée `maquettes/ca-avis/` (17 déc. 2026) : montant en grand, barres par jour,
     // encaissé en une carte, prestations classées.
-    <Screen bottom={NAV_PAD} gap={0}>
+    <Screen bottom={NAV_PAD} gap={0} className="rfx">
       <div className="mpg-hd">
         <BackButton to="/pro" />
         <h1>{t("Chiffre d'affaires")}</h1>

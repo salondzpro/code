@@ -44,7 +44,7 @@ export function Parametres() {
   const { short } = useLabelUrl(salon?.slug ?? '');
   const m = marketing.data;
   return (
-    <Screen bottom={NAV_PAD} gap={0} className="pmx">
+    <Screen bottom={NAV_PAD} gap={0} className="pmx rfx">
       {/* « Arrêt / Pause » (fermer tout de suite pour quelques heures) : il vivait sur l’accueil, que la
           maquette 11 a allégé. */}
       <div className="mpg-hd">

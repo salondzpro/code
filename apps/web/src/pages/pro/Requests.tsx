@@ -86,7 +86,7 @@ export function Requests() {
     );
 
   return (
-    <Screen bottom={NAV_PAD} gap={0} className="dmx">
+    <Screen bottom={NAV_PAD} gap={0} className="dmx rfx">
       {/* MAQUETTE VALIDÉE (17 déc. 2026, `maquettes/demandes/`) : titre Lora à gauche, onglets
           soulignés, cartes de l'accueil. Nouveau rendez-vous : le « + » de la barre du bas. */}
       <div className="mpg-hd">

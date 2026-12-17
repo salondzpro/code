@@ -5365,3 +5365,11 @@ html:root .rq-sw > .dmx-c { position: relative; z-index: 1; touch-action: pan-y;
 /* Dans le cadre du glissement (overflow caché), le trait passe à l'intérieur : sinon le bord droit
    tombe sur un demi-pixel et disparaît. */
 html:root .rq-sw > .dmx-c { border: 0; box-shadow: inset 0 0 0 1px var(--color-line); }
+
+/* PAGES REFAITES (17 déc. 2026) : Lora et titres en 500 comme les maquettes — la règle
+   `html.pro-theme :is(b, strong, h1, h2, h3)` les passait en 600, plus lourds que l'accueil. */
+html.pro-theme .rfx :is(b, strong, h1, h2, h3) { font-weight: 500; }
+.pmx-pz { height: 46px; padding: 0 14px; border-radius: 23px; background: var(--color-surface); border: 1px solid var(--color-line); display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; color: var(--color-text); flex: none; }
+.pmx-pz.on { background: var(--color-cancel-bg); border-color: #ecc9bb; color: var(--color-cancel-fg); }
+.pmx-pz:disabled { opacity: 0.6; }
+.pmx-pz:active { transform: scale(0.97); }
