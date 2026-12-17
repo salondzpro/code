@@ -5130,7 +5130,7 @@ html:root .ch-genre {
 }
 html:root .ch-genre .ch-g {
   aspect-ratio: auto;
-  height: clamp(210px, calc((100dvh - 250px) / 2), 340px);
+  height: clamp(210px, calc((100dvh - 172px) / 2), 400px);
   padding: 14px;
   align-items: flex-end;
   justify-content: stretch;
