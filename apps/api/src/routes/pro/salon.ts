@@ -12,6 +12,7 @@ import {
   RESEAUX_PAGE,
   LABEL_SOCIAL_MAX,
   LABEL_TAGLINE_MAX,
+  slugifier as slugify,
 } from '@salondz/constants';
 import {
   createSalonSchema,
@@ -28,6 +29,7 @@ import { db } from '../../lib/supabase';
 import { readProNews } from '../../lib/proNews';
 import { badRequest, conflict, unwrap } from '../../lib/errors';
 import { snakeize } from '../../lib/mappers';
+import { changerLien, statutLien } from '../../lib/liensSalon';
 import { loadOwnerView } from '../../lib/queries';
 import { bookingsOutsideHours } from '../../lib/hours';
 import { loadOwnedSalon, noAccount } from '../../plugins/auth';
@@ -505,14 +507,33 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
     '/salon/slug-check',
     {
       preHandler: app.requireProfile,
-      schema: { querystring: z.object({ name: z.string().trim().min(1).max(80) }) },
+      schema: {
+        querystring: z
+          .object({ name: z.string().trim().min(1).max(80).optional(), slug: z.string().trim().max(80).optional() })
+          .refine((q) => q.name || q.slug, { message: 'Nom ou lien requis' }),
+      },
     },
     async (req, reply) => {
-      const slug = slugify(req.query.name);
-      const res = await db.from('salons').select('id').eq('slug', slug).maybeSingle();
-      if (res.error) throw res.error;
       reply.header('Cache-Control', 'private, no-store');
-      return { slug, available: !res.data };
+      const slug = slugify(req.query.slug ?? req.query.name ?? '');
+      if (slug.length < 3) return { slug, available: false, status: 'invalid' as const };
+      // `salonId` : celui de l'appelant s'il en a un (son lien actuel et ses anciens liens restent à lui).
+      const own = await db.from('salons').select('id').eq('owner_id', req.user!.id).maybeSingle();
+      const status = await statutLien(slug, own.data?.id ?? null);
+      return { slug, available: status === 'available' || status === 'current', status };
+    },
+  );
+
+  /** Changer le lien du salon (17 déc. 2026) : l'ancien continue de mener à la même page. */
+  app.put(
+    '/salon/slug',
+    { preHandler: app.requireSalon, schema: { body: z.object({ slug: z.string().trim().min(1).max(80) }) } },
+    async (req) => {
+      const salon = req.salon!;
+      const slug = slugify(req.body.slug);
+      if (slug.length < 3) throw badRequest('SLUG_INVALID', 'Le lien doit compter au moins 3 lettres ou chiffres.');
+      await changerLien(salon.id, salon.slug, slug);
+      return loadOwnerView(salon.id);
     },
   );
 
@@ -680,16 +701,5 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
     return stats;
   });
 };
-
-/** Même règle que la base : minuscules, sans accents, tirets. */
-function slugify(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60);
-}
 
 export default proSalonRoutes;

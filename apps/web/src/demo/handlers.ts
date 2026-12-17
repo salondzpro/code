@@ -54,6 +54,8 @@ import {
   type ServicePromo,
   type CreditFile,
   type LoyaltyProgram,
+  isRootSlug,
+  slugifier,
 } from '@salondz/constants';
 import type { DepositAccount, DepositSettings } from '@salondz/types';
 import type { Booking, BookingOrigin, BookingWithSalon, BookingWithStaff, OutsideBooking, SalonOwnerView, SalonPublic, Service, Staff, StaffHour, TimeBlock } from '@salondz/types';
@@ -1027,8 +1029,21 @@ on('PUT', '/pro/salon/hours', (c) => {
   return ok({ ...touch(c.w, s), outsideBookings });
 });
 on('GET', '/pro/salon/slug-check', (c) => {
-  const slug = unaccent(c.query.get('name') ?? '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
-  return ok({ slug, available: !c.w.salons.some((s) => s.slug === slug) });
+  const slug = slugifier(c.query.get('slug') ?? c.query.get('name') ?? '');
+  const mine = c.user ? c.w.salons.find((s) => s.ownerId === c.user!.id)?.id : undefined;
+  const autre = c.w.salons.find((s) => s.slug === slug);
+  const status = slug.length < 3 ? 'invalid' : !isRootSlug(slug) ? 'reserved' : autre ? (autre.id === mine ? 'current' : 'taken') : 'available';
+  return ok({ slug, available: status === 'available' || status === 'current', status });
+});
+// Changer le lien (17 déc. 2026) : retenu le temps de la session de démonstration.
+on('PUT', '/pro/salon/slug', (c) => {
+  const s = ownedSalon(c);
+  const slug = slugifier((c.body as { slug?: string }).slug ?? '');
+  if (slug.length < 3) throw bad('SLUG_INVALID', 'Le lien doit compter au moins 3 lettres ou chiffres.');
+  if (!isRootSlug(slug)) throw conflict('SLUG_RESERVED', 'Ce lien est réservé par Salon DZ. Choisissez-en un autre.');
+  if (c.w.salons.some((x) => x.slug === slug && x.id !== s.id)) throw conflict('SLUG_TAKEN', 'Ce lien est déjà pris par un autre salon.');
+  s.slug = slug;
+  return ok(touch(c.w, s));
 });
 on('GET', '/pro/stats', (c) => ok(dashboardStats(c.w, ownedSalon(c).id, c.now)));
 on('GET', '/pro/stats/range', (c) => ok(statsRange(c.w, ownedSalon(c).id, c.query.get('from')!, c.query.get('to')!)));

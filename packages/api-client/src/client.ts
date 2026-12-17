@@ -907,6 +907,14 @@ export function createApiClient(opts: ApiClientOptions) {
       pageStats: (from: string, to: string) => get<ProPageStats>('/pro/page-stats', { from, to }),
       slugCheck: (name: string) =>
         get<{ slug: string; available: boolean }>('/pro/salon/slug-check', { name }),
+      /** Le lien saisi par le pro est-il libre ? (`current` = le sien). */
+      linkCheck: (slug: string) =>
+        get<{ slug: string; available: boolean; status: 'available' | 'current' | 'taken' | 'reserved' | 'invalid' }>(
+          '/pro/salon/slug-check',
+          { slug },
+        ),
+      /** Changer le lien du salon ; l'ancien continue de mener à la même page. */
+      setSlug: (slug: string) => put<SalonOwnerView>('/pro/salon/slug', { slug }),
       services: {
         create: (body: CreateServiceInput) => post<Service>('/pro/services', body),
         update: (id: string, body: UpdateServiceInput) =>

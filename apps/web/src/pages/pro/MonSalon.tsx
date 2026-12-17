@@ -12,10 +12,11 @@
  * avant, la zone de texte s'ouvrait sans titre sous la carte, loin de la ligne touchée.
  */
 import { ICONE } from '@/lib/actionIcons';
-import { useState } from 'react';
-import { Camera, FileText, Images, MapPin, Sparkles, Store, Users, type LucideIcon } from 'lucide-react';
-import { useProSalon, useProSalonMutations } from '@salondz/api-client';
-import { MARKET_LABELS_FR, categoryLabel, wilayaName, type GenderTarget } from '@salondz/constants';
+import { useEffect, useState } from 'react';
+import { Camera, FileText, Images, Link2, MapPin, Sparkles, Store, Users, type LucideIcon } from 'lucide-react';
+import { useApi, useProSalon, useProSalonMutations } from '@salondz/api-client';
+import { MARKET_LABELS_FR, categoryLabel, slugifier, wilayaName, type GenderTarget } from '@salondz/constants';
+import { useLabelUrl } from '@/lib/publicLinks';
 import { PickerField } from '@/components/Picker';
 import { errorText } from '@/components/ErrorMessage';
 import { Avatar, BottomSheet, Button, Dim, Field, I, Input, ListRow, SectionLabel, Textarea, TopBar } from '@/components/ui';
@@ -40,9 +41,111 @@ export function RowText({ icon, title, sub, alerte }: { icon: LucideIcon; title:
 
 const DESC_MAX = 1500;
 
+type EtatLien = 'available' | 'current' | 'taken' | 'reserved' | 'invalid' | 'checking';
+
+/**
+ * Fenêtre « Lien de réservation » (17 déc. 2026, demande du propriétaire) : le pro choisit son lien
+ * s'il est libre. L'ancien lien reste à lui et mène toujours à sa page (QR et flyers imprimés).
+ */
+function LienSheet({ actuel, onClose }: { actuel: string; onClose: () => void }) {
+  const { api } = useApi();
+  const { setSlug } = useProSalonMutations();
+  const [saisie, setSaisie] = useState(actuel);
+  const [etat, setEtat] = useState<EtatLien>('current');
+  const [error, setError] = useState<string | null>(null);
+  const slug = slugifier(saisie);
+  const apercu = useLabelUrl(slug || '…').short;
+
+  useEffect(() => {
+    if (slug === actuel) return setEtat('current');
+    if (slug.length < 3) return setEtat('invalid');
+    setEtat('checking');
+    let vivant = true;
+    const minuteur = setTimeout(() => {
+      api.pro
+        .linkCheck(slug)
+        .then((r) => vivant && setEtat(r.status))
+        .catch(() => vivant && setEtat('available'));
+    }, 400);
+    return () => {
+      vivant = false;
+      clearTimeout(minuteur);
+    };
+  }, [slug, actuel, api]);
+
+  const enregistrer = async () => {
+    setError(null);
+    try {
+      await setSlug.mutateAsync(slug);
+      onClose();
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+
+  const faute =
+    etat === 'taken'
+      ? t('Ce lien est déjà pris par un autre salon.')
+      : etat === 'reserved'
+        ? t('Ce lien est réservé. Choisissez-en un autre.')
+        : etat === 'invalid' && saisie.trim()
+          ? t('Au moins 3 lettres ou chiffres.')
+          : undefined;
+
+  return (
+    <>
+      <Dim onClose={onClose} />
+      <BottomSheet modal>
+        <div className="h2 !text-[1.286rem]">{t('Lien de réservation')}</div>
+        <Field
+          label={t('Votre lien')}
+          htmlFor="ms-lien"
+          error={faute}
+          hint={faute ? undefined : etat === 'available' ? t('Disponible · l’ancien lien reste valable') : undefined}
+        >
+          <Input
+            id="ms-lien"
+            dir="ltr"
+            value={saisie}
+            maxLength={60}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            err={!!faute}
+            onChange={(e) => setSaisie(e.target.value)}
+          />
+        </Field>
+        <p className="truncate text-[0.929rem] text-muted" dir="ltr">
+          {apercu}
+        </p>
+        {error && (
+          <p className="text-[0.929rem] text-danger" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="g2 mt-auto">
+          <Button icon={ICONE.fermerFenetre} variant="g" onClick={onClose}>
+            {t('Annuler')}
+          </Button>
+          <Button
+            icon={ICONE.enregistrer}
+            loading={setSlug.isPending}
+            disabled={etat !== 'available'}
+            onClick={() => void enregistrer()}
+          >
+            {t('Enregistrer')}
+          </Button>
+        </div>
+      </BottomSheet>
+    </>
+  );
+}
+
 export function MonSalon() {
   const salon = useProSalon().data?.salon ?? null;
   const { updateSalon } = useProSalonMutations();
+  const lienCourt = useLabelUrl(salon?.slug ?? '').short;
+  const [lienOuvert, setLienOuvert] = useState(false);
   /** Fenêtre « Nom et description » : brouillon ouvert, ou `null`. */
   const [edit, setEdit] = useState<{ name: string; description: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -104,6 +207,20 @@ export function MonSalon() {
           />
           <I icon={ICONE.modifier} size={18} className="flex-none text-muted" />
         </button>
+        <button type="button" className="li w-full text-start" onClick={() => setLienOuvert(true)}>
+          <span className="flex min-w-0 items-center gap-3.5">
+            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-fill">
+              <I icon={Link2} size={18} />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[1rem] font-semibold">{t('Lien de réservation')}</span>
+              <span className="block truncate text-[0.929rem] text-muted" dir="ltr">
+                {lienCourt}
+              </span>
+            </span>
+          </span>
+          <I icon={ICONE.modifier} size={18} className="flex-none text-muted" />
+        </button>
         <ListRow to="/pro/photos">
           <RowText
             icon={Images}
@@ -161,6 +278,8 @@ export function MonSalon() {
           {error}
         </p>
       )}
+
+      {lienOuvert && <LienSheet actuel={salon.slug} onClose={() => setLienOuvert(false)} />}
 
       {/* Fenêtre « Nom et description » : on sait ce qu'on modifie, et où cela s'affiche. */}
       {edit && (

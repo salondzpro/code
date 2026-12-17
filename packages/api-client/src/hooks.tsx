@@ -459,6 +459,7 @@ export function useProSalonMutations() {
     updateSalon: useMutation({ mutationFn: api.pro.updateSalon, onSuccess: onSalon }),
     setPhotos: useMutation({ mutationFn: api.pro.setPhotos, onSuccess: onSalon }),
     setWorks: useMutation({ mutationFn: api.pro.setWorks, onSuccess: onSalon }),
+    setSlug: useMutation({ mutationFn: api.pro.setSlug, onSuccess: onSalon }),
     setHours: useMutation({ mutationFn: api.pro.setHours, onSuccess: ({ outsideBookings: _o, ...salon }) => onSalon(salon) }),
   };
 }

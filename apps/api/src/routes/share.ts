@@ -12,6 +12,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { config } from '../config';
 import { db } from '../lib/supabase';
+import { lienActuel } from '../lib/liensSalon';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
@@ -109,11 +110,18 @@ const shareRoutes: FastifyPluginAsyncZod = async (app) => {
     // Le site statique ne répond pas : on renvoie le visiteur au site lui-même (sans balises).
     if (!html) return reply.redirect(`${config.webUrl}/?salon=${encodeURIComponent(req.params.slug)}`, 302);
 
-    const res = await db
-      .from('salons')
-      .select('slug, name, description, city, zone, address, lat, lng, cover_url, logo_url, is_visible, rating_avg, rating_count')
-      .eq('slug', req.params.slug)
-      .maybeSingle();
+    const lire = (slug: string) =>
+      db
+        .from('salons')
+        .select('slug, name, description, city, zone, address, lat, lng, cover_url, logo_url, is_visible, rating_avg, rating_count')
+        .eq('slug', slug)
+        .maybeSingle();
+    let res = await lire(req.params.slug);
+    // Ancien lien du salon (migration 0084) : même aperçu, adresse canonique = le lien actuel.
+    if (!res.data && !res.error) {
+      const actuel = await lienActuel(req.params.slug).catch(() => null);
+      if (actuel) res = await lire(actuel);
+    }
     const s = res.data;
     // Cette page est une page web, pas une réponse JSON : la CSP « rien du tout » de l'API ne s'applique pas.
     reply.removeHeader('content-security-policy');

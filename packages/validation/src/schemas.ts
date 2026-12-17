@@ -96,7 +96,7 @@ export const createSalonSchema = z.object({
 });
 export type CreateSalonInput = z.infer<typeof createSalonSchema>;
 
-/** Le lien de réservation (slug) est unique et définitif (design PRO-F 04) : il n'est pas modifiable. */
+/** Le lien (slug) ne passe pas par ici : `PUT /pro/salon/slug` (anciens liens gardés, migration 0084). */
 export const updateSalonSchema = createSalonSchema.partial().extend({
   coverUrl: p.httpUrl.nullable().optional(),
   isPublished: z.boolean().optional(),

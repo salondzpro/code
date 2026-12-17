@@ -35,3 +35,17 @@ export function isRootSlug(slug: string): boolean {
 export function shortSalonPath(slug: string): string {
   return isRootSlug(slug) ? `/${slug}` : `/s/${slug}`;
 }
+
+/** Changements de lien permis à un salon (17 déc. 2026) ; chaque ancien lien reste à lui pour toujours. */
+export const SALON_SLUG_CHANGES_MAX = 5;
+
+/** Même règle que la base (`public.slugify`) : minuscules, sans accents, tirets, 60 caractères au plus. */
+export function slugifier(texte: string): string {
+  return texte
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+}

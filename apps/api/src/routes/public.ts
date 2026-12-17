@@ -23,6 +23,7 @@ import { readBookingGuard } from '../lib/fraud';
 import { reseauPublic } from '../lib/reseaux';
 import { readShowPhone } from '../lib/salonContact';
 import { loadPublicBySlug } from '../lib/queries';
+import { lienActuel } from '../lib/liensSalon';
 import { getReviewSummary } from '../lib/reviewSummary';
 import {
   availabilityResponse,
@@ -269,7 +270,10 @@ const publicRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (req, reply) => {
-      const salon = await loadPublicBySlug(req.params.slug);
+      // Un ANCIEN lien du salon (changé par le pro, migration 0084) ouvre toujours sa page.
+      const salon =
+        (await loadPublicBySlug(req.params.slug)) ??
+        (await lienActuel(req.params.slug).then((actuel) => (actuel ? loadPublicBySlug(actuel) : null)));
       if (!salon) throw notFound('Salon');
       const { ownerId, isVisible, ...pub } = salon;
       const isOwner = req.user?.id === ownerId;
