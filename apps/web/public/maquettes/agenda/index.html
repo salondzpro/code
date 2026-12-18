@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="robots" content="noindex,nofollow" />
-<title>Maquette · Agenda (18 déc. 2026)</title>
+<title>Maquette · Agenda v2 (18 déc. 2026)</title>
 <!-- PLANCHE À VALIDER (17 déc. 2026) — /pro/parametres refaite avec la méthode validée sur Ma page. Rien n'est codé.
      Mêmes entrées et mêmes états qu'aujourd'hui, rangés en trois cartes. -->
 <style>
@@ -197,84 +197,82 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 .nt.lu b{font-weight:400;color:var(--mut)}
 .tm{font-size:12px;color:var(--sub);flex:none;align-self:flex-start;margin-top:3px}
 
-/* ===== agenda (maquette 18 déc. 2026) */
-.strip{display:grid;grid-template-columns:repeat(7,1fr);margin-top:16px;text-align:center}
-.strip button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0}
-.strip small{font-size:11.5px;color:var(--sub);font-weight:500}
-.strip b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:17px;font-weight:500}
-.strip .on b{background:var(--glass);color:#fff;box-shadow:var(--gsh)}
-.strip .on small{color:var(--txt)}
-.strip .off{opacity:.38}
-.sum{display:flex;align-items:baseline;gap:8px;margin:16px 2px 4px}
-.sum b{font-family:var(--serif);font-size:22px;font-weight:500}
-.sum span{font-size:13px;color:var(--sub)}
-.grp{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--mut);font-size:13.5px}
-.grp .ri{width:32px;height:32px;color:var(--okt);background:var(--okbg);border:0}
-.grp>span:not(.ri){flex:1;text-align:left}
-.nowl{position:relative;display:flex;align-items:center;gap:8px;margin:18px 0 8px}
-.nowl::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--ok)}
-.nowl span{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;background:var(--ok);color:#fff;font-size:12px;font-weight:600}
-.cur{border:1.5px solid var(--ok);padding:14px}
-.cur .top{display:flex;justify-content:space-between;align-items:center}
-.cur .r1{display:flex;align-items:center;gap:12px;margin-top:10px}
-.cur .r1>div{flex:1;min-width:0}
-.bar{height:5px;border-radius:3px;background:var(--soft);margin-top:12px;overflow:hidden}
-.bar i{display:block;height:100%;width:var(--w);background:var(--ok);border-radius:3px;animation:gr 1.2s cubic-bezier(.2,.8,.2,1) both}
-@keyframes gr{from{width:0}}
-.pr{font-family:var(--serif);font-size:15.5px;font-weight:500;flex:none}
-.free{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;margin-top:8px;border:1.5px dashed #dcdad4;border-radius:14px;color:var(--sub);font-size:13.5px}
-.free>span:not(.pz2){flex:1;text-align:left}
-.free .pz2{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:#fff;color:var(--txt)}
-.dl{margin-top:8px}
-.tbx.n2 small{font-size:10.5px}
-/* semaine */
-.wk{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;text-align:left}
-.wk+.wk{border-top:1px solid var(--line)}
-.wk>div{flex:1;min-width:0}
-.tl{position:relative;height:16px;border-radius:5px;background:var(--soft);overflow:hidden}
-.tl i{position:absolute;top:0;bottom:0;border-radius:4px;background:#45454b}
-.tl i.p{background:#e0b273}
-.tl .nw2{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ok)}
-.wk .meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub);margin-top:6px}
-.wk .meta b{font-family:var(--serif);font-size:14px;font-weight:500;color:var(--txt)}
-.wk.today .tbx{background:var(--glass);border:0;color:#fff;box-shadow:var(--gsh)}
-.wk.today .tbx small{color:rgba(255,255,255,.75)}
-.wk.past{opacity:.5}
-.wk.off .tl{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,#fff 6px 12px)}
-.leg{display:flex;gap:14px;font-size:12px;color:var(--sub);margin:12px 4px 0}
-.leg i{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:6px;vertical-align:0}
+/* ===== agenda v2 (18 déc. 2026, d'après l'exemple du propriétaire : grille horaire dans une grande carte) */
+.scr .scroll{padding:58px 12px 120px}
+.agt{display:flex;align-items:center;gap:10px;padding:4px 4px 0}
+.agt .who{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.agt .who b{font-family:var(--serif);font-size:24px;font-weight:500}
+.panel{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:0 18px 40px -26px rgba(40,30,10,.25);overflow:hidden}
+.ph1{display:flex;align-items:center;gap:6px;padding:16px 14px 6px 16px}
+.ph1 h3{font-family:var(--serif);font-size:21px;font-weight:500;white-space:nowrap}
+.arr{display:flex;gap:2px;margin-left:4px}
+.arr button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--txt)}
+.vsel{margin-left:auto;height:38px;padding:0 12px 0 14px;border-radius:19px;border:1px solid var(--line);display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;flex:none}
+.dh{display:grid;padding:6px 6px 8px;border-bottom:1px solid var(--line)}
+.dh span{text-align:center;font-size:13px;color:var(--mut);padding:7px 0;border-radius:12px;white-space:nowrap}
+.dh span b{font-family:var(--serif);font-size:15px;font-weight:500;color:inherit;margin-left:3px}
+.dh span.tod{background:var(--soft);color:var(--txt);font-weight:500}
+.dh.sem span{font-size:11px;line-height:15px;padding:5px 0}
+.dh.sem span b{display:block;margin:0;font-size:15px}
+.grid{position:relative;margin:0}
+.grid .hr{position:absolute;left:0;right:0;border-top:1px solid #f0efed}
+.grid .hl{position:absolute;left:0;width:38px;text-align:center;font-size:11.5px;color:var(--sub);transform:translateY(-8px);background:#fff}
+.grid .col{position:absolute;top:0;bottom:0}
+.grid .col.tod{background:rgba(47,44,40,.035)}
+.grid .off{position:absolute;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(47,44,40,.05) 6px 12px)}
+.ev{position:absolute;border-radius:11px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 14px -10px rgba(30,20,10,.35);padding:6px 8px;text-align:left;overflow:hidden;display:flex;flex-direction:column;gap:1px}
+.ev .n{display:flex;align-items:center;gap:5px;font-family:var(--serif);font-size:13.5px;line-height:17px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .n svg{flex:none}
+.ev small{font-size:11px;line-height:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .pz{font-family:var(--serif);font-size:12.5px;color:var(--txt)}
+.ev.p{background:#fdf5e7;border-color:#efd6a8}
+.ev.p .n svg{color:#c9862f}
+.ev.past{background:#f6f6f7;box-shadow:none;border-color:transparent}
+.ev.past .n,.ev.past small{color:#a3a19b}
+.ev.cur{border:1.5px solid var(--ok)}
+.ev .mb{position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:50%;font-size:10.5px;font-weight:600;display:grid;place-items:center;background:#f3eee8;color:var(--txt)}
+.ev .mb.l{background:#e9eef7}
+.sm .ev{padding:4px 4px;border-radius:8px}
+.sm .ev .n{font-size:11px;line-height:13px;font-family:Poppins,sans-serif}
+.nowx{position:absolute;left:38px;right:0;height:0;border-top:1.5px solid var(--ok);z-index:5}
+.nowx i{position:absolute;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.nowt{position:absolute;left:0;width:38px;text-align:center;font-size:11px;font-weight:600;color:var(--okt);transform:translateY(-8px);background:#fff;z-index:6}
+.sunb{position:absolute;right:8px;width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:#c9862f;z-index:4}
 /* mois */
-.mh{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11.5px;color:var(--sub);font-weight:500;margin-top:16px}
-.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
-.mg button{height:52px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fff;border:1px solid var(--line);font-family:var(--serif);font-size:16px;font-weight:500}
-.mg button small{font-family:Poppins,sans-serif;font-size:10.5px;font-weight:600;color:var(--mut);height:13px;line-height:13px}
-.mg .l1{background:#f4f1ec}.mg .l2{background:#ebe5dc}.mg .l3{background:#ddd3c4}
-.mg .past{color:var(--sub)}
-.mg .off{background:repeating-linear-gradient(135deg,var(--soft) 0 5px,#fff 5px 10px);color:#c2c0ba}
-.mg .tod{background:var(--glass);color:#fff;border:0;box-shadow:var(--gsh)}
-.mg .tod small{color:rgba(255,255,255,.8)}
-.mg .sel{outline:2px solid var(--ink);outline-offset:1px}
+.mh{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11.5px;color:var(--sub);font-weight:500;padding:8px 8px 0}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px 8px 10px}
+.mg button{height:54px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:7px;gap:4px;font-family:var(--serif);font-size:15.5px;font-weight:500}
+.mg button i{display:block;height:4px;border-radius:2px;background:#45454b;width:var(--w)}
+.mg button i.p{background:#e0b273}
+.mg .past{color:var(--sub)}.mg .past i{background:#cfcdc7}
+.mg .off{color:#c9c7c1;background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(47,44,40,.05) 5px 10px)}
+.mg .tod{background:var(--soft)}
+.mg .tod b{width:28px;height:28px;border-radius:50%;background:var(--glass);color:#fff;display:grid;place-items:center;font-weight:500;margin-top:-4px}
+.mg .sel{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .mg .vide{visibility:hidden}
-.dc .hh{display:flex;justify-content:space-between;align-items:baseline;padding:2px 0 6px}
-.dc .hh b{font-family:var(--serif);font-size:18px;font-weight:500}
-.dc .hh span{font-family:var(--serif);font-size:15px}
-.mini{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
-.mini b{font-family:var(--serif);font-weight:500;width:46px;flex:none}
+.dl2{border-top:1px solid var(--line);padding:12px 16px 14px}
+.dl2 .hh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.dl2 .hh b{font-family:var(--serif);font-size:17px;font-weight:500}
+.dl2 .hh span{font-family:var(--serif);font-size:14.5px}
+.mini{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13.5px}
+.mini b{font-family:var(--serif);font-weight:500;width:44px;flex:none}
 .mini span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini em{font-style:normal;color:var(--sub);font-size:12.5px;flex:none}
-.voir{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:44px;margin-top:8px;border-radius:22px;border:1px solid var(--line);font-size:14px;font-weight:500}
+.menu{position:absolute;right:26px;top:212px;width:170px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:16px;box-shadow:0 18px 40px -14px rgba(0,0,0,.3),0 0 0 1px var(--line);padding:6px;z-index:50}
+.menu button{display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;padding:0 12px;border-radius:10px;font-size:14px}
+.menu button.on{background:var(--soft);font-weight:500}
 </style>
 </head>
 <body>
 <div class="bgf"><i></i><i></i></div>
-<section class="hero"><small>Agenda</small><h1>Savoir où l’on en est, d’un coup d’œil</h1><p>Le jour en liste, avec « Maintenant ». La semaine en lignes, le mois en grille.</p></section>
-<div class="stage"><figure><figcaption>Jour · en liste</figcaption><div class="phw" data-k="jour"></div></figure><figure><figcaption>Semaine</figcaption><div class="phw" data-k="semaine"></div></figure><figure><figcaption>Mois</figcaption><div class="phw" data-k="mois"></div></figure></div>
+<section class="hero"><small>Agenda · version 2</small><h1>La journée en grille, d’un coup d’œil</h1><p>D’après ton exemple : une grande carte, les heures à gauche, les rendez-vous en cartes, la ligne « maintenant ».</p></section>
+<div class="stage"><figure><figcaption>3 jours (par défaut)</figcaption><div class="phw" data-k="trois"></div></figure><figure><figcaption>Jour</figcaption><div class="phw" data-k="jour"></div></figure><figure><figcaption>Semaine</figcaption><div class="phw" data-k="semaine"></div></figure><figure><figcaption>Mois</figcaption><div class="phw" data-k="mois"></div></figure><figure><figcaption>Choix de la vue</figcaption><div class="phw" data-k="choix"></div></figure></div>
 <div class="notes">
-<div><b>Jour = une liste</b>Les rendez-vous dans l’ordre. Ce qui est fini se replie en une ligne. Les créneaux libres s’affichent en pointillés, avec un « + ».</div>
-<div><b>Maintenant</b>Une ligne verte avec l’heure, puis le rendez-vous en cours et sa barre jusqu’à la fin.</div>
-<div><b>Semaine</b>Une ligne par jour : la journée de 9 h à 18 h en barre, les rendez-vous dedans (orange = à confirmer). Aujourd’hui en foncé, jours passés pâlis, fermé hachuré.</div>
-<div><b>Mois</b>Plus de points : le nombre de rendez-vous en chiffre, et la case plus foncée quand la journée est chargée. Toucher un jour l’ouvre en bas.</div>
-<div><b>En-tête</b>Jour / Semaine / Mois en onglets. Rond équipe pour filtrer par personne, rond + pour ajouter. Sur un autre jour, un rond « Aujourd’hui » ramène ici.</div>
+<div><b>Une grande carte</b>Date en Lora, flèches pour changer de jour, la vue dans une pilule (Jour, 3 jours, Semaine, Mois). Au-dessus : Aujourd’hui, + et le choix de la personne en ronds.</div>
+<div><b>Maintenant</b>Une ligne verte traverse la grille avec l’heure à gauche. La colonne d’aujourd’hui est teintée, le rendez-vous en cours est bordé de vert.</div>
+<div><b>Rendez-vous en cartes</b>Nom de la cliente en Lora, prestation dessous ; en vue Jour, le prix et l’initiale du membre (équipe). À confirmer = carte crème avec horloge. Passés = gris pâle.</div>
+<div><b>Ajouter</b>Toucher un vide de la grille crée un rendez-vous à cette heure. Pause et fermeture hachurées.</div>
+<div><b>Mois</b>Une barre sous chaque jour, plus longue quand la journée est chargée (orange s’il reste à confirmer). Toucher un jour l’affiche dessous.</div>
 </div>
 <script>
 const IC = {"LayoutGrid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"></rect>","Inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"></polyline><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"></path>","CalendarDays":"<path d=\"M8 2v4\"></path><path d=\"M16 2v4\"></path><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"></rect><path d=\"M3 10h18\"></path><path d=\"M8 14h.01\"></path><path d=\"M12 14h.01\"></path><path d=\"M16 14h.01\"></path><path d=\"M8 18h.01\"></path><path d=\"M12 18h.01\"></path><path d=\"M16 18h.01\"></path>","Send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"></path><path d=\"m21.854 2.147-10.94 10.939\"></path>","Menu":"<path d=\"M4 12h16\"></path><path d=\"M4 18h16\"></path><path d=\"M4 6h16\"></path>","ScanLine":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"></path><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"></path><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"></path><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"></path><path d=\"M7 12h10\"></path>","Bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"></path><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"></path>","Copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"></rect><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"></path>","QrCode":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"></rect><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"></rect><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"></rect><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"></path><path d=\"M21 21v.01\"></path><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"></path><path d=\"M3 12h.01\"></path><path d=\"M12 3h.01\"></path><path d=\"M12 16v.01\"></path><path d=\"M16 12h1\"></path><path d=\"M21 12v.01\"></path><path d=\"M12 21v-1\"></path>","CalendarClock":"<path d=\"M16 14v2.2l1.6 1\"></path><path d=\"M16 2v4\"></path><path d=\"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5\"></path><path d=\"M3 10h5\"></path><path d=\"M8 2v4\"></path><circle cx=\"16\" cy=\"16\" r=\"6\"></circle>","Phone":"<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"></path>","Play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"></path>","Lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"></path><path d=\"M9 18h6\"></path><path d=\"M10 22h4\"></path>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"></path>","ChevronDown":"<path d=\"m6 9 6 6 6-6\"></path>","ArrowRight":"<path d=\"M5 12h14\"></path><path d=\"m12 5 7 7-7 7\"></path>","ArrowUpRight":"<path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path>","Check":"<path d=\"M20 6 9 17l-5-5\"></path>","X":"<path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path>","Crown":"<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\"></path><path d=\"M5 21h14\"></path>","Globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"></path><path d=\"M2 12h20\"></path>","Lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"></rect><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"></path>","Clock":"<path d=\"M12 6v6l4 2\"></path><circle cx=\"12\" cy=\"12\" r=\"10\"></circle>","Plus":"<path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path>","Share2":"<circle cx=\"18\" cy=\"5\" r=\"3\"></circle><circle cx=\"6\" cy=\"12\" r=\"3\"></circle><circle cx=\"18\" cy=\"19\" r=\"3\"></circle><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"></line><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"></line>","ImagePlus":"<path d=\"M16 5h6\"></path><path d=\"M19 2v6\"></path><path d=\"M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5\"></path><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"></path><circle cx=\"9\" cy=\"9\" r=\"2\"></circle>","Sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"></path><path d=\"M20 2v4\"></path><path d=\"M22 4h-4\"></path><circle cx=\"4\" cy=\"20\" r=\"2\"></circle>","TrendingUp":"<path d=\"M16 7h6v6\"></path><path d=\"m22 7-8.5 8.5-5-5L2 17\"></path>","Store":"<path d=\"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5\"></path><path d=\"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244\"></path><path d=\"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05\"></path>","Gift":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"></rect><path d=\"M12 8v13\"></path><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"></path><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\"></path>","Users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"></path><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"></path><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"></path><circle cx=\"9\" cy=\"7\" r=\"4\"></circle>","Eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle>","CalendarCheck":"<path d=\"M8 2v4\"></path><path d=\"M16 2v4\"></path><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"></rect><path d=\"M3 10h18\"></path><path d=\"m9 16 2 2 4-4\"></path>","MoreHorizontal":"<circle cx=\"12\" cy=\"12\" r=\"1\"></circle><circle cx=\"19\" cy=\"12\" r=\"1\"></circle><circle cx=\"5\" cy=\"12\" r=\"1\"></circle>","Moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"></path>","Info":"<circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M12 16v-4\"></path><path d=\"M12 8h.01\"></path>","BellRing":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"></path><path d=\"M22 8c0-2.3-.8-4.3-2-6\"></path><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"></path><path d=\"M4 2C2.8 3.7 2 5.7 2 8\"></path>","Download":"<path d=\"M12 15V3\"></path><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path><path d=\"m7 10 5 5 5-5\"></path>","Film":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"></rect><path d=\"M7 3v18\"></path><path d=\"M3 7.5h4\"></path><path d=\"M3 12h18\"></path><path d=\"M3 16.5h4\"></path><path d=\"M17 3v18\"></path><path d=\"M17 7.5h4\"></path><path d=\"M17 16.5h4\"></path>","Star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"></path>","Ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"></circle><circle cx=\"19\" cy=\"12\" r=\"1\"></circle><circle cx=\"5\" cy=\"12\" r=\"1\"></circle>","House":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"></path><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"></path>","Snowflake":"<path d=\"m10 20-1.25-2.5L6 18\"></path><path d=\"M10 4 8.75 6.5 6 6\"></path><path d=\"m14 20 1.25-2.5L18 18\"></path><path d=\"m14 4 1.25 2.5L18 6\"></path><path d=\"m17 21-3-6h-4\"></path><path d=\"m17 3-3 6 1.5 3\"></path><path d=\"M2 12h6.5L10 9\"></path><path d=\"m20 10-1.5 2 1.5 2\"></path><path d=\"M22 12h-6.5L14 15\"></path><path d=\"m4 10 1.5 2L4 14\"></path><path d=\"m7 21 3-6-1.5-3\"></path><path d=\"m7 3 3 6h4\"></path>","Video":"<path d=\"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5\"></path><rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\"></rect>","MessageCircle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"></path>","Link2":"<path d=\"M9 17H7A5 5 0 0 1 7 7h2\"></path><path d=\"M15 7h2a5 5 0 1 1 0 10h-2\"></path><line x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\"></line>"};
@@ -333,59 +331,55 @@ const row = (i, n, right = chv, sub = '') => `<button class="li" ${T(n)}><span c
 const capsule = (t, i = 'Check') => `<button class="cap full" ${T('Apparaît seulement après un changement')}>${ic(i, 18, 2)}${t}</button>`;
 
 
-const head = (small, titre, extra = '') => `<div class="hd"><div class="t"><small>${small}</small><h2>${titre}</h2></div><div class="r">${extra}<button class="rb" ${T('Filtrer : Toute l’équipe · Vous · Lina')}>${ic('Users', 19, 2)}</button><button class="rb dk" ${T('Nouveau rendez-vous')}>${ic('Plus', 20, 2.2)}</button></div></div>`;
-const seg = (on) => `<div class="seg">${['Jour','Semaine','Mois'].map((n) => `<button class="${n === on ? 'on' : ''}" ${T(n)}>${n}</button>`).join('')}</div>`;
-const tb = (h, f) => `<span class="tbx n2"><b>${h}</b><small>${f}</small></span>`;
-const pend = `<span class="tg p">${ic('Clock', 11, 2.4)}À confirmer</span>`;
-
-const jour = () => `
-  ${head('Vendredi 18 décembre', 'Aujourd’hui')}
-  ${seg('Jour')}
-  <div class="strip">${[['D',13],['L',14],['M',15],['M',16],['J',17],['V',18,'on'],['S',19]].map(([d,n,c]) => `<button class="${c || ''}" ${T(d + ' ' + n)}><small>${d}</small><b>${n}</b></button>`).join('')}</div>
-  <div class="sum"><b>6 rendez-vous</b><span>15 500 DA</span></div>
-  <button class="grp anim" style="--i:0" ${T('Déplier les 2 rendez-vous terminés')}><span class="ri">${ic('Check', 16, 2.4)}</span><span>Ce matin · 2 terminés</span>${ic('ChevronDown', 17, 2)}</button>
-  <div class="nowl anim" style="--i:1"><span>${ic('Clock', 12, 2.4)}Maintenant · 14:20</span></div>
-  <section class="card cur anim" style="--i:2">
-    <div class="top"><span class="tg ok">${ic('Play', 11, 2.4)}En cours · fin à 15:00</span><span class="pr">2 500 DA</span></div>
-    <button class="r1" ${T('Ouvre la fiche du rendez-vous')}>${tb('13:45','15:00')}<div><span class="nm">Amel Kaci</span><span class="ps">Pose gel · Vous</span></div>${chv}</button>
-    <div class="bar" style="--w:47%"><i></i></div>
-  </section>
-  <button class="free anim" style="--i:3" ${T('Ajouter un rendez-vous à 15:00')}>${ic('Clock', 16, 2)}<span>Libre · 15:00 – 16:00</span><span class="pz2">${ic('Plus', 16, 2.2)}</span></button>
-  <section class="card lst dl anim" style="--i:4">
-    ${[['16:00','17:00','Rania K.','Semi-permanent · Lina','2 000 DA',1],['17:00','18:30','Meriem B.','Capsules + gel · Vous','3 500 DA'],['18:30','19:00','Sarah M.','Remplissage gel · Lina','2 000 DA']].map(([h,f,n,p,pr,pe]) => `<button class="li" ${T('Ouvre la fiche du rendez-vous')}>${tb(h,f)}<div><span class="nm">${n}</span><span class="ps">${p}</span>${pe ? pend : ''}</div><span class="pr">${pr}</span></button>`).join('')}
-  </section>`;
-
-const semaine = () => `
-  ${head('13 – 19 décembre', 'Cette semaine')}
-  ${seg('Semaine')}
-  <div class="sum"><b>24 rendez-vous</b><span>58 500 DA</span></div>
-  <section class="card lst anim" style="--i:0">
-    ${[['Dim',13,[[0,12],[30,45]],'3 rdv','7 000 DA','past'],['Lun',14,[[5,20],[45,60],[70,85]],'4 rdv','9 500 DA','past'],['Mar',15,[[0,30],[55,75]],'3 rdv','8 000 DA','past'],['Mer',16,[[10,25],[40,70],[80,95]],'5 rdv','12 000 DA','past'],['Jeu',17,[[20,40]],'2 rdv','4 500 DA','past'],['Ven',18,[[15,27],[52,66],[66,80,'p'],[80,92]],'6 rdv','15 500 DA','today',58],['Sam',19,[],'Fermé','','off']].map(([d,n,bl,c,ca,cls,now]) => `<button class="wk ${cls}" ${T(cls === 'off' ? 'Fermé' : 'Ouvre la journée')}><span class="tbx"><b>${n}</b><small>${d}</small></span><div><div class="tl">${bl.map(([a,b,p]) => `<i class="${p || ''}" style="left:${a}%;width:${b - a}%"></i>`).join('')}${now ? `<span class="nw2" style="left:${now}%"></span>` : ''}</div><div class="meta"><span>${c}</span><b>${ca}</b></div></div></button>`).join('')}
-  </section>
-  <div class="leg"><span><i style="background:#45454b"></i>Confirmé</span><span><i style="background:#e0b273"></i>À confirmer</span><span><i style="background:var(--ok);width:3px"></i>Maintenant</span></div>`;
-
+const H = 52, H0 = 9, H1 = 19;
+const mn = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const yy = (t) => (mn(t) - H0 * 60) / 60 * H;
+const entete = (titre) => `<div class="agt"><div class="who"><b>${titre}</b></div><button class="rb" ${T('Revenir à aujourd’hui')}>${ic('CalendarDays', 19, 2)}</button><button class="rb" ${T('Toute l’équipe · Vous · Lina')}>${ic('Users', 19, 2)}</button><button class="rb dk" ${T('Nouveau rendez-vous')}>${ic('Plus', 20, 2.2)}</button></div>`;
+const ph1 = (titre, vue) => `<div class="ph1"><h3>${titre}</h3><span class="arr"><button ${T('Précédent')}>${ic('ChevronLeft', 20, 2)}</button><button ${T('Suivant')}>${ic('ChevronRight', 20, 2)}</button></span><button class="vsel" ${T('Jour · 3 jours · Semaine · Mois')}>${vue}${ic('ChevronDown', 16, 2)}</button></div>`;
+// cols : [{l, tod, off:[[de,à]]}] ; evs : [col, début, fin, nom, sous, état, membre]
+const grille = (cols, evs, { now = '14:20', small = false } = {}) => {
+  const W = 342, L = 38, cw = (W - L) / cols.length, h = (H1 - H0) * H;
+  let g = `<div class="dh${small ? ' sem' : ''}" style="grid-template-columns:${L - 6}px repeat(${cols.length},1fr)"><span></span>${cols.map((c) => `<span class="${c.tod ? 'tod' : ''}">${c.l}</span>`).join('')}</div>`;
+  g += `<div class="grid${small ? ' sm' : ''}" style="height:${h + 14}px;margin-top:10px">`;
+  cols.forEach((c, i) => { g += `<div class="col${c.tod ? ' tod' : ''}" style="left:${L + i * cw}px;width:${cw}px"></div>`; (c.off || []).forEach(([a, b]) => { g += `<div class="off" style="left:${L + i * cw}px;width:${cw}px;top:${yy(a)}px;height:${yy(b) - yy(a)}px"></div>`; }); });
+  for (let x = H0; x <= H1; x++) { const y = (x - H0) * H; g += `<div class="hr" style="top:${y}px;left:${L}px"></div>`; if (!(now && Math.abs(mn(now) - x * 60) < 20)) g += `<div class="hl" style="top:${y}px">${String(x).padStart(2, '0')}</div>`; }
+  evs.forEach(([c, s, e, n, sub, st = '', m = '']) => {
+    const y = yy(s), hh = Math.max(yy(e) - y - 3, 24);
+    const icn = st === 'p' ? ic('Clock', 12, 2.4) : st === 'cur' ? ic('Play', 11, 2.4, 'style="color:#5f8a4e"') : '';
+    g += `<button class="ev ${st}" style="top:${y + 1}px;height:${hh}px;left:${L + c * cw + 3}px;width:${cw - 6}px" ${T(st === 'p' ? 'À confirmer : ouvre la fiche' : 'Ouvre la fiche du rendez-vous')}>${m && cols.length === 1 ? `<span class="mb ${m === 'L' ? 'l' : ''}">${m}</span>` : ''}<span class="n">${icn}${n}</span>${!small && hh > 34 ? `<small>${sub}</small>` : ''}</button>`;
+  });
+  if (now) { const i = cols.findIndex((c) => c.tod); const y = yy(now); g += `<div class="nowt" style="top:${y}px">${now}</div><div class="nowx" style="top:${y}px"><i style="left:${(i * cw) - 4}px"></i></div>`; }
+  return g + '</div>';
+};
+const trois = () => `${entete('Agenda')}<section class="panel anim" style="--i:0">${ph1('Ven. 18 déc.', '3 jours')}${grille(
+  [{ l: 'Jeu. <b>17</b>' }, { l: 'Ven. <b>18</b>', tod: 1 }, { l: 'Sam. <b>19</b>', off: [['13:00', '14:00']] }],
+  [[0, '09:30', '10:30', 'Imane T.', 'Pose gel', 'past', 'I'], [0, '11:00', '12:00', 'Nour H.', 'Nail art', 'past', 'L'], [0, '15:00', '16:30', 'Sarah M.', 'Capsules', 'past', 'I'],
+   [1, '10:00', '11:00', 'Lina S.', 'Semi-perm.', 'past', 'L'], [1, '11:30', '12:30', 'Yasmine', 'Remplissage', 'past', 'I'], [1, '13:45', '15:00', 'Amel K.', 'Pose gel', 'cur', 'I'], [1, '16:00', '17:00', 'Rania K.', 'Semi-perm.', 'p', 'L'], [1, '17:00', '18:30', 'Meriem B.', 'Capsules', '', 'I'],
+   [2, '09:00', '10:00', 'Kenza A.', 'Manucure', '', 'I'], [2, '10:30', '12:00', 'Dalia R.', 'Pose gel', '', 'L'], [2, '14:30', '15:30', 'Sonia', 'Nail art', 'p', 'I'], [2, '16:00', '17:30', 'Assia', 'Capsules', '', 'L']])}</section>`;
+const jour = () => `${entete('Agenda')}<section class="panel anim" style="--i:0">${ph1('Ven. 18 déc.', 'Jour')}${grille(
+  [{ l: 'Vendredi <b>18</b>', tod: 1 }],
+  [[0, '10:00', '11:00', 'Lina S.', 'Semi-permanent · 2 000 DA', 'past', 'L'], [0, '11:30', '12:30', 'Yasmine B.', 'Remplissage gel · 2 000 DA', 'past', 'I'], [0, '13:45', '15:00', 'Amel Kaci', 'Pose gel · 2 500 DA · fin à 15:00', 'cur', 'I'], [0, '16:00', '17:00', 'Rania K.', 'Semi-permanent · 2 000 DA · à confirmer', 'p', 'L'], [0, '17:00', '18:30', 'Meriem B.', 'Capsules + gel · 3 500 DA', '', 'I']])}</section>`;
+const semaine = () => `${entete('Agenda')}<section class="panel anim" style="--i:0">${ph1('13 – 19 déc.', 'Semaine')}${grille(
+  [{ l: 'D<b>13</b>' }, { l: 'L<b>14</b>' }, { l: 'M<b>15</b>' }, { l: 'M<b>16</b>' }, { l: 'J<b>17</b>' }, { l: 'V<b>18</b>', tod: 1 }, { l: 'S<b>19</b>' }],
+  [[0, '09:30', '11:00', 'Imane', '', 'past'], [0, '14:00', '15:00', 'Nour', '', 'past'], [1, '10:00', '11:30', 'Sarah', '', 'past'], [1, '13:00', '14:00', 'Kenza', '', 'past'], [1, '16:00', '17:30', 'Dalia', '', 'past'], [2, '09:00', '10:30', 'Lina', '', 'past'], [2, '15:00', '16:00', 'Rania', '', 'past'], [3, '11:00', '12:30', 'Assia', '', 'past'], [3, '14:00', '16:00', 'Sonia', '', 'past'], [4, '09:30', '10:30', 'Imane', '', 'past'], [4, '11:00', '12:00', 'Nour', '', 'past'], [4, '15:00', '16:30', 'Sarah', '', 'past'],
+   [5, '10:00', '11:00', 'Lina', '', 'past'], [5, '11:30', '12:30', 'Yasmine', '', 'past'], [5, '13:45', '15:00', 'Amel', '', 'cur'], [5, '16:00', '17:00', 'Rania', '', 'p'], [5, '17:00', '18:30', 'Meriem', ''], [6, '09:00', '10:00', 'Kenza', ''], [6, '10:30', '12:00', 'Dalia', ''], [6, '14:30', '15:30', 'Sonia', '', 'p'], [6, '16:00', '17:30', 'Assia', '']], { small: true })}</section>`;
 const mois = () => {
-  const c = {1:[2,1],2:[3,1],3:[1,1],5:[4,2],6:[2,1],7:[5,2],8:[3,1],9:[6,3],10:[2,1],12:[3,1],13:[3,1],14:[4,2],15:[3,1],16:[5,2],17:[2,1],18:[6,3],20:[2,1],21:[1,1],22:[3,1],23:[4,2],24:[1,1],26:[2,1],27:[1,1],28:[2,1]};
-  const off = [4,11,19,25];
+  const c = { 1: [2], 2: [3], 3: [1], 5: [4, 1], 6: [2], 7: [5], 8: [3], 9: [6], 10: [2], 12: [3], 13: [3], 14: [4], 15: [3], 16: [5], 17: [3], 18: [6, 1], 20: [2], 21: [1, 1], 22: [3], 23: [4], 24: [1], 26: [2], 27: [1], 28: [2] };
+  const off = [4, 11, 19, 25];
   let cells = '<button class="vide"></button><button class="vide"></button>';
   for (let d = 1; d <= 31; d++) {
-    const [n, l] = c[d] || [0, 0];
-    const cls = off.includes(d) ? 'off' : d === 18 ? 'tod' : `${l ? 'l' + l : ''}${d < 18 ? ' past' : ''}${d === 23 ? ' sel' : ''}`;
-    cells += `<button class="${cls}" ${T(off.includes(d) ? 'Fermé' : 'Affiche la journée en bas')}>${d}<small>${n && !off.includes(d) ? n : ''}</small></button>`;
+    const [n = 0, p = 0] = c[d] || [];
+    const cls = off.includes(d) ? 'off' : d === 18 ? 'tod' : `${d < 18 ? 'past' : ''}${d === 23 ? ' sel' : ''}`;
+    cells += `<button class="${cls}" ${T(off.includes(d) ? 'Fermé' : 'Affiche la journée dessous')}>${d === 18 ? `<b>${d}</b>` : d}${n && !off.includes(d) ? `<i class="${p ? 'p' : ''}" style="--w:${Math.min(30, 5 * n)}px"></i>` : ''}</button>`;
   }
-  return `
-  ${head('2026', 'Décembre')}
-  ${seg('Mois')}
-  <div class="mh">${['D','L','M','M','J','V','S'].map((x) => `<span>${x}</span>`).join('')}</div>
-  <div class="mg anim" style="--i:0">${cells}</div>
-  <section class="card dc anim" style="--i:1;margin-top:14px">
-    <div class="hh"><b>Mercredi 23</b><span>9 500 DA</span></div>
-    ${[['10:00','Imane T.','Pose gel'],['13:30','Lina S.','Nail art'],['15:00','Amel Kaci','Remplissage'],['17:00','Nour H.','Capsules + gel']].map(([h,n,p]) => `<div class="mini"><b>${h}</b><span>${n}</span><em>${p}</em></div>`).join('')}
-    <button class="voir" ${T('Ouvre la journée en liste')}>Voir la journée${ic('ArrowRight', 16, 2)}</button>
-  </section>`;
+  return `${entete('Agenda')}<section class="panel anim" style="--i:0">${ph1('Décembre 2026', 'Mois')}
+  <div class="mh">${['D', 'L', 'M', 'M', 'J', 'V', 'S'].map((x) => `<span>${x}</span>`).join('')}</div>
+  <div class="mg">${cells}</div>
+  <div class="dl2"><div class="hh"><b>Mercredi 23 · 4 rendez-vous</b><span>9 500 DA</span></div>
+  ${[['10:00', 'Imane T.', 'Pose gel'], ['13:30', 'Lina S.', 'Nail art'], ['15:00', 'Amel Kaci', 'Remplissage'], ['17:00', 'Nour H.', 'Capsules + gel']].map(([h, n, p]) => `<div class="mini"><b>${h}</b><span>${n}</span><em>${p}</em></div>`).join('')}</div></section>`;
 };
-
-const SCR = { jour: [jour,''], semaine: [semaine,''], mois: [mois,''] };
+const choix = () => trois() + `<div class="menu">${['Jour', '3 jours', 'Semaine', 'Mois'].map((v) => `<button class="${v === '3 jours' ? 'on' : ''}" ${T(v)}>${v}${v === '3 jours' ? ic('Check', 16, 2.4) : ''}</button>`).join('')}</div>`;
+const SCR = { trois: [trois, ''], jour: [jour, ''], semaine: [semaine, ''], mois: [mois, ''], choix: [choix, ''] };
 const st2 = st;
 const screen = (k) => `<div class="scr"><div class="bga"><i></i><i></i></div><div class="island"></div><div class="sb">14:20${st2}</div><div class="fade"></div><div class="scroll">${SCR[k][0]()}</div>${k === 'nouveau' ? `<button class="cap full" ${T('Étape 2 : jour et heure')}>${ic('ArrowRight', 18, 2)}Continuer · 2 500 DA</button>` : SCR[k][2] ? '' : nav(SCR[k][1])}<div class="hi"></div><div class="toast"></div></div>`;
 document.querySelectorAll('.phw').forEach((w) => {
