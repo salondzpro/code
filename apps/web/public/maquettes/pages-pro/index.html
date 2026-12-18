@@ -244,6 +244,14 @@ document.querySelectorAll('.phw').forEach((w) => {
 });
 function fit() { document.querySelectorAll('.phw').forEach((w) => { const s = Math.min(.82, (innerWidth - 32) / 410); w.querySelector('.ph').style.transform = `scale(${s})`; w.style.width = `${410 * s}px`; w.style.height = `${864 * s}px`; }); }
 fit(); addEventListener('resize', fit);
+
+/* ?seul=<écran> : affiche un seul écran, taille réelle (planche « toutes les pages »). */
+(() => { const k = new URLSearchParams(location.search).get('seul'); if (!k) return;
+  const w = [...document.querySelectorAll('.phw')].find((x) => x.dataset.k === k); if (!w) return;
+  const s = w.querySelector('.scr'); const y = s.querySelector('.scroll')?.scrollTop || 0;
+  document.body.innerHTML = ''; document.body.appendChild(s);
+  document.body.style.cssText = 'margin:0;background:#fafafb;overflow:hidden;width:390px;height:844px';
+  s.style.borderRadius = '0'; const sc = s.querySelector('.scroll'); if (sc) sc.scrollTop = y; })();
 </script>
 </body>
 </html>
