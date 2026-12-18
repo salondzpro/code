@@ -5508,7 +5508,8 @@ html.espace-pro .scr:has(> .tb.tb-titre) :is(.crd, .lst) :is(.li, .lst-r) :is(b,
 /* Icône d'une ligne : rond blanc à trait (Mon salon, Paramètres). Les pastilles de couleur de sens
    (fidélité : bleu, orange, rouge) gardent leur fond. */
 html.espace-pro .scr:has(> .tb.tb-titre) :is(.crd, .lst) :is(.li, .lst-r) .bg-fill:is(.rounded-full, [class*='rounded-[var(--radius-card-sm)]']),
-html.espace-pro .scr:has(> .tb.tb-titre) .lst-r .ico:not([class*='fid-c']) {
+html.espace-pro .scr:has(> .tb.tb-titre) .crd > .bg-fill.rounded-full,
+html.espace-pro .scr:has(> .tb.tb-titre) .lst-r:not([class*='fid-c']) .ico {
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -5516,3 +5517,4 @@ html.espace-pro .scr:has(> .tb.tb-titre) .lst-r .ico:not([class*='fid-c']) {
   background: var(--color-surface);
   color: var(--color-text);
 }
+html.espace-pro .scr:has(> .tb.tb-titre) .lst > .li { padding: 12px 14px; }
