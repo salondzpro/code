@@ -450,6 +450,20 @@ export function AgendaCal() {
       <section className="agx-cal">
         <div className="agx-band">
           <i /><i />
+          {equipe && (
+            <div className="agx-eq">
+              <button type="button" className={!filtre ? 'on' : ''} onClick={() => setStaffId(null)}>
+                <span className="stk">{team.slice(0, 3).map((m) => <Avatar key={m.id} m={m} />)}</span>
+                {t('Tous')}
+              </button>
+              {team.map((m) => (
+                <button key={m.id} type="button" className={filtre === m.id ? 'on' : ''} onClick={() => setStaffId(filtre === m.id ? null : m.id)}>
+                  <Avatar m={m} anneau />
+                  {m.nom}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="rr">
             <button type="button" className={`agx-rb${liste ? ' on' : ''}`} aria-label={liste ? t('Revenir à la grille') : t('Afficher en liste')} title={liste ? t('Revenir à la grille') : t('Afficher en liste')} onClick={() => { setListe((v) => !v); setMenu(false); }}>
               {liste ? <LayoutGrid size={19} strokeWidth={2} /> : <List size={19} strokeWidth={2} />}
@@ -484,20 +498,6 @@ export function AgendaCal() {
               </div>
             )}
           </div>
-          {equipe && (
-            <div className="agx-eq">
-              <button type="button" className={!filtre ? 'on' : ''} onClick={() => setStaffId(null)}>
-                <span className="stk">{team.slice(0, 3).map((m) => <Avatar key={m.id} m={m} />)}</span>
-                {t('Tous')}
-              </button>
-              {team.map((m) => (
-                <button key={m.id} type="button" className={filtre === m.id ? 'on' : ''} onClick={() => setStaffId(filtre === m.id ? null : m.id)}>
-                  <Avatar m={m} anneau />
-                  {m.nom}
-                </button>
-              ))}
-            </div>
-          )}
           {liste ? vueListe() : vue === 'mois' ? vueMois() : grille()}
         </div>
       </section>

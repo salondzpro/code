@@ -5785,3 +5785,11 @@ button.agx-off { pointer-events: auto; }
 .agx-mini em { font-style: normal; color: var(--agsub); font-size: 12.5px; flex: none; max-width: 45%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .agx-rien { font-size: 13.5px; color: var(--agsub); padding: 4px 0; }
 html:root .agx :is(.agx-t, .agx-mg button) { font-family: var(--font-serif); }
+/* Équipe dans le bandeau, à gauche des ronds (demande du propriétaire) : pastilles compactes à petite photo. */
+.agx-band { justify-content: space-between; gap: 8px; }
+.agx-band .agx-eq { position: relative; flex: 1; min-width: 0; padding: 6px 0 0; gap: 6px; align-self: flex-start; }
+.agx-band .agx-eq button { height: 34px; padding: 0 10px 0 3px; gap: 5px; font-size: 12.5px; border-color: transparent; box-shadow: 0 6px 14px -8px rgba(40, 30, 10, .3); }
+.agx-band .agx-eq button.on { border-color: transparent; }
+.agx-band .agx-eq .agx-av { width: 26px; height: 26px; font-size: 11px; }
+.agx-band .agx-eq .stk .agx-av { width: 22px; height: 22px; }
+.agx-band .agx-eq .stk .agx-av + .agx-av { margin-inline-start: -9px; }
