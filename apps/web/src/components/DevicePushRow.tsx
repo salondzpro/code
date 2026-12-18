@@ -24,7 +24,8 @@ import { t } from '@/i18n';
 
 type Retour = { ok: boolean; texte: string } | null;
 
-export function DevicePushRow({ sub }: { sub?: string }) {
+/** `court` : sous un titre « Cet appareil », le libellé devient « Notifications » (pas de doublon). */
+export function DevicePushRow({ sub, court }: { sub?: string; court?: boolean }) {
   const n = useNotificationStatus();
   const [coupe, setCoupe] = useState(false);
   const [test, setTest] = useState<'idle' | 'pending'>('idle');
@@ -84,12 +85,12 @@ export function DevicePushRow({ sub }: { sub?: string }) {
   return (
     <div className="li !flex-col !items-stretch !gap-2">
       <div className="flex items-center justify-between gap-3">
-        <span className="flex min-w-0 items-start gap-3">
-          <span className="mt-0.5 flex size-9 flex-none items-center justify-center rounded-[var(--radius-card-sm)] bg-fill">
+        <span className="dpr-l flex min-w-0 items-start gap-3">
+          <span className="dpr-i mt-0.5 flex size-9 flex-none items-center justify-center rounded-[var(--radius-card-sm)] bg-fill">
             <I icon={BellRing} size={18} strokeWidth={1.7} />
           </span>
           <span className="min-w-0">
-            <span className="block text-[1rem] font-semibold">{t('Notifications sur cet appareil')}</span>
+            <span className="dpr-t block text-[1rem] font-semibold">{court ? t('Notifications') : t('Notifications sur cet appareil')}</span>
             {sub && <span className="p block text-[0.857rem]">{sub}</span>}
           </span>
         </span>

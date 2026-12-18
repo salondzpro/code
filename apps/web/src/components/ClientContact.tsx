@@ -23,7 +23,7 @@ export function ClientContact({ booking: b, salon, remind = true }: { booking: B
   };
   return (
     <span className="rp-a">
-      <button type="button" className="rp-i" aria-label={t('WhatsApp')} title={t('WhatsApp')} onClick={whatsapp}>
+      <button type="button" className="rp-i wa" aria-label={t('WhatsApp')} title={t('WhatsApp')} onClick={whatsapp}>
         <WhatsAppLogo size={20} />
       </button>
       {/* `?&body=` : la seule écriture comprise à la fois par Android et l'iPhone. */}

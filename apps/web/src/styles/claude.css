@@ -5373,3 +5373,60 @@ html.pro-theme .rfx :is(b, strong, h1, h2, h3) { font-weight: 500; }
 .pmx-pz.on { background: var(--color-cancel-bg); border-color: #ecc9bb; color: var(--color-cancel-fg); }
 .pmx-pz:disabled { opacity: 0.6; }
 .pmx-pz:active { transform: scale(0.97); }
+
+/* RAPPELS (17 déc. 2026, maquette `maquettes/pages-pro/`) : lignes des Demandes « À venir »,
+   WhatsApp en rond vert, SMS et appel en ronds blancs ; les prévenus pâlis dessous. */
+.rmx-l { margin-top: 16px; }
+.rmx-r { display: flex; align-items: center; gap: 12px; padding: 12px 0; color: var(--color-text); }
+.rmx-r + .rmx-r { border-top: 1px solid var(--color-line); }
+.rmx-r .dmx-n { font-size: 16.5px; line-height: 21px; }
+.rmx-r.dn { opacity: 0.6; }
+.rmx-ok { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 500; color: var(--color-ok-fg); }
+html:root .rmx .rp-a { display: flex; gap: 6px; flex: none; }
+html:root .rmx .rp-i { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-text); display: grid; place-items: center; box-shadow: none; }
+html:root .rmx .rp-a .rp-i.wa { background: #25d366 !important; border: 0 !important; color: #fff; }
+html:root .rmx .rp-i.sms small { display: none; }
+html:root .rmx .rp-i.yes { background: var(--color-ok); border: 0; color: #fff; }
+html:root .rmx .rp-empty { margin-top: 40px; }
+html:root .rmx .rp-i.wa svg path { fill: #fff !important; }
+
+/* CLIENTS (17 déc. 2026, maquette `maquettes/pages-pro/`). */
+.clx-q { margin-top: 14px; height: 46px; border-radius: 23px; background: var(--color-surface); border: 1px solid var(--color-line); display: flex; align-items: center; gap: 10px; padding: 0 16px; color: var(--color-subtle); }
+.clx-q input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font-size: 15px; color: var(--color-text); }
+.clx-l { margin-top: 14px; }
+.clx-av { width: 40px; height: 40px; border-radius: 50%; background: #f3eee8; display: grid; place-items: center; flex: none; font-family: var(--font-serif); font-size: 17px; color: var(--color-text); }
+.clx-tg { display: inline-flex; align-items: center; gap: 3px; height: 18px; padding: 0 7px; border-radius: 9px; background: var(--color-line-soft); color: var(--color-muted); font-family: var(--font-sans); font-size: 10.5px; font-weight: 500; margin-inline-start: 6px; vertical-align: 2px; }
+.clx-tg.ok { background: var(--color-ok-bg); color: var(--color-ok-fg); }
+.clx-tg.no { background: var(--color-cancel-bg); color: var(--color-cancel-fg); }
+.clx-rt { flex: none; text-align: end; display: flex; flex-direction: column; align-items: flex-end; }
+.clx-rt b { font-family: var(--font-serif); font-size: 15px; font-weight: 500; }
+.clx-rt b.ok { color: var(--color-ok-fg); }
+.clx-rt small { font-size: 11.5px; color: var(--color-subtle); white-space: nowrap; }
+.clx-vide { margin-top: 24px; text-align: center; font-size: 14px; color: var(--color-muted); }
+
+/* MON SALON et MON COMPTE (17 déc. 2026, maquette `maquettes/pages-pro/`) : cartes et lignes de Paramètres. */
+html:root .msx .crd.msx-c { display: block; margin: 0; padding: 2px 14px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; box-shadow: none; gap: 0; }
+html:root .msx .crd.msx-c > .li,
+html:root .msx .crd.msx-c > a.li,
+html:root .msx .crd.msx-c > button.li { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 0; padding: 12px 0; margin: 0; border: 0; background: none; color: var(--color-text); }
+html:root .msx .crd.msx-c > * + * { border-top: 1px solid var(--color-line) !important; }
+.msx-rt { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.msx-ri { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--color-line); background: var(--color-surface); display: grid; place-items: center; flex: none; color: var(--color-text); }
+.msx-t { display: block; font-size: 15px; line-height: 21px; font-weight: 500; }
+.msx-s { display: block; font-size: 12.5px; color: var(--color-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.msx-rt .pmx-tg { margin-top: 4px; }
+html:root .msx .ms-apercu { margin-top: 16px; margin-bottom: 12px; border-radius: 14px; border: 1px solid var(--color-line); box-shadow: none; }
+html:root .msx .ms-id { padding: 10px 16px 16px; }
+.msx-nom { min-width: 0; flex: 1; font-family: var(--font-serif); font-size: 20px; line-height: 25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msx-me { display: flex; align-items: center; gap: 14px; margin-top: 16px; color: var(--color-text); }
+.msx-me .clx-av { width: 58px; height: 58px; font-size: 24px; }
+.msx-me b { display: block; font-family: var(--font-serif); font-size: 20px; line-height: 25px; }
+.msx-me small { display: block; font-size: 13px; color: var(--color-subtle); }
+html:root .msx .dpr-i { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--color-line); background: var(--color-surface); margin-top: 0; }
+html:root .msx .dpr-l { align-items: center; }
+html:root .msx .dpr-t { font-size: 15px; font-weight: 500; }
+html:root .msx .crd.msx-c > .li:has(.dpr-l) { padding: 12px 0; }
+.msx-del { margin-top: 22px !important; }
+.msx-del .msx-t { color: var(--color-cancel-fg); }
+.msx-del .msx-ri { border-color: #ecc9bb; color: var(--color-cancel-fg); }
+.msx-pied { display: flex; justify-content: center; gap: 16px; margin-top: 22px; font-size: 12.5px; color: var(--color-subtle); }

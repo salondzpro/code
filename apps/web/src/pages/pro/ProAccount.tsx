@@ -7,14 +7,14 @@ import { ICONE } from '@/lib/actionIcons';
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { DevicePushRow } from '@/components/DevicePushRow';
-import { Globe, Languages, Trash2, User } from 'lucide-react';
-import { useMe, useProSalon, useProSalonMutations, useUpdateProfile } from '@salondz/api-client';
+import { ChevronRight, Languages, Trash2 } from 'lucide-react';
+import { Link } from 'react-router';
+import { useMe, useProSalon, useUpdateProfile } from '@salondz/api-client';
 import { PickerField } from '@/components/Picker';
 import { formatDZPhone } from '@salondz/constants';
 import { useSignOut } from '@/lib/auth';
 import { errorText } from '@/components/ErrorMessage';
-import { BottomSheet, Button, Dim, I, ListRow, Toggle, TopBar } from '@/components/ui';
-import { BrandFooter } from '@/components/BrandFooter';
+import { BackButton, BottomSheet, Button, Dim, I } from '@/components/ui';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { RowText } from './MonSalon';
@@ -30,10 +30,8 @@ export function ProAccount() {
   // l'administrateur, et c'est l'identité du professionnel que cette page doit montrer.
   const owner = proSalon?.owner ?? null;
   const identity = owner ?? me.data?.profile ?? null;
-  const { updateSalon } = useProSalonMutations();
   const updateProfile = useUpdateProfile();
   const [locale] = useLocale();
-  const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   /** '…' = suppression en cours ; sinon le message d'erreur à montrer dans la feuille. */
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -51,31 +49,38 @@ export function ProAccount() {
   };
 
   return (
-    <Screen bottom={NAV_PAD} gap={16}>
-      <TopBar backTo="/pro/parametres" title={t("Mon compte")} />
-
-      <div className="crd !gap-0 !py-1">
-        {/* Piloté par un administrateur : l'identité se corrige dans l'administration, avec un motif
-            et une trace — jamais ici, où l'on modifierait le compte de l'administrateur. */}
-        <ListRow to={owner ? `/admin/comptes/${owner.id}` : '/pro/compte/informations'}>
-          <RowText
-            icon={User}
-            title={identity?.fullName ?? (owner ? t('Propriétaire sans nom') : t('Vous'))}
-            sub={identity?.phone ? formatDZPhone(identity.phone) : t('Numéro non renseigné')}
-          />
-        </ListRow>
-        {/* Piloté par un administrateur : ce navigateur est le sien, pas celui du professionnel. */}
-        {!owner && (
-          <DevicePushRow />
-        )}
+    <Screen bottom={NAV_PAD} gap={0} className="msx rfx">
+      {/* MAQUETTE VALIDÉE (17 déc. 2026, `maquettes/pages-pro/`) : votre carte, puis « Cet appareil ».
+          « Page publiée » est dans Mon salon (une information, un seul endroit). */}
+      <div className="mpg-hd">
+        <BackButton to="/pro/parametres" />
+        <h1>{t('Mon compte')}</h1>
       </div>
 
-      <div className="crd !gap-0 !py-1">
+      {/* Piloté par un administrateur : l'identité se corrige dans l'administration, avec un motif
+          et une trace — jamais ici, où l'on modifierait le compte de l'administrateur. */}
+      <Link to={owner ? `/admin/comptes/${owner.id}` : '/pro/compte/informations'} className="mpg-card msx-me">
+        <span className="clx-av" aria-hidden>
+          {(identity?.fullName ?? '?').trim().charAt(0).toUpperCase()}
+        </span>
+        <span className="min-w-0 flex-1">
+          <b>{identity?.fullName ?? (owner ? t('Propriétaire sans nom') : t('Vous'))}</b>
+          <small dir="ltr">{identity?.phone ? formatDZPhone(identity.phone) : t('Numéro non renseigné')}</small>
+        </span>
+        <I icon={ChevronRight} size={20} className="shrink-0 text-disabled rtl:rotate-180" />
+      </Link>
+
+      <div className="a7-h">
+        <b>{t('Cet appareil')}</b>
+      </div>
+      <div className="crd msx-c">
+        {/* Piloté par un administrateur : ce navigateur est le sien, pas celui du professionnel. */}
+        {!owner && <DevicePushRow court />}
         <div className="li">
-          <RowText icon={Languages} title={t("Langue")} />
+          <RowText icon={Languages} title={t('Langue')} />
           <PickerField
             inline
-            label={t("Langue")}
+            label={t('Langue')}
             value={locale}
             onChange={(v) => {
               void updateProfile.mutateAsync({ locale: v }).catch(() => undefined).finally(() => switchLocale(v));
@@ -83,35 +88,13 @@ export function ProAccount() {
             options={LOCALES.map((l) => ({ value: l.value, label: l.label }))}
           />
         </div>
-        <div className="li">
-          <RowText icon={Globe} title={t("Page publiée")} />
-          <Toggle
-            on={salon.isPublished}
-            onChange={(v) =>
-              updateSalon.mutate({ isPublished: v }, { onError: (e) => setError(errorText(e)) })
-            }
-            label={t("Page publiée")}
-          />
-        </div>
-        {/* Plus de bascule vers l'espace client : décision du 24 sept. 2026, symétrique de celle prise
-            côté client. Un professionnel qui veut réserver ailleurs passe par le site. */}
       </div>
-      {error && (
-        <p className="text-[1rem] text-danger" role="alert">
-          {error}
-        </p>
-      )}
 
       {/* Jamais en pilotage : `/me` serait le compte de l'administrateur, pas celui du professionnel. */}
       {!owner && (
-        <div className="crd !gap-0 !py-1">
+        <div className="crd msx-c msx-del">
           <button type="button" className="li w-full text-start" onClick={() => setConfirmDelete(true)}>
-            <span className="flex items-center gap-3.5 text-danger">
-              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-cancel-bg">
-                <I icon={Trash2} size={18} />
-              </span>
-              <span className="text-[1rem] font-semibold">{t("Supprimer mon compte et mon salon")}</span>
-            </span>
+            <RowText icon={Trash2} title={t('Supprimer mon compte')} />
           </button>
         </div>
       )}
@@ -137,7 +120,11 @@ export function ProAccount() {
           </BottomSheet>
         </>
       )}
-      <BrandFooter />
+      <nav className="msx-pied" aria-label={t('Informations légales')}>
+        <Link to="/cgu">{t('CGU')}</Link>
+        <Link to="/confidentialite">{t('Confidentialité')}</Link>
+        <Link to="/aide">{t('Aide')}</Link>
+      </nav>
     </Screen>
   );
 }

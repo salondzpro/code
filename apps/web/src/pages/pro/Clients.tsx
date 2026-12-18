@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ChevronRight, Download, Search, Star } from 'lucide-react';
+import { Download, Search, Star } from 'lucide-react';
 import { pagesItems, useApi, useProClientsInfinite, useProSalon } from '@salondz/api-client';
 import type { ProClient } from '@salondz/types';
 import { LoadMore } from '@/components/LoadMore';
@@ -12,7 +12,7 @@ import { formatDA, formatDZPhone, formatDateShortDZ, toLocalDateKey } from '@sal
 
 /** À partir de combien de rendez-vous TERMINÉS un client est un habitué. */
 const LOYAL_VISITS = 4;
-import { Avatar, Badge, I, IconButton, Skeleton, Pill } from '@/components/ui';
+import { I, IconButton, Skeleton } from '@/components/ui';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
@@ -31,7 +31,7 @@ export function Clients() {
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<unknown>(null);
   const [q, setQ] = useState('');
-  const [onlyBlocked, setOnlyBlocked] = useState(false);
+  const [vue, setVue] = useState<'tous' | 'avenir' | 'nouveaux' | 'bloques'>('tous');
   // Recherche côté serveur, après une courte pause de saisie : on ne charge jamais toute la clientèle.
   const [needle, setNeedle] = useState('');
   useEffect(() => {
@@ -39,7 +39,9 @@ export function Clients() {
     return () => window.clearTimeout(t);
   }, [q]);
   const clients = useProClientsInfinite(needle);
-  const rows = pagesItems(clients.data).filter((c) => !onlyBlocked || c.blocked);
+  const rows = pagesItems(clients.data).filter((c) =>
+    vue === 'bloques' ? c.blocked : vue === 'avenir' ? !!c.nextAt : vue === 'nouveaux' ? c.bookingsCount === 1 : true,
+  );
   const total = clients.data?.pages[0]?.total ?? rows.length;
   const blockedCount = clients.data?.pages[0]?.blockedCount ?? 0;
 
@@ -92,108 +94,97 @@ export function Clients() {
 
   if (!salon) return <PageLoading />;
 
+  const vues = [
+    ['tous', t('Tous'), total],
+    ['avenir', t('À venir'), 0],
+    ['nouveaux', t('Nouveaux'), 0],
+    ...(blockedCount > 0 ? [['bloques', t('Bloqués'), blockedCount] as const] : []),
+  ] as const;
+
   return (
-    <Screen bottom={NAV_PAD} gap={12}>
-      {/* FAÇON PLANITY PRO (19 nov. 2026) : barre blanche, titre centré, nombre de clients dessous. */}
-      <div className="pla-bar pla-home">
-        <span aria-hidden />
-        <div className="pla-date">
-          <b>{t("Clients")}</b>
-          {total > 0 && <span>{total > 1 ? t('{n} clients', { n: total }) : t('{n} client', { n: total })}</span>}
-        </div>
-        <span className="pla-act flex items-center justify-end gap-2">
-          {total > 0 && (
-            <IconButton
-              lg
-              aria-label={t("Exporter la clientèle")}
-              title={t("Exporter la clientèle")}
-              disabled={exporting}
-              onClick={() => void exportCsv()}
-            >
-              <I icon={Download} size={20} />
-            </IconButton>
-          )}
-        </span>
+    <Screen bottom={NAV_PAD} gap={0} className="clx rfx">
+      {/* MAQUETTE VALIDÉE (17 déc. 2026, `maquettes/pages-pro/`) : titre Lora à gauche, recherche en
+          capsule, onglets soulignés ; le nombre de clients est dans l'onglet « Tous », nulle part ailleurs. */}
+      <div className="mpg-hd">
+        <h1>{t('Clients')}</h1>
+        {total > 0 && (
+          <IconButton
+            aria-label={t('Exporter la clientèle')}
+            title={t('Exporter la clientèle')}
+            disabled={exporting}
+            onClick={() => void exportCsv()}
+          >
+            <I icon={Download} size={19} />
+          </IconButton>
+        )}
       </div>
-      <label className="search">
-        <I icon={Search} size={22} />
+      <label className="clx-q">
+        <I icon={Search} size={18} />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder={t("Nom ou téléphone")}
-          aria-label={t("Rechercher un client")}
+          placeholder={t('Nom ou téléphone')}
+          aria-label={t('Rechercher un client')}
         />
       </label>
-      {blockedCount > 0 && (
-        <div className="pills bleed" role="group" aria-label={t("Filtrer les clients")}>
-          <Pill on={!onlyBlocked} onClick={() => setOnlyBlocked(false)}>
-            {t('Tous · {n}', { n: total })}
-          </Pill>
-          <Pill on={onlyBlocked} onClick={() => setOnlyBlocked(true)}>
-            {t('Bloqués · {n}', { n: blockedCount })}
-          </Pill>
-        </div>
-      )}
+      <div className="rvp-seg dmx-seg" role="tablist" aria-label={t('Filtrer les clients')}>
+        {vues.map(([v, label, n]) => (
+          <button key={v} type="button" role="tab" aria-selected={vue === v} className={vue === v ? 'on' : ''} onClick={() => setVue(v)}>
+            {label}
+            {n > 0 && <em>{n}</em>}
+          </button>
+        ))}
+      </div>
       <ErrorMessage error={exportError} />
       {clients.isError ? (
         <ErrorMessage error={clients.error} retry={() => void clients.refetch()} />
       ) : clients.isPending ? (
-        <Skeleton className="h-[12.5rem] w-full !rounded-[var(--radius-card)]" />
+        <Skeleton className="mt-4 h-[12.5rem] w-full !rounded-[14px]" />
       ) : rows.length === 0 ? (
-        <p className="p">
-          {onlyBlocked
+        <p className="clx-vide">
+          {vue === 'bloques'
             ? t('Aucun client bloqué.')
             : needle
               ? t('Aucun client pour « {q} ».', { q: needle })
               : t('Vos clients apparaîtront ici après leur premier rendez-vous.')}
         </p>
       ) : (
-        /* Une ligne par client, comme un répertoire : le nom, le numéro, et à droite ce qui
-           compte pour décider d'appeler — combien de rendez-vous, et le prochain ou le dernier. */
-        <div className="crd !gap-0 !py-1">
+        <div className="mpg-card dmx-l clx-l">
           {rows.map((c) => {
             // Un repère d'un mot : l'habitué se reconnaît, le nouveau aussi.
             const tag = c.completedCount >= LOYAL_VISITS ? 'loyal' : c.bookingsCount === 1 ? 'new' : null;
+            const quand = c.nextAt ?? c.lastAt;
             return (
               <button
                 key={c.clientKey}
                 type="button"
-                className="li w-full text-start"
+                className="dmx-u"
                 onClick={() => navigate(`/pro/clients/${encodeURIComponent(c.clientKey)}`)}
               >
-                <span className="flex min-w-0 flex-1 items-center gap-3">
-                  <Avatar name={c.name} size={40} />
-                  <span className="min-w-0">
-                    <span className="cl-nom flex items-center gap-1.5 text-[1rem] font-semibold">
-                      <span className="truncate">{c.name}</span>
-                      {c.blocked ? (
-                        <Badge tone="cn" dot={false}>
-                          {t("Bloqué")}
-                        </Badge>
-                      ) : tag === 'loyal' ? (
-                        <span className="cl-tag loyal">
-                          <I icon={Star} size={11} /> {t('Habitué')}
-                        </span>
-                      ) : tag === 'new' ? (
-                        <span className="cl-tag">{t('Nouveau')}</span>
-                      ) : null}
-                    </span>
-                    <span className="cl-sub block truncate text-[0.857rem] text-muted">
-                      <span className="mono" dir="ltr">
-                        {c.phone ? formatDZPhone(c.phone) : t('Sans numéro')}
+                <span className="clx-av" aria-hidden>
+                  {c.name.trim().charAt(0).toUpperCase()}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="dmx-n">
+                    {c.name}
+                    {c.blocked ? (
+                      <span className="clx-tg no">{t('Bloqué')}</span>
+                    ) : tag === 'loyal' && vue !== 'nouveaux' ? (
+                      <span className="clx-tg">
+                        <I icon={Star} size={10} /> {t('Habitué')}
                       </span>
-                    </span>
+                    ) : tag === 'new' && vue !== 'nouveaux' ? (
+                      <span className="clx-tg ok">{t('Nouveau')}</span>
+                    ) : null}
+                  </span>
+                  <span className="dmx-s" dir="ltr">
+                    {c.phone ? formatDZPhone(c.phone) : t('Sans numéro')}
                   </span>
                 </span>
-                <span className="flex flex-none flex-col items-end text-end">
-                  {/* Le prochain passage compte plus que le dernier : il dit qu'on va le revoir. */}
-                  <span className={`text-[0.714rem] font-semibold ${c.nextAt ? 'text-ok-fg' : 'text-subtle'}`}>
-                    {c.nextAt ? t('Prochain') : c.lastAt ? t('Dernier') : ''}
-                  </span>
-                  <span className="text-[0.857rem] font-semibold">
-                    {c.nextAt ? formatDateShortDZ(c.nextAt) : c.lastAt ? formatDateShortDZ(c.lastAt) : ''}
-                  </span>
-                  <span className="text-[0.786rem] text-muted">
+                <span className="clx-rt">
+                  {/* Vert = prochain passage, gris = dernier. */}
+                  {quand && <b className={c.nextAt ? 'ok' : ''}>{formatDateShortDZ(quand)}</b>}
+                  <small>
                     {t('{n} RDV', { n: c.bookingsCount })}
                     {c.spentDa > 0 && (
                       <>
@@ -201,9 +192,8 @@ export function Clients() {
                         <span dir="ltr">{formatDA(c.spentDa)}</span>
                       </>
                     )}
-                  </span>
+                  </small>
                 </span>
-                <I icon={ChevronRight} size={18} className="shrink-0 text-disabled rtl:-scale-x-100" />
               </button>
             );
           })}

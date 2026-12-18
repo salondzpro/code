@@ -3195,4 +3195,6 @@ export const en: Record<string, string> = {
   "Hors ligne": "Offline",
   "{n} rdv": "{n} appt.",
   "Vérifier le reçu": "Check receipt",
+  "Nouveaux": "New",
+  "Bloqués": "Blocked",
 };

@@ -14,7 +14,7 @@ import type { BookingWithStaff, SalonOwnerView } from '@salondz/types';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { PageLoading } from '@/components/PageLoading';
-import { BottomSheet, Button, Dim, I, Skeleton, Textarea } from '@/components/ui';
+import { BottomSheet, Button, Dim, I, IconButton, Skeleton, Textarea } from '@/components/ui';
 import { ClientContact } from '@/components/ClientContact';
 import {
   defaultReminderMessage,
@@ -96,73 +96,83 @@ export function Reminders() {
   const notified = ofDay.filter((b) => sent[b.id]);
   const team = salon.staff.filter((m) => m.isActive).length > 1;
 
-  return (
-    <Screen bottom={NAV_PAD} gap={8} className="pla-list">
-      {/* FAÇON PLANITY PRO (19 nov. 2026) : barre blanche, titre centré, crayon à droite. */}
-      <div className="rp-hd pla-bar">
-        <span aria-hidden />
-        <h1>{t('Rappels')}</h1>
-        <button type="button" className="rp-i" aria-label={t('Modifier le message')} title={t('Modifier le message')} onClick={() => setEditing(true)}>
-          <I icon={Pencil} size={18} />
-        </button>
-      </div>
-      <div className="rp-tabs" role="tablist" aria-label={t('Jour')}>
-        {(['today', 'tomorrow'] as Day[]).map((d) => (
-          <button key={d} type="button" role="tab" aria-selected={day === d} className={day === d ? 'on' : ''} onClick={() => setDay(d)}>
-            {d === 'today' ? t("Aujourd'hui") : t('Demain')}
+  const ligne = (b: BookingWithStaff, fait: boolean) => (
+    <div key={b.id} className={`rmx-r${fait ? ' dn' : ''}`}>
+      <span className="dmx-tb sm" dir="ltr">
+        <b>{formatTimeDZ(b.startsAt)}</b>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="dmx-n">{b.clientName}</span>
+        {fait ? (
+          <span className="rmx-ok">
+            <I icon={Check} size={13} strokeWidth={3} />
+            {remindedLabel(sent[b.id]!)}
+          </span>
+        ) : (
+          <span className="dmx-s">
+            {b.serviceName}
+            {team && b.staff ? ` · ${b.staff.displayName}` : ''}
+          </span>
+        )}
+      </span>
+      {fait ? null : pending?.id === b.id ? (
+        <span className="rp-q">
+          <span>{pending.via === 'call' ? t('Joint ?') : t('Envoyé ?')}</span>
+          <button type="button" className="rp-i" aria-label={t('Non')} title={t('Non')} onClick={() => answerReminder(false)}>
+            <I icon={X} size={18} />
           </button>
-        ))}
+          <button type="button" className="rp-i yes" aria-label={t('Oui')} title={t('Oui')} onClick={() => answerReminder(true)}>
+            <I icon={Check} size={18} />
+          </button>
+        </span>
+      ) : b.clientPhone ? (
+        <ClientContact booking={b} salon={salon} />
+      ) : (
+        <span className="rp-no">{t('Sans numéro')}</span>
+      )}
+    </div>
+  );
+  const compte = (d: Day) =>
+    items.filter((b) => toLocalDateKey(new Date(b.startsAt)) === (d === 'today' ? today : tomorrow) && !sent[b.id]).length;
+
+  return (
+    <Screen bottom={NAV_PAD} gap={0} className="rmx rfx">
+      {/* MAQUETTE VALIDÉE (17 déc. 2026, `maquettes/pages-pro/`) : le nombre est dans l'onglet et
+          nulle part ailleurs ; une carte « à prévenir », une carte « déjà prévenues », pâlie. */}
+      <div className="mpg-hd">
+        <h1>{t('Rappels')}</h1>
+        <IconButton aria-label={t('Modifier le message')} title={t('Modifier le message')} onClick={() => setEditing(true)}>
+          <I icon={Pencil} size={18} />
+        </IconButton>
+      </div>
+      <div className="rvp-seg dmx-seg" role="tablist" aria-label={t('Jour')}>
+        {(['today', 'tomorrow'] as Day[]).map((d) => {
+          const n = list.data ? compte(d) : 0;
+          return (
+            <button key={d} type="button" role="tab" aria-selected={day === d} className={day === d ? 'on' : ''} onClick={() => setDay(d)}>
+              {d === 'today' ? t("Aujourd'hui") : t('Demain')}
+              {n > 0 && <em className="p">{n}</em>}
+            </button>
+          );
+        })}
       </div>
       {list.isError && <ErrorMessage error={list.error} retry={() => list.refetch()} />}
-      {list.isPending && <Skeleton className="h-[9rem] w-full !rounded-[var(--radius-card-sm)]" />}
+      {list.isPending && <Skeleton className="mt-4 h-[9rem] w-full !rounded-[14px]" />}
       {list.data && waiting.length === 0 && notified.length === 0 && (
         <div className="rp-empty">
           <I icon={Send} size={28} strokeWidth={1.6} />
           <span>{t('Aucun rappel à envoyer')}</span>
         </div>
       )}
-      {waiting.map((b) => (
-        <article key={b.id} className="rp-r">
-          <b className="rp-t" dir="ltr">
-            {formatTimeDZ(b.startsAt)}
-          </b>
-          <span className="min-w-0 flex-1">
-            <span className="rp-n">{b.clientName}</span>
-            <span className="rp-s">
-              {b.serviceName}
-              {team && b.staff ? ` · ${b.staff.displayName}` : ''}
-            </span>
-          </span>
-          {pending?.id === b.id ? (
-            <span className="rp-q">
-              <span>{pending.via === 'call' ? t('Joint ?') : t('Envoyé ?')}</span>
-              <button type="button" className="rp-i" aria-label={t('Non')} title={t('Non')} onClick={() => answerReminder(false)}>
-                <I icon={X} size={18} />
-              </button>
-              <button type="button" className="rp-i yes" aria-label={t('Oui')} title={t('Oui')} onClick={() => answerReminder(true)}>
-                <I icon={Check} size={18} />
-              </button>
-            </span>
-          ) : b.clientPhone ? (
-            <ClientContact booking={b} salon={salon} />
-          ) : (
-            <span className="rp-no">{t('Sans numéro')}</span>
-          )}
-        </article>
-      ))}
-      {notified.length > 0 && <h2 className="h12-h">{t('Déjà prévenus')}</h2>}
-      {notified.map((b) => (
-        <article key={b.id} className="rp-r">
-          <b className="rp-t" dir="ltr">
-            {formatTimeDZ(b.startsAt)}
-          </b>
-          <span className="min-w-0 flex-1">
-            <span className="rp-n">{b.clientName}</span>
-            <span className="rp-s rp-ok">{remindedLabel(sent[b.id]!)}</span>
-          </span>
-          <I icon={Check} size={18} strokeWidth={2.4} className="rp-ok" />
-        </article>
-      ))}
+      {waiting.length > 0 && <div className="mpg-card dmx-l rmx-l">{waiting.map((b) => ligne(b, false))}</div>}
+      {notified.length > 0 && (
+        <>
+          <div className="a7-h">
+            <b>{t('Déjà prévenus')}</b>
+          </div>
+          <div className="mpg-card dmx-l">{notified.map((b) => ligne(b, true))}</div>
+        </>
+      )}
       {editing && <MessageSheet salon={salon} sample={waiting[0] ?? items[0]} onClose={() => setEditing(false)} />}
     </Screen>
   );

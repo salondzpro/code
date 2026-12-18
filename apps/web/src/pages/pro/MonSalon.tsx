@@ -13,13 +13,15 @@
  */
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useState } from 'react';
-import { Camera, FileText, Images, Link2, MapPin, Sparkles, Store, Users, type LucideIcon } from 'lucide-react';
+import { Camera, Clock, Eye, FileText, Globe, Images, Link2, MapPin, Sparkles, Store, Users, type LucideIcon } from 'lucide-react';
 import { useApi, useProSalon, useProSalonMutations } from '@salondz/api-client';
 import { MARKET_LABELS_FR, categoryLabel, slugifier, wilayaName, type GenderTarget } from '@salondz/constants';
 import { useLabelUrl } from '@/lib/publicLinks';
 import { PickerField } from '@/components/Picker';
 import { errorText } from '@/components/ErrorMessage';
-import { Avatar, BottomSheet, Button, Dim, Field, I, Input, ListRow, SectionLabel, Textarea, TopBar } from '@/components/ui';
+import { Avatar, BackButton, BottomSheet, Button, Dim, Field, I, IconButton, Input, ListRow, Textarea, Toggle } from '@/components/ui';
+import { openExternal } from '@/lib/openExternal';
+import { env } from '@/lib/env';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { Link } from 'react-router';
@@ -27,13 +29,21 @@ import { t } from '@/i18n';
 
 export function RowText({ icon, title, sub, alerte }: { icon: LucideIcon; title: string; sub?: string; alerte?: boolean }) {
   return (
-    <span className="flex min-w-0 items-center gap-3.5">
-      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-fill">
-        <I icon={icon} size={18} />
+    <span className="msx-rt">
+      <span className="msx-ri">
+        <I icon={icon} size={19} />
       </span>
       <span className="min-w-0">
-        <span className="block text-[1rem] font-semibold">{title}</span>
-        {sub && <span className={`block truncate text-[0.929rem] ${alerte ? 'text-[#c76a00]' : 'text-muted'}`}>{sub}</span>}
+        <span className="msx-t">{title}</span>
+        {sub &&
+          (alerte ? (
+            <span className="pmx-tg p">
+              <I icon={Clock} size={12} strokeWidth={2.6} />
+              {sub}
+            </span>
+          ) : (
+            <span className="msx-s">{sub}</span>
+          ))}
       </span>
     </span>
   );
@@ -169,8 +179,16 @@ export function MonSalon() {
   };
 
   return (
-    <Screen bottom={NAV_PAD} gap={16}>
-      <TopBar backTo="/pro/parametres" title={t('Mon salon')} />
+    <Screen bottom={NAV_PAD} gap={0} className="msx rfx">
+      {/* MAQUETTE VALIDÉE (17 déc. 2026, `maquettes/pages-pro/`) : rond retour, titre Lora, Aperçu en
+          rond ; chaque information une seule fois (le nom sur la couverture, l'adresse dans sa ligne). */}
+      <div className="mpg-hd">
+        <BackButton to="/pro/parametres" />
+        <h1>{t('Mon salon')}</h1>
+        <IconButton aria-label={t('Aperçu')} title={t('Aperçu')} onClick={() => void openExternal(`${env.siteUrl}/s/${salon.slug}`)}>
+          <I icon={Eye} size={19} />
+        </IconButton>
+      </div>
 
       {/* 1. L'aperçu : ce que voit une cliente en arrivant sur la page du salon. */}
       <Link to="/pro/photos" className="ms-apercu" aria-label={t('Photos et logo')}>
@@ -181,16 +199,27 @@ export function MonSalon() {
           <span className="ms-logo">
             <Avatar src={salon.logoUrl ?? undefined} name={salon.name} size={64} />
           </span>
-          <span className="min-w-0">
-            <b className="block truncate text-[1.143rem] font-semibold">{salon.name}</b>
-            <span className="block truncate text-[0.857rem] text-muted">{place || t('Adresse à compléter')}</span>
-          </span>
+          <b className="msx-nom">{salon.name}</b>
         </span>
       </Link>
 
+      {/* « Page publiée » vit ici, et plus dans Mon compte : c'est l'état de la page du salon. */}
+      <div className="crd msx-c">
+        <div className="li">
+          <RowText icon={Globe} title={t('Page publiée')} />
+          <Toggle
+            on={salon.isPublished}
+            onChange={(v) => updateSalon.mutate({ isPublished: v }, { onError: (e) => setError(errorText(e)) })}
+            label={t('Page publiée')}
+          />
+        </div>
+      </div>
+
       {/* 2. Ce que voient les clientes, dans l'ordre d'importance. */}
-      <SectionLabel>{t('Ce que voient vos clientes')}</SectionLabel>
-      <div className="crd !gap-0 !py-1">
+      <div className="a7-h">
+        <b>{t('Ce que voient vos clientes')}</b>
+      </div>
+      <div className="crd msx-c">
         <button
           type="button"
           className="li w-full text-start"
@@ -208,28 +237,14 @@ export function MonSalon() {
           <I icon={ICONE.modifier} size={18} className="flex-none text-muted" />
         </button>
         <button type="button" className="li w-full text-start" onClick={() => setLienOuvert(true)}>
-          <span className="flex min-w-0 items-center gap-3.5">
-            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-fill">
-              <I icon={Link2} size={18} />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[1rem] font-semibold">{t('Lien de réservation')}</span>
-              <span className="block truncate text-[0.929rem] text-muted" dir="ltr">
-                {lienCourt}
-              </span>
-            </span>
-          </span>
+          <RowText icon={Link2} title={t('Lien de réservation')} sub={lienCourt} />
           <I icon={ICONE.modifier} size={18} className="flex-none text-muted" />
         </button>
         <ListRow to="/pro/photos">
           <RowText
             icon={Images}
             title={t('Photos et logo')}
-            sub={
-              nPhotos || salon.logoUrl
-                ? `${salon.logoUrl ? t('Logo') : t('Sans logo')} · ${t(nPhotos > 1 ? '{n} photos de couverture' : '{n} photo de couverture', { n: nPhotos })}`
-                : t('À compléter')
-            }
+            sub={!salon.logoUrl ? t('Logo à ajouter') : !nPhotos ? t('Couverture à ajouter') : undefined}
             alerte={!nPhotos || !salon.logoUrl}
           />
         </ListRow>
@@ -247,8 +262,10 @@ export function MonSalon() {
       </div>
 
       {/* 3. Votre activité. */}
-      <SectionLabel>{t('Votre activité')}</SectionLabel>
-      <div className="crd !gap-0 !py-1">
+      <div className="a7-h">
+        <b>{t('Votre activité')}</b>
+      </div>
+      <div className="crd msx-c">
         <div className="li !py-3">
           <RowText icon={Users} title={t('Clientèle')} />
           <PickerField

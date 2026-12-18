@@ -3184,4 +3184,6 @@ export const ar: Record<string, string> = {
   "Hors ligne": "غير متاح",
   "{n} rdv": "{n} موعد",
   "Vérifier le reçu": "تحقق من الوصل",
+  "Nouveaux": "الجدد",
+  "Bloqués": "المحظورون",
 };
