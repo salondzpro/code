@@ -5784,3 +5784,4 @@ button.agx-off { pointer-events: auto; }
 .agx-mini span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .agx-mini em { font-style: normal; color: var(--agsub); font-size: 12.5px; flex: none; max-width: 45%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .agx-rien { font-size: 13.5px; color: var(--agsub); padding: 4px 0; }
+html:root .agx :is(.agx-t, .agx-mg button) { font-family: var(--font-serif); }
