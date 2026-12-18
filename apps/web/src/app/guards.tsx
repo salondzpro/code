@@ -84,6 +84,7 @@ export function ProLayout() {
     // Refonte du 1er nov. 2026 : sur téléphone, plus d'en-tête ni de tiroir (titre dans la page, cloche
     // sur l'accueil, « + » dans l'agenda, gestion dans « Plus »). L'en-tête ne reste qu'avec le rail.
     <AppFrame className="pro-frame nav-on">
+      <div className="pro-bga" aria-hidden><i /><i /></div>
       <ActingAsBanner />
       <ReminderConfirm />
       {desktop && <ProHeader />}

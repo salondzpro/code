@@ -5819,3 +5819,16 @@ html:root .agx-band .agx-eqb { display: flex; align-items: center; gap: 6px; hei
 .agx-halo i:nth-child(2) { right: -60px; top: -50px; background: #d8ddf1; }
 html:root .agx-menu-eq button.on { background: var(--ags); color: var(--color-text); box-shadow: none; }
 html:root .agx-menu-eq button { width: 100%; height: 42px; padding: 0 10px 0 8px; border-radius: 10px; border: 0; box-shadow: none; background: transparent; font-size: 14px; }
+
+/* Arrière-plan de l'espace pro = celui de maquettes/pages-pro (18 déc. 2026, demande du propriétaire) :
+   fond #fafafb + deux halos flous beige et gris-bleu, fixes derrière tout le contenu. */
+html.pro-theme, html.pro-theme body { background: #fafafb; }
+html.pro-theme .pro-frame { background: transparent; }
+.pro-bga { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.pro-bga i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .38; }
+.pro-bga i:nth-child(1) { width: 260px; height: 380px; left: -170px; top: 260px; background: #f1d9c6; }
+.pro-bga i:nth-child(2) { width: 260px; height: 380px; right: -170px; top: 180px; background: #d8ddf1; }
+@media (min-width: 820px) {
+  .pro-bga i:nth-child(1) { width: 520px; height: 620px; left: -300px; top: 25%; opacity: .45; filter: blur(90px); }
+  .pro-bga i:nth-child(2) { width: 520px; height: 620px; right: -300px; top: 15%; opacity: .45; filter: blur(90px); }
+}
