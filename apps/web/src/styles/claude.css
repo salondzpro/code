@@ -5795,3 +5795,19 @@ html:root .agx :is(.agx-t, .agx-mg button) { font-family: var(--font-serif); }
 .agx-band .agx-eq .stk .agx-av + .agx-av { margin-inline-start: -9px; }
 /* Seule la pastille choisie porte son nom ; les autres sont une petite photo ronde. */
 .agx-band .agx-eq button:not(.on) { width: 34px; padding: 0; justify-content: center; background: var(--color-surface); }
+/* Équipe en LISTE DÉROULANTE dans le bandeau (demande du propriétaire) : une pastille, un menu. */
+.agx-band { overflow: visible; }
+.agx-cal { overflow: visible; }
+.agx-band { border-radius: 26px 26px 0 0; }
+.agx-band > i { display: none; }
+.agx-band { background: #f6f1ec radial-gradient(160px 110px at 0 0, #f1d9c6, transparent) no-repeat, radial-gradient(160px 110px at 100% 0, #d8ddf1, transparent) no-repeat; background-color: #f6f1ec; }
+.agx-sheet { border-radius: 26px 26px 26px 26px; }
+.agx-band .agx-eq { flex: none; overflow: visible; padding: 6px 0 0; }
+html:root .agx-band .agx-eqb { display: flex; align-items: center; gap: 6px; height: 34px; width: auto; max-width: 190px; padding: 0 10px 0 4px; border-radius: 17px; background: var(--color-surface); color: var(--color-text); font-size: 13px; font-weight: 500; box-shadow: 0 6px 14px -8px rgba(40, 30, 10, .3); }
+.agx-eqb .nm { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agx-band .agx-eqb .agx-av { width: 26px; height: 26px; font-size: 11px; box-shadow: none; }
+.agx-band .agx-eqb .stk .agx-av, .agx-menu-eq .stk .agx-av { width: 22px; height: 22px; box-shadow: 0 0 0 2px #fff; }
+.agx-eqb .stk, .agx-menu-eq .stk { display: flex; } .agx-eqb .stk .agx-av + .agx-av, .agx-menu-eq .stk .agx-av + .agx-av { margin-inline-start: -9px; }
+.agx-menu-eq { inset-inline-start: 0; inset-inline-end: auto; top: 42px; width: 200px; }
+.agx-menu-eq .who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.agx-menu-eq .agx-av { width: 26px; height: 26px; font-size: 11px; box-shadow: none; }

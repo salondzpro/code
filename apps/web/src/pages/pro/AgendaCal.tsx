@@ -77,6 +77,7 @@ export function AgendaCal() {
   const [liste, setListe] = useState(memo.liste);
   const [date, setDate] = useState(added?.date ?? today);
   const [menu, setMenu] = useState(false);
+  const [menuEq, setMenuEq] = useState(false);
   const [peek, setPeek] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<BlockedSlot | null>(null);
   const [flash, setFlash] = useState<string | null>(added?.id ?? null);
@@ -116,6 +117,7 @@ export function AgendaCal() {
   );
   const equipe = team.length >= 2;
   const filtre = equipe ? staffId : null;
+  const choisi = team.find((m) => m.id === filtre) ?? null;
   const items = useMemo(
     () =>
       (bookings.data?.items ?? [])
@@ -452,16 +454,27 @@ export function AgendaCal() {
           <i /><i />
           {equipe && (
             <div className="agx-eq">
-              <button type="button" className={!filtre ? 'on' : ''} aria-label={t('Tous')} onClick={() => setStaffId(null)}>
-                <span className="stk">{team.slice(0, 3).map((m) => <Avatar key={m.id} m={m} />)}</span>
-                {!filtre && t('Tous')}
+              <button type="button" className="agx-eqb" aria-expanded={menuEq} aria-label={t('Équipe')} onClick={() => { setMenuEq((v) => !v); setMenu(false); }}>
+                {choisi ? <Avatar m={choisi} /> : <span className="stk">{team.slice(0, 3).map((m) => <Avatar key={m.id} m={m} />)}</span>}
+                <span className="nm">{choisi ? choisi.nom : t('Tous')}</span>
+                <ChevronDown size={15} strokeWidth={2} />
               </button>
-              {team.map((m) => (
-                <button key={m.id} type="button" className={filtre === m.id ? 'on' : ''} aria-label={m.nom} title={m.nom} onClick={() => setStaffId(filtre === m.id ? null : m.id)}>
-                  <Avatar m={m} anneau />
-                  {filtre === m.id && m.nom}
-                </button>
-              ))}
+              {menuEq && (
+                <div className="agx-menu agx-menu-eq" role="menu">
+                  {[null, ...team].map((m) => {
+                    const on = (m?.id ?? null) === filtre;
+                    return (
+                      <button key={m?.id ?? 'tous'} type="button" role="menuitemradio" aria-checked={on} className={on ? 'on' : ''} onClick={() => { setStaffId(m?.id ?? null); setMenuEq(false); }}>
+                        <span className="who">
+                          {m ? <Avatar m={m} /> : <span className="stk">{team.slice(0, 3).map((x) => <Avatar key={x.id} m={x} />)}</span>}
+                          {m ? m.nom : t('Tous')}
+                        </span>
+                        {on && <Check size={16} strokeWidth={2.4} />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
           <div className="rr">
@@ -480,7 +493,7 @@ export function AgendaCal() {
               <button type="button" aria-label={t('Précédent')} onClick={() => pas(-1)}><ChevronLeft size={20} strokeWidth={2} /></button>
               <button type="button" aria-label={t('Suivant')} onClick={() => pas(1)}><ChevronRight size={20} strokeWidth={2} /></button>
             </span>
-            <button type="button" className="agx-vsel" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+            <button type="button" className="agx-vsel" aria-expanded={menu} onClick={() => { setMenu((v) => !v); setMenuEq(false); }}>
               {vueLabel}
               <ChevronDown size={16} strokeWidth={2} />
             </button>
