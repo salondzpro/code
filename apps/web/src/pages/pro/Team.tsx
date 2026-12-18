@@ -3,12 +3,12 @@
  * aux pages Prestations et Horaires. « Ajouter un membre » ouvre la page de création.
  */
 import { useNavigate } from 'react-router';
-import { CalendarOff } from 'lucide-react';
+import { CalendarOff, Check } from 'lucide-react';
 import { useProSalon } from '@salondz/api-client';
 import { formatDA } from '@salondz/constants';
 import type { Service, Staff } from '@salondz/types';
-import { Avatar, Checkbox, Segmented } from '@/components/ui';
-import { Carte, Ligne, RondPlus, Tete } from '@/components/SousPage';
+import { Avatar } from '@/components/ui';
+import { Carte, Ligne, Onglets, RondPlus, Tete } from '@/components/SousPage';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { t } from '@/i18n';
@@ -28,44 +28,36 @@ export function ServicesPicker({
   onToggle: (id: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-3">
-      <Segmented
-        label={t("Prestations")}
+    <div className="flex flex-col">
+      <Onglets
         value={all ? 'all' : 'some'}
         onChange={(v) => onAll(v === 'all')}
-        options={[
-          { value: 'all', label: t("Toutes les prestations") },
-          { value: 'some', label: t("Sélection") },
+        items={[
+          { value: 'all', label: t('Toutes les prestations') },
+          { value: 'some', label: t('Sélection') },
         ]}
       />
-      {all ? (
-        null
-      ) : services.length === 0 ? (
-        <p className="p text-[1rem]">{t("Aucune prestation au catalogue pour l'instant.")}</p>
+      {all ? null : services.length === 0 ? (
+        <p className="p text-[0.929rem]">{t("Aucune prestation au catalogue pour l'instant.")}</p>
       ) : (
-        <div className="crd !gap-0 !py-1">
-          {services.map((sv) => (
-            <label key={sv.id} className="li cursor-pointer !py-3">
-              <span className="min-w-0">
-                <span className={`block text-[1rem] ${sv.isActive ? '' : 'text-subtle'}`}>
-                  {sv.name}
-                </span>
-                <span className="s block">
-                  {sv.durationMinutes} {t("min ·")}{' '}{formatDA(sv.priceDa)}
-                  {sv.groupName ? ` · ${sv.groupName}` : ''}
-                </span>
-              </span>
-              <Checkbox
-                on={selected.includes(sv.id)}
-                onChange={() => onToggle(sv.id)}
-                label={sv.name}
+        <Carte>
+          {services.map((sv) => {
+            const on = selected.includes(sv.id);
+            return (
+              <Ligne
+                key={sv.id}
+                pale={!sv.isActive}
+                onClick={() => onToggle(sv.id)}
+                titre={sv.name}
+                sous={<span dir="ltr">{`${sv.durationMinutes} min · ${formatDA(sv.priceDa)}`}</span>}
+                droite={<span className={`spx-ck${on ? ' on' : ''}`} role="checkbox" aria-checked={on}>{on && <Check size={14} strokeWidth={3} />}</span>}
               />
-            </label>
-          ))}
-        </div>
+            );
+          })}
+        </Carte>
       )}
       {!all && selected.length === 0 && services.length > 0 && (
-        <p className="text-[0.857rem] text-danger">
+        <p className="mt-2 text-[0.857rem] text-danger">
           {t("Choisissez au moins une prestation, sinon le membre ne sera jamais proposé.")}
         </p>
       )}

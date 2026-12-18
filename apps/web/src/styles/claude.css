@@ -5582,3 +5582,8 @@ html:root .spx .lst { background: var(--color-surface); border: 1px solid var(--
 html:root .spx .lst .lst-r { padding: 12px 0; }
 html:root .spx .lst .lst-r .ico { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--color-line); background: var(--color-surface); }
 html:root .spx .lst .lst-t > span { font-size: 15px; font-weight: 500; }
+/* Fiche d'un rendez-vous / fiche cliente dans une sous-page : blocs blancs à trait, comme .spx-c. */
+html:root .spx .pl-pk { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; box-shadow: none; }
+html:root .spx .crd { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; box-shadow: none; }
+html:root .spx .pl-bk-svn { font-family: var(--font-serif); font-weight: 500; }
+html:root .mpg-hd h1.spx-long { font-size: 23px; line-height: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

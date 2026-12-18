@@ -50,7 +50,8 @@ import {
   SearchBox,
   Segmented,
   Skeleton,
-  TopBar, Dim, Textarea } from '@/components/ui';
+  Dim, Textarea } from '@/components/ui';
+import { Tete } from '@/components/SousPage';
 import { DayScroller } from '@/components/DayCarousel';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
@@ -391,13 +392,10 @@ export function ProBookingNew() {
   )}`;
 
   return (
-    <Screen bottom={SHEET_PAD} gap={12}>
-      <TopBar
-        backTo={etape === 2 ? retourEtape1 : '/pro/agenda'}
-        close={etape === 1}
-        title={t('Nouveau rendez-vous')}
-        right={<span className="text-[0.857rem] font-semibold text-muted">{etape}/2</span>}
-      />
+    <Screen bottom={SHEET_PAD} gap={12} className="spx rfx">
+      <Tete titre={t('Nouveau rendez-vous')} retour={etape === 2 ? retourEtape1 : '/pro/agenda'}>
+        <span className="pmx-tg off !h-7 !px-2.5 !text-[12.5px]" dir="ltr">{etape}/2</span>
+      </Tete>
       <div className="flex gap-1" role="progressbar" aria-valuemin={1} aria-valuemax={2} aria-valuenow={etape} aria-label={t('Étape')}>
         <span className="h-1 flex-1 rounded-full bg-ink" />
         <span className={`h-1 flex-1 rounded-full ${etape === 2 ? 'bg-ink' : 'bg-line'}`} />

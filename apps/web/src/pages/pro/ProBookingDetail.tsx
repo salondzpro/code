@@ -29,7 +29,8 @@ import {
 import {
   XCircle,
 } from 'lucide-react';
-import { BottomSheet, Button, I, StatusBadge, TopBar, Dim } from '@/components/ui';
+import { BottomSheet, Button, I, StatusBadge, Dim } from '@/components/ui';
+import { Tete } from '@/components/SousPage';
 import { PickerField } from '@/components/Picker';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { ErrorMessage } from '@/components/ErrorMessage';
@@ -106,8 +107,8 @@ export function ProBookingDetail() {
   const aActions = confirmable || closable || late || (active && !past);
 
   return (
-    <Screen bottom={aActions ? SHEET_PAD : undefined} gap={12}>
-      <TopBar backTo="/pro/agenda" title={t('Rendez-vous')} />
+    <Screen bottom={aActions ? SHEET_PAD : undefined} gap={12} className="spx rfx">
+      <Tete titre={t('Rendez-vous')} retour="/pro/agenda" />
       {/* FAÇON PLANITY (19 nov. 2026, demande du propriétaire), comme la fenêtre de l'agenda : le nom
           et les contacts, un bloc blanc à lignes (jour et heures + état, chaque prestation, avec qui,
           prix, provenance, note, motif, nombre de visites), puis les boutons rectangulaires. */}
@@ -133,7 +134,7 @@ export function ProBookingDetail() {
                 {'durationMinutes' in it && it.durationMinutes ? formatDuration(it.durationMinutes) : null}
                 {b.staff && team && (
                   <>
-                    <span className="pl-dot" aria-hidden>•</span>
+                    {' · '}
                     {t('Avec')} {b.staff.displayName}
                   </>
                 )}
@@ -289,8 +290,8 @@ export function ProBookingReschedule() {
   const serviceIds = (b.items?.length ? b.items.map((x) => x.serviceId) : [b.serviceId]).filter((x): x is string => !!x);
 
   return (
-    <Screen bottom={SHEET_PAD} gap={16}>
-      <TopBar backTo={`/pro/rendez-vous/${b.id}`} title={t("Nouveau créneau")} />
+    <Screen bottom={SHEET_PAD} gap={16} className="spx rfx">
+      <Tete titre={t('Nouveau créneau')} retour={`/pro/rendez-vous/${b.id}`} />
       <div className="sf text-[0.857rem] text-muted">
         {t("Actuel ·")}{' '}{formatDateShortDZ(b.startsAt)}, {formatTimeDZ(b.startsAt)} · {b.clientName} ·{' '}
         {b.serviceName}

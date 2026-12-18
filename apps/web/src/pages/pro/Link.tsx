@@ -8,7 +8,6 @@
 import {
   Lock,
   MessageSquareText,
-  MoreHorizontal,
   Share2,
 } from 'lucide-react';
 import { LabelStudio } from '@/components/LabelStudio';
@@ -23,11 +22,11 @@ import {
 import { useLabelSettings, useLabelSocials, useLabelStyle, useProSalon, useSaveLabelSocials, useSaveLabelStyle } from '@salondz/api-client';
 import {
   BottomSheet,
-  Button,
   I,
-  TopBar,
+  IconButton,
   Dim,
 } from '@/components/ui';
+import { Tete } from '@/components/SousPage';
 import { Screen } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { t } from '@/i18n';
@@ -130,8 +129,12 @@ export function ProQr() {
   if (!salon) return <PageLoading />;
   const s = settings.data ?? DEFAULT_LABEL_SETTINGS;
   return (
-    <Screen bottom={24} gap={14} className="narrow">
-      <TopBar backTo="/pro" title={t('Étiquettes à imprimer')} />
+    <Screen bottom={24} gap={14} className="narrow spx rfx">
+      <Tete titre={t('Étiquettes')} retour="/pro">
+        <IconButton aria-label={t('Partager le lien')} title={t('Partager le lien')} onClick={() => void share(salon.name, url)}>
+          <I icon={Share2} size={18} />
+        </IconButton>
+      </Tete>
       <LabelStudio
         input={{
           name: salon.name,
@@ -149,9 +152,6 @@ export function ProQr() {
         style={look.data}
         onSaveStyle={(v) => saveLook.mutateAsync(v)}
       />
-      <Button variant="g" onClick={() => void share(salon.name, url)}>
-        <I icon={MoreHorizontal} size={18} /> {t('Partager le lien')}
-      </Button>
     </Screen>
   );
 }

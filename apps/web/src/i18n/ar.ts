@@ -3190,4 +3190,6 @@ export const ar: Record<string, string> = {
   "Votre compte": "حسابك",
   "Se note depuis la fiche d’une cliente.": "يُسجَّل من بطاقة الزبونة.",
   "Indisponible": "غير متاح",
+  "{n} relancées": "{n} زبونة مُذكَّرة",
+  "Photos": "الصور",
 };

@@ -7,12 +7,13 @@
  * clientes (interrupteur), offres ciblées (interrupteur), réduction maximale (choix rapides dans une
  * fenêtre du bas) — puis ce que Salon DZ lui a ramené sur 30 jours.
  */
-import { BellRing, CalendarCheck, Wallet } from 'lucide-react';
+import { BellRing, CalendarCheck } from 'lucide-react';
 import { useProMarketing, useSaveProMarketing } from '@salondz/api-client';
 import { MARKETING_REMISE_MIN, MARKETING_REMISE_PLAFOND, formatDA } from '@salondz/constants';
 import { useState } from 'react';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
-import { Badge, I, SectionLabel, SettingRow, Toggle, TopBar } from '@/components/ui';
+import { I, Toggle } from '@/components/ui';
+import { Carte, Ligne, Tete, TitreSection } from '@/components/SousPage';
 import { PageLoading } from '@/components/PageLoading';
 import { ErrorMessage, errorText } from '@/components/ErrorMessage';
 import { ValueSheet } from '@/components/ValueSheet';
@@ -53,46 +54,39 @@ export function ProMarketing() {
   const actif = m.max !== false;
 
   return (
-    <Screen bottom={NAV_PAD} gap={16}>
-      <TopBar backTo="/pro/parametres" title={<TitreIA />} />
+    <Screen bottom={NAV_PAD} gap={0} className="spx rfx">
+      <Tete titre={<TitreIA />} retour="/pro/parametres" />
       <PlanLock need="salon" what={t('Le marketing ciblé IA')} />
-      <div className="lst">
-        <SettingRow
-          icon={CibleIA}
-          className="ia-row"
-          title={t('Relancer mes clientes')}
-          sub={t('Au bon moment, selon le rythme de chaque cliente')}
-          right={<Toggle on={actif && m.programme} onChange={(v) => void ecrire({ programme: v })} label={t('Relancer mes clientes')} disabled={save.isPending || !actif} />}
+
+      {/* Le chiffre d'abord : ce que les relances ont rapporté (30 jours). */}
+      <div className="spx-c !px-4 !py-3.5">
+        <small className="block text-[12.5px] text-subtle">{t('30 derniers jours')}</small>
+        <span className="spx-big block" dir="ltr">{formatDA(s.chiffre)}</span>
+        <span className="mt-2 flex flex-wrap gap-1.5">
+          <span className="pmx-tg off"><I icon={BellRing} size={12} />{t('{n} relancées', { n: s.relancees })}</span>
+          <span className="pmx-tg ok"><I icon={CalendarCheck} size={12} />{t('{n} rendez-vous', { n: s.rendezVous })}</span>
+          {m.remises && <span className="pmx-tg p">{t('Offres utilisées')} {t('{u} sur {e}', { u: s.offresUtilisees, e: s.offresEnvoyees })}</span>}
+        </span>
+      </div>
+
+      <TitreSection>{t('Réglages')}</TitreSection>
+      <Carte>
+        <Ligne
+          icone={CibleIA}
+          titre={t('Relancer mes clientes')}
+          droite={<Toggle on={actif && m.programme} onChange={(v) => void ecrire({ programme: v })} label={t('Relancer mes clientes')} disabled={save.isPending || !actif} />}
         />
         {actif && m.programme && (
-          <SettingRow
-            icon={ICONE.promo}
-            title={t('Offres ciblées')}
-            sub={t('Clientes hésitantes ou absentes, sur vos créneaux libres')}
-            right={<Toggle on={m.remises} onChange={(v) => void ecrire({ remises: v })} label={t('Offres ciblées')} disabled={save.isPending} />}
+          <Ligne
+            icone={ICONE.promo}
+            titre={t('Offres ciblées')}
+            droite={<Toggle on={m.remises} onChange={(v) => void ecrire({ remises: v })} label={t('Offres ciblées')} disabled={save.isPending} />}
           />
         )}
         {actif && m.programme && m.remises && (
-          <SettingRow
-            icon={ICONE.promo}
-            title={t('Réduction maximale')}
-            onClick={() => setSheet(true)}
-            right={
-              <Badge tone="cn" md dot={false}>
-                −{m.remiseMax} %
-              </Badge>
-            }
-          />
+          <Ligne icone={ICONE.promo} titre={t('Réduction maximale')} onClick={() => setSheet(true)} valeur={<span dir="ltr">−{m.remiseMax} %</span>} />
         )}
-      </div>
-
-      <SectionLabel>{t('30 derniers jours')}</SectionLabel>
-      <div className="lst">
-        <SettingRow icon={BellRing} title={t('Clientes relancées')} right={<b className="text-[1rem]">{s.relancees}</b>} />
-        <SettingRow icon={CalendarCheck} title={t('Rendez-vous obtenus')} right={<b className="text-[1rem]">{s.rendezVous}</b>} />
-        <SettingRow icon={Wallet} title={t('Chiffre réalisé')} right={<b className="text-[1rem]" dir="ltr">{formatDA(s.chiffre)}</b>} />
-        {m.remises && <SettingRow icon={ICONE.promo} title={t('Offres utilisées')} right={<b className="text-[1rem]">{t('{u} sur {e}', { u: s.offresUtilisees, e: s.offresEnvoyees })}</b>} />}
-      </div>
+      </Carte>
 
       {error && (
         <p className="text-[1rem] text-danger" role="alert">

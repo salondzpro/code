@@ -3201,4 +3201,6 @@ export const en: Record<string, string> = {
   "Votre compte": "Your account",
   "Se note depuis la fiche d’une cliente.": "Added from a client’s profile.",
   "Indisponible": "Unavailable",
+  "{n} relancées": "{n} reminded",
+  "Photos": "Photos",
 };

@@ -7,7 +7,7 @@
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Camera, ChevronRight, Clock, Phone, Scissors } from 'lucide-react';
+import { Camera, Clock, Phone, Scissors } from 'lucide-react';
 import { useProSalon, useProStaffMutations, useStaffHours } from '@salondz/api-client';
 import {
   DAY_LABELS_SHORT_FR,
@@ -24,17 +24,16 @@ import { ErrorMessage, errorText } from '@/components/ErrorMessage';
 import { HoursConflictSheet } from '@/components/HoursConflictSheet';
 import {
   Avatar,
-  BottomSheet,
   Button,
   Field,
   I,
   Input,
-  Segmented,
   Skeleton,
   Toggle,
   TopBar,
 } from '@/components/ui';
-import { Screen, NAV_PAD, SHEET_PAD } from '@/components/AppFrame';
+import { Screen, NAV_PAD } from '@/components/AppFrame';
+import { CapsuleBas, Carte, Ligne, Onglets, Tete, TitreSection } from '@/components/SousPage';
 import { PageLoading } from '@/components/PageLoading';
 import { ServicesPicker } from './Team';
 import { WeekHoursEditor } from './onboarding/Step9Hours';
@@ -115,9 +114,9 @@ export function TeamMember() {
       : 'Horaires du salon';
 
   return (
-    <Screen bottom={NAV_PAD} gap={16}>
-      <TopBar backTo="/pro/equipe" title={t('Équipe')} />
-      <div className="flex items-center gap-3.5">
+    <Screen bottom={NAV_PAD} gap={12} className="spx rfx">
+      <Tete titre={member.displayName} retour="/pro/equipe" />
+      <div className="spx-c flex items-center gap-3.5 !py-3.5">
         <button
           type="button"
           className="relative flex-none"
@@ -142,8 +141,7 @@ export function TeamMember() {
           }}
         />
         <span className="min-w-0 flex-1">
-          <h1 className="h1 truncate !text-[1.429rem]">{member.displayName}</h1>
-          <span className="p block">
+          <span className="block text-[15px] font-medium">
             {avatarBusy
               ? t('Envoi de la photo…')
               : isOwner
@@ -190,8 +188,8 @@ export function TeamMember() {
       </div>
 
       {/* Identité : nom affiché aux clients + coordonnées (privées), enregistrées en quittant le champ. */}
-      <div className="crd !gap-3">
-        <span className="h3">{t("Identité")}</span>
+      <TitreSection>{t('Identité')}</TitreSection>
+      <div className="spx-c flex flex-col gap-3 !py-3.5">
         <div className="g2">
           <Field label={t("Nom affiché *")} htmlFor="tm-name" error={identErr.name}>
             <Input
@@ -230,59 +228,10 @@ export function TeamMember() {
         </span>
       </div>
 
-      <div className="crd !gap-0 !py-1">
-        <button
-          type="button"
-          className="li w-full text-start"
-          onClick={() => navigate(`/pro/equipe/${member.id}/prestations`)}
-        >
-          <span className="flex items-center gap-3.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-fill">
-              <I icon={Scissors} size={18} />
-            </span>
-            <span>
-              <span className="block text-[1rem] font-semibold">{t("Prestations")}</span>
-              <span className="p block">{servicesSummary}</span>
-            </span>
-          </span>
-          <I icon={ChevronRight} size={18} className="text-disabled" />
-        </button>
-        <button
-          type="button"
-          className="li w-full text-start"
-          onClick={() => navigate(`/pro/equipe/${member.id}/horaires`)}
-        >
-          <span className="flex items-center gap-3.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-fill">
-              <I icon={Clock} size={18} />
-            </span>
-            <span>
-              <span className="block text-[1rem] font-semibold">{t("Horaires")}</span>
-              <span className="p block">{hoursSummary}</span>
-            </span>
-          </span>
-          <I icon={ChevronRight} size={18} className="text-disabled" />
-        </button>
-      </div>
-
-      {hours.data && hours.data.length > 0 && (
-        <div className="crd !gap-1">
-          <span className="h3">{t("Semaine du membre")}</span>
-          {[0, 1, 2, 3, 4, 5, 6].map((d) => {
-            const ranges = hours.data
-              .filter((h) => h.dayOfWeek === d)
-              .map((h) => ({ start: h.startsAt, end: h.endsAt }));
-            return (
-              <span key={d} className="flex justify-between text-[1rem]">
-                <span className={ranges.length ? '' : 'text-subtle'}>
-                  {t(DAY_LABELS_SHORT_FR[d as 0])}
-                </span>
-                <span className="text-muted">{formatDayRanges(ranges, 'Repos')}</span>
-              </span>
-            );
-          })}
-        </div>
-      )}
+      <Carte>
+        <Ligne icone={Scissors} titre={t('Prestations')} sous={servicesSummary} onClick={() => navigate(`/pro/equipe/${member.id}/prestations`)} />
+        <Ligne icone={Clock} titre={t('Horaires')} sous={hoursSummary} onClick={() => navigate(`/pro/equipe/${member.id}/horaires`)} />
+      </Carte>
 
       {error && (
         <p className="text-[1rem] text-danger" role="alert">
@@ -379,8 +328,8 @@ export function TeamMemberServices() {
     }
   };
   return (
-    <Screen bottom={SHEET_PAD} gap={16}>
-      <TopBar backTo={`/pro/equipe/${member.id}`} title={t("Prestations")} right={member.displayName} />
+    <Screen bottom={NAV_PAD} gap={0} className="spx rfx">
+      <Tete titre={t('Prestations')} retour={`/pro/equipe/${member.id}`} />
       <ServicesPicker
         services={salon.services}
         all={all}
@@ -395,11 +344,9 @@ export function TeamMemberServices() {
           {error}
         </p>
       )}
-      <BottomSheet grab={false}>
-        <Button icon={ICONE.enregistrer} onClick={() => void save()} disabled={update.isPending || invalid}>
-          {update.isPending ? t('Enregistrement…') : t('Enregistrer')}
-        </Button>
-      </BottomSheet>
+      <CapsuleBas icone={ICONE.enregistrer} onClick={() => void save()} disabled={update.isPending || invalid}>
+        {update.isPending ? t('Enregistrement…') : t('Enregistrer')}
+      </CapsuleBas>
     </Screen>
   );
 }
@@ -466,13 +413,12 @@ export function TeamMemberHours() {
     }
   };
   return (
-    <Screen bottom={SHEET_PAD} gap={16}>
-      <TopBar backTo={`/pro/equipe/${member.id}`} title={t("Horaires")} right={member.displayName} />
-      <Segmented
-        label={t("Horaires")}
+    <Screen bottom={NAV_PAD} gap={0} className="spx rfx">
+      <Tete titre={t('Horaires')} retour={`/pro/equipe/${member.id}`} />
+      <Onglets
         value={custom ? 'custom' : 'salon'}
         onChange={(v) => setCustom(v === 'custom')}
-        options={[
+        items={[
           { value: 'salon', label: t("Horaires du salon") },
           { value: 'custom', label: t("Horaires personnalisés") },
         ]}
@@ -483,12 +429,9 @@ export function TeamMemberHours() {
         <Skeleton className="h-[7.5rem]" />
       ) : custom ? (
         <WeekHoursEditor rows={rows} onChange={setRows} closedLabel="Repos" />
-      ) : (
-        <p className="p">{t('Horaires du salon')}</p>
-      )}
+      ) : null}
       {!custom && salon.openingHours.some((h) => !h.isClosed) && (
-        <div className="crd !gap-1">
-          <span className="h3">{t("Horaires du salon")}</span>
+        <div className="spx-c flex flex-col gap-2 !py-3.5">
           {[0, 1, 2, 3, 4, 5, 6].map((d) => {
             const ranges = salon.openingHours
               .filter((h) => h.dayOfWeek === d && !h.isClosed)
@@ -509,14 +452,9 @@ export function TeamMemberHours() {
           {error}
         </p>
       )}
-      <BottomSheet grab={false}>
-        <Button icon={ICONE.enregistrer}
-          onClick={() => void save()}
-          disabled={setHours.isPending || invalid || hours.isPending || hours.isError}
-        >
-          {setHours.isPending ? t('Enregistrement…') : t('Enregistrer')}
-        </Button>
-      </BottomSheet>
+      <CapsuleBas icone={ICONE.enregistrer} onClick={() => void save()} disabled={setHours.isPending || invalid || hours.isPending || hours.isError}>
+        {setHours.isPending ? t('Enregistrement…') : t('Enregistrer')}
+      </CapsuleBas>
       {outside && <HoursConflictSheet items={outside} onClose={() => navigate(`/pro/equipe/${member.id}`, { replace: true })} />}
     </Screen>
   );

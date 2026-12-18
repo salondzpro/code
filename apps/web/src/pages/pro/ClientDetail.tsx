@@ -44,8 +44,8 @@ import {
   StatusBadge,
   Tabs,
   Textarea,
-  TopBar,
 } from '@/components/ui';
+import { Carte, Ligne, Tete } from '@/components/SousPage';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { CreditPanel } from '@/components/CreditPanel';
@@ -201,7 +201,7 @@ export function ClientDetail() {
   if (!c)
     return (
       <Screen bottom={NAV_PAD} gap={16}>
-        <TopBar backTo="/pro/clients" />
+        <Tete titre={t('Fiche client')} retour="/pro/clients" />
         <p className="p">{t("Client introuvable.")}</p>
       </Screen>
     );
@@ -247,29 +247,27 @@ export function ClientDetail() {
   ].filter(Boolean);
 
   return (
-    <Screen bottom={NAV_PAD} gap={12}>
-      <TopBar backTo="/pro/clients" title={t('Fiche client')} />
+    <Screen bottom={NAV_PAD} gap={12} className="spx rfx">
+      <Tete titre={c.name} retour="/pro/clients">
+        {c.phone && (
+          <a href={`tel:${c.phone}`} className="ib lg" aria-label={`${t('Appeler')} ${c.name}`}>
+            <I icon={Phone} size={19} />
+          </a>
+        )}
+        {wa && (
+          <a href={wa} target="_blank" rel="noreferrer" className="ib lg !border-0 !bg-[#25d366] !text-white" aria-label={`WhatsApp ${c.name}`}>
+            <WhatsAppLogo size={19} />
+          </a>
+        )}
+      </Tete>
 
       {/* L'ESSENTIEL DU MOMENT (13 nov. 2026, demande du propriétaire : « que ce qu'on a besoin de
           savoir sur le moment, le reste en plus ») : qui, comment la joindre, son résumé en une
           ligne, l'alerte s'il y en a une, et prendre rendez-vous. */}
-      <div className="crd !gap-3">
+      <div className="spx-c flex flex-col gap-3 !py-3.5">
         <div className="flex items-center gap-3.5">
-          <Avatar name={c.name} size={52} />
-          <span className="min-w-0 flex-1">
-            <h1 className="h1 truncate !text-[1.429rem]">{c.name}</h1>
-            <span className="block truncate text-[0.929rem] text-muted">{resume.join(' · ')}</span>
-          </span>
-          {c.phone && (
-            <a href={`tel:${c.phone}`} className="ib lg" aria-label={`${t('Appeler')} ${c.name}`}>
-              <I icon={Phone} size={20} />
-            </a>
-          )}
-          {wa && (
-            <a href={wa} target="_blank" rel="noreferrer" className="ib lg" aria-label={`WhatsApp ${c.name}`}>
-              <WhatsAppLogo size={20} />
-            </a>
-          )}
+          <span className="clx-av !h-[52px] !w-[52px] !text-[22px]">{(c.name || '?').trim().charAt(0).toUpperCase()}</span>
+          <span className="min-w-0 flex-1 text-[14px] text-muted">{resume.join(' · ')}</span>
         </div>
         {(c.blocked || alertes.length > 0) && (
           <p className="cd-alerte" role="note">
@@ -277,9 +275,10 @@ export function ClientDetail() {
             {c.blocked ? t('Bloqué : ne peut plus réserver chez vous') : alertes.join(' · ')}
           </p>
         )}
-        <Button icon={ICONE.reserver} onClick={() => navigate(newBookingUrl)} disabled={c.blocked}>
+        <button type="button" className="spx-cap" onClick={() => navigate(newBookingUrl)} disabled={c.blocked}>
+          <I icon={ICONE.reserver} size={18} />
           {t('Prendre rendez-vous')}
-        </Button>
+        </button>
       </div>
 
       {/* Plus de carte « Prochain rendez-vous » (19 nov. 2026, demande du propriétaire) : il figure
@@ -287,9 +286,9 @@ export function ClientDetail() {
       {/* Note privée : montrée seulement si elle existe ; sinon un lien pour en ajouter une.
           Enregistrée en quittant le champ. */}
       {notes || ouvrirNote ? (
-        <div className="crd !gap-2">
+        <div className="spx-c flex flex-col gap-2 !py-3">
           <div className="flex items-center justify-between">
-            <span className="h3">{t('Note privée')}</span>
+            <b className="font-serif text-[17px] font-medium">{t('Note privée')}</b>
             <span className="text-[0.857rem] text-muted">
               {saved ? t('Enregistré') : setNotes.isPending ? t('Enregistrement…') : t('Jamais visible du client')}
             </span>
@@ -320,7 +319,7 @@ export function ClientDetail() {
 
       {/* Historique COMPLET, ouvert d'office (17 nov. 2026, demande du propriétaire) : onglets et pages,
           plus de « Voir tout l'historique ». */}
-      <span className="h3 scroll-mt-[9rem]" ref={historyTop}>
+      <span className="scroll-mt-[9rem] font-serif text-[20px] font-medium" ref={historyTop}>
         {t('Rendez-vous')}
       </span>
       <>
@@ -342,7 +341,7 @@ export function ClientDetail() {
       {history.isPending ? (
         <Skeleton className="h-[10rem] w-full !rounded-[var(--radius-card)]" />
       ) : (
-        <div className="crd !gap-0 !py-1">
+        <div className="spx-c">
           {shown.map((h) => (
             <LigneHistorique key={h.id} h={h} now={now} team={team} />
           ))}
@@ -366,14 +365,15 @@ export function ClientDetail() {
 
       {/* « Plus d'informations » SUPPRIMÉ (17 nov. 2026) : numéro, visites, annulations et absences
           sont déjà en haut de la fiche. Reste le geste rare : bloquer. */}
-      <Button
-        variant={c.blocked ? 'g' : 'd'}
-        icon={c.blocked ? ShieldCheck : Ban}
-        onClick={() => void toggleBlock()}
-        disabled={block.isPending || unblock.isPending}
-      >
-        {c.blocked ? t('Débloquer ce client') : t('Bloquer ce client')}
-      </Button>
+      <Carte className={c.blocked ? '' : 'msx-del'}>
+        <Ligne
+          icone={c.blocked ? ShieldCheck : Ban}
+          titre={<span className={c.blocked ? '' : 'text-danger'}>{c.blocked ? t('Débloquer ce client') : t('Bloquer ce client')}</span>}
+          onClick={() => {
+            if (!block.isPending && !unblock.isPending) void toggleBlock();
+          }}
+        />
+      </Carte>
     </Screen>
   );
 }

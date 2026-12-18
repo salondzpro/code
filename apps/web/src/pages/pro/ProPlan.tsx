@@ -18,7 +18,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi, useProSalon } from '@salondz/api-client';
 import { PLAN_TRIAL_MONTHS, formatDA, formatDateShortDZ, planById, supportWhatsAppUrl, type PlanId } from '@salondz/constants';
 import { Screen } from '@/components/AppFrame';
-import { BottomSheet, Button, Dim, I, TopBar } from '@/components/ui';
+import { BottomSheet, Button, Dim, I } from '@/components/ui';
+import { Tete } from '@/components/SousPage';
 import { OffreCarte, RANG, SupportWhatsApp, useOffres, usePlan } from '@/components/Plans';
 import { WhatsAppLogo } from '@/components/BrandIcons';
 import { errorText } from '@/components/ErrorMessage';
@@ -152,8 +153,8 @@ export function ProPlan() {
   const garder = id && id !== 'free' ? (id as Offre) : null;
 
   return (
-    <Screen gap={16} width="page">
-      <TopBar backTo="/pro" title={t('Mon abonnement')} />
+    <Screen gap={16} width="page" className="spx rfx">
+      <Tete titre={t('Abonnement')} retour="/pro" />
 
       {paiementId && (
         <div className={`crd ${etat === 'paid' ? 'pay-ok' : etat && etat !== 'pending' ? 'pay-ko' : ''}`} role="status">

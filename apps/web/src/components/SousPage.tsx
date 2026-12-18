@@ -8,11 +8,11 @@ import { Link } from 'react-router';
 import { Check, ChevronRight, Plus, type LucideIcon } from 'lucide-react';
 import { BackButton, I, IconButton } from '@/components/ui';
 
-export function Tete({ titre, retour, children }: { titre: string; retour: string; children?: ReactNode }) {
+export function Tete({ titre, retour, children }: { titre: ReactNode; retour: string; children?: ReactNode }) {
   return (
     <div className="mpg-hd spx-hd">
       <BackButton to={retour} />
-      <h1>{titre}</h1>
+      <h1 className={typeof titre === 'string' && titre.length > 15 ? 'spx-long' : undefined}>{titre}</h1>
       {children}
     </div>
   );

@@ -7,11 +7,12 @@
 import { ICONE } from '@/lib/actionIcons';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Check, Pencil, Plus, Tags, Trash2, X } from 'lucide-react';
+import { Check, Pencil, Tags, Trash2, X } from 'lucide-react';
 import { useProSalon, useProServiceMutations } from '@salondz/api-client';
 import { groupServices } from '@salondz/constants';
 import { errorText } from '@/components/ErrorMessage';
-import { BottomSheet, Button, I, Input, TopBar, Dim } from '@/components/ui';
+import { BottomSheet, Button, I, Input, Dim } from '@/components/ui';
+import { Carte, Ligne, RondPlus, Tete, Vide } from '@/components/SousPage';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { t } from '@/i18n';
@@ -53,58 +54,45 @@ export function ProCategories() {
   };
 
   return (
-    <Screen bottom={NAV_PAD} gap={16}>
-      <TopBar backTo="/pro/catalogue" title={t("Catégories")} />
+    <Screen bottom={NAV_PAD} gap={0} className="spx rfx">
+      <Tete titre={t('Catégories')} retour="/pro/catalogue">
+        <RondPlus label={t('Nouvelle catégorie avec une prestation')} onClick={() => navigate('/pro/onboarding/6')} />
+      </Tete>
       {groups.length === 0 ? (
-        <p className="p">{t("Aucune catégorie.")}</p>
+        <Vide icone={Tags} titre={t('Aucune catégorie.')} />
       ) : (
-        <div className="crd !gap-0 !py-1">
-          {groups.map((g) => (
-            <div key={g.name} className="li !py-3">
-              {editing === g.name ? (
-                <div className="flex w-full items-center gap-2">
-                  <Input
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    maxLength={60}
-                    aria-label={`Nouveau nom de ${g.name}`}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') void save(g.name);
-                      if (e.key === 'Escape') setEditing(null);
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className="ib flex-none !bg-ink !text-white"
-                    aria-label={t("Enregistrer")}
-                    onClick={() => void save(g.name)}
-                    disabled={renameCategory.isPending}
-                  >
-                    <I icon={Check} size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    className="ib flex-none"
-                    aria-label={t("Annuler")}
-                    onClick={() => setEditing(null)}
-                  >
-                    <I icon={X} size={16} />
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <span className="flex min-w-0 items-center gap-3.5">
-                    <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-fill">
-                      <I icon={Tags} size={18} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-[1rem] font-semibold">{g.name}</span>
-                    </span>
-                  </span>
+        <Carte>
+          {groups.map((g) =>
+            editing === g.name ? (
+              <div key={g.name} className="spx-l">
+                <Input
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  maxLength={60}
+                  aria-label={`Nouveau nom de ${g.name}`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') void save(g.name);
+                    if (e.key === 'Escape') setEditing(null);
+                  }}
+                />
+                <button type="button" className="spx-i !border-0 !bg-ink !text-white" aria-label={t('Enregistrer')} onClick={() => void save(g.name)} disabled={renameCategory.isPending}>
+                  <I icon={Check} size={16} />
+                </button>
+                <button type="button" className="spx-i" aria-label={t('Annuler')} onClick={() => setEditing(null)}>
+                  <I icon={X} size={16} />
+                </button>
+              </div>
+            ) : (
+              <Ligne
+                key={g.name}
+                icone={Tags}
+                titre={g.name}
+                sous={t('{n} prestation(s)', { n: g.services.length })}
+                droite={
                   <span className="flex flex-none gap-2">
                     <button
                       type="button"
-                      className="ib"
+                      className="spx-i !h-9 !w-9"
                       aria-label={`Renommer ${g.name}`}
                       onClick={() => {
                         setDraft(g.name);
@@ -112,34 +100,31 @@ export function ProCategories() {
                         setError(null);
                       }}
                     >
-                      <I icon={Pencil} size={16} />
+                      <I icon={Pencil} size={15} />
                     </button>
                     <button
                       type="button"
-                      className="ib !text-danger"
+                      className="spx-i !h-9 !w-9 !text-danger"
                       aria-label={`Supprimer ${g.name}`}
                       onClick={() => {
                         setDel({ name: g.name, count: g.services.length });
                         setError(null);
                       }}
                     >
-                      <I icon={Trash2} size={16} />
+                      <I icon={Trash2} size={15} />
                     </button>
                   </span>
-                </>
-              )}
-            </div>
-          ))}
-        </div>
+                }
+              />
+            ),
+          )}
+        </Carte>
       )}
       {error && (
-        <p className="text-[1rem] text-danger" role="alert">
+        <p className="mt-3 text-[0.929rem] text-danger" role="alert">
           {error}
         </p>
       )}
-      <Button variant="g" onClick={() => navigate('/pro/onboarding/6')}>
-        <I icon={Plus} size={18} /> {t("Nouvelle catégorie avec une prestation")}
-      </Button>
 
       {del && (
         <>

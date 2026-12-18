@@ -9,7 +9,8 @@ import { useProSalon, useProSalonMutations } from '@salondz/api-client';
 import { SALON_MAX_PHOTOS } from '@salondz/constants';
 import { uploadSalonPhoto } from '@/lib/upload';
 import { errorText } from '@/components/ErrorMessage';
-import { Avatar, Button, I, SectionLabel, TopBar } from '@/components/ui';
+import { Avatar, I } from '@/components/ui';
+import { Tete, TitreSection } from '@/components/SousPage';
 import { Screen } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { COVER_ASPECT, ImageCropper } from '@/components/ImageCropper';
@@ -74,26 +75,20 @@ export function ProPhotos() {
     void save(photos.filter((p) => p.url !== url).map((p) => ({ url: p.url })));
 
   return (
-    <Screen gap={16}>
-      <TopBar backTo="/pro/mon-salon" title={t("Photos du salon")} />
-      <SectionLabel>{t("Photo de profil")}</SectionLabel>
-      <div className="crd !flex-row items-center gap-4">
-        <Avatar src={salon.logoUrl ?? salon.coverUrl} name={salon.name} size={80} />
+    <Screen gap={0} className="spx rfx">
+      <Tete titre={t('Photos')} retour="/pro/mon-salon" />
+      <TitreSection>{t('Photo de profil')}</TitreSection>
+      <div className="spx-c flex items-center gap-4 !py-3.5">
+        <Avatar src={salon.logoUrl ?? salon.coverUrl} name={salon.name} size={64} />
         <span className="min-w-0 flex-1">
-          <span className="block text-[1rem] font-semibold">
+          <span className="block text-[15px] font-medium">
             {salon.logoUrl ? t('Votre logo') : t('Aucun logo : la couverture est utilisée')}
           </span>
         </span>
         <div className="flex flex-col items-end gap-1.5">
-          <Button
-            auto
-            sm
-            variant="g"
-            onClick={() => logoInput.current?.click()}
-            disabled={busy !== null}
-          >
-            <I icon={Camera} size={16} /> {busy === 'logo' ? t('Envoi…') : t('Changer')}
-          </Button>
+          <button type="button" className="spx-pl" onClick={() => logoInput.current?.click()} disabled={busy !== null}>
+            <I icon={Camera} size={15} /> {busy === 'logo' ? t('Envoi…') : t('Changer')}
+          </button>
           {salon.logoUrl && (
             <button
               type="button"
@@ -122,12 +117,12 @@ export function ProPhotos() {
         />
       </div>
 
-      <SectionLabel>{t("Photos de couverture")}</SectionLabel>
+      <TitreSection>{t('Photos de couverture')}</TitreSection>
       <div className="grid grid-cols-2 gap-3">
         {photos.map((p, i) => (
           <div
             key={p.id}
-            className="relative overflow-hidden rounded-[var(--radius-card-sm)] bg-line"
+            className="relative overflow-hidden rounded-[14px] bg-line"
             style={{ aspectRatio: '4 / 3' }}
           >
             <img src={p.url} alt="" className="h-full w-full object-cover" />
@@ -159,7 +154,7 @@ export function ProPhotos() {
         {room > 0 && (
           <button
             type="button"
-            className="flex flex-col items-center justify-center gap-1 rounded-[var(--radius-card-sm)] border border-dashed border-line bg-surface text-muted"
+            className="flex flex-col items-center justify-center gap-1 rounded-[14px] border border-dashed border-line bg-surface text-muted"
             style={{ aspectRatio: '4 / 3' }}
             onClick={() => photosInput.current?.click()}
             disabled={busy !== null}
