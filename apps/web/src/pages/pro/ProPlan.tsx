@@ -159,16 +159,11 @@ export function ProPlan() {
   return (
     <Screen gap={14} width="page" className="spx rfx">
       <Tete titre={t('Abonnement')} retour="/pro">
-        {garder &&
-          (enLigne ? (
-            <button type="button" className="spx-pl" onClick={() => ouvrirPaiement(garder)}>
-              <I icon={ICONE.payer} size={15} /> {essai ? t('Garder') : t('Prolonger')}
-            </button>
-          ) : (
-            <a className="abx-wa" href={supportWhatsAppUrl(waMsg(garder))} target="_blank" rel="noopener noreferrer" aria-label={essai ? t('Garder {offre} après l’essai', { offre: nomDe(garder) }) : t('Prolonger')}>
-              <WhatsAppLogo size={20} />
-            </a>
-          ))}
+        {garder && enLigne && (
+          <button type="button" className="spx-pl" onClick={() => ouvrirPaiement(garder)}>
+            <I icon={ICONE.payer} size={15} /> {essai ? t('Garder') : t('Prolonger')}
+          </button>
+        )}
       </Tete>
 
       {paiementId && (

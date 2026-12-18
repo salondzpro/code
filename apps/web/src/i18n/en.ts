@@ -3224,4 +3224,5 @@ export const en: Record<string, string> = {
   "Bloquer cette cliente": "Block this client",
   "Débloquer cette cliente": "Unblock this client",
   "Continuer · {total}": "Continue · {total}",
+  "Au plus tard": "At the latest",
 };

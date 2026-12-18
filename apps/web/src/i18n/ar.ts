@@ -3213,4 +3213,5 @@ export const ar: Record<string, string> = {
   "Bloquer cette cliente": "حظر هذه الزبونة",
   "Débloquer cette cliente": "إلغاء حظر هذه الزبونة",
   "Continuer · {total}": "متابعة · {total}",
+  "Au plus tard": "في أقصى تقدير",
 };

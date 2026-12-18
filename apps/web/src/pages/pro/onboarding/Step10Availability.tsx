@@ -93,7 +93,7 @@ export function Step10Availability() {
       </Carte>
       <TitreSection>{t('Délais')}</TitreSection>
       <Carte>
-        <Ligne icone={Hourglass} titre={t('Réserver au plus tard')} droite={<PickerField inline label={t('Délai minimum de réservation')} value={lead} onChange={setLead} options={leads.map((l) => ({ value: l.v, label: t('{n} avant', { n: l.l }) }))} />} />
+        <Ligne icone={Hourglass} titre={t('Au plus tard')} droite={<PickerField inline label={t('Délai minimum de réservation')} value={lead} onChange={setLead} options={leads.map((l) => ({ value: l.v, label: t('{n} avant', { n: l.l }) }))} />} />
         <Ligne icone={CalendarX} titre={t('Annulation gratuite')} droite={<PickerField inline label={t("Annulation gratuite jusqu'à")} value={cancel} onChange={setCancel} options={cancels.map((c) => ({ value: c, label: t('{n} h avant', { n: c }) }))} />} />
       </Carte>
       <TitreSection>{t('Limites par cliente')}</TitreSection>
