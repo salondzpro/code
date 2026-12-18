@@ -39,7 +39,7 @@ const VUES: { id: Vue; label: string }[] = [
   { id: 'semaine', label: 'Semaine' },
   { id: 'mois', label: 'Mois' },
 ];
-const MEMO = 'salondz:agenda:v2';
+const MEMO = 'salondz:agenda:v3';
 const H = 52; // pixels par heure
 const L = 38; // gouttière des heures
 const MIN_LIBRE = 30;
@@ -57,9 +57,9 @@ const duree = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${S
 function lireMemo(): { vue: Vue; liste: boolean } {
   try {
     const v = JSON.parse(localStorage.getItem(MEMO) ?? '{}');
-    return { vue: VUES.some((x) => x.id === v.vue) ? v.vue : '3j', liste: !!v.liste };
+    return { vue: VUES.some((x) => x.id === v.vue) ? v.vue : '3j', liste: v.liste ?? true };
   } catch {
-    return { vue: '3j', liste: false };
+    return { vue: '3j', liste: true };
   }
 }
 
