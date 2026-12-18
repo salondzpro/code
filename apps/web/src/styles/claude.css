@@ -5668,3 +5668,4 @@ html:root .clx-rt b.ok { color: var(--color-text); }
 .spx-l:has(.spx-in) > .spx-tx { flex: none; }
 .spx-l .spx-in { width: auto; flex: 1 1 0; min-width: 0; max-width: none; }
 .rfx:has(.spx-bas) { padding-bottom: 96px; }
+.wa-blanc svg path { fill: #fff; }

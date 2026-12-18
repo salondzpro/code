@@ -246,7 +246,7 @@ export function ClientDetail() {
     <Screen bottom={NAV_PAD} gap={12} className="spx rfx">
       <Tete titre={c.name} retour="/pro/clients">
         {wa && (
-          <a href={wa} target="_blank" rel="noreferrer" className="ib lg !border-0 !bg-[#25d366] !text-white" aria-label={`WhatsApp ${c.name}`}>
+          <a href={wa} target="_blank" rel="noreferrer" className="ib lg wa-blanc !border-0 !bg-[#25d366] !text-white" aria-label={`WhatsApp ${c.name}`}>
             <WhatsAppLogo size={19} />
           </a>
         )}

@@ -236,7 +236,7 @@ export function MesContacts({ backTo = '/profil', pro = false }: { backTo?: stri
                   droite={
                     wa ? (
                       <a
-                        className="spx-i !h-9 !w-9 !border-0 !bg-[#25d366] !text-white"
+                        className="spx-i wa-blanc !h-9 !w-9 !border-0 !bg-[#25d366] !text-white"
                         href={wa}
                         target="_blank"
                         rel="noopener noreferrer"
