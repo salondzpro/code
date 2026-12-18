@@ -5833,3 +5833,31 @@ html.pro-theme .pro-frame { background: transparent; }
   .pro-bga i:nth-child(1) { width: 520px; height: 620px; left: -300px; top: 25%; opacity: .45; filter: blur(90px); }
   .pro-bga i:nth-child(2) { width: 520px; height: 620px; right: -300px; top: 15%; opacity: .45; filter: blur(90px); }
 }
+
+/* BARRE DU BAS = mesures EXACTES de maquettes/pages-pro (18 déc. 2026, demande du propriétaire :
+   « 100 % comme la maquette ») : capsule 74 px à 14 px des bords, boutons 62 × 60, onglet actif
+   en pilule blanche de 80 px, Agenda en rond foncé de 64 px, icônes 25 px (Agenda 26). */
+@media (max-width: 1023.98px) {
+  html:root.pro-theme { --nav-h: 100px; }
+  html:root.pro-theme .nvb {
+    left: max(14px, calc(50% - 181px)) !important;
+    right: max(14px, calc(50% - 181px)) !important;
+    bottom: max(20px, calc(var(--safe-bottom, 0px) + 4px)) !important;
+    height: 74px !important;
+    padding: 0 7px !important;
+    border-radius: 37px !important;
+  }
+  html:root.pro-theme .nvb .nvi { height: 60px; width: 62px; border-radius: 30px; }
+  html:root.pro-theme .nvb .nvi.on:not(.ctr) { width: 80px; }
+  html:root.pro-theme .nvb .nvi.ctr { width: 64px; }
+  html:root.pro-theme .nvb .nvc { width: 64px; height: 64px; }
+  html:root.pro-theme .nvb .nvi:not(.ctr) svg { width: 25px !important; height: 25px !important; }
+  html:root.pro-theme .nvb .nvc svg { width: 26px !important; height: 26px !important; }
+  html:root.pro-theme .nav-on :is(.scr, .rd) {
+    padding-bottom: max(
+      calc(var(--scr-b, 1rem) + var(--safe-bottom, 0px)),
+      calc(8.25rem + var(--safe-bottom, 0px)),
+      calc(var(--sheet-h, 0px) + 1rem)
+    );
+  }
+}

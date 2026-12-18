@@ -34,6 +34,8 @@ export function DevicePushRow({ sub, court }: { sub?: string; court?: boolean })
   if (!n.pret) return null;
   // Ce navigateur ne sait pas recevoir de notifications (Safari hors écran d'accueil) : rien à régler ici.
   if (n.situation === 'impossibles') return null;
+  // Mon compte (maquette pages-pro) : une simple ligne « Notifications » + interrupteur, même coupées.
+  if (n.situation === 'bloquees' && court) return <LigneCoupee />;
   if (n.situation === 'bloquees') return <PushBlocked />;
 
   const actives = n.situation === 'actives';
@@ -104,7 +106,7 @@ export function DevicePushRow({ sub, court }: { sub?: string; court?: boolean })
           {n.erreur}
         </p>
       )}
-      {actives && (
+      {actives && !court && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <Button sm auto variant="g" loading={test === 'pending'} onClick={() => void envoyerTest()}>
             <I icon={Send} size={15} /> {t('Envoyer un test')}
@@ -116,6 +118,36 @@ export function DevicePushRow({ sub, court }: { sub?: string; court?: boolean })
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Notifications coupées, version courte : l'interrupteur éteint ouvre les réglages du téléphone quand
+ *  c'est possible, sinon déplie UNE ligne qui dit où les rallumer. */
+function LigneCoupee() {
+  const n = useNotificationStatus();
+  const [aide, setAide] = useState(false);
+  return (
+    <div className="li !flex-col !items-stretch !gap-2">
+      <div className="flex items-center justify-between gap-3">
+        <span className="dpr-l flex min-w-0 items-start gap-3">
+          <span className="dpr-i mt-0.5 flex size-9 flex-none items-center justify-center rounded-[var(--radius-card-sm)] bg-fill">
+            <I icon={BellRing} size={18} strokeWidth={1.7} />
+          </span>
+          <span className="min-w-0">
+            <span className="dpr-t block text-[1rem] font-semibold">{t('Notifications')}</span>
+          </span>
+        </span>
+        <Toggle
+          on={false}
+          onChange={() => {
+            if (n.ouvrable) void n.ouvrir().then((ok) => setAide(!ok));
+            else setAide((v) => !v);
+          }}
+          label={t('Notifications sur cet appareil')}
+        />
+      </div>
+      {aide && <p className="t3">{n.consigne}</p>}
     </div>
   );
 }
