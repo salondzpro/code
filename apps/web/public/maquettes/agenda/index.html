@@ -251,6 +251,19 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 .ev .n svg{flex:none}
 .menu{top:248px}
 
+
+/* ===== équipe (plusieurs personnels) */
+.eq{display:flex;gap:8px;padding:4px 14px 6px 16px;overflow-x:auto;scrollbar-width:none}
+.eq button{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px 0 4px;border-radius:19px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:500;white-space:nowrap;flex:none}
+.eq button.on{background:var(--glass);color:#fff;border:0;box-shadow:var(--gsh)}
+.eq img{width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--mc,#fff)}
+.eq .stk{display:flex}.eq .stk img+img{margin-left:-10px}
+.eq button.on img{box-shadow:0 0 0 2px #2a2a2e}
+.ev.m-i{border-left:3px solid #c9a27e}.ev.m-l{border-left:3px solid #6a9bcc}
+.dh span img{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-6px;margin-right:5px}
+.lr .cd .who{width:20px;height:20px;border-radius:50%;object-fit:cover;vertical-align:-4px;margin-right:6px}
+.lr .cd{position:relative}
+
 /* ===== agenda v2 (18 déc. 2026, d'après l'exemple du propriétaire : grille horaire dans une grande carte) */
 .scr .scroll{padding:58px 16px 120px}
 .agt{display:flex;align-items:center;gap:10px;padding:4px 4px 0}
@@ -320,12 +333,13 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 <body>
 <div class="bgf"><i></i><i></i></div>
 <section class="hero"><small>Agenda · version 4</small><h1>Ta capture, à l’identité Salon DZ</h1><p>Même disposition que ton exemple, sur l’arrière-plan des pages pro. Par défaut : hier, aujourd’hui et demain.</p></section>
-<div class="stage"><figure><figcaption>3 jours : aujourd’hui et demain d’un coup d’œil</figcaption><div class="phw" data-k="trois"></div></figure><figure><figcaption>Rond liste : la journée en liste</figcaption><div class="phw" data-k="liste"></div></figure><figure><figcaption>Pilule : choix de la vue</figcaption><div class="phw" data-k="choix"></div></figure><figure><figcaption>Jour</figcaption><div class="phw" data-k="jour"></div></figure><figure><figcaption>Semaine</figcaption><div class="phw" data-k="semaine"></div></figure><figure><figcaption>Mois</figcaption><div class="phw" data-k="mois"></div></figure></div>
+<div class="stage"><figure><figcaption>3 jours : aujourd’hui et demain d’un coup d’œil</figcaption><div class="phw" data-k="trois"></div></figure><figure><figcaption>Rond liste : la journée en liste</figcaption><div class="phw" data-k="liste"></div></figure><figure><figcaption>Pilule : choix de la vue</figcaption><div class="phw" data-k="choix"></div></figure><figure><figcaption>Jour</figcaption><div class="phw" data-k="jour"></div></figure><figure><figcaption>Semaine</figcaption><div class="phw" data-k="semaine"></div></figure><figure><figcaption>Mois</figcaption><div class="phw" data-k="mois"></div></figure><figure><figcaption>Équipe · 3 jours</figcaption><div class="phw" data-k="eq3"></div></figure><figure><figcaption>Équipe · Jour : une colonne par personne</figcaption><div class="phw" data-k="eqjour"></div></figure><figure><figcaption>Équipe · liste</figcaption><div class="phw" data-k="eqliste"></div></figure></div>
 <div class="notes">
 <div><b>Comme ta capture</b>Une grande carte : en haut, le bandeau avec deux ronds (liste ⇄ grille, et +) ; dessous, la date avec ‹ ›, la pilule « 3 jours » et les jours.</div>
 <div><b>3 jours par défaut</b>Hier, aujourd’hui (colonne teintée) et demain : le pro voit sa journée et le lendemain sans rien toucher.</div>
 <div><b>Maintenant</b>Le fil rouge traverse la grille avec l’heure à gauche et un point sur aujourd’hui. Le rendez-vous en cours est bordé de rouge.</div>
 <div><b>Repères à droite</b>Soleil à l’ouverture, tasse à la pause (hachurée). Toucher un vide de la grille ajoute un rendez-vous à cette heure.</div>
+<div><b>Plusieurs personnels</b>Seulement s’il y a une équipe : une rangée de pastilles sous la date (Tous, Imene, Lina) pour filtrer. Chaque personne a sa couleur, en trait à gauche des cartes. En vue Jour, une colonne par personne. En liste, sa photo sur chaque carte.</div>
 <div><b>Rond liste</b>Passe la journée en liste avec le fil rouge ; il devient alors une icône grille qui ramène à la grille.</div>
 </div>
 <script>
@@ -392,8 +406,8 @@ const H = 52, H0 = 9, H1 = 19;
 const mn = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const yy = (t) => (mn(t) - H0 * 60) / 60 * H;
 const ph1 = (titre, vue) => `<div class="ph1"><h3>${titre}</h3><span class="arr"><button ${T('Jour précédent')}>${ic('ChevronLeft', 20, 2)}</button><button ${T('Jour suivant')}>${ic('ChevronRight', 20, 2)}</button></span><button class="vsel" ${T('Jour · 3 jours · Semaine · Mois')}>${vue}${ic('ChevronDown', 16, 2)}</button></div>`;
-const cal = (titre, vue, corps, liste = false) => `<section class="cal anim" style="--i:0"><div class="band"><i></i><i></i><div class="rr"><button class="rb${liste ? ' on' : ''}" ${T(liste ? 'Revenir à la grille' : 'Afficher en liste')}>${ic(liste ? 'LayoutGrid' : 'List', 19, 2)}</button><button class="rb dk" ${T('Nouveau rendez-vous')}>${ic('Plus', 20, 2.2)}</button></div></div><div class="sheet">${ph1(titre, vue)}${corps}</div></section>`;
-const grille = (cols, evs, { now = '14:20', small = false } = {}) => {
+const cal = (titre, vue, corps, liste = false, apres = '') => `<section class="cal anim" style="--i:0"><div class="band"><i></i><i></i><div class="rr"><button class="rb${liste ? ' on' : ''}" ${T(liste ? 'Revenir à la grille' : 'Afficher en liste')}>${ic(liste ? 'LayoutGrid' : 'List', 19, 2)}</button><button class="rb dk" ${T('Nouveau rendez-vous')}>${ic('Plus', 20, 2.2)}</button></div></div><div class="sheet">${ph1(titre, vue)}${apres}${corps}</div></section>`;
+const grille = (cols, evs, { now = '14:20', small = false, equipe = false } = {}) => {
   const W = small ? 356 : 326, L = 38, cw = (W - L) / cols.length, h = (H1 - H0) * H;
   let g = cols.length === 1 ? '' : `<div class="dh${small ? ' sem' : ''}" style="grid-template-columns:${L - 6}px repeat(${cols.length},1fr)"><span></span>${cols.map((c) => `<span class="${c.tod ? 'tod' : ''}">${c.l}</span>`).join('')}</div>`;
   g += `<div class="grid${small ? ' sm' : ''}" style="height:${h + 14}px;margin-top:${cols.length === 1 ? 18 : 10}px">`;
@@ -402,7 +416,7 @@ const grille = (cols, evs, { now = '14:20', small = false } = {}) => {
   evs.forEach(([c, s, e, n, sub, st = '', m = '']) => {
     const y = yy(s), hh = Math.max(yy(e) - y - 3, 24);
     const icn = st === 'p' ? ic('Clock', 12, 2.4) : st === 'cur' ? ic('Play', 11, 2.4, 'style="color:#d93b30"') : st === 'past' ? ic('Check', 12, 2.4) : ic('Sparkles', 12, 2.2, 'style="color:#6a9bcc"');
-    g += `<button class="ev ${st}" style="top:${y + 1}px;height:${hh}px;left:${L + c * cw + 3}px;width:${cw - 6}px" ${T(st === 'p' ? 'À confirmer : ouvre la fiche' : 'Ouvre la fiche du rendez-vous')}>${m && cols.length === 1 ? `<span class="mb ${m === 'L' ? 'l' : ''}">${m}</span>` : ''}<span class="n">${icn}${n}</span>${!small && hh > 34 ? `<small>${sub}</small>` : ''}</button>`;
+    g += `<button class="ev ${st}${equipe && m ? ' m-' + m.toLowerCase() : ''}" style="top:${y + 1}px;height:${hh}px;left:${L + c * cw + 3}px;width:${cw - 6}px" ${T(st === 'p' ? 'À confirmer : ouvre la fiche' : 'Ouvre la fiche du rendez-vous')}>${m && cols.length === 1 && !equipe ? `<span class="mb ${m === 'L' ? 'l' : ''}">${m}</span>` : ''}<span class="n">${icn}${n}</span>${!small && hh > 34 ? `<small>${sub}</small>` : ''}</button>`;
   });
   if (!small) { g += `<span class="mk" style="top:${yy('09:00') + 4}px;color:#c9862f" ${T('Ouverture 09:00')}>${ic('Sun', 15, 2)}</span><span class="mk" style="top:${yy('13:00') + 4}px;color:var(--mut)" ${T('Pause 13:00 – 14:00')}>${ic('Coffee', 14, 2)}</span>`; }
   if (now) { const i = cols.findIndex((c) => c.tod); const y = yy(now); g += `<div class="nowt" style="top:${y}px">${now}</div><div class="nowx" style="top:${y}px"><i style="left:${(i * cw) - 4}px"></i></div>`; }
@@ -445,8 +459,29 @@ const liste = () => {
     ${r('17:00', '18:30', 'Meriem B.', 'Capsules + gel · Vous', '3 500 DA')}
   </div>`, true);
 };
+
+const AV = { I: '/demo/avatar-femmes.webp', L: '/demo/avatar-lina.webp' };
+const equipe = (on = 'Tous') => `<div class="eq">${[['Tous', `<span class="stk"><img src="${AV.I}" alt=""><img src="${AV.L}" alt=""></span>`], ['Imene', `<img src="${AV.I}" alt="" style="--mc:#c9a27e">`], ['Lina', `<img src="${AV.L}" alt="" style="--mc:#6a9bcc">`]].map(([n, a]) => `<button class="${n === on ? 'on' : ''}" ${T(n === 'Tous' ? 'Toute l’équipe' : 'Seulement ' + n)}>${a}${n}</button>`).join('')}</div>`;
+const EVQ = [[0, '09:30', '10:30', 'Imane T.', 'Pose gel', 'past', 'I'], [0, '11:00', '12:00', 'Nour H.', 'Nail art', 'past', 'L'], [0, '15:00', '16:30', 'Sarah M.', 'Capsules', 'past', 'I'],
+  [1, '10:00', '11:00', 'Lina S.', 'Semi-perm.', 'past', 'L'], [1, '11:30', '12:30', 'Yasmine', 'Remplissage', 'past', 'I'], [1, '13:45', '15:00', 'Amel K.', 'Pose gel', 'cur', 'I'], [1, '16:00', '17:00', 'Rania K.', 'Semi-perm.', 'p', 'L'], [1, '17:00', '18:30', 'Meriem B.', 'Capsules', '', 'I'],
+  [2, '09:00', '10:00', 'Kenza A.', 'Manucure', '', 'I'], [2, '10:30', '12:00', 'Dalia R.', 'Pose gel', '', 'L'], [2, '14:30', '15:30', 'Sonia', 'Nail art', 'p', 'I'], [2, '16:00', '17:30', 'Assia', 'Capsules', '', 'L']];
+const eq3 = () => cal('Ven. 18 déc.', '3 jours', grille([{ l: 'Jeu. <b>17</b>', off: P13 }, { l: 'Ven. <b>18</b>', tod: 1, off: P13 }, { l: 'Sam. <b>19</b>', off: P13 }], EVQ, { equipe: true }), false, equipe());
+const eqjour = () => cal('Ven. 18 déc.', 'Jour', grille([{ l: `<img src="${AV.I}" alt="">Imene`, tod: 1, off: P13 }, { l: `<img src="${AV.L}" alt="">Lina`, tod: 1, off: P13 }],
+  [[0, '11:30', '12:30', 'Yasmine B.', 'Remplissage', 'past', 'I'], [0, '13:45', '15:00', 'Amel Kaci', 'Pose gel · 2 500 DA', 'cur', 'I'], [0, '17:00', '18:30', 'Meriem B.', 'Capsules + gel', '', 'I'],
+   [1, '10:00', '11:00', 'Lina S.', 'Semi-permanent', 'past', 'L'], [1, '14:30', '15:30', 'Kenza A.', 'Manucure · 1 500 DA', 'cur', 'L'], [1, '16:00', '17:00', 'Rania K.', 'Semi-permanent', 'p', 'L']], { equipe: true }));
+const eqliste = () => {
+  const r = (h, f, n, p, pr, m, cls = '', extra = '') => `<div class="lr ${cls}"><div class="lh"><b>${h}</b><small>${f}</small></div><span class="nd"></span><button class="cd" ${T('Ouvre la fiche du rendez-vous')}><div class="l1"><span class="nm"><img class="who" src="${AV[m]}" alt="">${n}</span><span class="pr">${pr}</span></div><span class="ps">${p}</span>${extra}</button></div>`;
+  return cal('Ven. 18 déc.', 'Jour', `<div class="lw">
+    ${r('10:00', '11:00', 'Lina S.', 'Semi-permanent', '2 000 DA', 'L', 'past')}
+    ${r('11:30', '12:30', 'Yasmine B.', 'Remplissage gel', '2 000 DA', 'I', 'past')}
+    <div class="rouge"><span>14:20</span><i></i></div>
+    ${r('13:45', '15:00', 'Amel Kaci', 'Pose gel · fin à 15:00', '2 500 DA', 'I', 'cur', '<div class="lbar"><i></i></div>')}
+    ${r('14:30', '15:30', 'Kenza A.', 'Manucure', '1 500 DA', 'L')}
+    ${r('16:00', '17:00', 'Rania K.', 'Semi-permanent', '2 000 DA', 'L', 'p', `<span class="tg p">${ic('Clock', 11, 2.4)}À confirmer</span>`)}
+  </div>`, true, equipe());
+};
 const choix = () => trois() + `<div class="menu">${['Jour', '3 jours', 'Semaine', 'Mois'].map((v) => `<button class="${v === '3 jours' ? 'on' : ''}" ${T(v)}>${v}${v === '3 jours' ? ic('Check', 16, 2.4) : ''}</button>`).join('')}</div>`;
-const SCR = { trois: [trois, ''], liste: [liste, ''], choix: [choix, ''], jour: [jour, ''], semaine: [semaine, ''], mois: [mois, ''] };
+const SCR = { trois: [trois, ''], liste: [liste, ''], choix: [choix, ''], jour: [jour, ''], semaine: [semaine, ''], mois: [mois, ''], eq3: [eq3, ''], eqjour: [eqjour, ''], eqliste: [eqliste, ''] };
 const st2 = st;
 const screen = (k) => `<div class="scr"><div class="bga"><i></i><i></i></div><div class="island"></div><div class="sb">14:20${st2}</div><div class="fade"></div><div class="scroll">${SCR[k][0]()}</div>${k === 'nouveau' ? `<button class="cap full" ${T('Étape 2 : jour et heure')}>${ic('ArrowRight', 18, 2)}Continuer · 2 500 DA</button>` : SCR[k][2] ? '' : nav(SCR[k][1])}<div class="hi"></div><div class="toast"></div></div>`;
 document.querySelectorAll('.phw').forEach((w) => {
