@@ -166,7 +166,7 @@ export const SALON_SPECS: SalonSpec[] = [
     categories: ['ongles', 'cils'],
     services: DEMO_SERVICES_WOMEN,
     cover: 'cover-imene',
-    logo: 'f-nail-art', // photo ronde de la maquette pages-pro (l'ancien logo « YB » était celui d'un autre salon)
+    logo: 'logo-imene', // photo ronde de la maquette pages-pro (l'ancien logo « YB » était celui d'un autre salon)
     staff2: { name: 'Lina', avatar: DEMO_VISUAL_KEYS.staffWomen2 },
     hours: [['09:00', '18:00'], ['09:00', '18:00'], ['09:00', '18:00'], ['09:00', '18:00'], ['09:00', '18:00'], null, ['09:00', '18:00']],
     autoConfirm: false,

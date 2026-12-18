@@ -161,7 +161,7 @@ export function MonSalon() {
   const [error, setError] = useState<string | null>(null);
   if (!salon) return <PageLoading />;
   // Adresse courte, sans redire ce qu'elle contient déjà (« Cité 5 Juillet, Bab Ezzouar », pas « …, Bab Ezzouar, Bab Ezzouar, Alger »).
-  const place = [salon.address, salon.zone ?? salon.city, wilayaName(salon.wilayaCode)]
+  const place = [salon.address, salon.zone ?? salon.city, salon.address ? null : wilayaName(salon.wilayaCode)]
     .filter((x): x is string => !!x)
     .reduce<string[]>((acc, x) => (acc.some((a) => a.toLowerCase().includes(x.toLowerCase())) ? acc : [...acc, x]), [])
     .slice(0, 2)
@@ -202,7 +202,7 @@ export function MonSalon() {
         </span>
         <span className="ms-id">
           <span className="ms-logo">
-            <Avatar src={salon.logoUrl ?? undefined} name={salon.name} size={64} />
+            <Avatar src={salon.logoUrl ?? undefined} name={salon.name} size={60} />
           </span>
           <b className="msx-nom">{salon.name}</b>
         </span>

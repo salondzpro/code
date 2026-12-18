@@ -5861,3 +5861,9 @@ html.pro-theme .pro-frame { background: transparent; }
     );
   }
 }
+
+/* Mon salon : carte du salon aux mesures de maquettes/pages-pro (`.cov`) — logo 60 px + liseré blanc 3 px
+   remonté de 40 px sur la couverture, nom Lora 20 px aligné en haut. */
+html:root .msx .ms-id { align-items: flex-start; padding: 10px 16px 16px; }
+html:root .msx .ms-logo { margin-top: -40px; }
+html:root .msx .ms-id .msx-nom { font-family: var(--font-serif); font-size: 20px; line-height: 25px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
