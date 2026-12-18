@@ -5518,3 +5518,8 @@ html.espace-pro .scr:has(> .tb.tb-titre) .lst-r:not([class*='fid-c']) .ico {
   color: var(--color-text);
 }
 html.espace-pro .scr:has(> .tb.tb-titre) .lst > .li { padding: 12px 14px; }
+html.espace-pro .tb.tb-titre .tb-t.long { font-size: 23px; line-height: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.espace-pro .scr:has(> .tb.tb-titre) :is(.crd, .lst) :not([class*='fid-c']) > .ico {
+  width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-text);
+}

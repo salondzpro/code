@@ -180,7 +180,7 @@ export function TopBar({
     // `styles/planity.css`) ; trois emplacements toujours présents pour garder le titre au centre.
     <div className={`tb flex items-center justify-between gap-3${title ? ' tb-titre' : ''}`}>
       {noBack ? <span className="tb-vide" aria-hidden /> : <BackButton to={backTo} close={close} />}
-      {title && <h1 className="h1 tb-t">{title}</h1>}
+      {title && <h1 className={`h1 tb-t${typeof title === 'string' && title.length > 17 ? ' long' : ''}`}>{title}</h1>}
       {typeof right === 'string' ? (
         <span className="text-[1rem] text-muted">{right}</span>
       ) : (
