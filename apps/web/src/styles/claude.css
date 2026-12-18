@@ -5793,3 +5793,5 @@ html:root .agx :is(.agx-t, .agx-mg button) { font-family: var(--font-serif); }
 .agx-band .agx-eq .agx-av { width: 26px; height: 26px; font-size: 11px; }
 .agx-band .agx-eq .stk .agx-av { width: 22px; height: 22px; }
 .agx-band .agx-eq .stk .agx-av + .agx-av { margin-inline-start: -9px; }
+/* Seule la pastille choisie porte son nom ; les autres sont une petite photo ronde. */
+.agx-band .agx-eq button:not(.on) { width: 34px; padding: 0; justify-content: center; background: var(--color-surface); }

@@ -452,14 +452,14 @@ export function AgendaCal() {
           <i /><i />
           {equipe && (
             <div className="agx-eq">
-              <button type="button" className={!filtre ? 'on' : ''} onClick={() => setStaffId(null)}>
+              <button type="button" className={!filtre ? 'on' : ''} aria-label={t('Tous')} onClick={() => setStaffId(null)}>
                 <span className="stk">{team.slice(0, 3).map((m) => <Avatar key={m.id} m={m} />)}</span>
-                {t('Tous')}
+                {!filtre && t('Tous')}
               </button>
               {team.map((m) => (
-                <button key={m.id} type="button" className={filtre === m.id ? 'on' : ''} onClick={() => setStaffId(filtre === m.id ? null : m.id)}>
+                <button key={m.id} type="button" className={filtre === m.id ? 'on' : ''} aria-label={m.nom} title={m.nom} onClick={() => setStaffId(filtre === m.id ? null : m.id)}>
                   <Avatar m={m} anneau />
-                  {m.nom}
+                  {filtre === m.id && m.nom}
                 </button>
               ))}
             </div>
