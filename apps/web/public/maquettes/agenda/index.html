@@ -232,11 +232,11 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 .lfree .pz2{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:#fff;color:var(--txt)}
 
 /* ===== agenda v2 (18 déc. 2026, d'après l'exemple du propriétaire : grille horaire dans une grande carte) */
-.scr .scroll{padding:58px 12px 120px}
+.scr .scroll{padding:58px 16px 120px}
 .agt{display:flex;align-items:center;gap:10px;padding:4px 4px 0}
 .agt .who{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .agt .who b{font-family:var(--serif);font-size:24px;font-weight:500}
-.panel{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:0 18px 40px -26px rgba(40,30,10,.25);overflow:hidden}
+.panel{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .ph1{display:flex;align-items:center;gap:6px;padding:16px 14px 6px 16px}
 .ph1 h3{font-family:var(--serif);font-size:21px;font-weight:500;white-space:nowrap}
 .arr{display:flex;gap:2px;margin-left:4px}
@@ -263,7 +263,7 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 .ev.p .n svg{color:#c9862f}
 .ev.past{background:#f6f6f7;box-shadow:none;border-color:transparent}
 .ev.past .n,.ev.past small{color:#a3a19b}
-.ev.cur{border:1.5px solid var(--ok)}
+.ev.cur{border:1.5px solid var(--now)}
 .ev .mb{position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:50%;font-size:10.5px;font-weight:600;display:grid;place-items:center;background:#f3eee8;color:var(--txt)}
 .ev .mb.l{background:#e9eef7}
 .sm .ev{padding:4px 4px;border-radius:8px}
@@ -299,10 +299,11 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 </head>
 <body>
 <div class="bgf"><i></i><i></i></div>
-<section class="hero"><small>Agenda · version 2</small><h1>La journée en grille, d’un coup d’œil</h1><p>D’après ton exemple : une grande carte, les heures à gauche, les rendez-vous en cartes, la ligne « maintenant ».</p></section>
-<div class="stage"><figure><figcaption>Rond calendrier : la liste</figcaption><div class="phw" data-k="liste"></div></figure><figure><figcaption>3 jours (par défaut)</figcaption><div class="phw" data-k="trois"></div></figure><figure><figcaption>Jour</figcaption><div class="phw" data-k="jour"></div></figure><figure><figcaption>Semaine</figcaption><div class="phw" data-k="semaine"></div></figure><figure><figcaption>Mois</figcaption><div class="phw" data-k="mois"></div></figure><figure><figcaption>Choix de la vue</figcaption><div class="phw" data-k="choix"></div></figure></div>
+<section class="hero"><small>Agenda · version 3</small><h1>Même ergonomie que les pages pro</h1><p>Titre en Lora et ronds en haut, vues en onglets soulignés, une seule carte blanche. Rien d’autre.</p></section>
+<div class="stage"><figure><figcaption>Rond calendrier : la liste</figcaption><div class="phw" data-k="liste"></div></figure><figure><figcaption>3 jours</figcaption><div class="phw" data-k="trois"></div></figure><figure><figcaption>Jour</figcaption><div class="phw" data-k="jour"></div></figure><figure><figcaption>Semaine</figcaption><div class="phw" data-k="semaine"></div></figure><figure><figcaption>Mois</figcaption><div class="phw" data-k="mois"></div></figure></div>
 <div class="notes">
-<div><b>Une grande carte</b>Date en Lora, flèches pour changer de jour, la vue dans une pilule (Jour, 3 jours, Semaine, Mois). Au-dessus : Aujourd’hui, + et le choix de la personne en ronds.</div>
+<div><b>En-tête des pages pro</b>« Aujourd’hui » en Lora, la date au-dessus. Deux ronds : calendrier (liste ⇄ grille) et +. Changer de jour : glisser la carte. Plus de pilule ni de flèches.</div>
+<div><b>Vues en onglets</b>Jour · 3 jours · Semaine · Mois, soulignés comme partout. Le filtre d’équipe n’apparaît que s’il y a une équipe.</div>
 <div><b>Liste</b>Le rond calendrier passe la journée en liste : les heures à gauche, un fil qui relie les rendez-vous, le fil rouge « maintenant » avec l’heure. Ce qui est passé est pâli, les créneaux libres en pointillés avec un « + ». Le même rond ramène à la grille.</div>
 <div><b>Maintenant</b>Le même fil rouge traverse la grille avec l’heure à gauche. La colonne d’aujourd’hui est teintée, le rendez-vous en cours est bordé de vert.</div>
 <div><b>Rendez-vous en cartes</b>Nom de la cliente en Lora, prestation dessous ; en vue Jour, le prix et l’initiale du membre (équipe). À confirmer = carte crème avec horloge. Passés = gris pâle.</div>
@@ -369,32 +370,32 @@ const capsule = (t, i = 'Check') => `<button class="cap full" ${T('Apparaît seu
 const H = 52, H0 = 9, H1 = 19;
 const mn = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const yy = (t) => (mn(t) - H0 * 60) / 60 * H;
-const entete = (titre, liste = false) => `<div class="agt"><div class="who"><b>${titre}</b></div><button class="rb${liste ? ' on' : ''}" ${T(liste ? 'Revenir à la grille' : 'Afficher en liste')}>${ic('CalendarDays', 19, 2)}</button><button class="rb" ${T('Toute l’équipe · Vous · Lina')}>${ic('Users', 19, 2)}</button><button class="rb dk" ${T('Nouveau rendez-vous')}>${ic('Plus', 20, 2.2)}</button></div>`;
+const entete = (small, titre, vue, liste = false) => `<div class="hd"><div class="t"><small>${small}</small><h2>${titre}</h2></div><div class="r"><button class="rb${liste ? ' on' : ''}" ${T(liste ? 'Revenir à la grille' : 'Afficher en liste')}>${ic('CalendarDays', 19, 2)}</button><button class="rb dk" ${T('Nouveau rendez-vous')}>${ic('Plus', 20, 2.2)}</button></div></div><div class="seg">${['Jour', '3 jours', 'Semaine', 'Mois'].map((n) => `<button class="${n === vue ? 'on' : ''}" ${T(n)}>${n}</button>`).join('')}</div>`;
 const ph1 = (titre, vue) => `<div class="ph1"><h3>${titre}</h3><span class="arr"><button ${T('Précédent')}>${ic('ChevronLeft', 20, 2)}</button><button ${T('Suivant')}>${ic('ChevronRight', 20, 2)}</button></span><button class="vsel" ${T('Jour · 3 jours · Semaine · Mois')}>${vue}${ic('ChevronDown', 16, 2)}</button></div>`;
 // cols : [{l, tod, off:[[de,à]]}] ; evs : [col, début, fin, nom, sous, état, membre]
 const grille = (cols, evs, { now = '14:20', small = false } = {}) => {
   const W = 342, L = 38, cw = (W - L) / cols.length, h = (H1 - H0) * H;
-  let g = `<div class="dh${small ? ' sem' : ''}" style="grid-template-columns:${L - 6}px repeat(${cols.length},1fr)"><span></span>${cols.map((c) => `<span class="${c.tod ? 'tod' : ''}">${c.l}</span>`).join('')}</div>`;
-  g += `<div class="grid${small ? ' sm' : ''}" style="height:${h + 14}px;margin-top:10px">`;
+  let g = cols.length === 1 ? '' : `<div class="dh${small ? ' sem' : ''}" style="grid-template-columns:${L - 6}px repeat(${cols.length},1fr)"><span></span>${cols.map((c) => `<span class="${c.tod ? 'tod' : ''}">${c.l}</span>`).join('')}</div>`;
+  g += `<div class="grid${small ? ' sm' : ''}" style="height:${h + 14}px;margin-top:${cols.length === 1 ? 18 : 10}px">`;
   cols.forEach((c, i) => { g += `<div class="col${c.tod ? ' tod' : ''}" style="left:${L + i * cw}px;width:${cw}px"></div>`; (c.off || []).forEach(([a, b]) => { g += `<div class="off" style="left:${L + i * cw}px;width:${cw}px;top:${yy(a)}px;height:${yy(b) - yy(a)}px"></div>`; }); });
   for (let x = H0; x <= H1; x++) { const y = (x - H0) * H; g += `<div class="hr" style="top:${y}px;left:${L}px"></div>`; if (!(now && Math.abs(mn(now) - x * 60) < 20)) g += `<div class="hl" style="top:${y}px">${String(x).padStart(2, '0')}</div>`; }
   evs.forEach(([c, s, e, n, sub, st = '', m = '']) => {
     const y = yy(s), hh = Math.max(yy(e) - y - 3, 24);
-    const icn = st === 'p' ? ic('Clock', 12, 2.4) : st === 'cur' ? ic('Play', 11, 2.4, 'style="color:#5f8a4e"') : '';
+    const icn = st === 'p' ? ic('Clock', 12, 2.4) : st === 'cur' ? ic('Play', 11, 2.4, 'style="color:#d93b30"') : '';
     g += `<button class="ev ${st}" style="top:${y + 1}px;height:${hh}px;left:${L + c * cw + 3}px;width:${cw - 6}px" ${T(st === 'p' ? 'À confirmer : ouvre la fiche' : 'Ouvre la fiche du rendez-vous')}>${m && cols.length === 1 ? `<span class="mb ${m === 'L' ? 'l' : ''}">${m}</span>` : ''}<span class="n">${icn}${n}</span>${!small && hh > 34 ? `<small>${sub}</small>` : ''}</button>`;
   });
   if (now) { const i = cols.findIndex((c) => c.tod); const y = yy(now); g += `<div class="nowt" style="top:${y}px">${now}</div><div class="nowx" style="top:${y}px"><i style="left:${(i * cw) - 4}px"></i></div>`; }
   return g + '</div>';
 };
-const trois = () => `${entete('Agenda')}<section class="panel anim" style="--i:0">${ph1('Ven. 18 déc.', '3 jours')}${grille(
+const trois = () => `${entete('Vendredi 18 décembre', 'Aujourd’hui', '3 jours')}<section class="panel anim" style="--i:0">${grille(
   [{ l: 'Jeu. <b>17</b>' }, { l: 'Ven. <b>18</b>', tod: 1 }, { l: 'Sam. <b>19</b>', off: [['13:00', '14:00']] }],
   [[0, '09:30', '10:30', 'Imane T.', 'Pose gel', 'past', 'I'], [0, '11:00', '12:00', 'Nour H.', 'Nail art', 'past', 'L'], [0, '15:00', '16:30', 'Sarah M.', 'Capsules', 'past', 'I'],
    [1, '10:00', '11:00', 'Lina S.', 'Semi-perm.', 'past', 'L'], [1, '11:30', '12:30', 'Yasmine', 'Remplissage', 'past', 'I'], [1, '13:45', '15:00', 'Amel K.', 'Pose gel', 'cur', 'I'], [1, '16:00', '17:00', 'Rania K.', 'Semi-perm.', 'p', 'L'], [1, '17:00', '18:30', 'Meriem B.', 'Capsules', '', 'I'],
    [2, '09:00', '10:00', 'Kenza A.', 'Manucure', '', 'I'], [2, '10:30', '12:00', 'Dalia R.', 'Pose gel', '', 'L'], [2, '14:30', '15:30', 'Sonia', 'Nail art', 'p', 'I'], [2, '16:00', '17:30', 'Assia', 'Capsules', '', 'L']])}</section>`;
-const jour = () => `${entete('Agenda')}<section class="panel anim" style="--i:0">${ph1('Ven. 18 déc.', 'Jour')}${grille(
+const jour = () => `${entete('Vendredi 18 décembre', 'Aujourd’hui', 'Jour')}<section class="panel anim" style="--i:0">${grille(
   [{ l: 'Vendredi <b>18</b>', tod: 1 }],
   [[0, '10:00', '11:00', 'Lina S.', 'Semi-permanent · 2 000 DA', 'past', 'L'], [0, '11:30', '12:30', 'Yasmine B.', 'Remplissage gel · 2 000 DA', 'past', 'I'], [0, '13:45', '15:00', 'Amel Kaci', 'Pose gel · 2 500 DA · fin à 15:00', 'cur', 'I'], [0, '16:00', '17:00', 'Rania K.', 'Semi-permanent · 2 000 DA · à confirmer', 'p', 'L'], [0, '17:00', '18:30', 'Meriem B.', 'Capsules + gel · 3 500 DA', '', 'I']])}</section>`;
-const semaine = () => `${entete('Agenda')}<section class="panel anim" style="--i:0">${ph1('13 – 19 déc.', 'Semaine')}${grille(
+const semaine = () => `${entete('13 – 19 décembre', 'Cette semaine', 'Semaine')}<section class="panel anim" style="--i:0">${grille(
   [{ l: 'D<b>13</b>' }, { l: 'L<b>14</b>' }, { l: 'M<b>15</b>' }, { l: 'M<b>16</b>' }, { l: 'J<b>17</b>' }, { l: 'V<b>18</b>', tod: 1 }, { l: 'S<b>19</b>' }],
   [[0, '09:30', '11:00', 'Imane', '', 'past'], [0, '14:00', '15:00', 'Nour', '', 'past'], [1, '10:00', '11:30', 'Sarah', '', 'past'], [1, '13:00', '14:00', 'Kenza', '', 'past'], [1, '16:00', '17:30', 'Dalia', '', 'past'], [2, '09:00', '10:30', 'Lina', '', 'past'], [2, '15:00', '16:00', 'Rania', '', 'past'], [3, '11:00', '12:30', 'Assia', '', 'past'], [3, '14:00', '16:00', 'Sonia', '', 'past'], [4, '09:30', '10:30', 'Imane', '', 'past'], [4, '11:00', '12:00', 'Nour', '', 'past'], [4, '15:00', '16:30', 'Sarah', '', 'past'],
    [5, '10:00', '11:00', 'Lina', '', 'past'], [5, '11:30', '12:30', 'Yasmine', '', 'past'], [5, '13:45', '15:00', 'Amel', '', 'cur'], [5, '16:00', '17:00', 'Rania', '', 'p'], [5, '17:00', '18:30', 'Meriem', ''], [6, '09:00', '10:00', 'Kenza', ''], [6, '10:30', '12:00', 'Dalia', ''], [6, '14:30', '15:30', 'Sonia', '', 'p'], [6, '16:00', '17:30', 'Assia', '']], { small: true })}</section>`;
@@ -407,7 +408,7 @@ const mois = () => {
     const cls = off.includes(d) ? 'off' : d === 18 ? 'tod' : `${d < 18 ? 'past' : ''}${d === 23 ? ' sel' : ''}`;
     cells += `<button class="${cls}" ${T(off.includes(d) ? 'Fermé' : 'Affiche la journée dessous')}>${d === 18 ? `<b>${d}</b>` : d}${n && !off.includes(d) ? `<i class="${p ? 'p' : ''}" style="--w:${Math.min(30, 5 * n)}px"></i>` : ''}</button>`;
   }
-  return `${entete('Agenda')}<section class="panel anim" style="--i:0">${ph1('Décembre 2026', 'Mois')}
+  return `${entete('2026', 'Décembre', 'Mois')}<section class="panel anim" style="--i:0">
   <div class="mh">${['D', 'L', 'M', 'M', 'J', 'V', 'S'].map((x) => `<span>${x}</span>`).join('')}</div>
   <div class="mg">${cells}</div>
   <div class="dl2"><div class="hh"><b>Mercredi 23 · 4 rendez-vous</b><span>9 500 DA</span></div>
@@ -416,7 +417,7 @@ const mois = () => {
 
 const liste = () => {
   const r = (h, f, n, p, pr, cls = '', extra = '') => `<div class="lr ${cls}"><div class="lh"><b>${h}</b><small>${f}</small></div><span class="nd"></span><button class="cd" ${T('Ouvre la fiche du rendez-vous')}><div class="l1"><span class="nm">${n}</span><span class="pr">${pr}</span></div><span class="ps">${p}</span>${extra}</button></div>`;
-  return `${entete('Agenda', true)}<section class="panel anim" style="--i:0">${ph1('Ven. 18 déc.', 'Jour')}
+  return `${entete('Vendredi 18 décembre', 'Aujourd’hui', 'Jour', true)}<section class="panel anim" style="--i:0">
   <div class="lw">
     ${r('10:00', '11:00', 'Lina S.', 'Semi-permanent · Lina', '2 000 DA', 'past')}
     ${r('11:30', '12:30', 'Yasmine B.', 'Remplissage gel · Vous', '2 000 DA', 'past')}
@@ -428,7 +429,7 @@ const liste = () => {
   </div></section>`;
 };
 const choix = () => trois() + `<div class="menu">${['Jour', '3 jours', 'Semaine', 'Mois'].map((v) => `<button class="${v === '3 jours' ? 'on' : ''}" ${T(v)}>${v}${v === '3 jours' ? ic('Check', 16, 2.4) : ''}</button>`).join('')}</div>`;
-const SCR = { liste: [liste, ''], trois: [trois, ''], jour: [jour, ''], semaine: [semaine, ''], mois: [mois, ''], choix: [choix, ''] };
+const SCR = { liste: [liste, ''], trois: [trois, ''], jour: [jour, ''], semaine: [semaine, ''], mois: [mois, ''] };
 const st2 = st;
 const screen = (k) => `<div class="scr"><div class="bga"><i></i><i></i></div><div class="island"></div><div class="sb">14:20${st2}</div><div class="fade"></div><div class="scroll">${SCR[k][0]()}</div>${k === 'nouveau' ? `<button class="cap full" ${T('Étape 2 : jour et heure')}>${ic('ArrowRight', 18, 2)}Continuer · 2 500 DA</button>` : SCR[k][2] ? '' : nav(SCR[k][1])}<div class="hi"></div><div class="toast"></div></div>`;
 document.querySelectorAll('.phw').forEach((w) => {
