@@ -5696,7 +5696,7 @@ html:root .clx-rt b.ok { color: var(--color-text); }
 .agx-eq::-webkit-scrollbar { display: none; }
 .agx-eq button { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px 0 4px; border-radius: 19px; border: 1px solid var(--agl); background: var(--color-surface); font-size: 13.5px; font-weight: 500; white-space: nowrap; flex: none; color: var(--color-text); }
 .agx-eq button.on { background: var(--surface-ink); color: #fff; border-color: transparent; }
-.agx-av { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--mc, #fff); display: inline-grid; place-items: center; color: #fff; font-size: 12px; font-weight: 600; flex: none; }
+.agx-av { width: 28px; height: 28px; border-radius: 50%; background: center / cover no-repeat; box-shadow: 0 0 0 2px var(--mc, #fff); display: inline-grid; place-items: center; color: #fff; font-size: 12px; font-weight: 600; flex: none; }
 .agx-eq .stk { display: flex; } .agx-eq .stk .agx-av + .agx-av { margin-inline-start: -10px; }
 .agx-eq button.on .agx-av { box-shadow: 0 0 0 2px #2a2a2e; }
 .agx-av.pt { width: 20px; height: 20px; font-size: 10px; box-shadow: none; vertical-align: -4px; margin-inline-end: 6px; }
