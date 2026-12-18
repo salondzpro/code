@@ -3230,4 +3230,5 @@ export const en: Record<string, string> = {
   "Revenir à la grille": "Back to grid",
   "Afficher en liste": "Show as list",
   "Gagner +": "Earn +",
+  "{n} à prévenir": "{n} to remind",
 };

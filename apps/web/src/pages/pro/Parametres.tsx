@@ -9,7 +9,7 @@
  */
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { AtSign, CalendarClock, CalendarOff, Check, ChevronRight, CircleOff, Clock, Landmark, UserCircle, Users } from 'lucide-react';
+import { AtSign, CalendarClock, CalendarOff, Check, ChevronRight, CircleOff, Clock, Landmark, LogOut, UserCircle, Users } from 'lucide-react';
 import { formatDA, loyaltyHeadline } from '@salondz/constants';
 import { useProLoyalty, useProMarketing, useProReseaux, useProSalon } from '@salondz/api-client';
 import { reseauAffiche } from '@salondz/constants';
@@ -20,6 +20,9 @@ import { TitreIA } from '@/pages/pro/ProMarketing';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { I, SettingRow } from '@/components/ui';
 import { QuickCloseButton } from '@/components/QuickClose';
+import { usePlusTiles } from '@/components/ProPlusSheet';
+import { PlanTag, usePlan } from '@/components/Plans';
+import { useSignOut } from '@/lib/auth';
 import { t } from '@/i18n';
 
 type Ton = 'ok' | 'p' | 'off';
@@ -41,6 +44,12 @@ export function Parametres() {
   const affiche = reseaux.data ? reseauAffiche(reseaux.data) : null;
   const team = (salon?.staff.filter((m) => m.isActive).length ?? 0) > 1;
   const m = marketing.data;
+  // Tout le menu « Plus » vit ici (18 déc. 2026, demande du propriétaire) : l'onglet ≡ ouvre cette page.
+  const gerer = usePlusTiles().filter((x) => x.to !== '/pro/parametres');
+  const plan = usePlan(!!salon).data?.plan;
+  const { seDeconnecter, enCours } = useSignOut();
+  const compte = (to: string, n?: number) =>
+    !n ? undefined : <Etat ton="p">{to === '/pro/avis' ? t('{n} sans réponse', { n }) : to === '/pro/rappels' ? t('{n} à prévenir', { n }) : String(n)}</Etat>;
   return (
     <Screen bottom={NAV_PAD} gap={0} className="pmx rfx">
       {/* « Arrêt / Pause » (fermer tout de suite pour quelques heures) : il vivait sur l’accueil, que la
@@ -63,6 +72,22 @@ export function Parametres() {
           <I icon={ChevronRight} size={20} className="shrink-0 text-disabled rtl:rotate-180" />
         </Link>
       )}
+
+      <div className="a7-h">
+        <b>{t('Gérer')}</b>
+      </div>
+      <div className="lst">
+        {gerer.map((x) => (
+          <SettingRow
+            key={x.to}
+            to={x.to}
+            icon={x.icon}
+            title={x.label}
+            sub={compte(x.to, x.count)}
+            right={x.to === '/pro/abonnement' && plan ? <span className="flex items-center gap-2"><PlanTag plan={plan} /><I icon={ChevronRight} size={18} className="shrink-0 text-disabled rtl:rotate-180" /></span> : undefined}
+          />
+        ))}
+      </div>
 
       <div className="a7-h">
         <b>{t('Votre salon')}</b>
@@ -147,9 +172,10 @@ export function Parametres() {
       </div>
       <div className="lst">
         <SettingRow to="/pro/contacts" icon={ICONE.contacts} title={t('Mes contacts')} />
-        {/* À plusieurs, « Équipe » est dans le menu « Plus » : une seule entrée. */}
+        {/* À plusieurs, « Équipe » est dans « Gérer » : une seule entrée. */}
         {!team && <SettingRow to="/pro/equipe" icon={Users} title={t('Travailler à plusieurs')} />}
         <SettingRow to="/pro/compte" icon={UserCircle} title={t('Mon compte')} />
+        <SettingRow onClick={() => { if (!enCours) void seDeconnecter(); }} icon={LogOut} title={enCours ? t('Déconnexion…') : t('Se déconnecter')} right={<span />} />
       </div>
     </Screen>
   );

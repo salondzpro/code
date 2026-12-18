@@ -1,7 +1,7 @@
 /**
  * Paramètres → Mon compte : identité, notifications de cet appareil, langue, publication de la page,
  * suppression du compte. Aide, CGU et confidentialité sont dans le pied de page ; la liste des
- * notifications est sur la cloche de l'accueil ; « Se déconnecter » est dans le menu « Plus ».
+ * notifications est sur la cloche de l'accueil ; « Se déconnecter » est en bas de Paramètres.
  */
 import { ICONE } from '@/lib/actionIcons';
 import { useState } from 'react';

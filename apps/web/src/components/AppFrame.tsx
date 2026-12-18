@@ -4,14 +4,13 @@
  * la largeur de l'écran (`--shell-w`) au lieu de rester une colonne perdue dans le gris ;
  * c'est la seule différence, et elle est entièrement portée par la feuille de style.
  */
-import { useState, type CSSProperties, type ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router';
+import { type CSSProperties, type ReactNode } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router';
 import { useProPendingUnseenCount, useProUnseenBookings } from '@salondz/api-client';
 import { useRemindersToSend } from '@/lib/reminders';
 import { Calendar, CalendarDays, Inbox, LayoutGrid, Menu, User, Users, type LucideIcon } from 'lucide-react';
 import { I } from './ui';
 import { PushToast } from './PushToast';
-import { ProPlusSheet } from './ProPlusSheet';
 import { useDesktop } from '@/lib/breakpoint';
 import { t } from '@/i18n';
 import { MARCHE } from '@/lib/flavor';
@@ -120,7 +119,7 @@ const PRO_NAV: NavItem[] = [
 
 export function BottomNav({ kind }: { kind: 'client' | 'pro' }) {
   const items = kind === 'client' ? CLIENT_NAV : PRO_NAV;
-  const [plus, setPlus] = useState(false);
+  const navigate = useNavigate();
   /**
    * À partir de 1 024 px, la navigation vit dans l'en-tête (client) ou dans le rail
    * permanent (pro) : une pastille flottante au milieu d'un écran de 1 900 px n'a plus de
@@ -155,7 +154,8 @@ export function BottomNav({ kind }: { kind: 'client' | 'pro' }) {
         }
       : {};
   /**
-   * « Plus » ouvre le menu en tuiles (`ProPlusSheet`) : il reste allumé sur toutes les pages de
+   * « Plus » mène à Paramètres, qui rassemble toute la gestion (18 déc. 2026, demande du propriétaire :
+   * « mets tout dans les paramètres ») : il reste allumé sur toutes les pages de
    * gestion qui n'ont pas leur propre onglet (prestations, ma page, paramètres…), pour qu'on sache
    * toujours où l'on est.
    */
@@ -174,9 +174,8 @@ export function BottomNav({ kind }: { kind: 'client' | 'pro' }) {
           <button
             key={it.to}
             type="button"
-            className={`nvi${restActive || plus ? ' on' : ''}`}
-            onClick={() => setPlus(true)}
-            aria-haspopup="dialog"
+            className={`nvi${restActive ? ' on' : ''}`}
+            onClick={() => navigate('/pro/parametres')}
           >
             <span className="relative flex items-center justify-center">
               <I icon={it.icon} size={22} strokeWidth={restActive ? 2 : 1.6} className="text-current" />
@@ -234,7 +233,6 @@ export function BottomNav({ kind }: { kind: 'client' | 'pro' }) {
         </NavLink>
         ),
       )}
-      {plus && <ProPlusSheet onClose={() => setPlus(false)} />}
     </nav>
   );
 }

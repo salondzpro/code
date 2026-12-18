@@ -3219,4 +3219,5 @@ export const ar: Record<string, string> = {
   "Revenir à la grille": "العودة إلى الجدول",
   "Afficher en liste": "عرض كقائمة",
   "Gagner +": "اربح أكثر +",
+  "{n} à prévenir": "{n} للتذكير",
 };
