@@ -509,7 +509,7 @@ export function AgendaCal() {
 
 function Avatar({ m, petit, anneau }: { m: Membre; petit?: boolean; anneau?: boolean }) {
   const style = anneau ? ({ ['--mc' as string]: m.teinte } as CSSProperties) : undefined;
-  const cls = `agx-av${petit ? ' pt' : ''}`;
+  const cls = `agx-av${petit ? ' agx-avp' : ''}`;
   // Un rond en arrière-plan plutôt qu'une image : une règle globale des images étirait la hauteur dans la liste.
   return m.avatar ? (
     <span className={cls} style={{ ...style, backgroundImage: `url("${m.avatar}")` }} aria-hidden />
