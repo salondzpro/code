@@ -5907,3 +5907,23 @@ html:root .msx .ms-logo .av img { width: 100%; height: 100%; object-fit: cover; 
     );
   }
 }
+
+/* BARRE DU BAS : PLUS D'AGENDA NOIR (19 déc. 2026, demande du propriétaire) — l'Agenda est un onglet
+   comme les autres ; SEUL l'onglet où l'on se trouve passe en noir (pilule encre, icône blanche). */
+@media (max-width: 1023.98px) {
+  html:root.pro-theme .nvb .nvi.ctr { width: 52px; }
+  html:root.pro-theme .nvb .nvc {
+    background: transparent !important;
+    color: inherit !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html:root.pro-theme .nvb .nvi.on,
+  html:root.pro-theme .nvb .nvi.on:not(.ctr) {
+    background: var(--surface-ink) !important;
+    color: #fff !important;
+    box-shadow: var(--gloss-shadow) !important;
+  }
+  html:root.pro-theme .nvb .nvc .nvd { top: -4px; right: -6px; }
+}
