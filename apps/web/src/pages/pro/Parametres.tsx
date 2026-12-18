@@ -5,7 +5,7 @@
  * indépendante la trouve sous « Travailler à plusieurs ».
  *
  * 17 déc. 2026 (maquette validée `maquettes/parametres/`) : titre Lora à gauche, carte du salon en tête,
- * trois cartes titrées (Votre salon, Gagner plus, Vous), états en pastilles de sens avec icône.
+ * trois cartes titrées (Votre salon, Gagner +, Vous), états en pastilles de sens avec icône.
  */
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -90,7 +90,7 @@ export function Parametres() {
       </div>
 
       <div className="a7-h">
-        <b>{t('Gagner plus')}</b>
+        <b>{t('Gagner +')}</b>
       </div>
       <div className="lst">
         <SettingRow

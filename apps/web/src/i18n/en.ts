@@ -3229,4 +3229,5 @@ export const en: Record<string, string> = {
   "fin à {h}": "ends at {h}",
   "Revenir à la grille": "Back to grid",
   "Afficher en liste": "Show as list",
+  "Gagner +": "Earn +",
 };

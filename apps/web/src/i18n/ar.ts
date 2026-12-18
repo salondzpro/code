@@ -3218,4 +3218,5 @@ export const ar: Record<string, string> = {
   "fin à {h}": "ينتهي على {h}",
   "Revenir à la grille": "العودة إلى الجدول",
   "Afficher en liste": "عرض كقائمة",
+  "Gagner +": "اربح أكثر +",
 };
