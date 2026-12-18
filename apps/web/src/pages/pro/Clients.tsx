@@ -8,7 +8,17 @@ import { Download, Search } from 'lucide-react';
 import { pagesItems, useApi, useProClientsInfinite, useProSalon } from '@salondz/api-client';
 import type { ProClient } from '@salondz/types';
 import { LoadMore } from '@/components/LoadMore';
-import { formatDA, formatDZPhone, formatDateShortDZ, toLocalDateKey } from '@salondz/constants';
+import { formatDA, formatDZPhone, toLocalDateKey } from '@salondz/constants';
+import { getLocale } from '../../i18n';
+
+/** « Sam. 19 » comme sur la maquette. */
+function jourCourt(iso: string): string {
+  const d = new Date(iso);
+  const loc = getLocale() === 'ar' ? 'ar-DZ' : getLocale() === 'en' ? 'en-GB' : 'fr-FR';
+  const j = d.toLocaleDateString(loc, { weekday: 'short', timeZone: 'Africa/Algiers' });
+  const n = d.toLocaleDateString(loc, { day: 'numeric', timeZone: 'Africa/Algiers' });
+  return `${j.charAt(0).toUpperCase()}${j.slice(1)} ${n}`;
+}
 
 /** À partir de combien de rendez-vous TERMINÉS un client est un habitué. */
 const LOYAL_VISITS = 4;
@@ -185,9 +195,9 @@ export function Clients() {
                 </span>
                 <span className="clx-rt">
                   {/* Vert = prochain passage, gris = dernier. */}
-                  {quand && <b className={c.nextAt ? 'ok' : ''}>{formatDateShortDZ(quand)}</b>}
+                  {quand && <b className={c.nextAt ? 'ok' : ''}>{jourCourt(quand)}</b>}
                   <small>
-                    {t('{n} RDV', { n: c.bookingsCount })}
+                    {t('{n} rdv', { n: c.bookingsCount })}
                     {c.spentDa > 0 && (
                       <>
                         {' · '}
