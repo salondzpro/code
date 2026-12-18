@@ -160,7 +160,12 @@ export function MonSalon() {
   const [edit, setEdit] = useState<{ name: string; description: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   if (!salon) return <PageLoading />;
-  const place = [salon.address, salon.zone ?? salon.city, wilayaName(salon.wilayaCode)].filter(Boolean).join(', ');
+  // Adresse courte, sans redire ce qu'elle contient déjà (« Cité 5 Juillet, Bab Ezzouar », pas « …, Bab Ezzouar, Bab Ezzouar, Alger »).
+  const place = [salon.address, salon.zone ?? salon.city, wilayaName(salon.wilayaCode)]
+    .filter((x): x is string => !!x)
+    .reduce<string[]>((acc, x) => (acc.some((a) => a.toLowerCase().includes(x.toLowerCase())) ? acc : [...acc, x]), [])
+    .slice(0, 2)
+    .join(', ');
   const cover = salon.photos[0]?.url ?? salon.coverUrl ?? null;
   const nPhotos = salon.photos.length;
   const nWorks = salon.works.length;
