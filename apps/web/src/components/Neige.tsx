@@ -35,7 +35,8 @@ const FLOCONS: [number, number, number, number, number, number, boolean][] = [
 export function Neige() {
   return (
     <div className="neige" aria-hidden>
-      {FLOCONS.map(([x, d, t, s, o, dx, flocon], i) => (
+      {/* Plus aucun flocon dessiné (19 déc. 2026, demande du propriétaire) : de simples points. */}
+      {FLOCONS.filter((f) => !f[6]).map(([x, d, t, s, o, dx, flocon], i) => (
         <i
           key={i}
           className={flocon ? 'fl' : undefined}
