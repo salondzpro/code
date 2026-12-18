@@ -106,7 +106,7 @@ const ProPhotos = lazyNamed(() => import('@/pages/pro/Photos'), 'ProPhotos');
 const ProQr = lazyNamed(() => import('@/pages/pro/Link'), 'ProQr');
 const ProHome = lazyNamed(() => import('@/pages/pro/Home'), 'ProHome');
 const Revenue = lazyNamed(() => import('@/pages/pro/Revenue'), 'Revenue');
-const AgendaPro = lazyNamed(() => import('@/pages/pro/AgendaPro'), 'AgendaPro');
+const AgendaCal = lazyNamed(() => import('@/pages/pro/AgendaCal'), 'AgendaCal');
 const Clients = lazyNamed(() => import('@/pages/pro/Clients'), 'Clients');
 const ClientDetail = lazyNamed(() => import('@/pages/pro/ClientDetail'), 'ClientDetail');
 const CarteScan = lazyNamed(() => import('@/pages/CarteScan'), 'CarteScan');
@@ -368,7 +368,7 @@ export const router = createBrowserRouter([
               { path: 'blocages', element: <Closures /> },
               { path: 'services', element: <Navigate to="/pro/catalogue" replace /> },
               { path: 'realisations', element: <Step8Works settings /> },
-              { path: 'agenda', element: <AgendaPro /> },
+              { path: 'agenda', element: <AgendaCal /> },
               { path: 'chiffre-affaires', element: <Revenue /> },
               { path: 'rappels', element: <Reminders /> },
               { path: 'clients', element: <Clients /> },

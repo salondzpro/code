@@ -3225,4 +3225,8 @@ export const en: Record<string, string> = {
   "Débloquer cette cliente": "Unblock this client",
   "Continuer · {total}": "Continue · {total}",
   "Au plus tard": "At the latest",
+  "3 jours": "3 days",
+  "fin à {h}": "ends at {h}",
+  "Revenir à la grille": "Back to grid",
+  "Afficher en liste": "Show as list",
 };
