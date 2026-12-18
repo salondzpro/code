@@ -451,7 +451,7 @@ export function AgendaCal() {
       {loadError && <ErrorMessage error={loadError.error} retry={() => void loadError.refetch()} />}
       <section className="agx-cal">
         <div className="agx-band">
-          <i /><i />
+          <span className="agx-halo" aria-hidden><i /><i /></span>
           {equipe && (
             <div className="agx-eq">
               <button type="button" className="agx-eqb" aria-expanded={menuEq} aria-label={t('Équipe')} onClick={() => { setMenuEq((v) => !v); setMenu(false); }}>

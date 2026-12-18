@@ -5811,3 +5811,11 @@ html:root .agx-band .agx-eqb { display: flex; align-items: center; gap: 6px; hei
 .agx-menu-eq { inset-inline-start: 0; inset-inline-end: auto; top: 42px; width: 200px; }
 .agx-menu-eq .who { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .agx-menu-eq .agx-av { width: 26px; height: 26px; font-size: 11px; box-shadow: none; }
+/* Halos du bandeau dans leur propre cadre arrondi : le bandeau laisse déborder la liste déroulante. */
+.agx-band { background: #f6f1ec; }
+.agx-halo { position: absolute; inset: 0; overflow: hidden; border-radius: 26px 26px 0 0; pointer-events: none; }
+.agx-halo i { position: absolute; border-radius: 50%; filter: blur(36px); opacity: .75; width: 220px; height: 160px; }
+.agx-halo i:nth-child(1) { left: -60px; top: -60px; background: #f1d9c6; }
+.agx-halo i:nth-child(2) { right: -60px; top: -50px; background: #d8ddf1; }
+html:root .agx-menu-eq button.on { background: var(--ags); color: var(--color-text); box-shadow: none; }
+html:root .agx-menu-eq button { width: 100%; height: 42px; padding: 0 10px 0 8px; border-radius: 10px; border: 0; box-shadow: none; background: transparent; font-size: 14px; }
