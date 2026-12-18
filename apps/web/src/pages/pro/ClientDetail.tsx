@@ -17,6 +17,7 @@ import {
   NotebookPen,
   Phone,
   ShieldCheck,
+  Sparkles,
   TriangleAlert,
 } from 'lucide-react';
 import { ICONE } from '@/lib/actionIcons';
@@ -42,10 +43,9 @@ import {
   I,
   Skeleton,
   StatusBadge,
-  Tabs,
   Textarea,
 } from '@/components/ui';
-import { Carte, Ligne, Tete } from '@/components/SousPage';
+import { Carte, Ligne, Onglets, Tete } from '@/components/SousPage';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { CreditPanel } from '@/components/CreditPanel';
@@ -76,9 +76,9 @@ function DateBlock({ iso, muted }: { iso: string; muted?: boolean }) {
   const thisYear = yearOf(new Date().toISOString());
   return (
     <span
-      className={`flex w-[3.25rem] flex-none flex-col items-center rounded-[var(--radius-card-sm)] bg-fill py-1.5 ${muted ? 'text-muted' : ''}`}
+      className={`bdx-tb !h-[52px] !w-[54px] ${muted ? 'text-muted' : ''}`}
     >
-      <span className="text-[1.429rem] font-semibold leading-none tracking-[-0.5px]">
+      <span className="font-serif text-[19px] font-medium leading-[22px]">
         {dayNum(iso)}
       </span>
       <span className="text-[0.857rem] text-muted">
@@ -142,7 +142,7 @@ function LigneHistorique({ h, now, team }: { h: ProClientHistoryItem; now: numbe
       <button type="button" className="flex w-full items-center gap-3 text-start" onClick={() => navigate(`/pro/rendez-vous/${h.id}`)}>
         <DateBlock iso={h.startsAt} muted={cancelled} />
         <span className="min-w-0 flex-1">
-          <span className={`block truncate text-[1rem] font-semibold ${cancelled ? 'text-muted' : ''}`}>{h.serviceName}</span>
+          <span className={`bdx-nm !text-[16px] ${cancelled ? 'text-muted' : ''}`}>{h.serviceName}</span>
           <span className="block truncate text-[0.857rem] text-muted">
             <span className="mono">{formatTimeDZ(h.startsAt)}</span> · {formatDA(h.priceDa)}
             {team && h.staffName ? ` · ${h.staffName}` : ''}
@@ -241,22 +241,18 @@ export function ClientDetail() {
     c.cancelledCount > 0 ? t(c.cancelledCount > 1 ? '{n} annulations' : '{n} annulation', { n: c.cancelledCount }) : null,
     c.noShowCount > 0 ? t(c.noShowCount > 1 ? '{n} absences' : '{n} absence', { n: c.noShowCount }) : null,
   ].filter(Boolean);
-  const resume = [
-    c.completedCount > 0 ? t(c.completedCount > 1 ? '{n} visites' : '{n} visite', { n: c.completedCount }) : t('Nouvelle cliente'),
-    c.spentDa > 0 ? formatDA(c.spentDa) : null,
-  ].filter(Boolean);
 
   return (
     <Screen bottom={NAV_PAD} gap={12} className="spx rfx">
       <Tete titre={c.name} retour="/pro/clients">
-        {c.phone && (
-          <a href={`tel:${c.phone}`} className="ib lg" aria-label={`${t('Appeler')} ${c.name}`}>
-            <I icon={Phone} size={19} />
-          </a>
-        )}
         {wa && (
           <a href={wa} target="_blank" rel="noreferrer" className="ib lg !border-0 !bg-[#25d366] !text-white" aria-label={`WhatsApp ${c.name}`}>
             <WhatsAppLogo size={19} />
+          </a>
+        )}
+        {c.phone && (
+          <a href={`tel:${c.phone}`} className="ib lg" aria-label={`${t('Appeler')} ${c.name}`}>
+            <I icon={Phone} size={19} />
           </a>
         )}
       </Tete>
@@ -264,18 +260,19 @@ export function ClientDetail() {
       {/* L'ESSENTIEL DU MOMENT (13 nov. 2026, demande du propriétaire : « que ce qu'on a besoin de
           savoir sur le moment, le reste en plus ») : qui, comment la joindre, son résumé en une
           ligne, l'alerte s'il y en a une, et prendre rendez-vous. */}
-      <div className="spx-c flex flex-col gap-3 !py-3.5">
-        <div className="flex items-center gap-3.5">
-          <span className="clx-av !h-[52px] !w-[52px] !text-[22px]">{(c.name || '?').trim().charAt(0).toUpperCase()}</span>
-          <span className="min-w-0 flex-1 text-[14px] text-muted">{resume.join(' · ')}</span>
-        </div>
+      <div className="spx-c bdx">
+        <span className="cdx-big" dir="ltr">{formatDA(c.spentDa)}</span>
+        <span className="bdx-ps !text-[13px]">{c.completedCount > 1 ? t('{n} visites', { n: c.completedCount }) : c.completedCount === 1 ? t('{n} visite', { n: 1 }) : t('Aucune visite terminée')}</span>
+        {c.completedCount === 0 && !c.blocked && (
+          <span className="spx-pill ok mt-2 self-start"><I icon={Sparkles} size={12} /> {t('Nouvelle')}</span>
+        )}
         {(c.blocked || alertes.length > 0) && (
-          <p className="cd-alerte" role="note">
+          <p className="cd-alerte mt-2" role="note">
             <I icon={c.blocked ? Ban : TriangleAlert} size={15} />
-            {c.blocked ? t('Bloqué : ne peut plus réserver chez vous') : alertes.join(' · ')}
+            {c.blocked ? t('Bloquée : ne peut plus réserver chez vous') : alertes.join(' · ')}
           </p>
         )}
-        <button type="button" className="spx-cap" onClick={() => navigate(newBookingUrl)} disabled={c.blocked}>
+        <button type="button" className="spx-cap mt-3.5" onClick={() => navigate(newBookingUrl)} disabled={c.blocked}>
           <I icon={ICONE.reserver} size={18} />
           {t('Prendre rendez-vous')}
         </button>
@@ -304,9 +301,9 @@ export function ClientDetail() {
           />
         </div>
       ) : (
-        <button type="button" className="cd-ajout" onClick={() => setOuvrirNote(true)}>
-          <I icon={NotebookPen} size={16} /> {t('Ajouter une note privée')}
-        </button>
+        <Carte>
+          <Ligne icone={NotebookPen} titre={t('Note privée')} valeur={t('Ajouter')} onClick={() => setOuvrirNote(true)} />
+        </Carte>
       )}
       {error && (
         <p className="text-[1rem] text-danger" role="alert">
@@ -319,23 +316,21 @@ export function ClientDetail() {
 
       {/* Historique COMPLET, ouvert d'office (17 nov. 2026, demande du propriétaire) : onglets et pages,
           plus de « Voir tout l'historique ». */}
-      <span className="scroll-mt-[9rem] font-serif text-[20px] font-medium" ref={historyTop}>
-        {t('Rendez-vous')}
+      <span className="a7-h spx-h scroll-mt-[9rem] !mb-0" ref={historyTop}>
+        <b>{t('Rendez-vous')}</b>
       </span>
       <>
-      <Tabs
-        label={t("Filtrer l'historique")}
+      <Onglets<Filter>
         value={filter}
         onChange={(f) => {
           setFilter(f);
           setPage(0);
         }}
-        className="-mx-4 !px-2"
-        options={[
-          { value: 'all', label: t("Tout") },
-          { value: 'done', label: t("Terminés") },
-          { value: 'cancelled', label: t("Annulés") },
-          { value: 'noshow', label: t("Absences") },
+        items={[
+          { value: 'all', label: t('Tous') },
+          { value: 'done', label: t('Terminés') },
+          { value: 'cancelled', label: t('Annulés') },
+          { value: 'noshow', label: t('Absences') },
         ]}
       />
       {history.isPending ? (
@@ -368,7 +363,7 @@ export function ClientDetail() {
       <Carte className={c.blocked ? '' : 'msx-del'}>
         <Ligne
           icone={c.blocked ? ShieldCheck : Ban}
-          titre={<span className={c.blocked ? '' : 'text-danger'}>{c.blocked ? t('Débloquer ce client') : t('Bloquer ce client')}</span>}
+          titre={<span className={c.blocked ? '' : 'text-danger'}>{c.blocked ? t('Débloquer cette cliente') : t('Bloquer cette cliente')}</span>}
           onClick={() => {
             if (!block.isPending && !unblock.isPending) void toggleBlock();
           }}

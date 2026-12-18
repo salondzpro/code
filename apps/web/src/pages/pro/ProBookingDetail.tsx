@@ -30,7 +30,9 @@ import {
   XCircle,
 } from 'lucide-react';
 import { BottomSheet, Button, I, StatusBadge, Dim } from '@/components/ui';
-import { Tete } from '@/components/SousPage';
+import { Carte, Ligne, Tete, TitreSection } from '@/components/SousPage';
+import { CalendarClock, CalendarX, Check, Clock, FileText, Globe, Landmark, UserX, X } from 'lucide-react';
+import { jourCourt } from '@/lib/jourCourt';
 import { PickerField } from '@/components/Picker';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { ErrorMessage } from '@/components/ErrorMessage';
@@ -38,7 +40,6 @@ import { DepositDecision, DepositReview } from '@/components/DepositReview';
 import { BookingLoyaltyNote } from '@/components/Loyalty';
 import { depositPayNote } from '@/lib/deposit';
 import { ClientContact } from '@/components/ClientContact';
-import { PkBtn, jourLong } from '@/components/BookingPeekSheet';
 import { formatDuration } from '@/lib/format';
 import { originLabel } from '@/lib/pageView';
 import { PageLoading } from '@/components/PageLoading';
@@ -104,109 +105,106 @@ export function ProBookingDetail() {
   const team = (salon.staff ?? []).filter((m) => m.isActive).length > 1;
   const confirmable = b.status === 'pending' && !past;
   const closable = b.status === 'confirmed' && past;
-  const aActions = confirmable || closable || late || (active && !past);
+
+  // Les deux gestes de l'état, en bas de la carte (maquette `autres-pages`, 18 déc. 2026).
+  const duo =
+    confirmable && b.depositStatus === 'submitted' ? (
+      <DepositDecision id={b.id} />
+    ) : confirmable ? (
+      <div className="bdx-duo">
+        <button type="button" onClick={() => setCancelling(true)}>
+          <I icon={X} size={17} /> {t('Refuser')}
+        </button>
+        <button type="button" className="k" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: b.id, status: 'confirmed' })}>
+          <I icon={Check} size={17} /> {b.depositStatus ? t('Sans versement') : t('Confirmer')}
+        </button>
+      </div>
+    ) : closable ? (
+      <div className="bdx-duo">
+        <button type="button" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: b.id, status: 'no_show' })}>
+          <I icon={UserX} size={17} /> {t('Absente')}
+        </button>
+        <button type="button" className="k" disabled={setStatus.isPending} onClick={() => (b.priceFrom ? setEncaisser(true) : setStatus.mutate({ id: b.id, status: 'completed' }))}>
+          <I icon={Check} size={17} /> {t('Terminé')}
+        </button>
+      </div>
+    ) : null;
 
   return (
-    <Screen bottom={aActions ? SHEET_PAD : undefined} gap={12} className="spx rfx">
+    <Screen gap={0} className="spx rfx">
       <Tete titre={t('Rendez-vous')} retour="/pro/agenda" />
-      {/* FAÇON PLANITY (19 nov. 2026, demande du propriétaire), comme la fenêtre de l'agenda : le nom
-          et les contacts, un bloc blanc à lignes (jour et heures + état, chaque prestation, avec qui,
-          prix, provenance, note, motif, nombre de visites), puis les boutons rectangulaires. */}
-      <div className="ag9-sl pl-pk-hd">
-        <span className="ag9-st">{initials}</span>
-        <ClientContact booking={b} salon={salon} remind={b.status === 'confirmed' && !past} />
-      </div>
-      <div className="pl-pk">
-        <div className="pl-pk-row">
-          <span className="min-w-0">
-            <span className="pl-bk-svn">{jourLong(b.startsAt)}</span>
-            <span className="pl-bk-svm" dir="ltr" style={{ textAlign: 'start' }}>
-              {formatTimeDZ(b.startsAt)} – {formatTimeDZ(b.endsAt)}
+      <section className="spx-c bdx">
+        <div className="bdx-r">
+          <span className="bdx-tb">
+            <b dir="ltr">{formatTimeDZ(b.startsAt)}</b>
+            <small>{jourCourt(b.startsAt)}</small>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="bdx-nm">{lines.length > 1 ? t('{n} prestations', { n: lines.length }) : b.serviceName}</span>
+            <span className="bdx-ps">
+              {formatDuration(b.durationMinutes)}
+              {b.staff && team ? ` · ${b.staff.displayName}` : ''}
             </span>
           </span>
+          <b className="bdx-pr" dir="ltr">{formatPrix(b.priceDa, b.priceFrom)}</b>
+        </div>
+        <div className="mt-2.5">
           <StatusBadge status={b.status} md cancelledBy={b.cancelledBy} kind={b.cancellationKind} viewer="pro" />
         </div>
-        {lines.map((it) => (
-          <div key={it.id} className="pl-pk-row">
-            <span className="min-w-0">
-              <span className="pl-bk-svn">{it.serviceName}</span>
-              <span className="pl-bk-svm">
-                {'durationMinutes' in it && it.durationMinutes ? formatDuration(it.durationMinutes) : null}
-                {b.staff && team && (
-                  <>
-                    {' · '}
-                    {t('Avec')} {b.staff.displayName}
-                  </>
-                )}
-              </span>
-            </span>
-            {lines.length > 1 && 'priceDa' in it && it.priceDa != null && (
-              <b className="pl-pk-prix" dir="ltr">{formatDA(it.priceDa)}</b>
-            )}
-          </div>
-        ))}
-        <div className="pl-pk-row">
-          <span className="min-w-0">
-            <span className="pl-bk-svn">{lines.length > 1 ? t('Total') : t('Prix')}</span>
-            {depositPayNote(b) && <span className="pl-bk-svm">{depositPayNote(b)}</span>}
-          </span>
-          <b className="pl-pk-prix" dir="ltr">{formatPrix(b.priceDa, b.priceFrom)}</b>
-        </div>
-        {(originLabel(b.origin) || b.bookedByName) && (
-          <p className="pl-pk-note">{b.bookedByName ? `${t('Réservé par')} ${b.bookedByName}` : originLabel(b.origin)}</p>
-        )}
-        {b.notes && <p className="pl-pk-note">« {b.notes} »</p>}
-        {b.cancellationReason && <p className="pl-pk-note !text-danger">{b.cancellationReason}</p>}
-        <p className="pl-pk-note">{visits.length > 1 ? t('{n} rendez-vous chez vous', { n: visits.length }) : t('Première visite')}</p>
-      </div>
+        {duo}
+        {encaisser && <EncaisserSheet booking={b} onClose={() => setEncaisser(false)} />}
+      </section>
+
+      {lines.length > 1 && (
+        <Carte className="mt-3">
+          {lines.map((it) => (
+            <Ligne
+              key={it.id}
+              titre={it.serviceName}
+              sous={'durationMinutes' in it && it.durationMinutes ? formatDuration(it.durationMinutes) : undefined}
+              valeur={'priceDa' in it && it.priceDa != null ? <span dir="ltr">{formatDA(it.priceDa)}</span> : undefined}
+            />
+          ))}
+        </Carte>
+      )}
+
+      <TitreSection>{t('Cliente')}</TitreSection>
+      <Carte>
+        <Ligne
+          media={<span className="clx-av">{b.clientName.charAt(0).toUpperCase()}</span>}
+          titre={<span className="bdx-cl">{initials}</span>}
+          sous={visits.length > 1 ? t('{n} rendez-vous chez vous', { n: visits.length }) : t('Première visite')}
+          droite={<ClientContact booking={b} salon={salon} remind={b.status === 'confirmed' && !past} sansSms />}
+        />
+      </Carte>
+
       <DepositReview booking={b} />
       <BookingLoyaltyNote bookingId={b.id} priceDa={b.priceDa} active={active} />
-      <ErrorMessage error={setStatus.error ?? cancel.error} />
 
-      {/* Les gestes de l'état, en boutons rectangulaires (les mêmes que la fenêtre de l'agenda). Rien
-          quand il n'y a rien à faire : le retour est la flèche en haut. */}
-      {aActions && (
-        <BottomSheet grab={false}>
-          <div className="pl-pk-acts">
-            {confirmable && b.depositStatus === 'submitted' && <DepositDecision id={b.id} />}
-            {confirmable && b.depositStatus !== 'submitted' && (
-              <PkBtn kind="ink" icon={ICONE.accepter} busy={setStatus.isPending} onClick={() => setStatus.mutate({ id: b.id, status: 'confirmed' })}>
-                {b.depositStatus ? t('Sans versement') : t('Accepter')}
-              </PkBtn>
-            )}
-            {closable && (
-              <PkBtn kind="ink" icon={ICONE.terminer} busy={setStatus.isPending} onClick={() => (b.priceFrom ? setEncaisser(true) : setStatus.mutate({ id: b.id, status: 'completed' }))}>
-                {t('Terminé')}
-              </PkBtn>
-            )}
-            {encaisser && <EncaisserSheet booking={b} onClose={() => setEncaisser(false)} />}
-            {active && !past && (
-              <PkBtn icon={ICONE.reporter} onClick={() => navigate(`/pro/rendez-vous/${b.id}/reporter`)}>
-                {t('Reporter')}
-              </PkBtn>
-            )}
-            {confirmable && b.depositStatus !== 'submitted' && (
-              <PkBtn kind="non" icon={ICONE.refuser} onClick={() => setCancelling(true)}>
-                {t('Refuser')}
-              </PkBtn>
-            )}
-            {closable && (
-              <PkBtn kind="non" icon={ICONE.absent} busy={setStatus.isPending} onClick={() => setStatus.mutate({ id: b.id, status: 'no_show' })}>
-                {t('Absent')}
-              </PkBtn>
-            )}
-            {late && (
-              <PkBtn kind="non" icon={ICONE.annulerRetard} busy={cancel.isPending} onClick={() => cancel.mutate({ id: b.id, late: true })}>
-                {t('Retard')}
-              </PkBtn>
-            )}
-            {b.status === 'confirmed' && !past && (
-              <PkBtn kind="non" icon={ICONE.annulerRdv} onClick={() => setCancelling(true)}>
-                {t('Annuler')}
-              </PkBtn>
-            )}
-          </div>
-        </BottomSheet>
+      {(active && !past) || b.notes || depositPayNote(b) || originLabel(b.origin) || b.bookedByName || b.cancellationReason ? (
+        <Carte className="mt-3">
+          {active && !past && <Ligne icone={CalendarClock} titre={t('Reporter')} to={`/pro/rendez-vous/${b.id}/reporter`} />}
+          {b.notes && <Ligne icone={FileText} titre={t('Note')} sous={b.notes} />}
+          {depositPayNote(b) && <Ligne icone={Landmark} titre={t('Versement')} sous={depositPayNote(b)} />}
+          {(b.bookedByName || originLabel(b.origin)) && <Ligne icone={Globe} titre={b.bookedByName ? `${t('Réservé par')} ${b.bookedByName}` : originLabel(b.origin)} />}
+          {b.cancellationReason && <Ligne icone={CalendarX} titre={t('Motif')} sous={b.cancellationReason} ton="fid-r" />}
+        </Carte>
+      ) : null}
+      <div className="mt-3">
+        <ErrorMessage error={setStatus.error ?? cancel.error} />
+      </div>
+
+      {(late || (b.status === 'confirmed' && !past)) && (
+        <Carte className="mt-5">
+          {late && (
+            <Ligne icone={Clock} titre={t('Annuler pour retard')} ton="fid-r" onClick={() => cancel.mutate({ id: b.id, late: true })} droite={null} />
+          )}
+          {b.status === 'confirmed' && !past && (
+            <div className="bdx-del">
+              <Ligne icone={CalendarX} titre={t('Annuler le rendez-vous')} onClick={() => setCancelling(true)} droite={null} />
+            </div>
+          )}
+        </Carte>
       )}
 
       {cancelling && (

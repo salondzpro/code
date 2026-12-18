@@ -19,7 +19,8 @@ import { useApi, useProSalon } from '@salondz/api-client';
 import { PLAN_TRIAL_MONTHS, formatDA, formatDateShortDZ, planById, supportWhatsAppUrl, type PlanId } from '@salondz/constants';
 import { Screen } from '@/components/AppFrame';
 import { BottomSheet, Button, Dim, I } from '@/components/ui';
-import { Tete } from '@/components/SousPage';
+import { Onglets, Tete } from '@/components/SousPage';
+import { Gift } from 'lucide-react';
 import { OffreCarte, RANG, SupportWhatsApp, useOffres, usePlan } from '@/components/Plans';
 import { WhatsAppLogo } from '@/components/BrandIcons';
 import { errorText } from '@/components/ErrorMessage';
@@ -52,6 +53,8 @@ export function ProPlan() {
   const [descente, setDescente] = useState<PlanId | null>(null);
   const [change, setChange] = useState<PlanId | null>(null);
   const [changeErr, setChangeErr] = useState<string | null>(null);
+  // Les 3 offres en onglets (maquette `autres-pages`, 18 déc. 2026) : l'offre actuelle ouverte d'office.
+  const [vue, setVue] = useState<PlanId | null>(null);
 
   const changer = async (o: PlanId) => {
     setChangeErr(null);
@@ -151,10 +154,22 @@ export function ProPlan() {
 
   // Offre payante en cours (ou essai) : la garder au-delà de l'échéance.
   const garder = id && id !== 'free' ? (id as Offre) : null;
+  const courant: PlanId = vue ?? id ?? 'salon';
 
   return (
-    <Screen gap={16} width="page" className="spx rfx">
-      <Tete titre={t('Abonnement')} retour="/pro" />
+    <Screen gap={14} width="page" className="spx rfx">
+      <Tete titre={t('Abonnement')} retour="/pro">
+        {garder &&
+          (enLigne ? (
+            <button type="button" className="spx-pl" onClick={() => ouvrirPaiement(garder)}>
+              <I icon={ICONE.payer} size={15} /> {essai ? t('Garder') : t('Prolonger')}
+            </button>
+          ) : (
+            <a className="abx-wa" href={supportWhatsAppUrl(waMsg(garder))} target="_blank" rel="noopener noreferrer" aria-label={essai ? t('Garder {offre} après l’essai', { offre: nomDe(garder) }) : t('Prolonger')}>
+              <WhatsAppLogo size={20} />
+            </a>
+          ))}
+      </Tete>
 
       {paiementId && (
         <div className={`crd ${etat === 'paid' ? 'pay-ok' : etat && etat !== 'pending' ? 'pay-ko' : ''}`} role="status">
@@ -185,39 +200,19 @@ export function ProPlan() {
         </div>
       )}
 
-      {/* L'offre actuelle */}
-      <section className="ab-now">
-        <div>
-          <span className="block min-w-0">
-            <span className="plan-now-l">{essai ? t('Essai offert') : t('Votre offre')}</span>
-            <span className="plan-now-n">{id ? nomDe(id) : '…'}</span>
-            {essai && plan.data?.until ? (
-              <span className="block text-[0.929rem] text-muted">
-                {t('Encore {n} jours · jusqu’au {date}', { n: joursEssai, date: formatDateShortDZ(plan.data.until) })}
-              </span>
-            ) : (
-              plan.data?.until && (
-                <span className="block text-[0.929rem] text-muted">{t('Puis Gratuit le {date}, sauf renouvellement', { date: formatDateShortDZ(plan.data.until) })}</span>
-              )
-            )}
-          </span>
-        </div>
+      <section className="spx-c abx-now">
+        <small>{essai ? t('Essai offert') : t('Votre offre')}</small>
+        <b>{id ? nomDe(id) : '…'}</b>
+        {essai && plan.data?.until ? (
+          <span className="spx-pill ok"><I icon={Gift} size={12} /> {t('Encore {n} jours', { n: joursEssai })}</span>
+        ) : (
+          plan.data?.until && <span className="spx-pill off">{t('Jusqu’au {date}', { date: formatDateShortDZ(plan.data.until) })}</span>
+        )}
         {essai && (
           <div className="tr-bar" aria-hidden>
             <i style={{ width: `${Math.min(100, Math.max(4, 100 - (joursEssai / totalEssai) * 100))}%` }} />
           </div>
         )}
-        {garder &&
-          (enLigne ? (
-            <Button variant="g" sm icon={ICONE.payer} onClick={() => ouvrirPaiement(garder)}>
-              {essai ? t('Garder {offre} après l’essai', { offre: nomDe(garder) }) : t('Prolonger')}
-            </Button>
-          ) : (
-            <a className="btn g sm ab-wa-g" href={supportWhatsAppUrl(waMsg(garder))} target="_blank" rel="noopener noreferrer">
-              <WhatsAppLogo size={16} />
-              {essai ? t('Garder {offre} après l’essai', { offre: nomDe(garder) }) : t('Prolonger')}
-            </a>
-          ))}
       </section>
 
       {changeErr && !descente && (
@@ -226,18 +221,15 @@ export function ProPlan() {
         </p>
       )}
 
-      {/* Les trois offres */}
-      <h2 className="ab-h">{t('Les 3 offres')}</h2>
-      <div className="ab-list">
-        {plans.map((p) => {
-          const actuel = p.id === id;
-          const conseil = p.id === 'salon' && id !== 'salon';
-          return (
-            <OffreCarte key={p.id} plan={p} promo={promo} actuel={actuel} conseil={conseil} cadeau={plan.data?.trialAvailable ? trialMonths : undefined}>
+      <Onglets<PlanId> value={courant} onChange={setVue} items={plans.map((p) => ({ value: p.id, label: t(p.name) }))} />
+      <div className="abx">
+        {plans
+          .filter((p) => p.id === courant)
+          .map((p) => (
+            <OffreCarte key={p.id} plan={p} promo={promo} actuel={p.id === id} conseil={false} cadeau={plan.data?.trialAvailable ? trialMonths : undefined}>
               {action(p.id)}
             </OffreCarte>
-          );
-        })}
+          ))}
       </div>
 
       <p className="ab-note">

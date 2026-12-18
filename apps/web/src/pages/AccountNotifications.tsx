@@ -39,7 +39,7 @@ import {
 import type { Notification } from '@salondz/types';
 import { LoadMore } from '@/components/LoadMore';
 import { ErrorMessage } from '@/components/ErrorMessage';
-import { BottomSheet, Button, Dim, EmptyState, I, SectionLabel, Skeleton } from '@/components/ui';
+import { BottomSheet, Button, Dim, EmptyState, I, Skeleton } from '@/components/ui';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { t } from '@/i18n';
 
@@ -62,8 +62,9 @@ const KIND: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
 };
 
 export function AccountNotifications() {
+  const isPro = estCheminPro(useLocation().pathname);
   return (
-    <Screen bottom={NAV_PAD} gap={16}>
+    <Screen bottom={NAV_PAD} gap={16} className={isPro ? 'spx rfx ntx' : 'ntx'}>
       <NotificationsBody />
     </Screen>
   );
@@ -132,12 +133,12 @@ function NotificationsBody({ onLeave }: { onLeave?: () => void }) {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="h1">{t("Notifications")}</h1>
+      <div className="mpg-hd spx-hd">
+        <h1>{t("Notifications")}</h1>
         {/* Vider : on repart d'une liste propre (les notifications déjà vues encombrent). */}
         {items.length > 0 && (
-          <button type="button" className="ntf-vider" onClick={() => setVider(true)}>
-            <I icon={Trash2} size={17} /> {t('Vider')}
+          <button type="button" className="ib" aria-label={t('Vider')} title={t('Vider')} onClick={() => setVider(true)}>
+            <I icon={Trash2} size={18} />
           </button>
         )}
       </div>
@@ -166,8 +167,8 @@ function NotificationsBody({ onLeave }: { onLeave?: () => void }) {
 
       {days.map(([key, list]) => (
         <div key={key} className="flex flex-col gap-3">
-          <SectionLabel>{key === addDaysToKey(today, -1) ? t("Hier") : relativeDayLabelDZ(key, today)}</SectionLabel>
-          <div className="crd !gap-0 !py-1">
+          <div className="a7-h spx-h !my-0"><b>{key === addDaysToKey(today, -1) ? t("Hier") : relativeDayLabelDZ(key, today)}</b></div>
+          <div className="spx-c">
             {list.map((n) => {
               // Campagnes et nouveautés de la plateforme : le porte-voix, pas l'étoile de « terminé ».
               const k = n.data?.kind === 'campaign' || n.data?.kind === 'news' ? ANNONCE : n.data?.kind === 'favorite' ? FAVORI : KIND[n.type] ?? KIND.booking_reminder;
@@ -176,23 +177,19 @@ function NotificationsBody({ onLeave }: { onLeave?: () => void }) {
                 <button
                   key={n.id}
                   type="button"
-                  className="li w-full text-start"
+                  className={`spx-l ntx-l w-full text-start${fresh ? ' frais' : ''}`}
                   onClick={() => open(n)}
                   disabled={!n.bookingId && !(typeof n.data?.url === 'string' && n.data.url.startsWith('/'))}
                 >
-                  <span className="flex min-w-0 flex-1 items-center gap-3">
-                    <span className={`relative flex h-11 w-11 flex-none items-center justify-center rounded-full ${k.tone}`}>
-                      <I icon={k.icon} size={20} />
-                      {fresh && (
-                        <span className="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-danger" aria-label={t("Non lue")} />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className={`block truncate text-[1rem] ${fresh ? 'font-semibold' : 'font-medium'}`}>{n.title}</span>
-                      <span className="block truncate text-[0.857rem] text-muted">{n.body}</span>
-                    </span>
+                  {/* JAMAIS de point rouge (règle n° 3 ter) : non lue = icône dans un rond foncé + titre en gras. */}
+                  <span className={`spx-i ${fresh ? 'ntx-k' : k.tone.includes('danger') ? 'ntx-c' : ''}`} aria-label={fresh ? t('Non lue') : undefined}>
+                    <I icon={k.icon} size={18} />
                   </span>
-                  <time className="flex-none text-[0.857rem] text-subtle" dateTime={n.createdAt}>
+                  <span className="spx-tx">
+                    <b>{n.title}</b>
+                    <small>{n.body}</small>
+                  </span>
+                  <time className="ntx-h" dateTime={n.createdAt}>
                     {formatTimeDZ(n.createdAt)}
                   </time>
                 </button>

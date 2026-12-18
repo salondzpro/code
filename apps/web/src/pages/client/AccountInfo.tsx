@@ -6,7 +6,8 @@
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, Mail, Phone, UserCircle } from 'lucide-react';
+import { Carte, Ligne, Tete } from '@/components/SousPage';
 import { useMe, useMyCredits, useUpdateProfile } from '@salondz/api-client';
 import { phoneDZ } from '@salondz/validation';
 import { useAuth } from '@/lib/auth';
@@ -14,7 +15,7 @@ import { visibleEmail } from '@/lib/alias';
 import { groupLocalDigits, phoneDigits } from '@/lib/authFlow';
 import { ErrorMessage, errorText } from '@/components/ErrorMessage';
 import { Badge, Button, Field, I, Input, TopBar } from '@/components/ui';
-import { Screen, NAV_PAD } from '@/components/AppFrame';
+import { Screen, NAV_PAD, SHEET_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { t } from '@/i18n';
 
@@ -59,6 +60,53 @@ export function AccountInfo({ backTo: defaut = '/profil' }: { backTo?: string })
       setError({ field: 'form', msg: errorText(err) });
     }
   };
+
+  // ESPACE PRO (18 déc. 2026, maquette `maquettes/autres-pages/`) : une ligne par information, valeur à droite.
+  if (defaut.startsWith('/pro')) {
+    const champ = 'spx-in';
+    return (
+      <Screen bottom={SHEET_PAD} gap={0} className="spx rfx">
+        <Tete titre={t('Mes informations')} retour={backTo} />
+        {gele && (
+          <p className="mt-2 text-[0.929rem] text-danger" role="status">
+            {t('Crédit en cours : vos informations seront modifiables après règlement.')}
+          </p>
+        )}
+        <form onSubmit={submit} noValidate>
+          <fieldset disabled={gele} className="contents">
+            <Carte className="mt-3">
+              <Ligne
+                icone={UserCircle}
+                titre={t('Nom')}
+                droite={<input className={champ} value={name} aria-label={t('Prénom et nom')} autoComplete="name" onChange={(e) => { setName(e.target.value); setError(null); }} />}
+              />
+              <Ligne
+                icone={Phone}
+                titre={t('Téléphone')}
+                droite={<input className={champ} dir="ltr" type="tel" inputMode="numeric" autoComplete="tel-national" aria-label={t('Numéro de téléphone')} value={digits ? `0${groupLocalDigits(digits)}` : ''} placeholder="05 50 00 00 00" onChange={(e) => { setDigits(phoneDigits(e.target.value)); setError(null); }} />}
+              />
+              {visibleEmail(user) && (
+                <Ligne icone={Mail} titre={t('E-mail')} sous={visibleEmail(user)} droite={<span className="spx-pill ok"><Check size={12} strokeWidth={2.6} />{t('Vérifié')}</span>} />
+              )}
+            </Carte>
+            {error && (
+              <p className="mt-3 text-[0.929rem] text-danger" role="alert">
+                {error.msg}
+              </p>
+            )}
+            {(dirty || saved) && (
+              <div className="spx-bas">
+                <button type="submit" className="spx-cap" disabled={update.isPending || saved}>
+                  <Check size={18} />
+                  {saved ? t('Enregistré') : update.isPending ? t('Enregistrement…') : t('Enregistrer')}
+                </button>
+              </div>
+            )}
+          </fieldset>
+        </form>
+      </Screen>
+    );
+  }
 
   return (
     <Screen bottom={NAV_PAD} gap={16}>

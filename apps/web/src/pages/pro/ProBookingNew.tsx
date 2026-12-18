@@ -15,7 +15,7 @@ import { WhatsAppLogo } from '@/components/BrandIcons';
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Check, Search, StickyNote, UserPlus } from 'lucide-react';
+import { ArrowRight, Check, Plus, Search, StickyNote, UserPlus } from 'lucide-react';
 import {
   ApiError,
   pagesItems,
@@ -37,7 +37,7 @@ import {
   isPastSlot,
   ceilToStep,
   nowTimeDZ,
-  isDeviceOnDZTime, formatPrix } from '@salondz/constants';
+  isDeviceOnDZTime, formatPrix, groupServices } from '@salondz/constants';
 import { phoneDZ } from '@salondz/validation';
 import { errorText } from '@/components/ErrorMessage';
 import {
@@ -51,7 +51,7 @@ import {
   Segmented,
   Skeleton,
   Dim, Textarea } from '@/components/ui';
-import { Tete } from '@/components/SousPage';
+import { Carte, CapsuleBas, Ligne, Onglets, Tete, TitreSection } from '@/components/SousPage';
 import { DayScroller } from '@/components/DayCarousel';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
@@ -307,6 +307,7 @@ export function ProBookingNew() {
   const shownPeriod = periods.some((pd) => pd.value === period) ? period : periods[0]?.value;
   const [serviceQ, setServiceQ] = useState('');
   const [allServices, setAllServices] = useState(false);
+  const [groupe, setGroupe] = useState('');
   const [noteOpen, setNoteOpen] = useState(false);
 
   if (!salon) return <PageLoading />;
@@ -352,6 +353,9 @@ export function ProBookingNew() {
       ? filtered
       : filtered.filter((sv, i) => i < SERVICES_PREVIEW || services.includes(sv.id));
   const hidden = filtered.length - visible.length;
+  const groupes = groupServices(active);
+  const groupeCourant = groupes.find((g) => g.name === groupe) ? groupe : (groupes[0]?.name ?? '');
+  const liste = q ? filtered : (groupes.find((g) => g.name === groupeCourant)?.services ?? active);
   const toggleService = (id: string) => {
     setServices((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
     setFieldErr((f) => ({ ...f, services: undefined }));
@@ -396,101 +400,69 @@ export function ProBookingNew() {
       <Tete titre={t('Nouveau rendez-vous')} retour={etape === 2 ? retourEtape1 : '/pro/agenda'}>
         <span className="pmx-tg off !h-7 !px-2.5 !text-[12.5px]" dir="ltr">{etape}/2</span>
       </Tete>
-      <div className="flex gap-1" role="progressbar" aria-valuemin={1} aria-valuemax={2} aria-valuenow={etape} aria-label={t('Étape')}>
-        <span className="h-1 flex-1 rounded-full bg-ink" />
-        <span className={`h-1 flex-1 rounded-full ${etape === 2 ? 'bg-ink' : 'bg-line'}`} />
-      </div>
 
       {etape === 1 && (
       <>
 
-      {/* 1. QUI */}
-      <section className="crd !gap-2.5" aria-labelledby="nb-s1">
-        <StepHead n={1} id="nb-s1" title={t('Client')} done={clientDone} />
+      {/* 1. QUI (maquette `autres-pages`, 18 déc. 2026) : deux lignes, ou la cliente choisie. */}
+      <TitreSection>{t('Cliente')}</TitreSection>
+      <Carte>
         {clientDone ? (
-          <button type="button" className="nb-pick" onClick={() => setSheet('find')}>
-            <Avatar name={name} size={36} />
-            <span className="min-w-0 flex-1 text-start">
-              <span className="block truncate text-[1rem] font-semibold">{name}</span>
-              <span className="block text-[0.857rem] text-muted" dir="ltr">
-                {phone ? formatDZPhone(phone) : t('Sans numéro')}
-              </span>
-            </span>
-            <span className="text-[0.857rem] font-semibold text-muted">{t('Changer')}</span>
-          </button>
+          <Ligne
+            media={<span className="clx-av">{name.trim().charAt(0).toUpperCase()}</span>}
+            titre={<span className="bdx-cl">{name}</span>}
+            sous={<span dir="ltr">{phone ? formatDZPhone(phone) : t('Sans numéro')}</span>}
+            valeur={t('Changer')}
+            onClick={() => setSheet('find')}
+          />
         ) : (
-          <div className="g2">
-            <button type="button" className={`nb-two ${fieldErr.name ? 'err' : ''}`} onClick={() => setSheet('find')}>
-              <I icon={Search} size={20} />
-              {t('Client existant')}
-            </button>
-            <button type="button" className={`nb-two ${fieldErr.name ? 'err' : ''}`} onClick={() => setSheet('new')}>
-              <I icon={UserPlus} size={20} />
-              {t('Nouveau client')}
-            </button>
-          </div>
+          <>
+            <Ligne icone={Search} titre={t('Cliente existante')} onClick={() => setSheet('find')} />
+            <Ligne icone={UserPlus} titre={t('Nouvelle cliente')} onClick={() => setSheet('new')} />
+          </>
         )}
-        {fieldErr.name && (
-          <p className="text-[0.857rem] text-danger" role="alert">
-            {fieldErr.name}
-          </p>
-        )}
-      </section>
+      </Carte>
+      {fieldErr.name && (
+        <p className="mt-2 text-[0.857rem] text-danger" role="alert">
+          {fieldErr.name}
+        </p>
+      )}
 
-      {/* 2. QUOI — tuiles touchées directement ; plusieurs = UN rendez-vous */}
-      <section id="nb-services" className="crd !gap-2.5" aria-labelledby="nb-s2">
-        <StepHead
-          n={2}
-          id="nb-s2"
-          title={t('Prestations')}
-          done={chosen.length > 0}
-        />
-        {active.length > SERVICES_PREVIEW && (
-          <SearchBox value={serviceQ} onChange={setServiceQ} placeholder={t('Rechercher une prestation')} />
+      {/* 2. QUOI — onglets par catégorie, rond + qui devient coche ; plusieurs = UN rendez-vous */}
+      <TitreSection>{t('Prestations')}</TitreSection>
+      <div id="nb-services">
+        {active.length > SERVICES_PREVIEW && <SearchBox value={serviceQ} onChange={setServiceQ} placeholder={t('Rechercher une prestation')} />}
+        {!q && groupes.length > 1 && (
+          <Onglets value={groupe} onChange={setGroupe} items={groupes.map((g) => ({ value: g.name, label: t(g.name), n: g.services.length }))} />
         )}
-        <div className="grid grid-cols-2 gap-2" role="group" aria-label={t('Prestations')}>
-          {visible.map((sv) => {
+        <Carte className="mt-3">
+          {liste.map((sv) => {
             const on = services.includes(sv.id);
+            const photo = sv.photos?.[0]?.url ?? null;
             return (
-              <button
+              <Ligne
                 key={sv.id}
-                type="button"
-                aria-pressed={on}
-                className={`nb-svc ${on ? 'on' : ''}`}
+                media={photo ? <img src={photo} alt="" className="nbx-th" /> : undefined}
+                titre={<span className="bdx-cl !text-[16px]">{sv.name}</span>}
+                sous={<span dir="ltr">{formatDuration(sv.durationMinutes)}</span>}
+                valeur={<span className="nbx-pr" dir="ltr">{formatPrix(sv.priceDa, sv.priceFrom)}</span>}
                 onClick={() => toggleService(sv.id)}
-              >
-                <span className="nb-svc-n">{sv.name}</span>
-                <span className="nb-svc-m">
-                  <span dir="ltr">{formatDuration(sv.durationMinutes)}</span> ·{' '}
-                  <span dir="ltr">{formatPrix(sv.priceDa, sv.priceFrom)}</span>
-                </span>
-                {on && (
-                  <span className="nb-svc-c" aria-hidden>
-                    <I icon={Check} size={13} />
+                droite={
+                  <span className={`nbx-add${on ? ' on' : ''}`} aria-label={on ? t('Retirer') : t('Ajouter')}>
+                    <I icon={on ? Check : Plus} size={16} />
                   </span>
-                )}
-              </button>
+                }
+              />
             );
           })}
-        </div>
-        {q && filtered.length === 0 && (
-          <p className="text-[0.857rem] text-muted">{t('Aucune prestation ne correspond.')}</p>
-        )}
-        {(hidden > 0 || (allServices && !q && active.length > SERVICES_PREVIEW)) && (
-          <button
-            type="button"
-            className="self-start text-[0.857rem] font-semibold text-muted underline-offset-2 hover:underline"
-            onClick={() => setAllServices((v) => !v)}
-          >
-            {hidden > 0 ? t('Voir les {n} autres', { n: hidden }) : t('Réduire')}
-          </button>
-        )}
+          {q && filtered.length === 0 && <p className="py-3 text-[0.857rem] text-muted">{t('Aucune prestation ne correspond.')}</p>}
+        </Carte>
         {fieldErr.services && (
-          <p className="text-[0.857rem] text-danger" role="alert">
+          <p className="mt-2 text-[0.857rem] text-danger" role="alert">
             {fieldErr.services}
           </p>
         )}
-      </section>
+      </div>
 
       </>
       )}
@@ -661,7 +633,11 @@ export function ProBookingNew() {
           }
         />
       )}
-      {/* Récapitulatif : le seul endroit où l'heure est écrite. */}
+      {etape === 1 ? (
+        <CapsuleBas icone={ArrowRight} onClick={continuer}>
+          {total > 0 ? `${t('Continuer')} · ${formatDA(total)}` : t('Continuer')}
+        </CapsuleBas>
+      ) : (
       <BottomSheet>
         {error && (
           <p className="mb-2 text-[0.857rem] text-danger" role="alert">
@@ -689,17 +665,12 @@ export function ProBookingNew() {
             </div>
             )}
           </div>
-          {etape === 1 ? (
-            <Button icon={ICONE.continuer} auto className="!px-6" onClick={continuer}>
-              {t('Continuer')}
-            </Button>
-          ) : (
-            <Button icon={ICONE.confirmerRdv} auto className="!px-6" onClick={() => void submit()} loading={createWalkIn.isPending}>
-              {t('Enregistrer')}
-            </Button>
-          )}
+          <Button icon={ICONE.confirmerRdv} auto className="!px-6" onClick={() => void submit()} loading={createWalkIn.isPending}>
+            {t('Enregistrer')}
+          </Button>
         </div>
       </BottomSheet>
+      )}
     </Screen>
   );
 }

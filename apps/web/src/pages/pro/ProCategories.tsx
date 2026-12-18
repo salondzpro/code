@@ -7,7 +7,7 @@
 import { ICONE } from '@/lib/actionIcons';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Check, Pencil, Tags, Trash2, X } from 'lucide-react';
+import { Check, MoreHorizontal, Pencil, Tags, Trash2, X } from 'lucide-react';
 import { useProSalon, useProServiceMutations } from '@salondz/api-client';
 import { groupServices } from '@salondz/constants';
 import { errorText } from '@/components/ErrorMessage';
@@ -24,6 +24,7 @@ export function ProCategories() {
   const salon = useProSalon().data?.salon ?? null;
   const { renameCategory, deleteCategory } = useProServiceMutations();
   const [editing, setEditing] = useState<string | null>(null);
+  const [menu, setMenu] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [del, setDel] = useState<{ name: string; count: number; mode?: Mode } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -87,8 +88,13 @@ export function ProCategories() {
                 key={g.name}
                 icone={Tags}
                 titre={g.name}
-                sous={t('{n} prestation(s)', { n: g.services.length })}
+                sous={g.services.length > 1 ? t('{n} prestations', { n: g.services.length }) : t('1 prestation')}
                 droite={
+                  menu !== g.name ? (
+                    <button type="button" className="spx-i !h-9 !w-9 !border-0" aria-label={`Renommer ou supprimer ${g.name}`} onClick={() => setMenu(g.name)}>
+                      <I icon={MoreHorizontal} size={18} />
+                    </button>
+                  ) : (
                   <span className="flex flex-none gap-2">
                     <button
                       type="button"
@@ -114,6 +120,7 @@ export function ProCategories() {
                       <I icon={Trash2} size={15} />
                     </button>
                   </span>
+                  )
                 }
               />
             ),

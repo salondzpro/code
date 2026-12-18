@@ -151,6 +151,7 @@ export function ProQr() {
         onSaveSocials={(v) => saveSocials.mutateAsync(v)}
         style={look.data}
         onSaveStyle={(v) => saveLook.mutateAsync(v)}
+        compact
       />
     </Screen>
   );

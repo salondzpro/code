@@ -7,12 +7,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useProSalon, useProSalonMutations } from '@salondz/api-client';
-import { ChevronDown, Clock, Copy, Plus, X } from 'lucide-react';
+import { Check, ChevronDown, Clock, Copy, Plus, X } from 'lucide-react';
 import { DAY_LABELS_FR, MAX_BREAKS_PER_DAY, formatDayRanges, nextBreakSuggestion, rangesFromRows, rowError, rowsFromRanges, type DayBreak, type DayHoursRow, type DayOfWeek } from '@salondz/constants';
 import { errorText } from '@/components/ErrorMessage';
 import { HoursConflictSheet } from '@/components/HoursConflictSheet';
 import type { OutsideBooking } from '@salondz/types';
 import { I, Toggle } from '@/components/ui';
+import { CapsuleBas, Tete } from '@/components/SousPage';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { StepBar, StepSheet, StepTitle, stepPath } from './Shared';
@@ -41,7 +42,7 @@ export function WeekHoursEditor({ rows, onChange, closedLabel = 'Fermé' }: { ro
   const openCount = rows.filter((r) => r.open).length;
 
   return (
-    <div className="crd !gap-0 !py-1">
+    <div className="crd spx-wk !gap-0 !py-1">
       {rows.map((r) => {
         const err = rowError(r);
         const day = t(DAY_LABELS_FR[r.dayOfWeek]);
@@ -116,12 +117,15 @@ export function Step9Hours({ settings }: { settings?: boolean }) {
   const salon = useProSalon().data?.salon ?? null;
   const { setHours } = useProSalonMutations();
   const [rows, setRows] = useState<DayHoursRow[]>([]);
+  const [initial, setInitial] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [outside, setOutside] = useState<OutsideBooking[] | null>(null);
 
   useEffect(() => {
     if (!salon) return;
-    setRows(rowsFromRanges(salon.openingHours.filter((h) => !h.isClosed).map((h) => ({ dayOfWeek: h.dayOfWeek, start: h.opensAt, end: h.closesAt }))));
+    const r = rowsFromRanges(salon.openingHours.filter((h) => !h.isClosed).map((h) => ({ dayOfWeek: h.dayOfWeek, start: h.opensAt, end: h.closesAt })));
+    setRows(r);
+    setInitial(JSON.stringify(r));
   }, [salon]);
 
   if (!salon || rows.length === 0) return <PageLoading />;
@@ -144,21 +148,38 @@ export function Step9Hours({ settings }: { settings?: boolean }) {
     }
   };
 
+  if (settings)
+    return (
+      <Screen bottom={SHEET_PAD} gap={0} className="spx rfx">
+        <Tete titre={t('Horaires')} retour="/pro/parametres" />
+        <div className="mt-3">
+          <WeekHoursEditor rows={rows} onChange={setRows} />
+        </div>
+        {error && (
+          <p className="mt-3 text-[1rem] text-danger" role="alert">
+            {error}
+          </p>
+        )}
+        {JSON.stringify(rows) !== initial && (
+          <CapsuleBas icone={Check} onClick={() => void save()} disabled={invalid || setHours.isPending}>
+            {setHours.isPending ? t('Enregistrement…') : t('Enregistrer')}
+          </CapsuleBas>
+        )}
+        {outside && <HoursConflictSheet items={outside} onClose={() => navigate('/pro/parametres')} />}
+      </Screen>
+    );
+
   return (
     <Screen bottom={SHEET_PAD} gap={16}>
-      <StepBar step={9} backTo={settings ? '/pro/parametres' : stepPath(8)} right={settings ? null : undefined} title={settings ? t('Horaires') : undefined} />
-      {!settings && (
-        <StepTitle icon={Clock}>
-          {t('Horaires')}
-        </StepTitle>
-      )}
+      <StepBar step={9} backTo={stepPath(8)} />
+      <StepTitle icon={Clock}>{t('Horaires')}</StepTitle>
       <WeekHoursEditor rows={rows} onChange={setRows} />
       {error && (
         <p className="text-[1rem] text-danger" role="alert">
           {error}
         </p>
       )}
-      <StepSheet label={settings ? t('Enregistrer') : t('Continuer')} onClick={() => void save()} disabled={invalid} busy={setHours.isPending} />
+      <StepSheet label={t('Continuer')} onClick={() => void save()} disabled={invalid} busy={setHours.isPending} />
       {outside && <HoursConflictSheet items={outside} onClose={() => navigate(settings ? '/pro/parametres' : stepPath(10))} />}
     </Screen>
   );

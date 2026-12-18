@@ -4,7 +4,7 @@
  * changé ici se répercute partout : cartes marketplace, page publique, favoris, fiches de rendez-vous.
  */
 import { useRef, useState } from 'react';
-import { Camera, Plus, Star, Trash2, X } from 'lucide-react';
+import { Camera, Pencil, Plus, Star, Trash2, X } from 'lucide-react';
 import { useProSalon, useProSalonMutations } from '@salondz/api-client';
 import { SALON_MAX_PHOTOS } from '@salondz/constants';
 import { uploadSalonPhoto } from '@/lib/upload';
@@ -77,33 +77,23 @@ export function ProPhotos() {
   return (
     <Screen gap={0} className="spx rfx">
       <Tete titre={t('Photos')} retour="/pro/mon-salon" />
-      <TitreSection>{t('Photo de profil')}</TitreSection>
-      <div className="spx-c flex items-center gap-4 !py-3.5">
-        <Avatar src={salon.logoUrl ?? salon.coverUrl} name={salon.name} size={64} />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-medium">
-            {salon.logoUrl ? t('Votre logo') : t('Aucun logo : la couverture est utilisée')}
-          </span>
-        </span>
-        <div className="flex flex-col items-end gap-1.5">
-          <button type="button" className="spx-pl" onClick={() => logoInput.current?.click()} disabled={busy !== null}>
-            <I icon={Camera} size={15} /> {busy === 'logo' ? t('Envoi…') : t('Changer')}
+      <div className="spx-c spx-prof">
+        <Avatar src={salon.logoUrl ?? salon.coverUrl} name={salon.name} size={62} />
+        <b className="spx-nm">{t('Photo de profil')}</b>
+        {salon.logoUrl && (
+          <button
+            type="button"
+            className="spx-i !h-10 !w-10 !text-danger"
+            aria-label={t('Retirer')}
+            disabled={updateSalon.isPending}
+            onClick={() => void updateSalon.mutateAsync({ logoUrl: null }).catch((err) => setError(errorText(err)))}
+          >
+            <I icon={Trash2} size={16} />
           </button>
-          {salon.logoUrl && (
-            <button
-              type="button"
-              className="flex items-center gap-1 text-[0.857rem] font-semibold text-danger"
-              disabled={updateSalon.isPending}
-              onClick={() =>
-                void updateSalon
-                  .mutateAsync({ logoUrl: null })
-                  .catch((err) => setError(errorText(err)))
-              }
-            >
-              <I icon={Trash2} size={12} /> {t("Retirer")}
-            </button>
-          )}
-        </div>
+        )}
+        <button type="button" className="spx-i !h-10 !w-10" aria-label={t('Changer')} onClick={() => logoInput.current?.click()} disabled={busy !== null}>
+          <I icon={busy === 'logo' ? Camera : Pencil} size={16} />
+        </button>
         <input
           ref={logoInput}
           type="file"
@@ -117,52 +107,27 @@ export function ProPhotos() {
         />
       </div>
 
-      <TitreSection>{t('Photos de couverture')}</TitreSection>
-      <div className="grid grid-cols-2 gap-3">
+      <TitreSection>{t('Couverture')}</TitreSection>
+      <div className="spx-g2">
         {photos.map((p, i) => (
-          <div
-            key={p.id}
-            className="relative overflow-hidden rounded-[14px] bg-line"
-            style={{ aspectRatio: '4 / 3' }}
-          >
-            <img src={p.url} alt="" className="h-full w-full object-cover" />
+          <div key={p.id} className="spx-ph3">
+            <img src={p.url} alt="" />
             {i === 0 ? (
-              <span className="absolute start-2 top-2 rounded-full bg-ink px-2.5 py-1 text-[0.857rem] font-semibold text-white">
-                {t("Couverture")}
-              </span>
+              <span className="spx-tt"><I icon={Star} size={12} /> {t('En tête')}</span>
             ) : (
-              <button
-                type="button"
-                className="absolute start-2 top-2 flex items-center gap-1 rounded-full bg-surface/95 px-2.5 py-1 text-[0.857rem] font-semibold"
-                onClick={() => makeCover(p.url)}
-                disabled={setPhotos.isPending}
-              >
-                <I icon={Star} size={12} /> {t("Couverture")}
+              <button type="button" className="spx-tt" onClick={() => makeCover(p.url)} disabled={setPhotos.isPending}>
+                <I icon={Star} size={12} /> {t('Mettre en tête')}
               </button>
             )}
-            <button
-              type="button"
-              className="absolute end-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-surface/95"
-              aria-label={t("Supprimer la photo")}
-              onClick={() => remove(p.url)}
-              disabled={setPhotos.isPending}
-            >
-              <I icon={X} size={16} />
+            <button type="button" className="spx-x" aria-label={t('Supprimer la photo')} onClick={() => remove(p.url)} disabled={setPhotos.isPending}>
+              <I icon={X} size={14} />
             </button>
           </div>
         ))}
         {room > 0 && (
-          <button
-            type="button"
-            className="flex flex-col items-center justify-center gap-1 rounded-[14px] border border-dashed border-line bg-surface text-muted"
-            style={{ aspectRatio: '4 / 3' }}
-            onClick={() => photosInput.current?.click()}
-            disabled={busy !== null}
-          >
+          <button type="button" className="spx-ph3 plus" aria-label={t('Ajouter')} onClick={() => photosInput.current?.click()} disabled={busy !== null}>
             <I icon={Plus} size={22} />
-            <span className="text-[0.857rem] font-semibold">
-              {busy === 'photos' ? t('Envoi…') : t('Ajouter')}
-            </span>
+            {busy === 'photos' && <small>{t('Envoi…')}</small>}
           </button>
         )}
         <input

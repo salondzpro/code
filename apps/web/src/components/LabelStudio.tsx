@@ -9,7 +9,7 @@
  * quand il convient au salon.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Download, Loader2 } from 'lucide-react';
+import { AtSign, Check, ChevronDown, Download, Loader2, Palette } from 'lucide-react';
 import { FacebookLogo, InstagramLogo, SnapchatLogo, TikTokLogo } from './BrandIcons';
 import {
   LABEL_COLORS,
@@ -41,7 +41,10 @@ export function LabelStudio({
   onSaveSocials,
   style: initialStyle,
   onSaveStyle,
+  compact,
 }: {
+  /** Espace pro (maquette `autres-pages`, 18 déc. 2026) : aperçu d'abord, modèles en ronds, réglages repliés. */
+  compact?: boolean;
   input: LabelInput;
   /** Réseaux enregistrés pour le salon (modèle « Vitrine noire »). */
   socials?: LabelSocial[];
@@ -70,6 +73,7 @@ export function LabelStudio({
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [fallback, setFallback] = useState(false);
+  const [ouvert, setOuvert] = useState<'style' | 'reseaux' | null>(null);
 
 
   // Réseaux : saisie locale immédiate, aperçu redessiné après une courte pause de frappe.
@@ -162,6 +166,56 @@ export function LabelStudio({
       setSaving(false);
     }
   };
+
+  if (compact)
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="rvp-seg spx-seg" role="tablist">
+          {(['affiche', 'carre'] as const).map((f) => (
+            <button key={f} type="button" role="tab" aria-selected={format === f} className={format === f ? 'on' : ''} onClick={() => setFormat(f)}>
+              {f === 'affiche' ? t('Affiche A5') : t('Autocollant')}
+            </button>
+          ))}
+        </div>
+        <div className="lbl-stage" style={{ aspectRatio: `${size.w} / ${size.h}` }}>
+          {preview && <img src={preview.url} alt={t('Aperçu de l’étiquette')} className={rendering ? 'opacity-60' : ''} />}
+          {!preview && !failed && <div className="sk h-full w-full" />}
+          {failed && <p className="p p-6 text-center">{t('L’aperçu n’a pas pu être dessiné. Rechargez la page.')}</p>}
+        </div>
+        <div className="lbx-sw" role="radiogroup" aria-label={t('Modèle')}>
+          {list.map((m) => (
+            <button key={m.id} type="button" role="radio" aria-checked={tpl === m.id} aria-label={t(m.nameFr)} title={t(m.nameFr)} onClick={() => choisir(m.id)} className={tpl === m.id ? 'on' : ''} style={{ background: m.preset.color }} />
+          ))}
+        </div>
+        <div className="spx-c">
+          <button type="button" className="spx-l" aria-expanded={ouvert === 'style'} onClick={() => setOuvert(ouvert === 'style' ? null : 'style')}>
+            <span className="spx-i"><I icon={Palette} size={19} /></span>
+            <span className="spx-tx"><b>{t('Personnaliser')}</b></span>
+            <I icon={ChevronDown} size={17} className={`spx-chv transition-transform ${ouvert === 'style' ? 'rotate-180' : ''}`} />
+          </button>
+          {ouvert === 'style' && <div className="lbx-in"><StyleEditor value={look} onChange={setLook} onSave={onSaveStyle} touchedRef={lookTouched} /></div>}
+          <button type="button" className="spx-l" aria-expanded={ouvert === 'reseaux'} onClick={() => setOuvert(ouvert === 'reseaux' ? null : 'reseaux')}>
+            <span className="spx-i"><I icon={AtSign} size={19} /></span>
+            <span className="spx-tx"><b>{t('Réseaux')}</b></span>
+            <I icon={ChevronDown} size={17} className={`spx-chv transition-transform ${ouvert === 'reseaux' ? 'rotate-180' : ''}`} />
+          </button>
+          {ouvert === 'reseaux' && <div className="lbx-in"><SocialsEditor value={socials} onChange={setSocials} onSave={onSaveSocials} /></div>}
+        </div>
+        <button type="button" className="spx-cap lbx-dl" onClick={() => void telecharger()} disabled={!preview || rendering || saving}>
+          <I icon={result?.ok ? Check : saving ? Loader2 : Download} size={18} className={saving ? 'animate-spin' : ''} /> {t('Télécharger')}
+        </button>
+        {result && !result.ok && (
+          <p className="text-center text-[0.857rem] text-danger" role="status">
+            {result.text}
+          </p>
+        )}
+        {fallback && preview && (
+          <p className="text-center text-[0.857rem] text-muted" role="status">
+            {t('Appui long sur l’aperçu, puis « Enregistrer l’image ».')}
+          </p>
+        )}
+      </div>
+    );
 
   return (
     <div className="flex flex-col gap-3">

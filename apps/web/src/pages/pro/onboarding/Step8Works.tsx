@@ -11,6 +11,7 @@ import { SALON_MAX_WORKS } from '@salondz/constants';
 import { uploadSalonPhoto } from '@/lib/upload';
 import { errorText } from '@/components/ErrorMessage';
 import { I } from '@/components/ui';
+import { RondPlus, Tete } from '@/components/SousPage';
 import { Screen, SHEET_PAD, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { StepBar, StepSheet, StepTitle, stepPath } from './Shared';
@@ -56,21 +57,22 @@ export function Step8Works({ settings }: { settings?: boolean }) {
   };
 
   return (
-    <Screen bottom={settings ? NAV_PAD : SHEET_PAD} gap={16}>
-      <StepBar
-        step={8}
-        backTo={settings ? '/pro/mon-salon' : stepPath(6)}
-        right={settings ? null : undefined}
-        title={settings ? t('Réalisations') : undefined}
-      />
+    <Screen bottom={settings ? NAV_PAD : SHEET_PAD} gap={settings ? 0 : 16} className={settings ? 'spx rfx' : undefined}>
+      {settings ? (
+        <Tete titre={t('Réalisations')} retour="/pro/mon-salon">
+          {room > 0 && <RondPlus label={t('Ajouter des réalisations')} onClick={() => input.current?.click()} />}
+        </Tete>
+      ) : (
+        <StepBar step={8} backTo={stepPath(6)} />
+      )}
       {!settings && <StepTitle icon={Images}>{t('Montrez votre travail')}</StepTitle>}
-      <div className="g3">
+      <div className={settings ? 'spx-g3 mt-3' : 'g3'}>
         {works.map((w) => (
-          <div key={w.id} className="relative aspect-square overflow-hidden rounded-[var(--radius-card-sm)] bg-line">
+          <div key={w.id} className={settings ? 'spx-ph3' : 'relative aspect-square overflow-hidden rounded-[var(--radius-card-sm)] bg-line'}>
             <img src={w.url} alt="" className="h-full w-full object-cover" />
             <button
               type="button"
-              className="absolute end-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white"
+              className={settings ? 'spx-x' : 'absolute end-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white'}
               aria-label={t("Retirer")}
               onClick={() => void remove(w.url)}
               disabled={setWorks.isPending}
@@ -79,7 +81,7 @@ export function Step8Works({ settings }: { settings?: boolean }) {
             </button>
           </div>
         ))}
-        {room > 0 && (
+        {room > 0 && (!settings || works.length === 0 || busy) && (
           <button
             type="button"
             className="flex aspect-square flex-col items-center justify-center gap-1 rounded-[var(--radius-card-sm)] border border-dashed border-line bg-fill text-subtle"
@@ -103,7 +105,7 @@ export function Step8Works({ settings }: { settings?: boolean }) {
           e.target.value = '';
         }}
       />
-      <p className="p text-[0.857rem]">{t('{n} sur {max} photos', { n: works.length, max: SALON_MAX_WORKS })}</p>
+      <p className={settings ? 'spx-foot' : 'p text-[0.857rem]'}>{t('{n} sur {max}', { n: works.length, max: SALON_MAX_WORKS })}</p>
       {error && (
         <p className="text-[1rem] text-danger" role="alert">
           {error}

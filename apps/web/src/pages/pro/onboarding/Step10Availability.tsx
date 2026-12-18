@@ -17,7 +17,8 @@ import { Toggle } from '@/components/ui';
 import { PickerField } from '@/components/Picker';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
-import { StepBar, StepSheet } from './Shared';
+import { CalendarCheck, CalendarDays, CalendarX, Check, Hourglass, Layers, Phone } from 'lucide-react';
+import { Carte, CapsuleBas, Ligne, Tete, TitreSection } from '@/components/SousPage';
 import { t } from '@/i18n';
 
 const LEAD = [
@@ -79,41 +80,37 @@ export function Step10Availability() {
     }
   };
 
+  const etat = JSON.stringify([manual, lead, cancel, showPhone, maxServices, maxUpcoming]);
+  const initial = contactQ.data && guardQ.data ? JSON.stringify([!salon.autoConfirm, salon.bookingLeadTimeMinutes, salon.cancelMinHours ?? 2, contactQ.data.showPhone, guardQ.data.maxServices, guardQ.data.maxUpcoming]) : null;
+  const busy = updateSalon.isPending || saveGuard.isPending || saveContact.isPending;
+
   return (
-    <Screen bottom={SHEET_PAD} gap={16}>
-      <StepBar step={10} backTo="/pro/parametres" right={null} title={t('Règles de réservation')} />
-      <div className="crd !gap-0 !py-1">
-        <div className="li">
-          <span className="text-[1rem] font-semibold">{t('Je valide chaque demande')}</span>
-          <Toggle on={manual} onChange={setManual} label={t('Validation manuelle')} />
-        </div>
-        <label className="li">
-          <span className="text-[1rem] font-semibold">{t('Réserver au plus tard')}</span>
-          <PickerField inline label={t('Délai minimum de réservation')} value={lead} onChange={setLead} options={leads.map((l) => ({ value: l.v, label: t('{n} avant', { n: l.l }) }))} />
-        </label>
-        <label className="li">
-          <span className="text-[1rem] font-semibold">{t("Annulation gratuite jusqu'à")}</span>
-          <PickerField inline label={t("Annulation gratuite jusqu'à")} value={cancel} onChange={setCancel} options={cancels.map((c) => ({ value: c, label: t('{n} h avant', { n: c }) }))} />
-        </label>
-        <div className="li">
-          <span className="text-[1rem] font-semibold">{t('Afficher mon numéro aux clients')}</span>
-          <Toggle on={showPhone} onChange={setShowPhone} label={t('Afficher mon numéro aux clients')} />
-        </div>
-        <label className="li">
-          <span className="text-[1rem] font-semibold">{t('Prestations par rendez-vous')}</span>
-          <PickerField inline label={t('Prestations par rendez-vous')} value={maxServices} onChange={setMaxServices} options={BOOKING_GUARD_SERVICES_CHOICES.map((n) => ({ value: n, label: String(n) }))} />
-        </label>
-        <label className="li">
-          <span className="text-[1rem] font-semibold">{t('Rendez-vous à venir par client')}</span>
-          <PickerField inline label={t('Rendez-vous à venir par client')} value={maxUpcoming} onChange={setMaxUpcoming} options={BOOKING_GUARD_UPCOMING_CHOICES.map((n) => ({ value: n, label: String(n) }))} />
-        </label>
-      </div>
+    <Screen bottom={SHEET_PAD} gap={0} className="spx rfx">
+      <Tete titre={t('Règles')} retour="/pro/parametres" />
+      <Carte className="mt-3">
+        <Ligne icone={CalendarCheck} titre={t('Je valide chaque demande')} droite={<Toggle on={manual} onChange={setManual} label={t('Validation manuelle')} />} />
+        <Ligne icone={Phone} titre={t('Numéro visible')} droite={<Toggle on={showPhone} onChange={setShowPhone} label={t('Afficher mon numéro aux clients')} />} />
+      </Carte>
+      <TitreSection>{t('Délais')}</TitreSection>
+      <Carte>
+        <Ligne icone={Hourglass} titre={t('Réserver au plus tard')} droite={<PickerField inline label={t('Délai minimum de réservation')} value={lead} onChange={setLead} options={leads.map((l) => ({ value: l.v, label: t('{n} avant', { n: l.l }) }))} />} />
+        <Ligne icone={CalendarX} titre={t('Annulation gratuite')} droite={<PickerField inline label={t("Annulation gratuite jusqu'à")} value={cancel} onChange={setCancel} options={cancels.map((c) => ({ value: c, label: t('{n} h avant', { n: c }) }))} />} />
+      </Carte>
+      <TitreSection>{t('Limites par cliente')}</TitreSection>
+      <Carte>
+        <Ligne icone={Layers} titre={t('Prestations par rendez-vous')} droite={<PickerField inline label={t('Prestations par rendez-vous')} value={maxServices} onChange={setMaxServices} options={BOOKING_GUARD_SERVICES_CHOICES.map((n) => ({ value: n, label: String(n) }))} />} />
+        <Ligne icone={CalendarDays} titre={t('Rendez-vous à venir')} droite={<PickerField inline label={t('Rendez-vous à venir par client')} value={maxUpcoming} onChange={setMaxUpcoming} options={BOOKING_GUARD_UPCOMING_CHOICES.map((n) => ({ value: n, label: String(n) }))} />} />
+      </Carte>
       {error && (
-        <p className="text-[1rem] text-danger" role="alert">
+        <p className="mt-3 text-[1rem] text-danger" role="alert">
           {error}
         </p>
       )}
-      <StepSheet label={t('Enregistrer')} onClick={() => void save()} busy={updateSalon.isPending || saveGuard.isPending || saveContact.isPending} />
+      {initial !== null && etat !== initial && (
+        <CapsuleBas icone={Check} onClick={() => void save()} disabled={busy}>
+          {busy ? t('Enregistrement…') : t('Enregistrer')}
+        </CapsuleBas>
+      )}
     </Screen>
   );
 }

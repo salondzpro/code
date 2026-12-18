@@ -37,6 +37,7 @@ import { aplatir, communeProche, wilayaDePosition, dansZone, prechargerLieux, us
 import { positionPrecise } from '@/lib/position';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { StepBar, StepSheet, StepTitle, stepPath } from './Shared';
+import { CapsuleBas, Tete } from '@/components/SousPage';
 import { t } from '@/i18n';
 import { etape } from '@/lib/audience';
 
@@ -269,8 +270,8 @@ export function Step4Address({ settings }: { settings?: boolean }) {
   };
 
   return (
-    <Screen bottom={SHEET_PAD} gap={16}>
-      <StepBar step={2} backTo={settings ? '/pro/mon-salon' : stepPath(1)} right={settings ? null : undefined} title={settings ? t('Adresse') : undefined} />
+    <Screen bottom={SHEET_PAD} gap={settings ? 12 : 16} className={settings ? 'spx rfx adx' : undefined}>
+      {settings ? <Tete titre={t('Adresse')} retour="/pro/mon-salon" /> : <StepBar step={2} backTo={stepPath(1)} />}
       {!settings && (
         <StepTitle icon={MapPin}>
           {t('Où se trouve votre salon ?')}
@@ -428,10 +429,7 @@ export function Step4Address({ settings }: { settings?: boolean }) {
             </label>
           )}
           <div className="li">
-            <span>
-              <span className="block text-[1rem] font-semibold">{t('Se déplacer à domicile')}</span>
-              <span className="p block text-[1rem]">{t('Prestations hors salon')}</span>
-            </span>
+            <span className="block text-[1rem] font-semibold">{t('Se déplacer à domicile')}</span>
             <Toggle on={home} onChange={setHome} label={t('Se déplacer à domicile')} />
           </div>
         </div>
@@ -446,7 +444,13 @@ export function Step4Address({ settings }: { settings?: boolean }) {
           </p>
         )}
       </form>
-      <StepSheet label={settings ? t('Enregistrer') : t('Continuer')} onClick={() => void submit()} busy={busy} />
+      {settings ? (
+        <CapsuleBas icone={Check} onClick={() => void submit()} disabled={busy}>
+          {busy ? t('Enregistrement…') : t('Enregistrer')}
+        </CapsuleBas>
+      ) : (
+        <StepSheet label={t('Continuer')} onClick={() => void submit()} busy={busy} />
+      )}
     </Screen>
   );
 }
