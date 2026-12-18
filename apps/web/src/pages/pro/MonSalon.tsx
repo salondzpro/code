@@ -13,7 +13,7 @@
  */
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useState } from 'react';
-import { Camera, Clock, Eye, FileText, Globe, Images, Link2, MapPin, Sparkles, Store, Users, type LucideIcon } from 'lucide-react';
+import { Camera, ChevronRight, Clock, Eye, FileText, Globe, Images, Link2, MapPin, Sparkles, Store, Users, type LucideIcon } from 'lucide-react';
 import { useApi, useProSalon, useProSalonMutations } from '@salondz/api-client';
 import { MARKET_LABELS_FR, categoryLabel, slugifier, wilayaName, type GenderTarget } from '@salondz/constants';
 import { useLabelUrl } from '@/lib/publicLinks';
@@ -234,11 +234,11 @@ export function MonSalon() {
             sub={salon.description || t('À compléter')}
             alerte={!salon.description}
           />
-          <I icon={ICONE.modifier} size={18} className="flex-none text-muted" />
+          <I icon={ChevronRight} size={17} className="flex-none text-disabled rtl:-scale-x-100" />
         </button>
         <button type="button" className="li w-full text-start" onClick={() => setLienOuvert(true)}>
           <RowText icon={Link2} title={t('Lien de réservation')} sub={lienCourt} />
-          <I icon={ICONE.modifier} size={18} className="flex-none text-muted" />
+          <I icon={ChevronRight} size={17} className="flex-none text-disabled rtl:-scale-x-100" />
         </button>
         <ListRow to="/pro/photos">
           <RowText

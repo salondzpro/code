@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Download, Search, Star } from 'lucide-react';
+import { Download, Search } from 'lucide-react';
 import { pagesItems, useApi, useProClientsInfinite, useProSalon } from '@salondz/api-client';
 import type { ProClient } from '@salondz/types';
 import { LoadMore } from '@/components/LoadMore';
@@ -43,6 +43,12 @@ export function Clients() {
     vue === 'bloques' ? c.blocked : vue === 'avenir' ? !!c.nextAt : vue === 'nouveaux' ? c.bookingsCount === 1 : true,
   );
   const total = clients.data?.pages[0]?.total ?? rows.length;
+  // Nombres des onglets « À venir » et « Nouvelles » (maquette Pages pro) : exacts seulement quand toute
+  // la clientèle est chargée ; sinon pas de nombre plutôt qu'un nombre faux.
+  const tout = pagesItems(clients.data);
+  const complet = !!clients.data && !clients.hasNextPage && !needle;
+  const nAvenir = complet ? tout.filter((c) => !!c.nextAt).length : 0;
+  const nNouvelles = complet ? tout.filter((c) => c.bookingsCount === 1).length : 0;
   const blockedCount = clients.data?.pages[0]?.blockedCount ?? 0;
 
   /**
@@ -96,8 +102,8 @@ export function Clients() {
 
   const vues = [
     ['tous', t('Toutes'), total],
-    ['avenir', t('À venir'), 0],
-    ['nouveaux', t('Nouvelles'), 0],
+    ['avenir', t('À venir'), nAvenir],
+    ['nouveaux', t('Nouvelles'), nNouvelles],
     ...(blockedCount > 0 ? [['bloques', t('Bloqués'), blockedCount] as const] : []),
   ] as const;
 
@@ -169,12 +175,8 @@ export function Clients() {
                     {c.name}
                     {c.blocked ? (
                       <span className="clx-tg no">{t('Bloqué')}</span>
-                    ) : tag === 'loyal' && vue !== 'nouveaux' ? (
-                      <span className="clx-tg">
-                        <I icon={Star} size={10} /> {t('Habitué')}
-                      </span>
                     ) : tag === 'new' && vue !== 'nouveaux' ? (
-                      <span className="clx-tg ok">{t('Nouveau')}</span>
+                      <span className="clx-tg ok">{t('Nouvelle')}</span>
                     ) : null}
                   </span>
                   <span className="dmx-s" dir="ltr">

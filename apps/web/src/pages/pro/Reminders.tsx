@@ -126,7 +126,7 @@ export function Reminders() {
           </button>
         </span>
       ) : b.clientPhone ? (
-        <ClientContact booking={b} salon={salon} />
+        <ClientContact booking={b} salon={salon} sansSms />
       ) : (
         <span className="rp-no">{t('Sans numéro')}</span>
       )}

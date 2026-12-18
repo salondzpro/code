@@ -3193,4 +3193,5 @@ export const ar: Record<string, string> = {
   "{n} relancées": "{n} زبونة مُذكَّرة",
   "Photos": "الصور",
   "Nouvelles": "الجديدات",
+  "Nouvelle": "جديدة",
 };

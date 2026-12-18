@@ -3204,4 +3204,5 @@ export const en: Record<string, string> = {
   "{n} relancées": "{n} reminded",
   "Photos": "Photos",
   "Nouvelles": "New",
+  "Nouvelle": "New",
 };
