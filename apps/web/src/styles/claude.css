@@ -5876,33 +5876,33 @@ html:root .msx .ms-logo .av img { width: 100%; height: 100%; object-fit: cover; 
    (l'onglet actif ne s'élargit plus), aucune animation de taille, aucun rétrécissement au toucher.
    Mêmes mesures sur toutes les pages pro. */
 @media (max-width: 1023.98px) {
-  html:root.pro-theme { --nav-h: 84px; }
+  html:root.pro-theme { --nav-h: 76px; }
   html:root.pro-theme .nvb {
-    left: max(16px, calc(50% - 160px)) !important;
-    right: max(16px, calc(50% - 160px)) !important;
+    left: max(16px, calc(50% - 150px)) !important;
+    right: max(16px, calc(50% - 150px)) !important;
     bottom: max(14px, calc(var(--safe-bottom, 0px) + 4px)) !important;
-    height: 60px !important;
+    height: 54px !important;
     padding: 0 6px !important;
-    border-radius: 30px !important;
+    border-radius: 27px !important;
     transform: none !important;
     transition: none !important;
     animation: none !important;
   }
   html:root.pro-theme .nvb .nvi,
   html:root.pro-theme .nvb .nvi.on:not(.ctr) {
-    height: 48px; width: 56px; border-radius: 24px;
+    height: 42px; width: 52px; border-radius: 21px;
     transition: background 0.2s, box-shadow 0.2s !important;
     transform: none !important;
   }
   html:root.pro-theme .nvb .nvi:active { transform: none !important; }
-  html:root.pro-theme .nvb .nvi.ctr { width: 52px; }
-  html:root.pro-theme .nvb .nvc { width: 48px; height: 48px; }
-  html:root.pro-theme .nvb .nvi:not(.ctr) svg { width: 22px !important; height: 22px !important; }
-  html:root.pro-theme .nvb .nvc svg { width: 22px !important; height: 22px !important; }
+  html:root.pro-theme .nvb .nvi.ctr { width: 46px; }
+  html:root.pro-theme .nvb .nvc { width: 42px; height: 42px; }
+  html:root.pro-theme .nvb .nvi:not(.ctr) svg { width: 20px !important; height: 20px !important; }
+  html:root.pro-theme .nvb .nvc svg { width: 20px !important; height: 20px !important; }
   html:root.pro-theme .nav-on :is(.scr, .rd) {
     padding-bottom: max(
       calc(var(--scr-b, 1rem) + var(--safe-bottom, 0px)),
-      calc(6.75rem + var(--safe-bottom, 0px)),
+      calc(6.25rem + var(--safe-bottom, 0px)),
       calc(var(--sheet-h, 0px) + 1rem)
     );
   }
