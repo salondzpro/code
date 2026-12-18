@@ -870,6 +870,10 @@ on('GET', '/wallet/available', () => ok({ apple: false, google: false }));
 // Thème de saison : la démonstration suit les dates (automatique).
 on('GET', '/theme', () => ok({ theme: themeActif('auto'), mode: 'auto' }));
 on('GET', '/pro/wallet', () => ok({ cards: 0, devices: 0, message: null, nextMessageAt: null }));
+// Marketing ciblé IA (démonstration : offre Max, chiffres d'exemple fixes).
+let demoMarketing = { programme: true, remises: false, remiseMax: 20 };
+on('GET', '/pro/marketing', () => ok({ ...demoMarketing, max: true, stats: { jours: 30, relancees: 14, rendezVous: 5, realises: 4, chiffre: 11500, offresEnvoyees: 0, offresUtilisees: 0 } }));
+on('PUT', '/pro/marketing', (c) => { demoMarketing = { ...demoMarketing, ...(c.body as typeof demoMarketing) }; return ok(demoMarketing); });
 on('GET', '/loyalty/programs', (c) => ok(c.w.salons.map((s) => [s.id, loyaltyOf(c, s.id)] as const).filter(([, p]) => p.enabled).map(([id, p]) => loyaltyPublic(id, p))));
 on('GET', '/pro/loyalty', (c) => ok(loyaltyOf(c, ownedSalon(c).id)));
 on('PUT', '/pro/loyalty', (c) => {
