@@ -197,6 +197,40 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 .nt.lu b{font-weight:400;color:var(--mut)}
 .tm{font-size:12px;color:var(--sub);flex:none;align-self:flex-start;margin-top:3px}
 
+/* fil « maintenant » : rouge, demandé par le propriétaire */
+:root{--now:#d93b30}
+
+/* ===== liste (rond calendrier) */
+.rb.on{background:var(--glass);color:#fff;border:0;box-shadow:var(--gsh)}
+.lw{position:relative;padding:6px 14px 16px 14px}
+.lw::before{content:"";position:absolute;left:80px;top:14px;bottom:20px;width:2px;border-radius:2px;background:#eceae6}
+.lr{position:relative;display:flex;gap:0;align-items:stretch;margin-top:10px}
+.lr .lh{width:44px;flex:none;text-align:right;padding-top:9px;margin:0}
+.lr .lh b{display:block;font-family:var(--serif);font-size:15px;font-weight:500;line-height:18px}
+.lr .lh small{display:block;font-size:11px;color:var(--sub)}
+.lr .nd{position:absolute;left:62px;top:14px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #cfcdc7;z-index:2}
+.lr .cd{flex:1;min-width:0;margin-left:34px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;box-shadow:0 6px 14px -12px rgba(30,20,10,.35)}
+.lr .cd .l1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lr .cd .nm{font-size:16px}
+.lr .cd .pr{font-family:var(--serif);font-size:14.5px;flex:none}
+.lr.past{opacity:.5}.lr.past .cd{box-shadow:none;background:#f6f6f7;border-color:transparent}
+.lr.past .nd{background:#cfcdc7}
+.lr.p .cd{background:#fdf5e7;border-color:#efd6a8}
+.lr.p .nd{border-color:#c9862f}
+.lr.cur .cd{border:1.5px solid var(--now)}
+.lr.cur .nd{border-color:var(--now);background:var(--now)}
+.lr .tg.p{margin-top:6px}
+.lbar{height:4px;border-radius:2px;background:var(--soft);margin-top:9px;overflow:hidden}
+.lbar i{display:block;height:100%;width:47%;background:var(--now);border-radius:2px;animation:gr2 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gr2{from{width:0}}
+.rouge{position:relative;display:flex;align-items:center;margin:14px 0 4px;z-index:3}
+.rouge span{width:44px;flex:none;text-align:right;font-size:12px;font-weight:600;color:var(--now)}
+.rouge i{width:12px;height:12px;border-radius:50%;background:var(--now);margin-left:17px;box-shadow:0 0 0 4px #fff;flex:none}
+.rouge::after{content:"";flex:1;height:2px;background:var(--now);border-radius:2px}
+.lfree{display:flex;align-items:center;gap:10px;flex:1;margin-left:34px;padding:9px 12px;border:1.5px dashed #dcdad4;border-radius:14px;color:var(--sub);font-size:13px}
+.lfree>span:first-child{flex:1;text-align:left}
+.lfree .pz2{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:#fff;color:var(--txt)}
+
 /* ===== agenda v2 (18 déc. 2026, d'après l'exemple du propriétaire : grille horaire dans une grande carte) */
 .scr .scroll{padding:58px 12px 120px}
 .agt{display:flex;align-items:center;gap:10px;padding:4px 4px 0}
@@ -234,9 +268,9 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 .ev .mb.l{background:#e9eef7}
 .sm .ev{padding:4px 4px;border-radius:8px}
 .sm .ev .n{font-size:11px;line-height:13px;font-family:Poppins,sans-serif}
-.nowx{position:absolute;left:38px;right:0;height:0;border-top:1.5px solid var(--ok);z-index:5}
-.nowx i{position:absolute;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--ok)}
-.nowt{position:absolute;left:0;width:38px;text-align:center;font-size:11px;font-weight:600;color:var(--okt);transform:translateY(-8px);background:#fff;z-index:6}
+.nowx{position:absolute;left:38px;right:0;height:0;border-top:1.5px solid var(--now);z-index:5}
+.nowx i{position:absolute;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--now)}
+.nowt{position:absolute;left:0;width:38px;text-align:center;font-size:11px;font-weight:600;color:var(--now);transform:translateY(-8px);background:#fff;z-index:6}
 .sunb{position:absolute;right:8px;width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:#c9862f;z-index:4}
 /* mois */
 .mh{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11.5px;color:var(--sub);font-weight:500;padding:8px 8px 0}
@@ -266,10 +300,11 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoo
 <body>
 <div class="bgf"><i></i><i></i></div>
 <section class="hero"><small>Agenda · version 2</small><h1>La journée en grille, d’un coup d’œil</h1><p>D’après ton exemple : une grande carte, les heures à gauche, les rendez-vous en cartes, la ligne « maintenant ».</p></section>
-<div class="stage"><figure><figcaption>3 jours (par défaut)</figcaption><div class="phw" data-k="trois"></div></figure><figure><figcaption>Jour</figcaption><div class="phw" data-k="jour"></div></figure><figure><figcaption>Semaine</figcaption><div class="phw" data-k="semaine"></div></figure><figure><figcaption>Mois</figcaption><div class="phw" data-k="mois"></div></figure><figure><figcaption>Choix de la vue</figcaption><div class="phw" data-k="choix"></div></figure></div>
+<div class="stage"><figure><figcaption>Rond calendrier : la liste</figcaption><div class="phw" data-k="liste"></div></figure><figure><figcaption>3 jours (par défaut)</figcaption><div class="phw" data-k="trois"></div></figure><figure><figcaption>Jour</figcaption><div class="phw" data-k="jour"></div></figure><figure><figcaption>Semaine</figcaption><div class="phw" data-k="semaine"></div></figure><figure><figcaption>Mois</figcaption><div class="phw" data-k="mois"></div></figure><figure><figcaption>Choix de la vue</figcaption><div class="phw" data-k="choix"></div></figure></div>
 <div class="notes">
 <div><b>Une grande carte</b>Date en Lora, flèches pour changer de jour, la vue dans une pilule (Jour, 3 jours, Semaine, Mois). Au-dessus : Aujourd’hui, + et le choix de la personne en ronds.</div>
-<div><b>Maintenant</b>Une ligne verte traverse la grille avec l’heure à gauche. La colonne d’aujourd’hui est teintée, le rendez-vous en cours est bordé de vert.</div>
+<div><b>Liste</b>Le rond calendrier passe la journée en liste : les heures à gauche, un fil qui relie les rendez-vous, le fil rouge « maintenant » avec l’heure. Ce qui est passé est pâli, les créneaux libres en pointillés avec un « + ». Le même rond ramène à la grille.</div>
+<div><b>Maintenant</b>Le même fil rouge traverse la grille avec l’heure à gauche. La colonne d’aujourd’hui est teintée, le rendez-vous en cours est bordé de vert.</div>
 <div><b>Rendez-vous en cartes</b>Nom de la cliente en Lora, prestation dessous ; en vue Jour, le prix et l’initiale du membre (équipe). À confirmer = carte crème avec horloge. Passés = gris pâle.</div>
 <div><b>Ajouter</b>Toucher un vide de la grille crée un rendez-vous à cette heure. Pause et fermeture hachurées.</div>
 <div><b>Mois</b>Une barre sous chaque jour, plus longue quand la journée est chargée (orange s’il reste à confirmer). Toucher un jour l’affiche dessous.</div>
@@ -334,7 +369,7 @@ const capsule = (t, i = 'Check') => `<button class="cap full" ${T('Apparaît seu
 const H = 52, H0 = 9, H1 = 19;
 const mn = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const yy = (t) => (mn(t) - H0 * 60) / 60 * H;
-const entete = (titre) => `<div class="agt"><div class="who"><b>${titre}</b></div><button class="rb" ${T('Revenir à aujourd’hui')}>${ic('CalendarDays', 19, 2)}</button><button class="rb" ${T('Toute l’équipe · Vous · Lina')}>${ic('Users', 19, 2)}</button><button class="rb dk" ${T('Nouveau rendez-vous')}>${ic('Plus', 20, 2.2)}</button></div>`;
+const entete = (titre, liste = false) => `<div class="agt"><div class="who"><b>${titre}</b></div><button class="rb${liste ? ' on' : ''}" ${T(liste ? 'Revenir à la grille' : 'Afficher en liste')}>${ic('CalendarDays', 19, 2)}</button><button class="rb" ${T('Toute l’équipe · Vous · Lina')}>${ic('Users', 19, 2)}</button><button class="rb dk" ${T('Nouveau rendez-vous')}>${ic('Plus', 20, 2.2)}</button></div>`;
 const ph1 = (titre, vue) => `<div class="ph1"><h3>${titre}</h3><span class="arr"><button ${T('Précédent')}>${ic('ChevronLeft', 20, 2)}</button><button ${T('Suivant')}>${ic('ChevronRight', 20, 2)}</button></span><button class="vsel" ${T('Jour · 3 jours · Semaine · Mois')}>${vue}${ic('ChevronDown', 16, 2)}</button></div>`;
 // cols : [{l, tod, off:[[de,à]]}] ; evs : [col, début, fin, nom, sous, état, membre]
 const grille = (cols, evs, { now = '14:20', small = false } = {}) => {
@@ -378,8 +413,22 @@ const mois = () => {
   <div class="dl2"><div class="hh"><b>Mercredi 23 · 4 rendez-vous</b><span>9 500 DA</span></div>
   ${[['10:00', 'Imane T.', 'Pose gel'], ['13:30', 'Lina S.', 'Nail art'], ['15:00', 'Amel Kaci', 'Remplissage'], ['17:00', 'Nour H.', 'Capsules + gel']].map(([h, n, p]) => `<div class="mini"><b>${h}</b><span>${n}</span><em>${p}</em></div>`).join('')}</div></section>`;
 };
+
+const liste = () => {
+  const r = (h, f, n, p, pr, cls = '', extra = '') => `<div class="lr ${cls}"><div class="lh"><b>${h}</b><small>${f}</small></div><span class="nd"></span><button class="cd" ${T('Ouvre la fiche du rendez-vous')}><div class="l1"><span class="nm">${n}</span><span class="pr">${pr}</span></div><span class="ps">${p}</span>${extra}</button></div>`;
+  return `${entete('Agenda', true)}<section class="panel anim" style="--i:0">${ph1('Ven. 18 déc.', 'Jour')}
+  <div class="lw">
+    ${r('10:00', '11:00', 'Lina S.', 'Semi-permanent · Lina', '2 000 DA', 'past')}
+    ${r('11:30', '12:30', 'Yasmine B.', 'Remplissage gel · Vous', '2 000 DA', 'past')}
+    <div class="rouge"><span>14:20</span><i></i></div>
+    ${r('13:45', '15:00', 'Amel Kaci', 'Pose gel · Vous · fin à 15:00', '2 500 DA', 'cur', '<div class="lbar"><i></i></div>')}
+    <div class="lr"><div class="lh"><b>15:00</b><small>16:00</small></div><button class="lfree" ${T('Ajouter un rendez-vous à 15:00')}><span>Libre · 1 h</span><span class="pz2">${ic('Plus', 15, 2.2)}</span></button></div>
+    ${r('16:00', '17:00', 'Rania K.', 'Semi-permanent · Lina', '2 000 DA', 'p', `<span class="tg p">${ic('Clock', 11, 2.4)}À confirmer</span>`)}
+    ${r('17:00', '18:30', 'Meriem B.', 'Capsules + gel · Vous', '3 500 DA')}
+  </div></section>`;
+};
 const choix = () => trois() + `<div class="menu">${['Jour', '3 jours', 'Semaine', 'Mois'].map((v) => `<button class="${v === '3 jours' ? 'on' : ''}" ${T(v)}>${v}${v === '3 jours' ? ic('Check', 16, 2.4) : ''}</button>`).join('')}</div>`;
-const SCR = { trois: [trois, ''], jour: [jour, ''], semaine: [semaine, ''], mois: [mois, ''], choix: [choix, ''] };
+const SCR = { liste: [liste, ''], trois: [trois, ''], jour: [jour, ''], semaine: [semaine, ''], mois: [mois, ''], choix: [choix, ''] };
 const st2 = st;
 const screen = (k) => `<div class="scr"><div class="bga"><i></i><i></i></div><div class="island"></div><div class="sb">14:20${st2}</div><div class="fade"></div><div class="scroll">${SCR[k][0]()}</div>${k === 'nouveau' ? `<button class="cap full" ${T('Étape 2 : jour et heure')}>${ic('ArrowRight', 18, 2)}Continuer · 2 500 DA</button>` : SCR[k][2] ? '' : nav(SCR[k][1])}<div class="hi"></div><div class="toast"></div></div>`;
 document.querySelectorAll('.phw').forEach((w) => {
