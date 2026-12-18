@@ -5430,3 +5430,89 @@ html:root .msx .crd.msx-c > .li:has(.dpr-l) { padding: 12px 0; }
 .msx-del .msx-t { color: var(--color-cancel-fg); }
 .msx-del .msx-ri { border-color: #ecc9bb; color: var(--color-cancel-fg); }
 .msx-pied { display: flex; justify-content: center; gap: 16px; margin-top: 22px; font-size: 12.5px; color: var(--color-subtle); }
+
+/* ============================================================================================
+   SOUS-PAGES PRO AU DESIGN DES MAQUETTES (18 déc. 2026, demande du propriétaire : « même design et
+   même ergonomie que `maquettes/pages-pro/` ») — toute page qui porte `TopBar` avec titre :
+   rond retour + titre Lora à gauche, titres de section Lora, cartes blanches à trait, lignes
+   Poppins 500 avec l'icône dans un rond blanc. Une seule recette, ici, pour les 20 sous-pages.
+   ============================================================================================ */
+html.espace-pro .tb.tb-titre,
+html.espace-pro .scr > .tb.tb-titre {
+  position: static !important;
+  display: flex !important;
+  align-items: center;
+  gap: 10px !important;
+  min-height: 0 !important;
+  margin: 0 0 4px !important;
+  padding: 4px 0 0 !important;
+  background: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html.espace-pro .tb.tb-titre .tb-t {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  font-family: var(--font-serif);
+  font-size: 27px;
+  line-height: 33px;
+  font-weight: 500;
+  white-space: normal;
+  overflow: visible;
+  color: var(--color-text);
+}
+html.espace-pro .tb.tb-titre > .ib,
+html.espace-pro .tb.tb-titre > :last-child .ib,
+html.espace-pro .tb.tb-titre > button.ib {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: none;
+  color: var(--color-text);
+  flex: none;
+}
+html.espace-pro .tb.tb-titre > .tb-vide { display: none; }
+html.espace-pro .tb.tb-titre > :last-child:not(.tb-t) { margin-inline-start: auto; }
+
+/* Le reste de la sous-page. */
+html.espace-pro .scr:has(> .tb.tb-titre) :is(b, strong, h1, h2, h3, .font-semibold, .font-bold) { font-weight: 500; }
+html.espace-pro .scr:has(> .tb.tb-titre) .sl-h { margin: 14px 2px 0; }
+html.espace-pro .scr:has(> .tb.tb-titre) .sl-h > .h3 {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-text);
+}
+html.espace-pro .scr:has(> .tb.tb-titre) .sl-h > :not(.h3) { font-size: 13px; color: var(--color-subtle); }
+html.espace-pro .scr:has(> .tb.tb-titre) :is(.crd, .lst) {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  box-shadow: none;
+}
+html.espace-pro .scr:has(> .tb.tb-titre) :is(.crd, .lst) :is(.li, .lst-r) {
+  font-family: var(--font-sans);
+}
+html.espace-pro .scr:has(> .tb.tb-titre) :is(.crd, .lst) :is(.li, .lst-r) :is(b, strong, .font-semibold) {
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+/* Icône d'une ligne : rond blanc à trait (Mon salon, Paramètres). Les pastilles de couleur de sens
+   (fidélité : bleu, orange, rouge) gardent leur fond. */
+html.espace-pro .scr:has(> .tb.tb-titre) :is(.crd, .lst) :is(.li, .lst-r) .bg-fill:is(.rounded-full, [class*='rounded-[var(--radius-card-sm)]']),
+html.espace-pro .scr:has(> .tb.tb-titre) .lst-r .ico:not([class*='fid-c']) {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-text);
+}

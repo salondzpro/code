@@ -722,7 +722,7 @@ export function InfoBox({ children }: { children: ReactNode }) {
 
 export function SectionLabel({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between">
+    <div className="sl-h flex items-center justify-between">
       <span className="h3">{children}</span>
       {right}
     </div>
