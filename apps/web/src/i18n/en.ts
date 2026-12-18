@@ -3203,4 +3203,5 @@ export const en: Record<string, string> = {
   "Indisponible": "Unavailable",
   "{n} relancées": "{n} reminded",
   "Photos": "Photos",
+  "Nouvelles": "New",
 };

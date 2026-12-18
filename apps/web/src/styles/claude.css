@@ -5587,3 +5587,6 @@ html:root .spx .pl-pk { background: var(--color-surface); border: 1px solid var(
 html:root .spx .crd { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; box-shadow: none; }
 html:root .spx .pl-bk-svn { font-family: var(--font-serif); font-weight: 500; }
 html:root .mpg-hd h1.spx-long { font-size: 23px; line-height: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Maquette Pages pro : interrupteurs actifs en vert olive, dates des clientes à l'encre. */
+html:root .rfx .sw.on { background: var(--color-ok); }
+html:root .clx-rt b.ok { color: var(--color-text); }

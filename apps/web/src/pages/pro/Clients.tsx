@@ -95,9 +95,9 @@ export function Clients() {
   if (!salon) return <PageLoading />;
 
   const vues = [
-    ['tous', t('Tous'), total],
+    ['tous', t('Toutes'), total],
     ['avenir', t('À venir'), 0],
-    ['nouveaux', t('Nouveaux'), 0],
+    ['nouveaux', t('Nouvelles'), 0],
     ...(blockedCount > 0 ? [['bloques', t('Bloqués'), blockedCount] as const] : []),
   ] as const;
 

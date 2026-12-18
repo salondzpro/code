@@ -3192,4 +3192,5 @@ export const ar: Record<string, string> = {
   "Indisponible": "غير متاح",
   "{n} relancées": "{n} زبونة مُذكَّرة",
   "Photos": "الصور",
+  "Nouvelles": "الجديدات",
 };
