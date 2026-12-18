@@ -5822,7 +5822,8 @@ html:root .agx-menu-eq button { width: 100%; height: 42px; padding: 0 10px 0 8px
 
 /* Arrière-plan de l'espace pro = celui de maquettes/pages-pro (18 déc. 2026, demande du propriétaire) :
    fond #fafafb + deux halos flous beige et gris-bleu, fixes derrière tout le contenu. */
-html.pro-theme, html.pro-theme body { background: #fafafb; }
+html.pro-theme { background: #fafafb; }
+html.pro-theme body { background: transparent; } /* sinon le fond du body se peint PAR-DESSUS les halos (z-index -1) */
 html.pro-theme .pro-frame { background: transparent; }
 .pro-bga { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .pro-bga i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .38; }
