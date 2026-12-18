@@ -5,9 +5,9 @@ import { useNavigate } from 'react-router';
 import { useProSalon, useProSalonMutations } from '@salondz/api-client';
 import type { CategoryId } from '@salondz/constants';
 import { errorText } from '@/components/ErrorMessage';
-import { BottomSheet, Button, TopBar } from '@/components/ui';
-import { Screen, SHEET_PAD } from '@/components/AppFrame';
-import { MAX_SPECIALTIES, SpecialtiesGrid, specialtiesFor } from '@/components/SpecialtiesGrid';
+import { Screen, NAV_PAD } from '@/components/AppFrame';
+import { CapsuleBas, Tete } from '@/components/SousPage';
+import { SpecialtiesGrid, specialtiesFor } from '@/components/SpecialtiesGrid';
 import { PageLoading } from '@/components/PageLoading';
 import { t } from '@/i18n';
 
@@ -34,20 +34,19 @@ export function ProSpecialties() {
   };
 
   return (
-    <Screen bottom={SHEET_PAD} gap={16}>
-      <TopBar backTo="/pro/mon-salon" title={t('Spécialités')} />
-      <SpecialtiesGrid items={specialtiesFor(salon.genderTarget)} chosen={chosen} onChange={setChosen} />
-      <p className="p text-[0.857rem]">{t('{n} sur {max} spécialités', { n: chosen.length, max: MAX_SPECIALTIES })}</p>
+    <Screen bottom={NAV_PAD} gap={0} className="spx rfx">
+      <Tete titre={t('Spécialités')} retour="/pro/mon-salon" />
+      <SpecialtiesGrid liste items={specialtiesFor(salon.genderTarget)} chosen={chosen} onChange={setChosen} />
       {error && (
-        <p className="text-[1rem] text-danger" role="alert">
+        <p className="mt-3 text-[0.929rem] text-danger" role="alert">
           {error}
         </p>
       )}
-      <BottomSheet grab={false}>
-        <Button icon={ICONE.enregistrer} onClick={() => void save()} disabled={!dirty || chosen.length === 0 || updateSalon.isPending}>
+      {dirty && (
+        <CapsuleBas icone={ICONE.enregistrer} onClick={() => void save()} disabled={chosen.length === 0 || updateSalon.isPending}>
           {updateSalon.isPending ? t('Enregistrement…') : t('Enregistrer')}
-        </Button>
-      </BottomSheet>
+        </CapsuleBas>
+      )}
     </Screen>
   );
 }

@@ -6,11 +6,13 @@
 import { useEffect, useState } from 'react';
 import { nettoyerCompte, reseauAffiche, type ReseauPage, type ReseauxPro } from '@salondz/constants';
 import { useProReseaux, useSaveProReseaux } from '@salondz/api-client';
-import { Button, Segmented, Toggle, TopBar } from '@/components/ui';
+import { Segmented, Toggle } from '@/components/ui';
+import { Eye } from 'lucide-react';
+import { CapsuleBas, Carte, Ligne, Tete } from '@/components/SousPage';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { errorText } from '@/components/ErrorMessage';
-import { BoutonReseau, ChampReseau, NOM_RESEAU } from '@/components/Reseaux';
+import { ChampReseau, NOM_RESEAU } from '@/components/Reseaux';
 import { ICONE } from '@/lib/actionIcons';
 import { t } from '@/i18n';
 
@@ -51,44 +53,44 @@ export function ProReseaux() {
   };
 
   return (
-    <Screen bottom={NAV_PAD} gap={16}>
-      <TopBar backTo="/pro/parametres" title={t('Réseaux sociaux')} />
-      <div className="rs-champs">
+    <Screen bottom={NAV_PAD} gap={0} className="spx rfx">
+      <Tete titre={t('Réseaux sociaux')} retour="/pro/parametres" />
+      <Carte className="spx-rs">
         <ChampReseau reseau="instagram" value={d.instagram} onChange={(v) => setD({ ...d, instagram: v })} />
         <ChampReseau reseau="snapchat" value={d.snapchat} onChange={(v) => setD({ ...d, snapchat: v })} />
-      </div>
-      <div className="lst">
-        <div className="li">
-          <span className="text-[1rem] font-semibold">{t('Afficher sur ma page')}</span>
-          <Toggle on={d.visible} onChange={(v) => setD({ ...d, visible: v })} label={t('Afficher sur ma page')} />
-        </div>
+      </Carte>
+      <div className="h-3" />
+      <Carte>
+        <Ligne
+          icone={Eye}
+          titre={t('Afficher sur ma page')}
+          droite={<Toggle on={d.visible} onChange={(v) => setD({ ...d, visible: v })} label={t('Afficher sur ma page')} />}
+        />
         {d.visible && ig && sc && (
-          <div className="li">
-            <span className="text-[1rem] font-semibold">{t('Réseau affiché')}</span>
-            <Segmented<ReseauPage>
-              sm
-              label={t('Réseau affiché')}
-              value={d.reseau}
-              onChange={(v) => setD({ ...d, reseau: v })}
-              options={(['instagram', 'snapchat'] as const).map((r) => ({ value: r, label: NOM_RESEAU[r] }))}
-            />
-          </div>
+          <Ligne
+            titre={t('Réseau affiché')}
+            droite={
+              <Segmented<ReseauPage>
+                sm
+                label={t('Réseau affiché')}
+                value={affiche?.reseau ?? d.reseau}
+                onChange={(v) => setD({ ...d, reseau: v })}
+                options={(['instagram', 'snapchat'] as const).map((r) => ({ value: r, label: NOM_RESEAU[r] }))}
+              />
+            }
+          />
         )}
-      </div>
-      {/* Ce que voient les clientes, tel quel. */}
-      {affiche && (
-        <div className="rs-apercu">
-          <BoutonReseau reseau={affiche} apercu />
-        </div>
-      )}
+      </Carte>
       {erreur && (
-        <p className="text-[0.929rem] text-danger" role="alert">
+        <p className="mt-3 text-[0.929rem] text-danger" role="alert">
           {erreur}
         </p>
       )}
-      <Button icon={ICONE.enregistrer} loading={save.isPending} disabled={!change && !ok} onClick={() => void enregistrer()}>
-        {ok ? t('Enregistré') : t('Enregistrer')}
-      </Button>
+      {(change || ok) && (
+        <CapsuleBas icone={ICONE.enregistrer} disabled={save.isPending || !change} onClick={() => void enregistrer()}>
+          {ok ? t('Enregistré') : save.isPending ? t('Enregistrement…') : t('Enregistrer')}
+        </CapsuleBas>
+      )}
     </Screen>
   );
 }

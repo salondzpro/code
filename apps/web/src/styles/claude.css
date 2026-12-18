@@ -5523,3 +5523,62 @@ html.espace-pro .scr:has(> .tb.tb-titre) :is(.crd, .lst) :not([class*='fid-c']) 
   width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%;
   border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-text);
 }
+
+/* ===== SOUS-PAGES PRO (18 déc. 2026, maquette sous-pages-v2) — components/SousPage.tsx ===== */
+.spx-hd { margin-bottom: 4px; }
+.spx-hd .ib + .ib { margin-inline-start: -2px; }
+.spx-pl { height: 38px; padding: 0 14px; border-radius: 19px; border: 1px solid var(--color-line); background: var(--color-surface); display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--color-muted); flex: none; }
+.spx-pl.on { background: var(--color-ok-bg); border-color: transparent; color: var(--color-ok-fg); }
+.spx-pl:active { transform: scale(0.97); }
+.spx-c { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; padding: 2px 14px; }
+.spx-c > * + * { border-top: 1px solid var(--color-line); }
+.spx-h { margin: 18px 2px 8px !important; }
+.spx-l { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 0; padding: 12px 0; text-align: start; color: var(--color-text); background: none; }
+.spx-l.pale { opacity: 0.55; }
+.spx-i { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--color-line); background: var(--color-surface); display: grid; place-items: center; flex: none; color: var(--color-text); }
+.spx-i.fid-b { background: #e3ecf5; border: 0; color: #3f6f9c; }
+.spx-i.fid-o { background: #f6ecdc; border: 0; color: #9a6420; }
+.spx-i.fid-r { background: #f6e2db; border: 0; color: #a8482a; }
+.spx-i.fid-g { background: var(--color-ok-bg); border: 0; color: var(--color-ok-fg); }
+.spx-tx { flex: 1; min-width: 0; }
+.spx-tx > b { display: block; font-family: var(--font-sans); font-size: 15px; line-height: 21px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spx-tx > small { display: block; font-size: 12.5px; line-height: 17px; color: var(--color-subtle); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spx-v { font-family: var(--font-serif); font-size: 16px; font-weight: 500; white-space: nowrap; flex: none; }
+.spx-chv { flex: none; color: var(--color-disabled, #b8b6b0); }
+.spx-seg { margin: 10px 2px 14px !important; overflow-x: auto; scrollbar-width: none; }
+.spx-seg em { background: var(--color-fill) !important; color: var(--color-muted) !important; }
+.spx-pu { display: flex; flex-wrap: wrap; gap: 8px; }
+.spx-pu button { height: 38px; padding: 0 14px; border-radius: 19px; border: 1px solid var(--color-line); background: var(--color-surface); font-size: 14px; font-weight: 500; color: var(--color-text); }
+.spx-pu button.on { background: var(--surface-ink); border-color: transparent; color: #fff; }
+.spx-vide { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 16px; }
+.spx-vide > * + * { border-top: 0; }
+.spx-vide .spx-i { width: 52px; height: 52px; }
+.spx-vide > b { font-family: var(--font-serif); font-size: 19px; font-weight: 500; margin-top: 12px; }
+.spx-vide > small { font-size: 13px; color: var(--color-subtle); margin-top: 4px; }
+.spx-vide > button { margin-top: 14px; }
+.spx-bas { position: sticky; bottom: calc(var(--nav-h, 92px) + 8px); z-index: 5; margin-top: 18px; }
+.spx-cap { width: 100%; height: 52px; border-radius: 26px; background: var(--surface-ink); box-shadow: var(--gloss-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 500; }
+.spx-cap:disabled { opacity: 0.45; }
+.spx-cap:active { transform: scale(0.98); }
+.spx-ph { width: 48px; height: 48px; border-radius: 12px; flex: none; object-fit: cover; background: var(--color-fill); display: grid; place-items: center; color: var(--color-subtle); border: 1px dashed var(--color-line); }
+img.spx-ph { border: 0; }
+.spx-pr { font-family: var(--font-serif); font-size: 16px; font-weight: 500; white-space: nowrap; flex: none; }
+.spx-ck { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #d6d6da; flex: none; display: grid; place-items: center; color: #fff; }
+.spx-ck.on { background: var(--color-ok); border-color: var(--color-ok); }
+.spx-db { width: 56px; height: 50px; border: 1px solid var(--color-line); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; }
+.spx-db b { font-family: var(--font-serif); font-size: 19px; line-height: 21px; font-weight: 500; }
+.spx-db small { font-size: 11px; color: var(--color-muted); }
+.spx-big { font-family: var(--font-serif); font-size: 34px; line-height: 40px; font-weight: 500; }
+html:root .spx-rs .rs-champ { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 12px 0; margin: 0; }
+html:root .spx-rs .rs-champ + .rs-champ { border-top: 1px solid var(--color-line); }
+.spx-promo { display: block; width: 100%; text-align: start; padding: 14px 16px; margin-bottom: 12px; }
+.spx-promo > small { display: block; margin-top: 4px; font-size: 13px; color: var(--color-muted); }
+.spx-fid { margin-top: 6px; }
+.spx-l > a, .spx-c > a.spx-l { text-decoration: none; }
+/* Briques anciennes posées dans une sous-page refaite (WalletProSection…) : même habit que .spx-c. */
+html:root .spx .sl-h { margin: 18px 2px 8px; }
+html:root .spx .sl-h > .h3, html:root .spx .sl-h h3 { font-family: var(--font-serif); font-size: 20px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--color-text); }
+html:root .spx .lst { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; box-shadow: none; padding: 2px 14px; }
+html:root .spx .lst .lst-r { padding: 12px 0; }
+html:root .spx .lst .lst-r .ico { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--color-line); background: var(--color-surface); }
+html:root .spx .lst .lst-t > span { font-size: 15px; font-weight: 500; }

@@ -14,12 +14,13 @@
  */
 import { PlanLock } from '@/components/Plans';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { CalendarClock, Check, Coins, Hash, Repeat, ShoppingBag, Target, Ticket, type LucideIcon } from 'lucide-react';
+import { useNavigate } from 'react-router';
+import { CalendarClock, Coins, Gift, Hash, Repeat, ShoppingBag, Target, Ticket, type LucideIcon } from 'lucide-react';
 import { useProLoyalty, useProLoyaltyClients, useSaveProLoyalty } from '@salondz/api-client';
 import { LOYALTY_DA_PER_POINT, formatDA, formatDateShortDZ, loyaltyReward, type LoyaltyMode, type LoyaltyRewardKind } from '@salondz/constants';
-import { Screen, SHEET_PAD } from '@/components/AppFrame';
-import { Avatar, Badge, BottomSheet, Button, Dim, Input, SectionLabel, SettingRow, Toggle, TopBar } from '@/components/ui';
+import { Screen, NAV_PAD } from '@/components/AppFrame';
+import { Avatar, BottomSheet, Button, Dim, Input } from '@/components/ui';
+import { CapsuleBas, Carte, Ligne, Onglets, PiluleEtat, Tete, TitreSection } from '@/components/SousPage';
 import { PageLoading } from '@/components/PageLoading';
 import { errorText } from '@/components/ErrorMessage';
 import { LoyaltyCardView } from '@/components/Loyalty';
@@ -35,6 +36,7 @@ const MODES: { value: LoyaltyMode; label: string; icon: LucideIcon }[] = [
   { value: 'points', label: 'Points', icon: Coins },
   { value: 'promo', label: 'Code promo', icon: Ticket },
 ];
+const TON: Record<LoyaltyMode, string> = { visits: 'fid-b', points: 'fid-o', promo: 'fid-r' };
 const MODE_LABEL: Record<LoyaltyMode, string> = { visits: 'Passages', points: 'Points', promo: 'Code promo' };
 
 export function ProLoyalty() {
@@ -98,86 +100,63 @@ export function ProLoyalty() {
   const seuilTxt = mode === 'points' ? t('{n} points', { n: threshold }) : t('{n} visites', { n: threshold });
 
   return (
-    <Screen bottom={SHEET_PAD} gap={16}>
-      <TopBar backTo="/pro/parametres" title={t('Programme fidélité')} />
+    <Screen bottom={NAV_PAD} gap={0} className="spx rfx">
+      <Tete titre={t('Fidélité')} retour="/pro/parametres">
+        <PiluleEtat on={on} label={t('Actif')} offLabel={t('Désactivé')} onClick={() => setOn(!on)} />
+      </Tete>
       <PlanLock need="pro" what={t('Le programme fidélité')} />
-
-      <div className="lst">
-        <SettingRow icon={ICONE.fidelite} title={t('Récompenser mes clients')} right={<Toggle on={on} onChange={setOn} label={t('Récompenser mes clients')} />} />
-      </div>
 
       {on && (
         <>
-          {/* UN SEUL PROGRAMME (18 nov. 2026, demande du propriétaire) : un choix unique à cocher, pas des
-              onglets qu'on croirait cumulables. */}
-          <SectionLabel>{t('Votre programme')}</SectionLabel>
-          <div className="lst" role="radiogroup" aria-label={t('Votre programme')}>
-            {MODES.map((m) => (
-              <SettingRow
-                key={m.value}
-                className={`fid-c-${m.value}`}
-                icon={m.icon}
-                title={t(m.label)}
-                onClick={() => changeMode(m.value)}
-                right={
-                  <span className={`fid-radio${mode === m.value ? ' on' : ''}`} role="radio" aria-checked={mode === m.value} aria-label={t(m.label)}>
-                    {mode === m.value && <Check size={14} strokeWidth={3} />}
-                  </span>
-                }
-              />
-            ))}
-          </div>
+          {mode !== 'promo' && (
+            <div className="spx-fid">
+              <LoyaltyCardView program={program} progress={mode === 'points' ? Math.round(threshold * 0.4) : Math.min(2, threshold - 1)} />
+            </div>
+          )}
+          {/* UN SEUL PROGRAMME : les onglets choisissent le type, l'ancien est remplacé à l'enregistrement. */}
+          <Onglets<LoyaltyMode> value={mode} onChange={changeMode} items={MODES.map((m) => ({ value: m.value, label: t(m.label) }))} />
 
-          <SectionLabel>{t('Réglages')}</SectionLabel>
-
-          <div className="lst">
+          <Carte>
             {mode === 'promo' ? (
-              <SettingRow
-                className="fid-c-promo"
-                icon={Hash}
-                title={t('Le code')}
+              <Ligne
+                icone={Hash}
+                ton={TON.promo}
+                titre={t('Le code')}
                 onClick={() => {
                   setCodeTxt(code);
                   setSheet('code');
                 }}
-                right={<b className="mono text-[1rem] tracking-[0.06em]">{code || '—'}</b>}
+                valeur={<span className="tracking-[0.06em]">{code || '—'}</span>}
               />
             ) : (
-              <SettingRow className={`fid-c-${mode}`} icon={Target} title={t('Cadeau après')} sub={mode === 'points' ? t('1 point = {n} DA', { n: LOYALTY_DA_PER_POINT }) : undefined} onClick={() => setSheet('seuil')} right={<b className="text-[1rem]">{seuilTxt}</b>} />
+              <Ligne icone={Target} ton={TON[mode]} titre={t('Cadeau après')} sous={mode === 'points' ? t('1 point = {n} DA', { n: LOYALTY_DA_PER_POINT }) : undefined} onClick={() => setSheet('seuil')} valeur={seuilTxt} />
             )}
-            <SettingRow className="fid-c-gift" icon={ICONE.promo} title={t('Le cadeau')} onClick={() => setSheet('cadeau')} right={<span className="fid-tag fid-c-gift">{loyaltyReward(program)}</span>} />
-            <SettingRow icon={ShoppingBag} title={t('Dès un achat de')} onClick={() => setSheet('minimum')} right={<b className="text-[1rem]">{minSpend > 0 ? formatDA(minSpend) : t('Aucun minimum')}</b>} />
-            <SettingRow icon={CalendarClock} title={mode === 'promo' ? t('Code valable') : t('Cadeau valable')} onClick={() => setSheet('validite')} right={<b className="text-[1rem]">{t('{n} mois', { n: months })}</b>} />
-          </div>
-
-          {mode !== 'promo' && (
-            <>
-              <SectionLabel>{t('Ce que voient vos clients')}</SectionLabel>
-              <LoyaltyCardView program={program} progress={mode === 'points' ? Math.round(threshold * 0.4) : Math.min(2, threshold - 1)} />
-            </>
-          )}
+            <Ligne icone={Gift} ton="fid-g" titre={t('Le cadeau')} onClick={() => setSheet('cadeau')} valeur={<span dir="ltr">{loyaltyReward(program)}</span>} />
+            <Ligne icone={ShoppingBag} titre={t('Dès un achat de')} onClick={() => setSheet('minimum')} valeur={minSpend > 0 ? formatDA(minSpend) : t('Aucun minimum')} />
+            <Ligne icone={CalendarClock} titre={mode === 'promo' ? t('Code valable') : t('Cadeau valable')} onClick={() => setSheet('validite')} valeur={t('{n} mois', { n: months })} />
+          </Carte>
 
           {wasOn && mode === loyalty.data?.mode && mode !== 'promo' && (clients.data?.length ?? 0) > 0 && (
             <>
-              <SectionLabel>{t('Bientôt récompensés')}</SectionLabel>
-              <div className="lst">
+              <TitreSection>{t('Bientôt récompensés')}</TitreSection>
+              <Carte>
                 {clients.data!.map((c) => (
-                  <Link key={c.key} to={`/pro/clients/${encodeURIComponent(c.key)}`} className="lst-r">
-                    <Avatar name={c.name} size={36} />
-                    <span className="lst-t">
-                      <span>{c.name}</span>
-                      <small>
-                        {c.giftAvailable
-                          ? t('Cadeau à utiliser avant le {date}', { date: formatDateShortDZ(c.giftExpiresAt!) })
-                          : loyalty.data!.mode === 'points'
-                            ? t('{n} points sur {total}', { n: c.progress, total: c.threshold })
-                            : t('{n} visites sur {total}', { n: c.progress, total: c.threshold })}
-                      </small>
-                    </span>
-                    {c.giftAvailable ? <Badge tone="ok" md>{t('Cadeau')}</Badge> : <Badge tone="pd" md>{`${c.progress}/${c.threshold}`}</Badge>}
-                  </Link>
+                  <Ligne
+                    key={c.key}
+                    to={`/pro/clients/${encodeURIComponent(c.key)}`}
+                    media={<Avatar name={c.name} size={40} />}
+                    titre={<span className="font-serif text-[16px]">{c.name}</span>}
+                    sous={c.giftAvailable ? t('Cadeau à utiliser avant le {date}', { date: formatDateShortDZ(c.giftExpiresAt!) }) : undefined}
+                    droite={
+                      c.giftAvailable ? (
+                        <span className="pmx-tg ok"><Gift size={12} strokeWidth={2.4} />{t('Cadeau')}</span>
+                      ) : (
+                        <span className="pmx-tg p" dir="ltr">{`${c.progress} / ${c.threshold}`}</span>
+                      )
+                    }
+                  />
                 ))}
-              </div>
+              </Carte>
             </>
           )}
         </>
@@ -311,26 +290,24 @@ export function ProLoyalty() {
       )}
 
       {done && (
-        <p className="text-[1rem] font-semibold text-ok-fg" role="status">
+        <p className="mt-3 text-[0.929rem] font-semibold text-ok-fg" role="status">
           {done}
         </p>
       )}
       {error && (
-        <p className="text-[1rem] text-danger" role="alert">
+        <p className="mt-3 text-[0.929rem] text-danger" role="alert">
           {error}
         </p>
       )}
-      <BottomSheet>
-        {done ? (
-          <Button icon={ICONE.retour} onClick={() => navigate('/pro/parametres')}>
-            {t('Terminé')}
-          </Button>
-        ) : (
-          <Button icon={on && !wasOn ? ICONE.envoyer : ICONE.enregistrer} onClick={() => void submit()} loading={save.isPending}>
-            {on && !wasOn ? t('Activer et prévenir mes clients') : t('Enregistrer')}
-          </Button>
-        )}
-      </BottomSheet>
+      {done ? (
+        <CapsuleBas icone={ICONE.retour} onClick={() => navigate('/pro/parametres')}>
+          {t('Terminé')}
+        </CapsuleBas>
+      ) : (
+        <CapsuleBas icone={on && !wasOn ? ICONE.envoyer : ICONE.enregistrer} onClick={() => void submit()} disabled={save.isPending}>
+          {on && !wasOn ? t('Activer et prévenir mes clients') : t('Enregistrer')}
+        </CapsuleBas>
+      )}
     </Screen>
   );
 }

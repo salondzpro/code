@@ -3186,4 +3186,8 @@ export const ar: Record<string, string> = {
   "Vérifier le reçu": "تحقق من الوصل",
   "Nouveaux": "الجدد",
   "Bloqués": "المحظورون",
+  "Toutes les clientes": "كل الزبونات",
+  "Votre compte": "حسابك",
+  "Se note depuis la fiche d’une cliente.": "يُسجَّل من بطاقة الزبونة.",
+  "Indisponible": "غير متاح",
 };

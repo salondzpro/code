@@ -3197,4 +3197,8 @@ export const en: Record<string, string> = {
   "Vérifier le reçu": "Check receipt",
   "Nouveaux": "New",
   "Bloqués": "Blocked",
+  "Toutes les clientes": "All clients",
+  "Votre compte": "Your account",
+  "Se note depuis la fiche d’une cliente.": "Added from a client’s profile.",
+  "Indisponible": "Unavailable",
 };

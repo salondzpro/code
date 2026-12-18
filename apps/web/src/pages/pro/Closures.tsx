@@ -21,10 +21,13 @@ import {
 import { createTimeBlockSchema } from '@salondz/validation';
 import type { TimeBlock } from '@salondz/types';
 import { errorText } from '@/components/ErrorMessage';
-import { Badge, BottomSheet, Button, Pill, SectionLabel, Skeleton, TopBar, Dim } from '@/components/ui';
+import { BottomSheet, Button, Pill, Skeleton, Dim } from '@/components/ui';
+import { CalendarOff, X } from 'lucide-react';
+import { I, IconButton } from '@/components/ui';
+import { CapsuleBas, Carte, Ligne, RondPlus, Tete, TitreSection, Vide } from '@/components/SousPage';
 import { MonthNav, dayNumber } from '@/components/DaySelector';
 import { PickerField } from '@/components/Picker';
-import { Screen, SHEET_PAD } from '@/components/AppFrame';
+import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { t } from '@/i18n';
 
@@ -88,6 +91,7 @@ type Range = { from: string; to: string } | null;
 export function Closures() {
   const salon = useProSalon().data?.salon ?? null;
   const today = toLocalDateKey();
+  const [ajout, setAjout] = useState(false);
   const blocks = useProBlocks(today, addDaysToKey(today, HORIZON_DAYS));
   const { create, remove } = useProBlockMutations();
 
@@ -153,6 +157,7 @@ export function Closures() {
         await create.mutateAsync({ ...parsed.data, cancelBookings });
       }
       setRange(null);
+      setAjout(false);
       setReason('');
       setConflict(null);
     } catch (err) {
@@ -165,41 +170,49 @@ export function Closures() {
   };
 
   return (
-    <Screen bottom={SHEET_PAD} gap={12}>
-      <TopBar backTo="/pro/equipe" title={t("Fermetures")} />
-
-      <div className="crd !gap-0 !px-4 !py-1">
-        {blocks.isPending && <Skeleton className="my-3 h-[4rem]" />}
-        {blocks.data && items.length === 0 && (
-          <p className="p py-4 text-[0.857rem]">
-            {t("Aucune fermeture prévue.")}
-          </p>
+    <Screen bottom={NAV_PAD} gap={0} className="spx rfx">
+      <Tete titre={t('Fermetures')} retour="/pro/equipe">
+        {ajout ? (
+          <IconButton aria-label={t('Annuler')} title={t('Annuler')} onClick={() => setAjout(false)}>
+            <I icon={X} size={19} />
+          </IconButton>
+        ) : (
+          <RondPlus label={t("Ajouter une exception")} onClick={() => setAjout(true)} />
         )}
-        {items.map((b) => {
-          const allDay = isAllDay(b);
-          const who = b.staffId ? (staffName.get(b.staffId) ?? 'Membre') : null;
-          const title = who ? `${who} · ${b.reason ?? 'Indisponible'}` : (b.reason ?? 'Fermeture');
-          return (
-            <button
-              key={b.id}
-              type="button"
-              className="li w-full text-start"
-              onClick={() => setDel(b)}
-            >
-              <span className="min-w-0">
-                <span className="block truncate text-[1rem]">{title}</span>
-                <span className="mono block text-[1rem] text-muted">{describeBlock(b)}</span>
-              </span>
-              <Badge tone={allDay ? 'cn' : 'pd'} md dot={false}>
-                {allDay ? t('Fermé') : t('Modifié')}
-              </Badge>
-            </button>
-          );
-        })}
-      </div>
+      </Tete>
 
-      <SectionLabel>{t("Ajouter une exception")}</SectionLabel>
-      <div className="crd !gap-3">
+      {!ajout && blocks.isPending && <Skeleton className="h-[8rem] w-full !rounded-[14px]" />}
+      {!ajout && blocks.data && items.length === 0 && (
+        <Vide icone={CalendarOff} titre={t('Aucune fermeture prévue.')} />
+      )}
+      {!ajout && items.length > 0 && (
+        <Carte>
+          {items.map((b) => {
+            const allDay = isAllDay(b);
+            const who = b.staffId ? (staffName.get(b.staffId) ?? 'Membre') : null;
+            const title = who ? `${who} · ${b.reason ?? t('Indisponible')}` : (b.reason ?? (allDay ? t('Fermé') : t('Horaires réduits')));
+            const k = toLocalDateKey(new Date(b.startsAt));
+            return (
+              <Ligne
+                key={b.id}
+                onClick={() => setDel(b)}
+                media={
+                  <span className="spx-db">
+                    <b>{dayNumber(k)}</b>
+                    <small>{monthOf(k).slice(0, 4)}</small>
+                  </span>
+                }
+                titre={<span className="font-serif text-[16px]">{title}</span>}
+                sous={describeBlock(b)}
+              />
+            );
+          })}
+        </Carte>
+      )}
+
+      {ajout && (<>
+      <TitreSection>{t('Ajouter une exception')}</TitreSection>
+      <div className="spx-c spx-form">
         <MonthNav
           weekOf={weekOf}
           onWeekChange={setWeekOf}
@@ -301,11 +314,10 @@ export function Closures() {
         </p>
       )}
 
-      <BottomSheet>
-        <Button icon={ICONE.fermer} onClick={() => void submit()} disabled={create.isPending}>
-          {create.isPending ? t('Ajout…') : t("Ajouter l'exception")}
-        </Button>
-      </BottomSheet>
+      <CapsuleBas icone={ICONE.fermer} onClick={() => void submit()} disabled={create.isPending}>
+        {create.isPending ? t('Ajout…') : t("Ajouter l'exception")}
+      </CapsuleBas>
+      </>)}
 
       {del && (
         <>

@@ -32,7 +32,8 @@ import type { UserContact } from '@salondz/types';
 import { callingCodeOf, phoneKey, whatsappDigits } from '@salondz/constants';
 import { canImportContacts, importContacts, ouvrirReglagesContacts } from '@/lib/contacts';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
-import { BottomSheet, Button, Dim, Field, I, IconButton, Input, LinkButton, SearchBox, TopBar } from '@/components/ui';
+import { BottomSheet, Button, Dim, Field, I, Input, LinkButton, SearchBox } from '@/components/ui';
+import { Carte, Ligne, RondPlus, Tete, Vide } from '@/components/SousPage';
 import { PageLoading } from '@/components/PageLoading';
 import { errorText } from '@/components/ErrorMessage';
 import { env } from '@/lib/env';
@@ -174,17 +175,10 @@ export function MesContacts({ backTo = '/profil', pro = false }: { backTo?: stri
   const vide = items.length === 0;
 
   return (
-    <Screen bottom={NAV_PAD} gap={16}>
-      {/* Ajout manuel = action SECONDAIRE : une petite icône « + » dans la barre, pas un bouton. */}
-      <TopBar
-        backTo={backTo}
-        title={t('Mes contacts')}
-        right={
-          <IconButton aria-label={t('Ajouter un contact')} onClick={() => setSaisie({ nom: '', tel: '' })}>
-            <I icon={ICONE.ajouter} size={20} />
-          </IconButton>
-        }
-      />
+    <Screen bottom={NAV_PAD} gap={14} className="spx rfx">
+      <Tete titre={t('Mes contacts')} retour={backTo}>
+        <RondPlus label={t('Ajouter un contact')} onClick={() => setSaisie({ nom: '', tel: '' })} />
+      </Tete>
 
       {!vide && <SearchBox value={q} onChange={setQ} placeholder={t('Rechercher un contact')} />}
 
@@ -196,11 +190,6 @@ export function MesContacts({ backTo = '/profil', pro = false }: { backTo?: stri
       )}
 
       {/* Là où le téléphone ne permet pas la reprise du répertoire (Safari iPhone, ordinateur) : on le dit. */}
-      {!peutImporter && (
-        <p className="text-[0.929rem] text-muted">
-          {t('L’import de tout votre répertoire se fait dans l’application Salon DZ. Ici, ajoutez vos contacts à la main.')}
-        </p>
-      )}
 
       {/* Autorisation refusée : on explique en une ligne et on ouvre les réglages du téléphone. */}
       {refus && (
@@ -222,50 +211,48 @@ export function MesContacts({ backTo = '/profil', pro = false }: { backTo?: stri
       )}
 
       {vide ? (
-        <div className="flex flex-col items-center gap-2 px-5 py-8 text-center">
-          <span className="mb-1 flex h-[3.714rem] w-[3.714rem] items-center justify-center rounded-full bg-accent-soft text-accent-strong">
-            <Contact size={24} strokeWidth={1.9} />
-          </span>
-          <div className="h2">{t('Votre carnet est vide')}</div>
-          <p className="p">{t('Retrouvez vos contacts sur tous vos appareils.')}</p>
-        </div>
+        <Vide
+          icone={Contact}
+          titre={t('Votre carnet est vide')}
+          action={
+            <button type="button" className="spx-cap !h-11 !w-auto px-5" onClick={() => setSaisie({ nom: '', tel: '' })}>
+              <I icon={ICONE.ajouter} size={17} />
+              {t('Ajouter un contact')}
+            </button>
+          }
+        />
       ) : (
         <>
-          <div className="crd !gap-0 !py-1">
+          <Carte>
             {filtres.map((c) => {
               const wa = c.phones[0] ? lienInvitation(c.phones[0]) : null;
               return (
-                <div key={c.id} className="li">
-                  {/* Toucher la ligne ouvre le contact (renommer, fiche client côté pro). */}
-                  <button
-                    type="button"
-                    className="flex min-w-0 flex-1 flex-col items-start text-start"
-                    onClick={() => setOuvert(c.id)}
-                  >
-                    <b className="min-w-0 max-w-full truncate text-[1rem] font-semibold">{nomAffiche(c)}</b>
-                    {c.phones[0] && (
-                      <small className="max-w-full truncate text-[0.929rem] text-muted" dir="ltr">
-                        {c.phones.join(' · ')}
-                      </small>
-                    )}
-                  </button>
-                  {/* Inviter ce contact à télécharger l'application (WhatsApp pré-rempli). `auto` : sans lui,
-                      le bouton prend toute la largeur de la ligne et le nom disparaît. */}
-                  {wa && (
-                    <a className="btn g sm auto flex-none" href={wa} target="_blank" rel="noopener noreferrer">
-                      <I icon={ICONE.codeWhatsApp} size={16} />
-                      {t('Inviter')}
-                    </a>
-                  )}
-                </div>
+                <Ligne
+                  key={c.id}
+                  onClick={() => setOuvert(c.id)}
+                  media={<span className="clx-av">{(nomAffiche(c) || '?').trim().charAt(0).toUpperCase()}</span>}
+                  titre={<span className="font-serif text-[16px]">{nomAffiche(c)}</span>}
+                  sous={c.phones[0] ? <span dir="ltr">{c.phones.join(' · ')}</span> : undefined}
+                  droite={
+                    wa ? (
+                      <a
+                        className="spx-i !h-9 !w-9 !border-0 !bg-[#25d366] !text-white"
+                        href={wa}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={t('Inviter')}
+                        title={t('Inviter')}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <I icon={ICONE.codeWhatsApp} size={16} />
+                      </a>
+                    ) : undefined
+                  }
+                />
               );
             })}
-            {filtres.length === 0 && (
-              <div className="li">
-                <span className="text-[1rem] text-muted">{t('Aucun contact ne correspond.')}</span>
-              </div>
-            )}
-          </div>
+            {filtres.length === 0 && <Ligne titre={<span className="text-muted">{t('Aucun contact ne correspond.')}</span>} />}
+          </Carte>
 
           <button
             type="button"

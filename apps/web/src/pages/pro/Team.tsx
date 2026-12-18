@@ -3,11 +3,12 @@
  * aux pages Prestations et Horaires. « Ajouter un membre » ouvre la page de création.
  */
 import { useNavigate } from 'react-router';
-import { CalendarOff, ChevronRight, Plus } from 'lucide-react';
+import { CalendarOff } from 'lucide-react';
 import { useProSalon } from '@salondz/api-client';
 import { formatDA } from '@salondz/constants';
 import type { Service, Staff } from '@salondz/types';
-import { Avatar, Button, Checkbox, I, Segmented, TopBar } from '@/components/ui';
+import { Avatar, Checkbox, Segmented } from '@/components/ui';
+import { Carte, Ligne, RondPlus, Tete } from '@/components/SousPage';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { t } from '@/i18n';
@@ -78,56 +79,32 @@ export function Team() {
   if (!salon) return <PageLoading />;
 
   const summary = (m: Staff) => {
-    const state = m.isActive ? 'Actif' : 'Inactif';
-    if (m.allServices) return `${state} · toutes les prestations`;
-    return `${state} · ${m.serviceIds.length} prestation${m.serviceIds.length > 1 ? 's' : ''}`;
+    const prest = m.allServices ? t('Toutes les prestations') : t('{n} prestation(s)', { n: m.serviceIds.length });
+    return m.isActive ? prest : `${t('Inactif')} · ${prest}`;
   };
 
   return (
-    <Screen bottom={NAV_PAD} gap={16}>
-      <TopBar backTo="/pro" title={t("Équipe")} />
-      <ul className="crd !gap-0 !py-1">
+    <Screen bottom={NAV_PAD} gap={0} className="spx rfx">
+      <Tete titre={t('Équipe')} retour="/pro">
+        <RondPlus label={t('Ajouter un membre')} onClick={() => navigate('/pro/equipe/nouveau')} />
+      </Tete>
+      <Carte>
         {salon.staff.map((m) => (
-          <li key={m.id}>
-            <button
-              type="button"
-              className="li w-full text-start"
-              onClick={() => navigate(`/pro/equipe/${m.id}`)}
-            >
-              <span className="flex min-w-0 items-center gap-3.5">
-                <Avatar src={m.avatarUrl} name={m.displayName} size={52} />
-                <span className="min-w-0">
-                  <span className="block truncate text-[1rem]">
-                    {m.displayName}
-                    {m.userId === salon.ownerId && <span className="text-muted"> {t("(vous)")}</span>}
-                  </span>
-                  <span className="p block text-[1rem]">{summary(m)}</span>
-                </span>
-              </span>
-              <I icon={ChevronRight} size={18} className="shrink-0 text-disabled" />
-            </button>
-          </li>
+          <Ligne
+            key={m.id}
+            pale={!m.isActive}
+            onClick={() => navigate(`/pro/equipe/${m.id}`)}
+            media={<Avatar src={m.avatarUrl} name={m.displayName} size={44} />}
+            titre={<span className="font-serif text-[16px]">{m.displayName}</span>}
+            sous={summary(m)}
+            droite={m.userId === salon.ownerId ? <span className="pmx-tg off">{t('Vous')}</span> : undefined}
+          />
         ))}
-      </ul>
-      <button
-        type="button"
-        className="crd !flex-row !items-center !gap-3.5 !py-3.5 text-start"
-        onClick={() => navigate('/pro/blocages')}
-      >
-        <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-fill">
-          <I icon={CalendarOff} size={18} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[1rem] font-semibold">{t("Absences et fermetures")}</span>
-          <span className="block text-[1rem] text-muted">
-            {t("Congés, pauses d'un membre, exceptions")}
-          </span>
-        </span>
-        <I icon={ChevronRight} size={18} className="text-disabled" />
-      </button>
-      <Button onClick={() => navigate('/pro/equipe/nouveau')}>
-        <I icon={Plus} size={18} /> {t("Ajouter un membre")}
-      </Button>
+      </Carte>
+      <div className="h-3" />
+      <Carte>
+        <Ligne icone={CalendarOff} titre={t('Absences et fermetures')} onClick={() => navigate('/pro/blocages')} />
+      </Carte>
     </Screen>
   );
 }

@@ -15,9 +15,26 @@ export function specialtiesFor(target: Market | 'unisex'): CategoryDef[] {
   return target === 'unisex' ? [...categoriesForMarket('women'), ...categoriesForMarket('men')] : categoriesForMarket(target);
 }
 
-export function SpecialtiesGrid({ items, chosen, onChange }: { items: CategoryDef[]; chosen: string[]; onChange: (ids: string[]) => void }) {
+export function SpecialtiesGrid({ items, chosen, onChange, liste }: { items: CategoryDef[]; chosen: string[]; onChange: (ids: string[]) => void; liste?: boolean }) {
   const toggle = (id: string) =>
     onChange(chosen.includes(id) ? chosen.filter((x) => x !== id) : chosen.length >= MAX_SPECIALTIES ? chosen : [...chosen, id]);
+  // Sous-page « Spécialités » (18 déc. 2026) : une liste à cocher au lieu des grandes tuiles.
+  if (liste)
+    return (
+      <div className="spx-c">
+        {items.map((c) => {
+          const on = chosen.includes(c.id);
+          const Icon = ICONS[c.icon] ?? Sparkles;
+          return (
+            <button key={c.id} type="button" className="spx-l" onClick={() => toggle(c.id)} aria-pressed={on}>
+              <span className="spx-i"><I icon={Icon} size={19} /></span>
+              <span className="spx-tx"><b>{t(c.labelFr)}</b></span>
+              <span className={`spx-ck${on ? ' on' : ''}`}>{on && <I icon={Check} size={14} />}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
   return (
     <div className="g2">
       {items.map((c) => {

@@ -2,13 +2,13 @@
  * CRÉDITS CLIENTS (18 nov. 2026) : qui doit combien, le plus gros d'abord, et le total dû en tête.
  * Chaque ligne ouvre la fiche du client, où l'on encaisse.
  */
-import { Link } from 'react-router';
+import { HandCoins } from 'lucide-react';
 import { useProCredits } from '@salondz/api-client';
 import { formatDA, formatDateShortDZ } from '@salondz/constants';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
-import { Avatar, EmptyState, Skeleton, TopBar } from '@/components/ui';
+import { Avatar, Skeleton } from '@/components/ui';
 import { ErrorMessage } from '@/components/ErrorMessage';
-import { ICONE } from '@/lib/actionIcons';
+import { Carte, Ligne, Tete, TitreSection, Vide } from '@/components/SousPage';
 import { t } from '@/i18n';
 
 export function ProCredits() {
@@ -16,46 +16,44 @@ export function ProCredits() {
   const total = (q.data ?? []).reduce((a, r) => a + Math.max(0, r.balance), 0);
   const avances = (q.data ?? []).reduce((a, r) => a + Math.max(0, -r.balance), 0);
   return (
-    <Screen bottom={NAV_PAD} gap={12}>
-      <TopBar backTo="/pro/parametres" title={t('Crédits clients')} />
+    <Screen bottom={NAV_PAD} gap={0} className="spx rfx">
+      <Tete titre={t('Crédits clients')} retour="/pro/parametres" />
       {q.isPending ? (
-        <Skeleton className="h-[8rem] w-full !rounded-[var(--radius-card)]" />
+        <Skeleton className="h-[8rem] w-full !rounded-[14px]" />
       ) : q.isError ? (
         <ErrorMessage error={q.error} retry={() => q.refetch()} />
       ) : q.data.length === 0 ? (
-        <EmptyState icon={ICONE.credit} title={t('Aucun crédit en cours')} />
+        <Vide icone={HandCoins} titre={t('Aucun crédit en cours')} sous={t('Se note depuis la fiche d’une cliente.')} />
       ) : (
         <>
-          <div className="crd !flex-row items-center justify-between">
-            <b className="text-[1rem] font-semibold">{t('Total dû')}</b>
-            <span className="cr-bal du" dir="ltr">
-              {formatDA(total)}
-            </span>
-          </div>
-          {avances > 0 && (
-            <div className="crd !flex-row items-center justify-between">
-              <b className="text-[1rem] font-semibold">{t('Avances des clients')}</b>
-              <span className="cr-bal text-ok-fg" dir="ltr">
-                +{formatDA(avances)}
-              </span>
-            </div>
-          )}
-          <div className="crd !gap-0 !py-1">
-            {q.data.map((r) => (
-              <Link key={r.clientKey} to={`/pro/clients/${encodeURIComponent(r.clientKey)}`} className="li">
-                <span className="flex min-w-0 items-center gap-3">
-                  <Avatar name={r.name} size={36} />
-                  <span className="min-w-0">
-                    <b className="block truncate text-[1rem] font-semibold">{r.name}</b>
-                    {r.lastAt && <span className="block text-[0.857rem] text-muted">{formatDateShortDZ(r.lastAt)}</span>}
-                  </span>
+          <div className="spx-c">
+            <div className="spx-l" style={{ display: 'block' }}>
+              <small className="block text-[12.5px] text-subtle">{t('Total dû')}</small>
+              <span className="spx-big text-danger" dir="ltr">{formatDA(total)}</span>
+              {avances > 0 && (
+                <span className="pmx-tg ok mt-2" dir="ltr">
+                  {t('Avances des clients')} +{formatDA(avances)}
                 </span>
-                <b className={`flex-none text-[1rem] ${r.balance > 0 ? 'text-danger' : 'text-ok-fg'}`} dir="ltr">
-                  {r.balance > 0 ? formatDA(r.balance) : `+${formatDA(-r.balance)}`}
-                </b>
-              </Link>
-            ))}
+              )}
+            </div>
           </div>
+          <TitreSection>{t('Clientes')}</TitreSection>
+          <Carte>
+            {q.data.map((r) => (
+              <Ligne
+                key={r.clientKey}
+                to={`/pro/clients/${encodeURIComponent(r.clientKey)}`}
+                media={<Avatar name={r.name} size={40} />}
+                titre={r.name}
+                sous={r.lastAt ? formatDateShortDZ(r.lastAt) : undefined}
+                droite={
+                  <b className={`spx-pr ${r.balance > 0 ? 'text-danger' : 'text-ok-fg'}`} dir="ltr">
+                    {r.balance > 0 ? formatDA(r.balance) : `+${formatDA(-r.balance)}`}
+                  </b>
+                }
+              />
+            ))}
+          </Carte>
         </>
       )}
     </Screen>

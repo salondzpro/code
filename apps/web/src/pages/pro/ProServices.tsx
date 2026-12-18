@@ -3,102 +3,87 @@
  * prestation a une image représentative, un prix et une durée. « + Ajouter une prestation » : nom → catégorie →
  * prix → durée → 1 photo → enregistrer. Les photos du travail réel vont dans « Réalisations » (Mon salon).
  */
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Camera, ChevronRight, Plus, Tags } from 'lucide-react';
+import { Camera, Scissors, Tags } from 'lucide-react';
 import { useProSalon, useProServiceMutations } from '@salondz/api-client';
 import { groupServices, formatPrix } from '@salondz/constants';
 import { formatDuration } from '@/lib/format';
-import { Button, I, Img, SectionLabel, TopBar } from '@/components/ui';
+import { I, IconButton, Img } from '@/components/ui';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { ErrorMessage } from '@/components/ErrorMessage';
+import { Carte, Ligne, Onglets, RondPlus, Tete, Vide } from '@/components/SousPage';
 import { t } from '@/i18n';
 
 export function ProServices() {
   const navigate = useNavigate();
   const salon = useProSalon().data?.salon ?? null;
   const { remove } = useProServiceMutations();
+  const [onglet, setOnglet] = useState<string | null>(null);
   if (!salon) return <PageLoading />;
   const groups = groupServices(salon.services);
+  const courant = (groups.find((g) => g.name === onglet) ?? groups[0])!;
   return (
-    <Screen bottom={NAV_PAD} gap={16}>
-      <TopBar backTo="/pro" title={t("Prestations")} />
-      <button
-        type="button"
-        className="crd !flex-row !items-center !gap-3.5 !py-3.5 text-start"
-        onClick={() => navigate('/pro/categories')}
-      >
-        <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-fill">
+    <Screen bottom={NAV_PAD} gap={0} className="spx rfx">
+      <Tete titre={t('Prestations')} retour="/pro">
+        <IconButton aria-label={t('Catégories')} title={t('Catégories')} onClick={() => navigate('/pro/categories')}>
           <I icon={Tags} size={18} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[1rem] font-semibold">{t("Catégories")}</span>
-          <span className="block truncate text-[1rem] text-muted">
-            {groups.length
-              ? groups.map((g) => g.name).join(' · ')
-              : t('Coupe, barbe, coloration, soins…')}
-          </span>
-        </span>
-        <I icon={ChevronRight} size={18} className="text-disabled" />
-      </button>
+        </IconButton>
+        <RondPlus label={t('Ajouter une prestation')} onClick={() => navigate('/pro/onboarding/6')} />
+      </Tete>
       <ErrorMessage error={remove.error} />
-      {salon.services.length === 0 && <p className="p">{t("Ajoutez votre première prestation.")}</p>}
-      {groups.map((g) => (
-        <div key={g.name} className="flex flex-col gap-3">
-          <SectionLabel right={<span className="s">{g.services.length}</span>}>
-            {g.name}
-          </SectionLabel>
-          <div className="crd !gap-0 !py-1">
-            {g.services.map((sv) => {
+      {groups.length === 0 ? (
+        <Vide
+          icone={Scissors}
+          titre={t('Ajoutez votre première prestation.')}
+        />
+      ) : (
+        <>
+          {groups.length > 1 ? (
+            <Onglets
+              value={courant.name}
+              onChange={setOnglet}
+              items={groups.map((g) => ({ value: g.name, label: g.name, n: g.services.length }))}
+            />
+          ) : (
+            <div className="h-3" />
+          )}
+          <Carte>
+            {courant.services.map((sv) => {
               const photo = sv.photos?.[0]?.url ?? null;
               return (
-                <div key={sv.id} className={`li !py-3 ${sv.isActive ? '' : 'opacity-60'}`}>
-                  <button
-                    type="button"
-                    className="flex min-w-0 flex-1 items-center gap-3.5 text-start"
-                    onClick={() => navigate(`/pro/onboarding/6/${sv.id}`)}
-                    aria-label={`Modifier ${sv.name}`}
-                  >
-                    {photo ? (
-                      <Img
-                        src={photo}
-                        className="h-[3.75rem] w-[3.75rem] flex-none !rounded-[var(--radius-card-sm)]"
-                      />
+                <Ligne
+                  key={sv.id}
+                  pale={!sv.isActive}
+                  onClick={() => navigate(`/pro/onboarding/6/${sv.id}`)}
+                  media={
+                    photo ? (
+                      <Img src={photo} className="spx-ph !rounded-[12px]" />
                     ) : (
-                      <button
-                        type="button"
-                        className="flex h-[3.75rem] w-[3.75rem] flex-none items-center justify-center rounded-[var(--radius-card-sm)] border border-dashed border-line bg-fill text-subtle"
-                        aria-label={`Ajouter la photo de ${sv.name}`}
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        className="spx-ph"
+                        aria-label={t('Ajouter une photo')}
                         onClick={(e) => {
                           e.stopPropagation();
                           navigate(`/pro/onboarding/7/${sv.id}`);
                         }}
                       >
                         <I icon={Camera} size={18} />
-                      </button>
-                    )}
-                    <span className="min-w-0">
-                      <span className="sv-nom block truncate text-[1.143rem] font-semibold tracking-[-0.3px]">
-                        {sv.name}
                       </span>
-                      <span className="sv-sub block text-[1rem] text-muted">
-                        {formatPrix(sv.priceDa, sv.priceFrom)} · {formatDuration(sv.durationMinutes)}
-                        {sv.isActive ? '' : ` · ${t('masquée')}`}
-                      </span>
-                    </span>
-                  </button>
-                  {/* Prix et durée seulement : l'activation se règle dans la fiche (planche « Analyse »). */}
-                  <I icon={ChevronRight} size={18} className="flex-none text-disabled" />
-                </div>
+                    )
+                  }
+                  titre={sv.name}
+                  sous={`${formatDuration(sv.durationMinutes)}${sv.isActive ? '' : ` · ${t('masquée')}`}`}
+                  droite={<span className="spx-pr" dir="ltr">{formatPrix(sv.priceDa, sv.priceFrom)}</span>}
+                />
               );
             })}
-          </div>
-        </div>
-      ))}
-      {/* L'ajout ferme la liste, comme sur Équipe et Catégories. */}
-      <Button onClick={() => navigate('/pro/onboarding/6')}>
-        <I icon={Plus} size={18} /> {t("Ajouter une prestation")}
-      </Button>
+          </Carte>
+        </>
+      )}
     </Screen>
   );
 }

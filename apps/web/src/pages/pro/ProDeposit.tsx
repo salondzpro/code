@@ -9,13 +9,14 @@
  * Un versement exigé reste une DEMANDE jusqu'à la validation du justificatif.
  */
 import { PlanLock } from '@/components/Plans';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Check, Landmark } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 import { useDepositSettings, useProSalon, useSaveDepositSettings } from '@salondz/api-client';
-import { depositFor, formatDA, type DepositMode, type DepositScope } from '@salondz/constants';
-import { Screen, SHEET_PAD } from '@/components/AppFrame';
-import { BottomSheet, Button, I, Segmented, SectionLabel, Toggle, TopBar } from '@/components/ui';
+import { formatDA, type DepositMode, type DepositScope } from '@salondz/constants';
+import { Screen, NAV_PAD } from '@/components/AppFrame';
+import { I, Segmented } from '@/components/ui';
+import { CapsuleBas, Carte, Onglets, PiluleEtat, Puces, Tete, TitreSection } from '@/components/SousPage';
 import { PageLoading } from '@/components/PageLoading';
 import { errorText } from '@/components/ErrorMessage';
 import { ICONE } from '@/lib/actionIcons';
@@ -59,15 +60,8 @@ export function ProDeposit() {
     setAccount(s.account ?? '');
   }, [settings.data]);
 
-  // Un vrai exemple, tiré du catalogue : la prestation au prix médian.
-  const sample = useMemo(() => {
-    const list = (salon?.services ?? []).filter((s) => s.isActive && s.priceDa > 0);
-    return list.sort((a, b) => b.priceDa - a.priceDa)[Math.floor(list.length / 2)] ?? null;
-  }, [salon]);
-
   if (settings.isPending || !salon) return <PageLoading />;
 
-  const example = sample ? depositFor(sample.priceDa, mode, value) : null;
   const pick = (m: Mode, v: number) => {
     setCustom(false);
     setMode(m);
@@ -97,45 +91,33 @@ export function ProDeposit() {
     }
   };
 
+  const choix = custom ? 'autre' : `${mode}:${value}`;
   return (
-    <Screen bottom={SHEET_PAD} gap={16}>
-      <TopBar backTo="/pro/parametres" title={t('Versement à la réservation')} />
+    <Screen bottom={NAV_PAD} gap={0} className="spx rfx">
+      <Tete titre={t('Versement')} retour="/pro/parametres">
+        <PiluleEtat on={on} label={t('Actif')} offLabel={t('Désactivé')} onClick={() => setOn(!on)} />
+      </Tete>
       <PlanLock need="pro" what={t('Le versement à la réservation')} />
-
-      <div className="crd dp-set-hero">
-        <span className="dp-pro-ic" aria-hidden>
-          <I icon={Landmark} size={20} />
-        </span>
-        <b className="min-w-0 flex-1 text-[1.071rem] font-semibold">{t('Demander un versement')}</b>
-        <Toggle on={on} onChange={setOn} label={t('Demander un versement')} />
-      </div>
 
       {on && (
         <>
-          <SectionLabel>{t('Montant')}</SectionLabel>
-          <div className="dp-presets" role="radiogroup" aria-label={t('Montant du versement')}>
-            {PRESETS.map((p) => {
-              const sel = !custom && mode === p.mode && value === p.value;
-              const ex = p.mode === 'percent' && sample ? depositFor(sample.priceDa, p.mode, p.value) : null;
-              return (
-                <button key={`${p.mode}${p.value}`} type="button" role="radio" aria-checked={sel} className={`dp-tile${sel ? ' on' : ''}`} onClick={() => pick(p.mode, p.value)}>
-                  {sel && <I icon={Check} size={14} strokeWidth={2.6} className="dp-tile-ok" />}
-                  <b dir="ltr">{p.mode === 'percent' ? `${p.value} %` : formatDA(p.value)}</b>
-                  <small dir="ltr">{p.mode === 'percent' ? (ex != null ? formatDA(ex) : t('du total')) : t('fixe')}</small>
-                </button>
-              );
-            })}
-            <button type="button" role="radio" aria-checked={custom} className={`dp-tile${custom ? ' on' : ''}`} onClick={() => setCustom(true)}>
-              {custom && <I icon={Check} size={14} strokeWidth={2.6} className="dp-tile-ok" />}
-              <b>{t('Autre')}</b>
-              <small>{t('à saisir')}</small>
-            </button>
-          </div>
-
+          <TitreSection>{t('Montant')}</TitreSection>
+          <Puces<string>
+            value={choix}
+            onChange={(v) => {
+              if (v === 'autre') return setCustom(true);
+              const [m, n] = v.split(':');
+              pick(m as Mode, Number(n));
+            }}
+            items={[
+              ...PRESETS.map((p) => ({ value: `${p.mode}:${p.value}`, label: p.mode === 'percent' ? `${p.value} %` : formatDA(p.value) })),
+              { value: 'autre', label: t('Autre') },
+            ]}
+          />
           {custom && (
-            <div className="crd dp-custom">
+            <div className="spx-c mt-3 flex items-center gap-3 !py-2.5">
               <input
-                className="inp mono"
+                className="min-w-0 flex-1 bg-transparent font-serif text-[20px] outline-none"
                 inputMode="numeric"
                 dir="ltr"
                 value={value || ''}
@@ -159,51 +141,46 @@ export function ProDeposit() {
             </div>
           )}
 
-          {sample && example != null && (
-            <p className="dp-example">
-              {t('« {prestation} » à {prix} → versement de {montant}', {
-                prestation: sample.name,
-                prix: formatDA(sample.priceDa),
-                montant: formatDA(example),
-              })}
-            </p>
-          )}
-
-          <SectionLabel>{t('Pour qui')}</SectionLabel>
-          <Segmented
-            label={t('Qui doit verser')}
+          <TitreSection>{t('Pour')}</TitreSection>
+          <Onglets<DepositScope>
             value={scope}
             onChange={setScope}
-            options={[
-              { value: 'all', label: t('Tout le monde') },
-              { value: 'new', label: t('Nouvelles clientes') },
+            items={[
+              { value: 'all', label: t('Toutes les clientes') },
+              { value: 'new', label: t('Premières visites') },
             ]}
           />
 
-          <SectionLabel>{t('Compte CCP (BaridiMob)')}</SectionLabel>
-          <input
-            className="inp mono dp-rip"
-            inputMode="numeric"
-            dir="ltr"
-            value={account}
-            maxLength={40}
-            onChange={(e) => setAccount(e.target.value.replace(/[^\d ]/g, ''))}
-            placeholder={t(ACCOUNT_PLACEHOLDER)}
-            aria-label={t('Numéro CCP (BaridiMob)')}
-          />
+          <TitreSection>{t('Votre compte')}</TitreSection>
+          <Carte>
+            <label className="spx-l">
+              <span className="spx-i"><I icon={CreditCard} size={19} /></span>
+              <span className="spx-tx">
+                <small className="!mt-0">{t('Numéro CCP (BaridiMob)')}</small>
+                <input
+                  className="w-full bg-transparent text-[15.5px] font-medium outline-none placeholder:font-normal placeholder:text-subtle"
+                  inputMode="numeric"
+                  dir="ltr"
+                  value={account}
+                  maxLength={40}
+                  onChange={(e) => setAccount(e.target.value.replace(/[^\d ]/g, ''))}
+                  placeholder={t(ACCOUNT_PLACEHOLDER)}
+                  aria-label={t('Numéro CCP (BaridiMob)')}
+                />
+              </span>
+            </label>
+          </Carte>
         </>
       )}
 
       {error && (
-        <p className="text-[1rem] text-danger" role="alert">
+        <p className="mt-3 text-[0.929rem] text-danger" role="alert">
           {error}
         </p>
       )}
-      <BottomSheet>
-        <Button icon={ICONE.enregistrer} loading={save.isPending} onClick={() => void submit()}>
-          {t('Enregistrer')}
-        </Button>
-      </BottomSheet>
+      <CapsuleBas icone={ICONE.enregistrer} disabled={save.isPending} onClick={() => void submit()}>
+        {save.isPending ? t('Enregistrement…') : t('Enregistrer')}
+      </CapsuleBas>
     </Screen>
   );
 }

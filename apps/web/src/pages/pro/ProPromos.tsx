@@ -9,11 +9,12 @@
  */
 import { PlanLock } from '@/components/Plans';
 import { useState } from 'react';
-import { CalendarClock, Scissors } from 'lucide-react';
+import { CalendarClock, Clock, Percent, Scissors, X } from 'lucide-react';
 import { useProPromos, useProSalon, useSaveProPromos } from '@salondz/api-client';
 import { formatDA, formatDateShortDZ, promoActive, promoLabel, type PromoKind } from '@salondz/constants';
-import { Screen, SHEET_PAD } from '@/components/AppFrame';
-import { Badge, BottomSheet, Button, Dim, EmptyState, Pill, SectionLabel, SettingRow, TopBar } from '@/components/ui';
+import { Screen, NAV_PAD } from '@/components/AppFrame';
+import { BottomSheet, Button, Dim, I, IconButton, Pill } from '@/components/ui';
+import { CapsuleBas, Carte, Ligne, RondPlus, Tete, TitreSection, Vide } from '@/components/SousPage';
 import { PageLoading } from '@/components/PageLoading';
 import { errorText } from '@/components/ErrorMessage';
 import { ValueSheet } from '@/components/ValueSheet';
@@ -65,40 +66,49 @@ export function ProPromos() {
   };
 
   return (
-    <Screen bottom={SHEET_PAD} gap={16}>
-      <TopBar backTo="/pro/parametres" title={t('Promotions')} />
+    <Screen bottom={NAV_PAD} gap={0} className="spx rfx">
+      <Tete titre={t('Promotions')} retour="/pro/parametres">
+        {creating ? (
+          <IconButton aria-label={t('Annuler')} title={t('Annuler')} onClick={() => setCreating(false)}>
+            <I icon={X} size={19} />
+          </IconButton>
+        ) : (
+          <RondPlus label={t('Nouvelle promotion')} onClick={() => setCreating(true)} />
+        )}
+      </Tete>
       <PlanLock need="pro" what={t('Les promotions')} />
 
-      {!creating && list.length === 0 && <EmptyState icon={ICONE.promo} title={t('Aucune promotion en cours')} />}
-      {!creating && list.length > 0 && (
-        <div className="lst">
-          {list.map((p) => (
-            <SettingRow
-              key={p.id}
-              icon={ICONE.promo}
-              title={p.serviceIds.map(nameOf).filter(Boolean).join(' · ')}
-              sub={t('Jusqu’au {date}', { date: formatDateShortDZ(p.endsAt) })}
-              onClick={() => setSheet({ stop: p.id })}
-              right={<Badge tone="cn" md dot={false}>{promoLabel(p)}</Badge>}
-            />
-          ))}
-        </div>
+      {!creating && list.length === 0 && (
+        <Vide icone={Percent} titre={t('Aucune promotion en cours')} action={<button type="button" className="spx-cap !h-11 !w-auto px-5" onClick={() => setCreating(true)}>{t('Nouvelle promotion')}</button>} />
       )}
+      {!creating &&
+        list.map((p) => (
+          <button key={p.id} type="button" className="spx-c spx-promo" onClick={() => setSheet({ stop: p.id })}>
+            <span className="flex items-center justify-between gap-2">
+              <span className="spx-big" dir="ltr">{promoLabel(p)}</span>
+              <span className="pmx-tg ok">
+                <Clock size={12} strokeWidth={2.6} />
+                {t('Jusqu’au {date}', { date: formatDateShortDZ(p.endsAt) })}
+              </span>
+            </span>
+            <small>{p.serviceIds.map(nameOf).filter(Boolean).join(' · ')}</small>
+          </button>
+        ))}
 
       {creating && (
         <>
-          <SectionLabel>{t('Nouvelle promotion')}</SectionLabel>
-          <div className="lst">
-            <SettingRow
-              icon={Scissors}
-              title={t('Les prestations')}
-              sub={chosen.length ? chosen.map(nameOf).join(' · ') : undefined}
+          <TitreSection>{t('Nouvelle promotion')}</TitreSection>
+          <Carte>
+            <Ligne
+              icone={Scissors}
+              titre={t('Les prestations')}
+              sous={chosen.length ? chosen.map(nameOf).join(' · ') : undefined}
               onClick={() => setSheet('services')}
-              right={<b className="text-[1rem]">{chosen.length || '—'}</b>}
+              valeur={chosen.length || '—'}
             />
-            <SettingRow icon={ICONE.promo} title={t('La réduction')} onClick={() => setSheet('reduction')} right={<Badge tone="cn" md dot={false}>{promoLabel({ kind, value })}</Badge>} />
-            <SettingRow icon={CalendarClock} title={t('Pendant')} onClick={() => setSheet('duree')} right={<b className="text-[1rem]">{dureeTxt}</b>} />
-          </div>
+            <Ligne icone={Percent} titre={t('La réduction')} onClick={() => setSheet('reduction')} valeur={<span dir="ltr">{promoLabel({ kind, value })}</span>} />
+            <Ligne icone={CalendarClock} titre={t('Pendant')} onClick={() => setSheet('duree')} valeur={dureeTxt} />
+          </Carte>
         </>
       )}
 
@@ -186,22 +196,11 @@ export function ProPromos() {
           {error}
         </p>
       )}
-      <BottomSheet>
-        {creating ? (
-          <div className="flex gap-2.5">
-            <Button icon={ICONE.fermerFenetre} variant="g" auto onClick={() => setCreating(false)}>
-              {t('Annuler')}
-            </Button>
-            <Button icon={ICONE.publier} className="flex-1" onClick={() => void launch()} loading={save.isPending}>
-              {t('Lancer la promotion')}
-            </Button>
-          </div>
-        ) : (
-          <Button icon={ICONE.ajouter} onClick={() => setCreating(true)}>
-            {t('Nouvelle promotion')}
-          </Button>
-        )}
-      </BottomSheet>
+      {creating && (
+        <CapsuleBas icone={ICONE.publier} onClick={() => void launch()} disabled={save.isPending}>
+          {t('Lancer la promotion')}
+        </CapsuleBas>
+      )}
     </Screen>
   );
 }
