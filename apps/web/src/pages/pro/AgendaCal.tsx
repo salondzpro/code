@@ -41,7 +41,7 @@ const VUES: { id: Vue; label: string }[] = [
 ];
 const MEMO = 'salondz:agenda:v3';
 const H = 80; // pixels par heure (19 déc. 2026 : heures écartées, demande du propriétaire)
-const L = 38; // gouttière des heures
+const L = 52; // gouttière des heures (« 09:00 » lisible, 19 déc. 2026)
 const MIN_LIBRE = 30;
 /** Couleur de chaque membre, dans l'ordre de l'équipe : beige, bleu doux, puis d'autres teintes sobres. */
 const TEINTES = ['#c9a27e', '#6a9bcc', '#8fae7e', '#c98fa6', '#a59bd0', '#d0a45f', '#7fb3b0', '#b0897a'];
@@ -288,11 +288,28 @@ export function AgendaCal() {
                       }}
                       onClick={(ev) => { ev.stopPropagation(); setPeek(b.id); }}
                     >
-                      <span className="n">
-                        {k === 'pd' ? <Clock size={12} strokeWidth={2.4} /> : k === 'cur' ? <Play size={11} strokeWidth={2.4} className="agx-now-c" /> : cls === 'past' ? <Check size={12} strokeWidth={2.4} /> : null}
-                        {small ? b.clientName.split(' ')[0] : b.clientName}
-                      </span>
-                      {!small && hh > 34 && <small>{vue === 'jour' ? `${b.serviceName} · ${formatDA(b.priceDa)}` : b.serviceName}</small>}
+                      {small ? (
+                        <span className="n">{b.clientName.split(' ')[0]}</span>
+                      ) : (
+                        <>
+                          {/* Carte du jour (19 déc. 2026) : l'heure et l'état d'abord, le nom en grand, la prestation,
+                              puis le prix et la durée en bas quand la carte a la place. */}
+                          <span className="hr">
+                            {k === 'pd' ? <Clock size={13} strokeWidth={2.4} /> : k === 'cur' ? <Play size={12} strokeWidth={2.4} /> : cls === 'past' ? <Check size={13} strokeWidth={2.4} /> : null}
+                            {k === 'cur'
+                              ? t('En cours · fin {h}', { h: minutesToTime(e) })
+                              : `${minutesToTime(s)} – ${minutesToTime(e)}${k === 'pd' ? ` · ${t('À confirmer')}` : ''}`}
+                          </span>
+                          <span className="n">{b.clientName}</span>
+                          {hh > 64 && <small>{b.serviceName}</small>}
+                          {hh > 104 && vue === 'jour' && (
+                            <span className="pd">
+                              <b>{formatDA(b.priceDa)}</b>
+                              <em>{duree(e - s)}</em>
+                            </span>
+                          )}
+                        </>
+                      )}
                     </button>
                   );
                 })}
@@ -302,7 +319,7 @@ export function AgendaCal() {
           {Array.from({ length: H1 - H0 + 1 }, (_, k) => (
             <div key={k}>
               <div className="agx-hr" style={{ top: k * H, left: L }} />
-              {!(enHeures && Math.abs(now - (H0 + k) * 60) < 20) && <div className="agx-hl" style={{ top: k * H }}>{String(H0 + k).padStart(2, '0')}</div>}
+              {!(enHeures && Math.abs(now - (H0 + k) * 60) < 20) && <div className="agx-hl" style={{ top: k * H }}>{`${String(H0 + k).padStart(2, '0')}:00`}</div>}
             </div>
           ))}
           {enHeures && (

@@ -6054,3 +6054,23 @@ html.theme-noel.espace-pro .nvb .nvc::after { content: none !important; display:
   html:root.pro-theme .nvb .nvi:not(.ctr) svg,
   html:root.pro-theme .nvb .nvc svg { width: 24px !important; height: 24px !important; }
 }
+
+/* AGENDA — CARTES ET HEURES LISIBLES (19 déc. 2026, demande du propriétaire : « textes trop petits, beaucoup
+   de vide ; heures des lignes plus grandes ») : gouttière 52 px avec « 09:00 », carte = heure et état, nom en
+   Lora 17 px, prestation, puis prix et durée en bas quand la carte est haute. */
+.agx-hl { width: 52px; font-size: 12.5px; font-weight: 500; color: var(--agmut); transform: translateY(-9px); font-variant-numeric: tabular-nums; }
+.agx-nowt { width: 52px; font-size: 12px; transform: translateY(-9px); }
+.agx-nowx { left: 52px; }
+.agx-grid:not(.sm) .agx-ev { padding: 9px 12px 10px; border-radius: 14px; gap: 3px; }
+.agx-grid:not(.sm) .agx-ev .hr { display: flex; align-items: center; gap: 6px; font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--agmut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.agx-grid:not(.sm) .agx-ev .hr svg { flex: none; }
+.agx-grid:not(.sm) .agx-ev .n { font-size: 17px; line-height: 22px; }
+.agx-grid:not(.sm) .agx-ev small { font-size: 13.5px; line-height: 18px; }
+.agx-grid:not(.sm) .agx-ev .pd { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.agx-grid:not(.sm) .agx-ev .pd b { font: 500 16px/1 var(--font-serif); }
+.agx-grid:not(.sm) .agx-ev .pd em { font-style: normal; font-size: 12px; font-weight: 500; color: var(--agmut); background: var(--ags); border-radius: 10px; padding: 3px 9px; }
+.agx-grid:not(.sm) .agx-ev.p .hr { color: #9a6420; }
+.agx-grid:not(.sm) .agx-ev.cur { background: #fff7f6; }
+.agx-grid:not(.sm) .agx-ev.cur .hr { color: var(--now); }
+.agx-grid:not(.sm) .agx-ev.past .hr, .agx-grid:not(.sm) .agx-ev.past .pd b { color: #a3a19b; }
+.agx-grid.sm .agx-ev .n { font-size: 12px; line-height: 14px; }
