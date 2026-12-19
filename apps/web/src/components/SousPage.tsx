@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Check, ChevronRight, Plus, type LucideIcon } from 'lucide-react';
-import { BackButton, I, IconButton } from '@/components/ui';
+import { BackButton, I, IconButton, Toggle } from '@/components/ui';
 
 export function Tete({ titre, retour, children }: { titre: ReactNode; retour: string; children?: ReactNode }) {
   return (
@@ -28,13 +28,10 @@ export function RondPlus({ label, onClick }: { label: string; onClick: () => voi
 }
 
 /** Pilule d'état de l'en-tête (« Actif ») : la toucher bascule. */
-export function PiluleEtat({ on, label, offLabel, onClick, disabled }: { on: boolean; label: string; offLabel: string; onClick: () => void; disabled?: boolean }) {
-  return (
-    <button type="button" className={`spx-pl${on ? ' on' : ''}`} onClick={onClick} disabled={disabled} aria-pressed={on}>
-      {on && <Check size={15} strokeWidth={2.6} />}
-      {on ? label : offLabel}
-    </button>
-  );
+/** État marche / arrêt d'une page = un INTERRUPTEUR (19 déc. 2026, demande du propriétaire : plus de
+ *  pastille « Actif / Désactivé »). `label` sert à la lecture d'écran. */
+export function PiluleEtat({ on, label, onClick, disabled }: { on: boolean; label: string; offLabel?: string; onClick: () => void; disabled?: boolean }) {
+  return <Toggle on={on} onChange={() => onClick()} label={label} disabled={disabled} />;
 }
 
 export function Carte({ children, className = '' }: { children: ReactNode; className?: string }) {

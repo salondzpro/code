@@ -27,6 +27,11 @@ import { t } from '@/i18n';
 
 type Ton = 'ok' | 'p' | 'off';
 /** État d'un réglage en pastille de sens : vert = actif, orange = à compléter, gris = désactivé. */
+/** Interrupteur LU (la ligne ouvre la page où il se règle) : remplace « Activé / Désactivé ». */
+function Inter({ on }: { on: boolean }) {
+  return <span className={`sw${on ? ' on' : ''} pointer-events-none shrink-0`} aria-hidden />;
+}
+
 function Etat({ ton, children }: { ton: Ton; children: ReactNode }) {
   return (
     <span className={`pmx-tg ${ton}`}>
@@ -122,44 +127,35 @@ export function Parametres() {
           to="/pro/profil/versement"
           icon={Landmark}
           title={t('Versement à la réservation')}
+          right={salon ? <Inter on={(salon.depositMode ?? 'off') !== 'off'} /> : undefined}
           sub={
-            (salon?.depositMode ?? 'off') === 'off' ? (
-              <Etat ton="off">{t('Désactivé')}</Etat>
-            ) : (
-              <Etat ton="ok">
-                {salon?.depositMode === 'percent' ? `${salon?.depositValue ?? 0} %` : formatDA(salon?.depositValue ?? 0)}
-              </Etat>
-            )
+            (salon?.depositMode ?? 'off') === 'off'
+              ? undefined
+              : salon?.depositMode === 'percent'
+                ? `${salon?.depositValue ?? 0} %`
+                : formatDA(salon?.depositValue ?? 0)
           }
         />
         <SettingRow
           to="/pro/profil/fidelite"
           icon={ICONE.fidelite}
           title={t('Programme fidélité')}
-          sub={
-            loyalty.data ? (
-              loyalty.data.enabled ? (
-                <Etat ton="ok">{loyaltyHeadline(loyalty.data)}</Etat>
-              ) : (
-                <Etat ton="off">{t('Désactivée')}</Etat>
-              )
-            ) : undefined
-          }
+          right={loyalty.data ? <Inter on={loyalty.data.enabled} /> : undefined}
+          sub={loyalty.data?.enabled ? loyaltyHeadline(loyalty.data) : undefined}
         />
         <SettingRow
           to="/pro/marketing"
           icon={CibleIA}
           className="ia-row"
           title={<TitreIA />}
+          right={m && m.max !== false ? <Inter on={!!m.programme} /> : undefined}
           sub={
             m ? (
               m.max === false ? (
                 <Etat ton="p">{t('Offre Max')}</Etat>
-              ) : !m.programme ? (
-                <Etat ton="off">{t('Désactivé')}</Etat>
-              ) : (
-                <Etat ton="ok">{m.remises ? t('Offres jusqu’à −{n} %', { n: m.remiseMax }) : t('Relances actives')}</Etat>
-              )
+              ) : m.programme && m.remises ? (
+                t('Offres jusqu’à −{n} %', { n: m.remiseMax })
+              ) : undefined
             ) : undefined
           }
         />
