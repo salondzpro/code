@@ -29,7 +29,7 @@ if (!NUMERO) {
 /** Texte des nouveautés, par langue de fiche. Une langue absente d'ici reçoit le texte français. */
 const NOUVEAUTES = {
   'fr-FR': PRO
-    ? 'Agenda en liste : tous vos rendez-vous de la semaine, jour par jour, d’un coup d’œil.\nVotre vue préférée est retenue.\nCorrections et améliorations.'
+    ? 'Toutes les pages professionnelles refaites : plus claires, moins chargées.\nNouvel agenda : la journée en liste avec le fil « maintenant », grille sur 3 jours, choix du personnel.\nTout se gère depuis Paramètres.\nBarre du bas plus discrète.'
     : 'Recherche de salons plus rapide et notifications plus fiables.\nCorrections et améliorations.',
 };
 
