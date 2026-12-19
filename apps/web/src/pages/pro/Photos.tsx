@@ -11,6 +11,7 @@ import { uploadSalonPhoto } from '@/lib/upload';
 import { errorText } from '@/components/ErrorMessage';
 import { Avatar, I } from '@/components/ui';
 import { PhotoProfil } from '@/components/PhotoProfil';
+import { RealisationsSection } from './onboarding/Step8Works';
 import { Tete, TitreSection } from '@/components/SousPage';
 import { Screen } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
@@ -149,6 +150,9 @@ export function ProPhotos() {
           {error}
         </p>
       )}
+
+      <TitreSection>{t('Réalisations')}</TitreSection>
+      <RealisationsSection />
       {cropLogo && (
         <ImageCropper
           file={cropLogo}

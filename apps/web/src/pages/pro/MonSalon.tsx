@@ -13,7 +13,7 @@
  */
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useState } from 'react';
-import { AtSign, CalendarClock, CalendarOff, Camera, ChevronRight, Clock, Eye, FileText, Globe, Images, Link2, MapPin, Sparkles, Store, Users, type LucideIcon } from 'lucide-react';
+import { AtSign, CalendarClock, CalendarOff, Camera, ChevronRight, Clock, Eye, FileText, Globe, Images, Link2, MapPin, Store, Users, type LucideIcon } from 'lucide-react';
 import { useApi, useProReseaux, useProSalon, useProSalonMutations } from '@salondz/api-client';
 import { NOM_RESEAU } from '@/components/Reseaux';
 import { MARKET_LABELS_FR, categoryLabel, reseauAffiche, slugifier, wilayaName, type GenderTarget } from '@salondz/constants';
@@ -251,17 +251,9 @@ export function MonSalon() {
         <ListRow to="/pro/photos">
           <RowText
             icon={Images}
-            title={t('Photos')}
-            sub={!salon.logoUrl ? t('Photo de profil à ajouter') : !nPhotos ? t('Couverture à ajouter') : undefined}
-            alerte={!nPhotos || !salon.logoUrl}
-          />
-        </ListRow>
-        <ListRow to="/pro/realisations">
-          <RowText
-            icon={Sparkles}
-            title={t('Réalisations')}
-            sub={nWorks ? t(nWorks > 1 ? '{n} photos de votre travail' : '{n} photo de votre travail', { n: nWorks }) : t('À compléter')}
-            alerte={!nWorks}
+            title={t('Photos et réalisations')}
+            sub={!salon.logoUrl ? t('Photo de profil à ajouter') : !nPhotos ? t('Couverture à ajouter') : !nWorks ? t('Réalisations à ajouter') : undefined}
+            alerte={!nPhotos || !salon.logoUrl || !nWorks}
           />
         </ListRow>
         <ListRow to="/pro/reseaux">

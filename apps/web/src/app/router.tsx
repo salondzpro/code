@@ -371,7 +371,7 @@ export const router = createBrowserRouter([
               { path: 'photos', element: <ProPhotos /> },
               { path: 'blocages', element: <Closures /> },
               { path: 'services', element: <Navigate to="/pro/catalogue" replace /> },
-              { path: 'realisations', element: <Step8Works settings /> },
+              { path: 'realisations', element: <Navigate to="/pro/photos" replace /> },
               { path: 'agenda', element: <AgendaCal /> },
               { path: 'chiffre-affaires', element: <Revenue /> },
               { path: 'rappels', element: <Reminders /> },

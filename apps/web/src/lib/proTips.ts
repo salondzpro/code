@@ -176,7 +176,7 @@ export function proTips(c: ProTipsContext): ProTip[] {
       tag: t('Votre page'),
       title: t('Montrez vos réalisations'),
       body: t('Trois photos de votre travail suffisent.'),
-      to: '/pro/realisations',
+      to: '/pro/photos',
       action: t('Ajouter'),
     },
   );
