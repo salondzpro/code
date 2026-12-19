@@ -5952,7 +5952,7 @@ html.theme-noel.espace-pro .nvb .nvc::after { content: none !important; display:
 .prx .pr-tu b { margin-top: auto; font: 500 15px/1.25 var(--font-sans); }
 .prx .pr-tu em { position: absolute; top: 14px; right: 14px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #f6e7d3; color: #9a5b16; font: 600 11.5px/22px var(--font-sans); font-style: normal; text-align: center; }
 .prx .a7-h { margin-top: 26px; }
-.prx .pr-gx { background: #fbf8f3; border-color: #ece3d4 !important; }
+.prx .pr-gx { background: #f8f2e8 !important; border-color: #e9dcc6 !important; }
 .prx .pr-gx .lst-r { border-bottom-color: #efe7da !important; }
 .prx .pr-gx .lst-r .ico { background: #fff !important; border-color: #ece3d4 !important; color: #7a5a22 !important; box-shadow: none !important; }
 
