@@ -5531,7 +5531,8 @@ html.espace-pro .scr:has(> .tb.tb-titre) :is(.crd, .lst) :not([class*='fid-c']) 
 .spx-pl.on { background: var(--color-ok-bg); border-color: transparent; color: var(--color-ok-fg); }
 .spx-pl:active { transform: scale(0.97); }
 .spx-c { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; padding: 2px 14px; }
-.spx-c > * + * { border-top: 1px solid var(--color-line); }
+/* Trait fin SEULEMENT entre deux lignes (19 déc. 2026 : les traits sous un titre, un chiffre ou un texte encombraient). */
+.spx-c > :is(.spx-l, .li, .rs-champ) + :is(.spx-l, .li, .rs-champ) { border-top: 1px solid var(--color-line); }
 .spx-h { margin: 18px 2px 8px !important; }
 .spx-l { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 0; padding: 12px 0; text-align: start; color: var(--color-text); background: none; }
 .spx-l.pale { opacity: 0.55; }
