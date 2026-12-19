@@ -6074,3 +6074,6 @@ html.theme-noel.espace-pro .nvb .nvc::after { content: none !important; display:
 .agx-grid:not(.sm) .agx-ev.cur .hr { color: var(--now); }
 .agx-grid:not(.sm) .agx-ev.past .hr, .agx-grid:not(.sm) .agx-ev.past .pd b { color: #a3a19b; }
 .agx-grid.sm .agx-ev .n { font-size: 12px; line-height: 14px; }
+.agx-grid:not(.sm) .agx-ev.xs { padding: 0 10px; justify-content: center; }
+.agx-grid:not(.sm) .agx-ev.xs .n { font-size: 15px; line-height: 18px; gap: 6px; }
+.agx-grid:not(.sm) .agx-ev.p.xs .n svg { color: #c9862f; }

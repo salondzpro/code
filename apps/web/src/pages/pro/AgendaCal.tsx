@@ -278,7 +278,7 @@ export function AgendaCal() {
                       key={b.id}
                       type="button"
                       data-bk={b.id}
-                      className={`agx-ev ${cls}${flash === b.id ? ' fl' : ''}`}
+                      className={`agx-ev ${cls}${!small && hh < 52 ? ' xs' : ''}${flash === b.id ? ' fl' : ''}`}
                       style={{
                         top: top + 1,
                         height: hh,
@@ -295,11 +295,13 @@ export function AgendaCal() {
                           {/* Carte du jour (19 déc. 2026) : l'heure et l'état d'abord, le nom en grand, la prestation,
                               puis le prix et la durée en bas quand la carte a la place. */}
                           {(() => {
-                            const large = n === 1;
+                            const large = vue === 'jour';
                             const plage = large ? `${minutesToTime(s)} – ${minutesToTime(e)}` : `${minutesToTime(s)}–${minutesToTime(e)}`;
                             const icone = k === 'pd' ? <Clock size={13} strokeWidth={2.4} /> : k === 'cur' ? <Play size={12} strokeWidth={2.4} /> : cls === 'past' ? <Check size={13} strokeWidth={2.4} /> : null;
                             const etat = k === 'cur' ? (large ? t('En cours · fin {h}', { h: minutesToTime(e) }) : t('fin {h}', { h: minutesToTime(e) })) : `${plage}${k === 'pd' && large ? ` · ${t('À confirmer')}` : ''}`;
-                            // Carte courte (moins de 80 px) : le nom, puis l'heure et la prestation sur une ligne.
+                            // Très courte (moins de 52 px) : le nom seul, sur une ligne.
+                            if (hh < 52) return <span className="n">{icone}{b.clientName}</span>;
+                            // Courte (moins de 80 px) : le nom, puis l'heure et la prestation sur une ligne.
                             if (hh < 80)
                               return (
                                 <>
