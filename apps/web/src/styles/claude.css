@@ -5930,3 +5930,7 @@ html:root .msx .ms-logo .av img { width: 100%; height: 100%; object-fit: cover; 
 
 /* PLUS DE FLOCON SUR L'AGENDA (19 déc. 2026, demande du propriétaire : « enlève partout ce flocon »). */
 html.theme-noel.espace-pro .nvb .nvc::after { content: none !important; display: none !important; }
+
+/* Aide pro : une question se lit en entier, sur deux lignes au besoin. */
+.aide-faq .spx-tx b { white-space: normal; overflow: visible; text-overflow: clip; }
+.aide-faq .spx-tx small { white-space: normal; }

@@ -35,7 +35,7 @@ export function ProAide() {
       <Carte>
         <Ligne
           media={
-            <span className="spx-i !border-0 !bg-[#25d366] !text-white">
+            <span className="spx-i wa-blanc !border-0 !bg-[#25d366] !text-white">
               <WhatsAppLogo size={19} />
             </span>
           }
@@ -47,7 +47,7 @@ export function ProAide() {
       </Carte>
 
       <TitreSection>{t('Questions fréquentes')}</TitreSection>
-      <Carte>
+      <Carte className="aide-faq">
         {FAQ.map(([q, r], i) => (
           <Ligne
             key={q}
