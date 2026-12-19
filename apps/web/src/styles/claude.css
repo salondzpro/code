@@ -6087,3 +6087,26 @@ html:root .agx-grid .agx-ev .n { font-family: var(--font-sans); font-weight: 600
 .agx-grid:not(.sm) .agx-ev .n .sv { font-style: normal; font-weight: 500; color: #6a675f; }
 .agx-grid:not(.sm) .agx-ev.past small, .agx-grid:not(.sm) .agx-ev.past .n .sv { color: #a3a19b; }
 .agx-grid:not(.sm) .agx-ev.xs .n { font-size: 14.5px; }
+
+/* AGENDA — CARTES À L'APLAT PASTEL (19 déc. 2026, référence du propriétaire, cartes seulement) : sans bord ni
+   ombre, une couleur douce par état (confirmé bleu, à confirmer crème, en cours vert olive, passé gris),
+   nom en gras et icône d'état en haut, prestation, horloge + heure en bas. */
+.agx-grid:not(.sm) .agx-ev { border: 0 !important; box-shadow: none !important; border-radius: 16px; padding: 10px 12px 11px; gap: 4px; background: #eaf1f8; }
+.agx-grid:not(.sm) .agx-ev.p { background: #fbf0dd; }
+.agx-grid:not(.sm) .agx-ev.cur { background: #e8f0e1; }
+.agx-grid:not(.sm) .agx-ev.past { background: #f2f2f3; }
+.agx-grid:not(.sm) .agx-ev .t { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.agx-grid:not(.sm) .agx-ev .t .n { flex: 1; min-width: 0; }
+html:root .agx-grid:not(.sm) .agx-ev .n { font-size: 16px; line-height: 21px; font-weight: 700; color: #1f1d1a; }
+.agx-grid:not(.sm) .agx-ev .ic { flex: none; margin-top: 2px; color: #6a9bcc; }
+.agx-grid:not(.sm) .agx-ev.p .ic { color: #c9862f; }
+.agx-grid:not(.sm) .agx-ev.cur .ic { color: #5f8a4e; }
+.agx-grid:not(.sm) .agx-ev small { font-size: 14px; line-height: 19px; font-weight: 400; color: #5f5c56; }
+.agx-grid:not(.sm) .agx-ev .bas { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.agx-grid:not(.sm) .agx-ev .q { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 500; color: #3b3935; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.agx-grid:not(.sm) .agx-ev .q svg { flex: none; }
+.agx-grid:not(.sm) .agx-ev.cur .q { color: #4c7340; }
+.agx-grid:not(.sm) .agx-ev .bas b { font: 500 15px/1 var(--font-serif); color: #2f2c28; flex: none; }
+.agx-grid:not(.sm) .agx-ev .bas .agx-av { width: 26px; height: 26px; box-shadow: 0 0 0 2px #fff; }
+html:root .agx-grid:not(.sm) .agx-ev.past :is(.n, small, .q, .bas b) { color: #a3a19b; }
+.agx-grid:not(.sm) .agx-ev.past .ic { color: #b9b7b1; }

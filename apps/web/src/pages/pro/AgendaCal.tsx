@@ -8,7 +8,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type TouchEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Clock, LayoutGrid, List, Play, Plus } from 'lucide-react';
+import { CalendarCheck, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, LayoutGrid, List, Play, Plus } from 'lucide-react';
 import { useMe, useProBlocks, useProBookings, useProSalon, useSeenOnDisplay } from '@salondz/api-client';
 import {
   addDaysToKey,
@@ -284,7 +284,6 @@ export function AgendaCal() {
                         height: hh,
                         left: `calc(${(100 * lane) / nb}% + 3px)`,
                         width: `calc(${100 / nb}% - 6px)`,
-                        ...(m && !parMembre ? { borderLeft: `3px solid ${m.teinte}` } : {}),
                       }}
                       onClick={(ev) => { ev.stopPropagation(); setPeek(b.id); }}
                     >
@@ -295,38 +294,36 @@ export function AgendaCal() {
                           {/* Carte du jour (19 déc. 2026) : l'heure et l'état d'abord, le nom en grand, la prestation,
                               puis le prix et la durée en bas quand la carte a la place. */}
                           {(() => {
+                            // Cartes inspirées de la référence du propriétaire (19 déc. 2026) : aplat pastel par état,
+                            // nom en gras + icône d'état en haut à droite, prestation, puis l'heure (horloge) en bas
+                            // et la personne de l'équipe ou le prix à droite. Le contenu suit la hauteur de la carte.
                             const large = vue === 'jour';
                             const plage = large ? `${minutesToTime(s)} – ${minutesToTime(e)}` : `${minutesToTime(s)}–${minutesToTime(e)}`;
-                            const icone = k === 'pd' ? <Clock size={13} strokeWidth={2.4} /> : k === 'cur' ? <Play size={12} strokeWidth={2.4} /> : cls === 'past' ? <Check size={13} strokeWidth={2.4} /> : null;
-                            const etat = k === 'cur' ? (large ? t('En cours · fin {h}', { h: minutesToTime(e) }) : t('fin {h}', { h: minutesToTime(e) })) : `${plage}${k === 'pd' && large ? ` · ${t('À confirmer')}` : ''}`;
-                            // Très courte (moins de 52 px) : le nom seul, sur une ligne.
+                            const Ic = k === 'pd' ? Clock : k === 'cur' ? Play : cls === 'past' ? Check : CalendarCheck;
+                            const quand = k === 'cur' ? t('En cours · fin {h}', { h: minutesToTime(e) }) : plage;
+                            const qui = m && !parMembre ? <Avatar m={m} petit /> : null;
                             if (hh < 52)
                               return (
                                 <span className="n">
-                                  {icone}
                                   {b.clientName}
                                   {large && <i className="sv"> · {b.serviceName}</i>}
                                 </span>
                               );
-                            // Courte (moins de 80 px) : le nom, puis la prestation (et l'heure en vue Jour).
                             if (hh < 80)
                               return (
                                 <>
-                                  <span className="n">{icone}{b.clientName}</span>
-                                  <small>{large ? `${b.serviceName} · ${k === 'cur' ? etat : plage}` : b.serviceName}</small>
+                                  <span className="t"><span className="n">{b.clientName}</span>{large && <Ic size={16} strokeWidth={2} className="ic" />}</span>
+                                  <small>{large ? `${b.serviceName} · ${quand}` : b.serviceName}</small>
                                 </>
                               );
                             return (
                               <>
-                                <span className="hr">{icone}{etat}</span>
-                                <span className="n">{b.clientName}</span>
+                                <span className="t"><span className="n">{b.clientName}</span><Ic size={large ? 18 : 15} strokeWidth={2} className="ic" /></span>
                                 <small>{b.serviceName}</small>
-                                {hh > 104 && vue === 'jour' && (
-                                  <span className="pd">
-                                    <b>{formatDA(b.priceDa)}</b>
-                                    <em>{duree(e - s)}</em>
-                                  </span>
-                                )}
+                                <span className="bas">
+                                  <span className="q"><Clock size={large ? 15 : 13} strokeWidth={2} />{large ? quand : minutesToTime(s)}</span>
+                                  {large && (qui ?? (hh > 104 && <b>{formatDA(b.priceDa)}</b>))}
+                                </span>
                               </>
                             );
                           })()}
