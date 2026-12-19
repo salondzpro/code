@@ -1,9 +1,10 @@
 /**
  * Profil pro → « Photos du salon » : photo de profil (logo rond, affichée sur les cartes, la page publique et les
- * rendez-vous) et photos de couverture (la première est la couverture ; jusqu'à SALON_MAX_PHOTOS). Tout ce qui est
+ * rendez-vous) et photos de couverture (la première est la couverture ; jusqu'à SALON_MAX_PHOTOS) et, dans un second onglet, les réalisations. Tout ce qui est
  * changé ici se répercute partout : cartes marketplace, page publique, favoris, fiches de rendez-vous.
  */
 import { useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Camera, Pencil, Plus, Star, Trash2, X } from 'lucide-react';
 import { useProSalon, useProSalonMutations } from '@salondz/api-client';
 import { SALON_MAX_PHOTOS } from '@salondz/constants';
@@ -12,7 +13,7 @@ import { errorText } from '@/components/ErrorMessage';
 import { Avatar, I } from '@/components/ui';
 import { PhotoProfil } from '@/components/PhotoProfil';
 import { RealisationsSection } from './onboarding/Step8Works';
-import { Tete, TitreSection } from '@/components/SousPage';
+import { Onglets, Tete, TitreSection } from '@/components/SousPage';
 import { Screen } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { COVER_ASPECT, ImageCropper } from '@/components/ImageCropper';
@@ -29,6 +30,9 @@ export function ProPhotos() {
   const [ready, setReady] = useState<File[]>([]);
   const logoInput = useRef<HTMLInputElement | null>(null);
   const photosInput = useRef<HTMLInputElement | null>(null);
+  // Deux onglets comme Rappels (19 déc. 2026) : on ne fait pas défiler les photos ET les réalisations.
+  const [params, setParams] = useSearchParams();
+  const onglet: 'photos' | 'realisations' = params.get('onglet') === 'realisations' ? 'realisations' : 'photos';
   if (!salon) return <PageLoading />;
   const photos = salon.photos;
   const room = Math.max(0, SALON_MAX_PHOTOS - photos.length);
@@ -79,6 +83,20 @@ export function ProPhotos() {
   return (
     <Screen gap={0} className="spx rfx">
       <Tete titre={t('Photos et réalisations')} retour="/pro/mon-salon" />
+      <Onglets<'photos' | 'realisations'>
+        value={onglet}
+        onChange={(v) => setParams(v === 'realisations' ? { onglet: v } : {}, { replace: true })}
+        items={[
+          { value: 'photos', label: t('Photos'), n: photos.length },
+          { value: 'realisations', label: t('Réalisations'), n: salon.works.length },
+        ]}
+      />
+      {onglet === 'realisations' ? (
+        <div className="mt-3.5">
+          <RealisationsSection />
+        </div>
+      ) : (
+      <>
       <div className="spx-c spx-prof">
         <PhotoProfil src={salon.logoUrl} size={62} onClick={() => logoInput.current?.click()} />
         <b className="spx-nm">{t('Photo de profil')}</b>
@@ -150,9 +168,8 @@ export function ProPhotos() {
           {error}
         </p>
       )}
-
-      <TitreSection>{t('Réalisations')}</TitreSection>
-      <RealisationsSection />
+      </>
+      )}
       {cropLogo && (
         <ImageCropper
           file={cropLogo}

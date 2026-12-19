@@ -7,9 +7,9 @@ import {
   GENDER_TARGETS,
   MAX_TIME_BLOCK_DAYS,
   REPORT_REASONS,
-  SALON_MAX_PHOTOS,
+  SALON_PHOTOS_SERVER_MAX,
   USER_ROLES,
-  SALON_MAX_WORKS,
+  SALON_WORKS_SERVER_MAX,
   DEPOSIT_METHODS,
   DEPOSIT_MODES,
   DEPOSIT_PROOF_MAX_BYTES,
@@ -123,11 +123,11 @@ export const updateSalonSchema = createSalonSchema.partial().extend({
 export type UpdateSalonInput = z.infer<typeof updateSalonSchema>;
 
 export const setSalonPhotosSchema = z.object({
-  photos: z.array(z.object({ url: p.httpUrl })).max(SALON_MAX_PHOTOS),
+  photos: z.array(z.object({ url: p.httpUrl })).max(SALON_PHOTOS_SERVER_MAX),
 });
 /** Réalisations du salon (plusieurs photos du travail réel). */
 export const setSalonWorksSchema = z.object({
-  photos: z.array(z.object({ url: p.httpUrl })).max(SALON_MAX_WORKS),
+  photos: z.array(z.object({ url: p.httpUrl })).max(SALON_WORKS_SERVER_MAX),
 });
 
 // ---------- Services ----------
