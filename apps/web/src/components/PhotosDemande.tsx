@@ -449,7 +449,7 @@ export function PhotosDemande({ salon, onClose }: { salon: SalonOwnerView; onClo
           file={crop.file}
           aspect={crop.etape === 'profil' ? 1 : COVER_ASPECT}
           round={crop.etape === 'profil'}
-          title={crop.etape === 'profil' ? t('Recadrer le logo') : t('Recadrer la couverture')}
+          title={crop.etape === 'profil' ? t('Recadrer la photo de profil') : t('Recadrer la couverture')}
           onCancel={() => setCrop(null)}
           onDone={(file) => {
             const etape = crop.etape;

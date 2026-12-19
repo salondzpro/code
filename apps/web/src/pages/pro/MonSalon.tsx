@@ -21,6 +21,7 @@ import { useLabelUrl } from '@/lib/publicLinks';
 import { PickerField } from '@/components/Picker';
 import { errorText } from '@/components/ErrorMessage';
 import { Avatar, BackButton, BottomSheet, Button, Dim, Field, I, IconButton, Input, ListRow, Textarea, Toggle } from '@/components/ui';
+import { PhotoProfil } from '@/components/PhotoProfil';
 import { openExternal } from '@/lib/openExternal';
 import { env } from '@/lib/env';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
@@ -204,7 +205,7 @@ export function MonSalon() {
         </span>
         <span className="ms-id">
           <span className="ms-logo">
-            <Avatar src={salon.logoUrl ?? undefined} name={salon.name} size={60} />
+            <PhotoProfil src={salon.logoUrl} size={60} to="/pro/photos" />
           </span>
           <b className="msx-nom">{salon.name}</b>
         </span>
@@ -250,8 +251,8 @@ export function MonSalon() {
         <ListRow to="/pro/photos">
           <RowText
             icon={Images}
-            title={t('Photos et logo')}
-            sub={!salon.logoUrl ? t('Logo à ajouter') : !nPhotos ? t('Couverture à ajouter') : undefined}
+            title={t('Photos')}
+            sub={!salon.logoUrl ? t('Photo de profil à ajouter') : !nPhotos ? t('Couverture à ajouter') : undefined}
             alerte={!nPhotos || !salon.logoUrl}
           />
         </ListRow>

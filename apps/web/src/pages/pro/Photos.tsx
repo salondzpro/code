@@ -10,6 +10,7 @@ import { SALON_MAX_PHOTOS } from '@salondz/constants';
 import { uploadSalonPhoto } from '@/lib/upload';
 import { errorText } from '@/components/ErrorMessage';
 import { Avatar, I } from '@/components/ui';
+import { PhotoProfil } from '@/components/PhotoProfil';
 import { Tete, TitreSection } from '@/components/SousPage';
 import { Screen } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
@@ -78,7 +79,7 @@ export function ProPhotos() {
     <Screen gap={0} className="spx rfx">
       <Tete titre={t('Photos')} retour="/pro/mon-salon" />
       <div className="spx-c spx-prof">
-        <Avatar src={salon.logoUrl ?? salon.coverUrl} name={salon.name} size={62} />
+        <PhotoProfil src={salon.logoUrl} size={62} onClick={() => logoInput.current?.click()} />
         <b className="spx-nm">{t('Photo de profil')}</b>
         {salon.logoUrl && (
           <button
@@ -153,7 +154,7 @@ export function ProPhotos() {
           file={cropLogo}
           aspect={1}
           round
-          title={t("Recadrer le logo")}
+          title={t("Recadrer la photo de profil")}
           onCancel={() => setCropLogo(null)}
           onDone={(f) => {
             setCropLogo(null);

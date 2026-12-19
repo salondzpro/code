@@ -6020,3 +6020,14 @@ html.theme-noel.espace-pro .nvb .nvc::after { content: none !important; display:
 .agx .agx-band { border-radius: 0; padding-top: 12px; }
 .agx .agx-halo { border-radius: 0; }
 .agx .agx-sheet { flex: 1 0 auto; border-radius: 26px 26px 0 0; padding-bottom: calc(6.25rem + var(--safe-bottom, 0px)); }
+
+/* PHOTO DE PROFIL (19 déc. 2026) : un rendu unique (`components/PhotoProfil.tsx`) — photo ronde, ou emplacement
+   photo beige en pointillés avec un « + » encre. Paramètres, Mon salon, Photos. */
+.ppf { position: relative; flex: none; display: grid; place-items: center; border-radius: 50%; overflow: hidden; background: #f3eee8; box-shadow: 0 0 0 1px var(--color-line); }
+.ppf img { width: 100%; height: 100%; object-fit: cover; }
+.ppf.vide { overflow: visible; background: #f6efe3; box-shadow: none; border: 1.5px dashed #d9c7a6; color: #7a5a22; text-decoration: none; }
+.ppf.vide i { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #1c1c1f; color: #fff; border: 2px solid #fff; }
+.ms-logo .ppf { box-shadow: 0 0 0 3px #fff; }
+.ms-logo .ppf.vide { background: #f6efe3; box-shadow: 0 0 0 3px #fff; }
+/* Agenda plein écran : la carte blanche va jusqu'en bas même quand la liste est courte. */
+.agx .agx-sheet { min-height: calc(100dvh - 66px - var(--safe-top, 0px)); }
