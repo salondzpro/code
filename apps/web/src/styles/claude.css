@@ -6110,3 +6110,5 @@ html:root .agx-grid:not(.sm) .agx-ev .n { font-size: 16px; line-height: 21px; fo
 .agx-grid:not(.sm) .agx-ev .bas .agx-av { width: 26px; height: 26px; box-shadow: 0 0 0 2px #fff; }
 html:root .agx-grid:not(.sm) .agx-ev.past :is(.n, small, .q, .bas b) { color: #a3a19b; }
 .agx-grid:not(.sm) .agx-ev.past .ic { color: #b9b7b1; }
+.agx-grid:not(.sm) .agx-ev.c { padding: 7px 12px 6px; gap: 1px; }
+.agx-grid:not(.sm) .agx-ev.c small { font-size: 13px; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

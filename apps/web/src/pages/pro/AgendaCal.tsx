@@ -278,7 +278,7 @@ export function AgendaCal() {
                       key={b.id}
                       type="button"
                       data-bk={b.id}
-                      className={`agx-ev ${cls}${!small && hh < 52 ? ' xs' : ''}${flash === b.id ? ' fl' : ''}`}
+                      className={`agx-ev ${cls}${!small && hh < 52 ? ' xs' : !small && hh < 80 ? ' c' : ''}${flash === b.id ? ' fl' : ''}`}
                       style={{
                         top: top + 1,
                         height: hh,
@@ -322,7 +322,7 @@ export function AgendaCal() {
                                 <small>{b.serviceName}</small>
                                 <span className="bas">
                                   <span className="q"><Clock size={large ? 15 : 13} strokeWidth={2} />{large ? quand : minutesToTime(s)}</span>
-                                  {large && (qui ?? (hh > 104 && <b>{formatDA(b.priceDa)}</b>))}
+                                  {large && (qui ?? (n === 1 && hh > 104 && <b>{formatDA(b.priceDa)}</b>))}
                                 </span>
                               </>
                             );
