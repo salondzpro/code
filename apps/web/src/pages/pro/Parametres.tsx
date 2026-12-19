@@ -9,11 +9,10 @@
  */
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { ChartColumn, Check, ChevronRight, CircleHelp, CircleOff, Clock, Crown, Landmark, Link2, LogOut, Scissors, Send, Star, UserCircle, Users, type LucideIcon } from 'lucide-react';
-import { formatDA, loyaltyHeadline, planById } from '@salondz/constants';
-import { useProLoyalty, useProMarketing, useProSalon } from '@salondz/api-client';
+import { ChartColumn, Check, ChevronRight, CircleHelp, CircleOff, Clock, Crown, Link2, LogOut, Scissors, Send, Sparkles, Star, UserCircle, Users, type LucideIcon } from 'lucide-react';
+import { planById } from '@salondz/constants';
+import { useProSalon } from '@salondz/api-client';
 import { ICONE } from '@/lib/actionIcons';
-import { CibleIA } from '@/lib/customIcons';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { I, SettingRow } from '@/components/ui';
 import { QuickCloseButton } from '@/components/QuickClose';
@@ -33,11 +32,6 @@ function Etat({ ton, children }: { ton: Ton; children: ReactNode }) {
   );
 }
 
-/** Interrupteur LU (la ligne ouvre la page où il se règle). */
-function Inter({ on }: { on: boolean }) {
-  return <span className={`sw${on ? ' on' : ''} pointer-events-none shrink-0`} aria-hidden />;
-}
-
 function Tuile({ to, icon, label, n }: { to: string; icon: LucideIcon; label: string; n?: number }) {
   return (
     <Link to={to} className="pr-tu" aria-label={n ? `${label} · ${n}` : label}>
@@ -52,16 +46,12 @@ function Tuile({ to, icon, label, n }: { to: string; icon: LucideIcon; label: st
 
 export function Parametres() {
   const salon = useProSalon().data?.salon ?? null;
-  const loyalty = useProLoyalty();
-  const marketing = useProMarketing();
   const team = (salon?.staff.filter((m) => m.isActive).length ?? 0) > 1;
-  const m = marketing.data;
   const tiles = usePlusTiles();
   const nb = (to: string) => tiles.find((x) => x.to === to)?.count ?? 0;
   const plan = usePlan(!!salon).data?.plan;
   const { seDeconnecter, enCours } = useSignOut();
   const rappels = nb('/pro/rappels');
-  const depositOn = (salon?.depositMode ?? 'off') !== 'off';
 
   return (
     <Screen bottom={NAV_PAD} gap={0} className="pmx rfx prx">
@@ -100,10 +90,7 @@ export function Parametres() {
       </div>
 
       {/* 3. Au quotidien. */}
-      <div className="a7-h">
-        <b>{t('Au quotidien')}</b>
-      </div>
-      <div className="lst">
+      <div className="lst pr-l">
         <SettingRow to="/pro/rappels" icon={Send} title={t('Rappels')} sub={rappels ? <Etat ton="p">{t('{n} à prévenir', { n: rappels })}</Etat> : undefined} />
         {team ? (
           <SettingRow to="/pro/equipe" icon={Users} title={t('Équipe')} />
@@ -113,41 +100,13 @@ export function Parametres() {
         <SettingRow to="/pro/contacts" icon={ICONE.contacts} title={t('Mes contacts')} />
       </div>
 
-      {/* 4. Gagner + : chaque levier nommé, avec son état — rien à deviner. */}
-      <div className="a7-h">
-        <b>{t('Gagner +')}</b>
-      </div>
-      <div className="lst pr-gx">
-        <SettingRow
-          to="/pro/profil/versement"
-          icon={Landmark}
-          title={t('Versement à la réservation')}
-          right={salon ? <Inter on={depositOn} /> : undefined}
-          sub={!depositOn ? undefined : salon?.depositMode === 'percent' ? `${salon?.depositValue ?? 0} %` : formatDA(salon?.depositValue ?? 0)}
-        />
-        <SettingRow
-          to="/pro/profil/fidelite"
-          icon={ICONE.fidelite}
-          title={t('Programme fidélité')}
-          right={loyalty.data ? <Inter on={loyalty.data.enabled} /> : undefined}
-          sub={loyalty.data?.enabled ? loyaltyHeadline(loyalty.data) : undefined}
-        />
-        <SettingRow
-          to="/pro/marketing"
-          icon={CibleIA}
-          title={t('Marketing ciblé IA')}
-          right={m && m.max !== false ? <Inter on={!!m.programme} /> : undefined}
-          sub={m ? (m.max === false ? <Etat ton="p">{t('Offre Max')}</Etat> : m.programme && m.remises ? t('Offres jusqu’à −{n} %', { n: m.remiseMax }) : undefined) : undefined}
-        />
-        <SettingRow to="/pro/promotions" icon={ICONE.promo} title={t('Promotions')} />
-        <SettingRow to="/pro/credits" icon={ICONE.credit} title={t('Crédits clients')} />
+      {/* 4. Gagner + : UNE ligne qui nomme les cinq leviers et ouvre leur page (`/pro/gagner`). */}
+      <div className="lst pr-gx pr-gx1">
+        <SettingRow to="/pro/gagner" icon={Sparkles} title={t('Gagner +')} sub={t('Versement, fidélité, marketing IA, promotions, crédits')} />
       </div>
 
       {/* 5. Compte. */}
-      <div className="a7-h">
-        <b>{t('Compte')}</b>
-      </div>
-      <div className="lst">
+      <div className="lst pr-l">
         <SettingRow to="/pro/compte" icon={UserCircle} title={t('Mon compte')} />
         <SettingRow to="/pro/aide" icon={CircleHelp} title={t('Aide')} />
         <SettingRow onClick={() => { if (!enCours) void seDeconnecter(); }} icon={LogOut} title={enCours ? t('Déconnexion…') : t('Se déconnecter')} right={<span />} />

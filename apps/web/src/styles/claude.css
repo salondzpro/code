@@ -5971,3 +5971,6 @@ html.theme-noel.espace-pro .nvb .nvc::after { content: none !important; display:
     box-shadow: var(--gloss-shadow) !important;
   }
 }
+.prx .pr-l { margin-top: 12px; }
+.prx .pr-gx1 { margin-top: 12px; }
+.prx .pr-gx1 .lst-t small { font-size: 13px; color: #8a7350; font-weight: 400; line-height: 1.35; }
