@@ -6112,3 +6112,12 @@ html:root .agx-grid:not(.sm) .agx-ev.past :is(.n, small, .q, .bas b) { color: #a
 .agx-grid:not(.sm) .agx-ev.past .ic { color: #b9b7b1; }
 .agx-grid:not(.sm) .agx-ev.c { padding: 7px 12px 6px; gap: 1px; }
 .agx-grid:not(.sm) .agx-ev.c small { font-size: 13px; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Gagner + : icônes BLANCHES, leviers actifs sur rond vert olive (19 déc. 2026, « pas d'orange, du vert ») ;
+   « Ajouter une photo de profil » et son emplacement en vert aussi. */
+.prx .pr-gx2-l > span { color: rgb(255 255 255 / 0.45); }
+.prx .pr-gx2-l > span.on { background: rgb(95 138 78 / 0.55); color: #fff; }
+.prx .pr-gx2-l i { background: #7fb069; }
+.prx .pr-sal-a { color: #4f7a40 !important; }
+.ppf.vide { background: #eef4e8; border-color: #b9cfae; color: #4f7a40; }
+.ms-logo .ppf.vide { background: #eef4e8; }
