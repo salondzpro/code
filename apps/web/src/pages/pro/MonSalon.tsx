@@ -13,9 +13,10 @@
  */
 import { ICONE } from '@/lib/actionIcons';
 import { useEffect, useState } from 'react';
-import { Camera, ChevronRight, Clock, Eye, FileText, Globe, Images, Link2, MapPin, Sparkles, Store, Users, type LucideIcon } from 'lucide-react';
-import { useApi, useProSalon, useProSalonMutations } from '@salondz/api-client';
-import { MARKET_LABELS_FR, categoryLabel, slugifier, wilayaName, type GenderTarget } from '@salondz/constants';
+import { AtSign, CalendarClock, CalendarOff, Camera, ChevronRight, Clock, Eye, FileText, Globe, Images, Link2, MapPin, Sparkles, Store, Users, type LucideIcon } from 'lucide-react';
+import { useApi, useProReseaux, useProSalon, useProSalonMutations } from '@salondz/api-client';
+import { NOM_RESEAU } from '@/components/Reseaux';
+import { MARKET_LABELS_FR, categoryLabel, reseauAffiche, slugifier, wilayaName, type GenderTarget } from '@salondz/constants';
 import { useLabelUrl } from '@/lib/publicLinks';
 import { PickerField } from '@/components/Picker';
 import { errorText } from '@/components/ErrorMessage';
@@ -24,7 +25,6 @@ import { openExternal } from '@/lib/openExternal';
 import { env } from '@/lib/env';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
-import { Link } from 'react-router';
 import { t } from '@/i18n';
 
 export function RowText({ icon, title, sub, alerte }: { icon: LucideIcon; title: string; sub?: string; alerte?: boolean }) {
@@ -159,6 +159,8 @@ export function MonSalon() {
   /** Fenêtre « Nom et description » : brouillon ouvert, ou `null`. */
   const [edit, setEdit] = useState<{ name: string; description: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const reseaux = useProReseaux(!!salon);
+  const affiche = reseaux.data ? reseauAffiche(reseaux.data) : null;
   if (!salon) return <PageLoading />;
   // Adresse courte, sans redire ce qu'elle contient déjà (« Cité 5 Juillet, Bab Ezzouar », pas « …, Bab Ezzouar, Bab Ezzouar, Alger »).
   const place = [salon.address, salon.zone ?? salon.city, salon.address ? null : wilayaName(salon.wilayaCode)]
@@ -196,7 +198,7 @@ export function MonSalon() {
       </div>
 
       {/* 1. L'aperçu : ce que voit une cliente en arrivant sur la page du salon. */}
-      <Link to="/pro/photos" className="ms-apercu" aria-label={t('Photos et logo')}>
+      <div className="ms-apercu">
         <span className="ms-couv">
           {cover ? <img src={cover} alt="" /> : <span className="ms-couv-vide"><I icon={Camera} size={22} /> {t('Ajouter une photo de couverture')}</span>}
         </span>
@@ -206,7 +208,7 @@ export function MonSalon() {
           </span>
           <b className="msx-nom">{salon.name}</b>
         </span>
-      </Link>
+      </div>
 
       {/* « Page publiée » vit ici, et plus dans Mon compte : c'est l'état de la page du salon. */}
       <div className="crd msx-c">
@@ -222,7 +224,7 @@ export function MonSalon() {
 
       {/* 2. Ce que voient les clientes, dans l'ordre d'importance. */}
       <div className="a7-h">
-        <b>{t('Ce que voient vos clientes')}</b>
+        <b>{t('Votre page')}</b>
       </div>
       <div className="crd msx-c">
         <button
@@ -253,9 +255,6 @@ export function MonSalon() {
             alerte={!nPhotos || !salon.logoUrl}
           />
         </ListRow>
-        <ListRow to="/pro/salon">
-          <RowText icon={MapPin} title={t('Adresse')} sub={place || t('À compléter')} alerte={!place} />
-        </ListRow>
         <ListRow to="/pro/realisations">
           <RowText
             icon={Sparkles}
@@ -264,11 +263,19 @@ export function MonSalon() {
             alerte={!nWorks}
           />
         </ListRow>
+        <ListRow to="/pro/reseaux">
+          <RowText
+            icon={AtSign}
+            title={t('Réseaux sociaux')}
+            sub={affiche ? `${NOM_RESEAU[affiche.reseau]} · @${affiche.compte}` : reseaux.data && !reseaux.data.instagram && !reseaux.data.snapchat ? t('À compléter') : undefined}
+            alerte={!!reseaux.data && !reseaux.data.instagram && !reseaux.data.snapchat}
+          />
+        </ListRow>
       </div>
 
       {/* 3. Votre activité. */}
       <div className="a7-h">
-        <b>{t('Votre activité')}</b>
+        <b>{t('Votre salon')}</b>
       </div>
       <div className="crd msx-c">
         <div className="li !py-3">
@@ -286,6 +293,18 @@ export function MonSalon() {
             ]}
           />
         </div>
+        <ListRow to="/pro/salon">
+          <RowText icon={MapPin} title={t('Adresse')} sub={place || t('À compléter')} alerte={!place} />
+        </ListRow>
+        <ListRow to="/pro/profil/horaires">
+          <RowText icon={Clock} title={t("Horaires d'ouverture")} />
+        </ListRow>
+        <ListRow to="/pro/blocages">
+          <RowText icon={CalendarOff} title={t('Fermetures')} />
+        </ListRow>
+        <ListRow to="/pro/profil/regles">
+          <RowText icon={CalendarClock} title={t('Règles de réservation')} />
+        </ListRow>
         <ListRow to="/pro/specialites">
           <RowText
             icon={Store}

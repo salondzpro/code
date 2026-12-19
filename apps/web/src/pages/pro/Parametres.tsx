@@ -9,11 +9,9 @@
  */
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { AtSign, CalendarClock, CalendarOff, Check, ChevronRight, CircleOff, Clock, Landmark, LogOut, UserCircle, Users } from 'lucide-react';
+import { Check, ChevronRight, CircleOff, Clock, Landmark, LogOut, UserCircle, Users } from 'lucide-react';
 import { formatDA, loyaltyHeadline } from '@salondz/constants';
-import { useProLoyalty, useProMarketing, useProReseaux, useProSalon } from '@salondz/api-client';
-import { reseauAffiche } from '@salondz/constants';
-import { NOM_RESEAU } from '@/components/Reseaux';
+import { useProLoyalty, useProMarketing, useProSalon } from '@salondz/api-client';
 import { ICONE } from '@/lib/actionIcons';
 import { CibleIA } from '@/lib/customIcons';
 import { TitreIA } from '@/pages/pro/ProMarketing';
@@ -45,8 +43,6 @@ export function Parametres() {
   const salon = useProSalon().data?.salon ?? null;
   const loyalty = useProLoyalty();
   const marketing = useProMarketing();
-  const reseaux = useProReseaux(!!salon);
-  const affiche = reseaux.data ? reseauAffiche(reseaux.data) : null;
   const team = (salon?.staff.filter((m) => m.isActive).length ?? 0) > 1;
   const m = marketing.data;
   // Tout le menu « Plus » vit ici (18 déc. 2026, demande du propriétaire) : l'onglet ≡ ouvre cette page.
@@ -94,31 +90,8 @@ export function Parametres() {
         ))}
       </div>
 
-      <div className="a7-h">
-        <b>{t('Votre salon')}</b>
-      </div>
-      <div className="lst">
-        <SettingRow
-          to="/pro/reseaux"
-          icon={AtSign}
-          title={t('Réseaux sociaux')}
-          sub={
-            reseaux.data ? (
-              affiche ? (
-                <Etat ton="ok">{`${NOM_RESEAU[affiche.reseau]} · @${affiche.compte}`}</Etat>
-              ) : reseaux.data.instagram || reseaux.data.snapchat ? (
-                <Etat ton="off">{t('Masqués sur ma page')}</Etat>
-              ) : (
-                <Etat ton="p">{t('À compléter')}</Etat>
-              )
-            ) : undefined
-          }
-        />
-        <SettingRow to="/pro/profil/horaires" icon={Clock} title={t("Horaires d'ouverture")} />
-        <SettingRow to="/pro/blocages" icon={CalendarOff} title={t('Fermetures')} />
-        <SettingRow to="/pro/profil/regles" icon={CalendarClock} title={t('Règles de réservation')} />
-      </div>
-
+      {/* Réseaux, horaires, fermetures et règles vivent dans Mon salon (19 déc. 2026, demande du
+          propriétaire : une seule entrée pour tout ce qui touche au salon, plus de doublon). */}
       <div className="a7-h">
         <b>{t('Gagner +')}</b>
       </div>
