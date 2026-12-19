@@ -6012,3 +6012,11 @@ html.theme-noel.espace-pro .nvb .nvc::after { content: none !important; display:
 .prx .pr-sal-l .c { flex: 1; }
 .prx .pr-sal-a { color: #9a5b16 !important; font-weight: 500; }
 .prx .pr-sal-chv { flex: none; color: var(--color-disabled, #b8b8be); }
+
+/* AGENDA PLEIN ÉCRAN (19 déc. 2026, demande du propriétaire : « enlève les vides, une page complète ») :
+   la carte touche les bords et descend jusqu'en bas, sous la barre flottante. */
+.scr.agx { padding: 0 !important; }
+.agx .agx-cal { margin: 0; border: 0; border-radius: 0; box-shadow: none; flex: 1 0 auto; display: flex; flex-direction: column; background: var(--color-surface); }
+.agx .agx-band { border-radius: 0; padding-top: 12px; }
+.agx .agx-halo { border-radius: 0; }
+.agx .agx-sheet { flex: 1 0 auto; border-radius: 26px 26px 0 0; padding-bottom: calc(6.25rem + var(--safe-bottom, 0px)); }

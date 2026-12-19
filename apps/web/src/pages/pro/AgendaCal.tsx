@@ -8,7 +8,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type TouchEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Coffee, LayoutGrid, List, Play, Plus, Sparkles, Sun } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Clock, LayoutGrid, List, Play, Plus } from 'lucide-react';
 import { useMe, useProBlocks, useProBookings, useProSalon, useSeenOnDisplay } from '@salondz/api-client';
 import {
   addDaysToKey,
@@ -40,7 +40,7 @@ const VUES: { id: Vue; label: string }[] = [
   { id: 'mois', label: 'Mois' },
 ];
 const MEMO = 'salondz:agenda:v3';
-const H = 52; // pixels par heure
+const H = 80; // pixels par heure (19 déc. 2026 : heures écartées, demande du propriétaire)
 const L = 38; // gouttière des heures
 const MIN_LIBRE = 30;
 /** Couleur de chaque membre, dans l'ordre de l'équipe : beige, bleu doux, puis d'autres teintes sobres. */
@@ -214,7 +214,6 @@ export function AgendaCal() {
     const colStyle = (i: number): CSSProperties => ({ left: `calc(${L}px + (100% - ${L}px) * ${i} / ${n})`, width: `calc((100% - ${L}px) / ${n})` });
     const todIdx = cols.findIndex((c) => c.tod);
     const enHeures = todIdx >= 0 && now >= H0 * 60 && now <= H1 * 60;
-    const repere = plages(cols[Math.max(0, todIdx)]!.date);
 
     const toucherVide = (e: MouseEvent<HTMLDivElement>, c: Colonne) => {
       const r = e.currentTarget.getBoundingClientRect();
@@ -290,7 +289,7 @@ export function AgendaCal() {
                       onClick={(ev) => { ev.stopPropagation(); setPeek(b.id); }}
                     >
                       <span className="n">
-                        {k === 'pd' ? <Clock size={12} strokeWidth={2.4} /> : k === 'cur' ? <Play size={11} strokeWidth={2.4} className="agx-now-c" /> : cls === 'past' ? <Check size={12} strokeWidth={2.4} /> : <Sparkles size={12} strokeWidth={2.2} className="agx-blue" />}
+                        {k === 'pd' ? <Clock size={12} strokeWidth={2.4} /> : k === 'cur' ? <Play size={11} strokeWidth={2.4} className="agx-now-c" /> : cls === 'past' ? <Check size={12} strokeWidth={2.4} /> : null}
                         {small ? b.clientName.split(' ')[0] : b.clientName}
                       </span>
                       {!small && hh > 34 && <small>{vue === 'jour' ? `${b.serviceName} · ${formatDA(b.priceDa)}` : b.serviceName}</small>}
@@ -306,12 +305,6 @@ export function AgendaCal() {
               {!(enHeures && Math.abs(now - (H0 + k) * 60) < 20) && <div className="agx-hl" style={{ top: k * H }}>{String(H0 + k).padStart(2, '0')}</div>}
             </div>
           ))}
-          {!small && repere.length > 0 && (
-            <>
-              <span className="agx-mk sun" style={{ top: y(repere[0]![0]) + 4 }} aria-hidden><Sun size={15} strokeWidth={2} /></span>
-              {repere.length > 1 && <span className="agx-mk" style={{ top: y(repere[0]![1]) + 4 }} aria-hidden><Coffee size={14} strokeWidth={2} /></span>}
-            </>
-          )}
           {enHeures && (
             <>
               <div className="agx-nowt" style={{ top: y(now) }}>{minutesToTime(now)}</div>
