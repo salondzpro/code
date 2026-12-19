@@ -78,7 +78,7 @@ export function ProPhotos() {
 
   return (
     <Screen gap={0} className="spx rfx">
-      <Tete titre={t('Photos')} retour="/pro/mon-salon" />
+      <Tete titre={t('Photos et réalisations')} retour="/pro/mon-salon" />
       <div className="spx-c spx-prof">
         <PhotoProfil src={salon.logoUrl} size={62} onClick={() => logoInput.current?.click()} />
         <b className="spx-nm">{t('Photo de profil')}</b>
