@@ -36,6 +36,6 @@ export function usePlusTiles(): Tile[] {
     ...(team ? [{ to: '/pro/equipe', label: t('Équipe'), icon: Users }] : []),
     { to: '/pro/abonnement', label: t('Abonnement'), icon: Crown },
     { to: '/pro/parametres', label: t('Paramètres'), icon: Settings },
-    { to: '/aide', label: t('Aide'), icon: CircleHelp },
+    { to: '/pro/aide', label: t('Aide'), icon: CircleHelp },
   ];
 }

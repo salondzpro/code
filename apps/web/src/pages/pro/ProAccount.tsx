@@ -123,7 +123,7 @@ export function ProAccount() {
       <nav className="msx-pied" aria-label={t('Informations légales')}>
         <Link to="/cgu">{t('CGU')}</Link>
         <Link to="/confidentialite">{t('Confidentialité')}</Link>
-        <Link to="/aide">{t('Aide')}</Link>
+        <Link to="/pro/aide">{t('Aide')}</Link>
       </nav>
     </Screen>
   );

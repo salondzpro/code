@@ -98,6 +98,7 @@ const AdminAudience = lazyNamed(() => import('@/pages/admin/AdminAudience'), 'Ad
 const AdminMoteur = lazyNamed(() => import('@/pages/admin/AdminMoteur'), 'AdminMoteur');
 const ProPromos = lazyNamed(() => import('@/pages/pro/ProPromos'), 'ProPromos');
 const ProMarketing = lazyNamed(() => import('@/pages/pro/ProMarketing'), 'ProMarketing');
+const ProAide = lazyNamed(() => import('@/pages/pro/ProAide'), 'ProAide');
 const ProCredits = lazyNamed(() => import('@/pages/pro/ProCredits'), 'ProCredits');
 const StepServices = lazyNamed(() => import('@/pages/pro/onboarding/StepServices'), 'StepServices');
 const EnLigne = lazyNamed(() => import('@/pages/pro/onboarding/EnLigne'), 'EnLigne');
@@ -359,6 +360,7 @@ export const router = createBrowserRouter([
               { path: 'abonnement', element: <ProPlan /> },
               { path: 'promotions', element: <ProPromos /> },
               { path: 'marketing', element: <ProMarketing /> },
+              { path: 'aide', element: <ProAide /> },
               { path: 'credits', element: <ProCredits /> },
               { path: 'rendez-vous/nouveau', element: <ProBookingNew /> },
               { path: 'rendez-vous/:id', element: <ProBookingDetail /> },
