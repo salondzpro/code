@@ -6001,3 +6001,13 @@ html.theme-noel.espace-pro .nvb .nvc::after { content: none !important; display:
 .prx .pr-gx2-l i { position: absolute; right: -2px; bottom: -2px; width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; background: #5f8a4e; color: #fff; border: 2px solid #1c1c1f; }
 .prx .a7-h { margin: 22px 2px 10px; }
 .msx-out { margin-top: 12px !important; }
+
+/* Carte du salon (19 déc. 2026) : logo ou emplacement photo à remplir, flèche à la place de la pilule Max. */
+.prx .pr-sal { gap: 14px; }
+.prx .pr-sal > .pmx-lg { width: 52px; height: 52px; }
+.prx .pr-sal-vide { position: relative; overflow: visible; background: #f6efe3; box-shadow: none; border: 1.5px dashed #d9c7a6; color: #7a5a22; }
+.prx .pr-sal-vide i { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #1c1c1f; color: #fff; border: 2px solid #fff; }
+.prx .pr-sal-l { gap: 10px; }
+.prx .pr-sal-l .c { flex: 1; }
+.prx .pr-sal-a { color: #9a5b16 !important; font-weight: 500; }
+.prx .pr-sal-chv { flex: none; color: var(--color-disabled, #b8b8be); }
