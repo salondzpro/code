@@ -5952,9 +5952,6 @@ html.theme-noel.espace-pro .nvb .nvc::after { content: none !important; display:
 .prx .pr-tu-i { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--color-line); background: var(--color-surface); }
 .prx .pr-tu b { margin-top: auto; font: 500 15px/1.25 var(--font-sans); }
 .prx .pr-tu em { position: absolute; top: 14px; right: 14px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #f6e7d3; color: #9a5b16; font: 600 11.5px/22px var(--font-sans); font-style: normal; text-align: center; }
-.prx .pr-gx { background: #f8f2e8 !important; border-color: #e9dcc6 !important; }
-.prx .pr-gx .lst-r { border-bottom-color: #efe7da !important; }
-.prx .pr-gx .lst-r .ico { background: #fff !important; border-color: #ece3d4 !important; color: #7a5a22 !important; box-shadow: none !important; }
 
 /* BARRE DU BAS : trois états distincts (19 déc. 2026) — onglet actif = SEUL aplat noir ; Agenda (centre)
    = rond beige clair à trait doré, jamais noir tant qu'il n'est pas l'onglet actif ; autres = icône seule. */
@@ -5972,8 +5969,6 @@ html.theme-noel.espace-pro .nvb .nvc::after { content: none !important; display:
   }
 }
 .prx .pr-l { margin-top: 12px; }
-.prx .pr-gx1 { margin-top: 12px; }
-.prx .pr-gx1 .lst-t small { font-size: 13px; color: #8a7350; font-weight: 400; line-height: 1.35; }
 
 /* PARAMÈTRES = MAQUETTE `menu-pro` (19 déc. 2026, « on part sur cette idée-là ») : salon + pilule Max encre,
    quatre ronds, Gagner + en carte encre à cinq leviers, puis Gérer / Compte. Espacements réguliers :

@@ -34,7 +34,7 @@ export function ProGagner() {
   return (
     <Screen bottom={NAV_PAD} gap={0} className="pmx rfx prx">
       <Tete titre={t('Gagner +')} retour="/pro/parametres" />
-      <div className="lst pr-gx" style={{ marginTop: 16 }}>
+      <div className="lst" style={{ marginTop: 16 }}>
         <SettingRow
           to="/pro/profil/versement"
           icon={Landmark}
