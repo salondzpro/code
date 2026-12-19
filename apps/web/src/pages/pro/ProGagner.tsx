@@ -22,7 +22,6 @@ function Etat({ children }: { children: ReactNode }) {
   );
 }
 
-
 function Inter({ on }: { on: boolean }) {
   return <span className={`sw${on ? ' on' : ''} pointer-events-none shrink-0`} aria-hidden />;
 }
@@ -60,7 +59,6 @@ export function ProGagner() {
         <SettingRow to="/pro/promotions" icon={ICONE.promo} title={t('Promotions')} />
         <SettingRow to="/pro/credits" icon={ICONE.credit} title={t('Crédits clients')} />
       </div>
-
     </Screen>
   );
 }

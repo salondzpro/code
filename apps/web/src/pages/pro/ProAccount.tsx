@@ -1,13 +1,13 @@
 /**
  * Paramètres → Mon compte : identité, notifications de cet appareil, langue, publication de la page,
  * suppression du compte. Aide, CGU et confidentialité sont dans le pied de page ; la liste des
- * notifications est sur la cloche de l'accueil ; « Se déconnecter » est en bas de Paramètres.
+ * notifications est sur la cloche de l'accueil ; « Se déconnecter » est ici, sous « Cet appareil ».
  */
 import { ICONE } from '@/lib/actionIcons';
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { DevicePushRow } from '@/components/DevicePushRow';
-import { ChevronRight, Languages, Trash2 } from 'lucide-react';
+import { ChevronRight, Languages, Power, Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { useMe, useProSalon, useUpdateProfile } from '@salondz/api-client';
 import { PickerField } from '@/components/Picker';
@@ -22,7 +22,7 @@ import { LOCALES, switchLocale, t, useLocale } from '@/i18n';
 
 export function ProAccount() {
   // État RÉEL de la permission, aussi dans l'application mobile (lu du greffon, de façon asynchrone).
-  const { seDeconnecter } = useSignOut();
+  const { seDeconnecter, enCours } = useSignOut();
   const me = useMe();
   const proSalon = useProSalon().data;
   const salon = proSalon?.salon ?? null;
@@ -88,6 +88,12 @@ export function ProAccount() {
             options={LOCALES.map((l) => ({ value: l.value, label: l.label }))}
           />
         </div>
+      </div>
+
+      <div className="crd msx-c msx-out">
+        <button type="button" className="li w-full text-start" onClick={() => { if (!enCours) void seDeconnecter(); }}>
+          <RowText icon={Power} title={enCours ? t('Déconnexion…') : t('Se déconnecter')} />
+        </button>
       </div>
 
       {/* Jamais en pilotage : `/me` serait le compte de l'administrateur, pas celui du professionnel. */}
