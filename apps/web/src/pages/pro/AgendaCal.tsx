@@ -294,20 +294,33 @@ export function AgendaCal() {
                         <>
                           {/* Carte du jour (19 déc. 2026) : l'heure et l'état d'abord, le nom en grand, la prestation,
                               puis le prix et la durée en bas quand la carte a la place. */}
-                          <span className="hr">
-                            {k === 'pd' ? <Clock size={13} strokeWidth={2.4} /> : k === 'cur' ? <Play size={12} strokeWidth={2.4} /> : cls === 'past' ? <Check size={13} strokeWidth={2.4} /> : null}
-                            {k === 'cur'
-                              ? t('En cours · fin {h}', { h: minutesToTime(e) })
-                              : `${minutesToTime(s)} – ${minutesToTime(e)}${k === 'pd' ? ` · ${t('À confirmer')}` : ''}`}
-                          </span>
-                          <span className="n">{b.clientName}</span>
-                          {hh > 64 && <small>{b.serviceName}</small>}
-                          {hh > 104 && vue === 'jour' && (
-                            <span className="pd">
-                              <b>{formatDA(b.priceDa)}</b>
-                              <em>{duree(e - s)}</em>
-                            </span>
-                          )}
+                          {(() => {
+                            const large = n === 1;
+                            const plage = large ? `${minutesToTime(s)} – ${minutesToTime(e)}` : `${minutesToTime(s)}–${minutesToTime(e)}`;
+                            const icone = k === 'pd' ? <Clock size={13} strokeWidth={2.4} /> : k === 'cur' ? <Play size={12} strokeWidth={2.4} /> : cls === 'past' ? <Check size={13} strokeWidth={2.4} /> : null;
+                            const etat = k === 'cur' ? (large ? t('En cours · fin {h}', { h: minutesToTime(e) }) : t('fin {h}', { h: minutesToTime(e) })) : `${plage}${k === 'pd' && large ? ` · ${t('À confirmer')}` : ''}`;
+                            // Carte courte (moins de 80 px) : le nom, puis l'heure et la prestation sur une ligne.
+                            if (hh < 80)
+                              return (
+                                <>
+                                  <span className="n">{b.clientName}</span>
+                                  <span className="hr">{icone}{k === 'cur' ? etat : `${plage}${large ? ` · ${b.serviceName}` : ''}`}</span>
+                                </>
+                              );
+                            return (
+                              <>
+                                <span className="hr">{icone}{etat}</span>
+                                <span className="n">{b.clientName}</span>
+                                <small>{b.serviceName}</small>
+                                {hh > 104 && vue === 'jour' && (
+                                  <span className="pd">
+                                    <b>{formatDA(b.priceDa)}</b>
+                                    <em>{duree(e - s)}</em>
+                                  </span>
+                                )}
+                              </>
+                            );
+                          })()}
                         </>
                       )}
                     </button>
