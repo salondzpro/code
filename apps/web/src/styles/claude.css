@@ -6121,3 +6121,11 @@ html:root .agx-grid:not(.sm) .agx-ev.past :is(.n, small, .q, .bas b) { color: #a
 .prx .pr-sal-a { color: #4f7a40 !important; }
 .ppf.vide { background: #eef4e8; border-color: #b9cfae; color: #4f7a40; }
 .ms-logo .ppf.vide { background: #eef4e8; }
+
+/* AGENDA NOIR SUR IPHONE (19 déc. 2026) : Safari iOS peut peindre en noir une zone qui défile quand elle contient
+   des éléments à `filter: blur()` (halos du bandeau). Halos refaits en dégradés radiaux, SANS filtre ; fonds
+   blancs écrits en dur pour la carte et la feuille de l'agenda. */
+.agx-halo i, .agx-band > i { filter: none !important; opacity: 1 !important; }
+.agx-halo i:nth-child(1) { background: radial-gradient(closest-side, rgb(241 217 198 / 0.85), rgb(241 217 198 / 0)) !important; }
+.agx-halo i:nth-child(2) { background: radial-gradient(closest-side, rgb(216 221 241 / 0.85), rgb(216 221 241 / 0)) !important; }
+.agx .agx-cal, .agx .agx-sheet { background-color: #fff; }
