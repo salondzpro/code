@@ -6031,3 +6031,26 @@ html.theme-noel.espace-pro .nvb .nvc::after { content: none !important; display:
 .ms-logo .ppf.vide { background: #f6efe3; box-shadow: 0 0 0 3px #fff; }
 /* Agenda plein écran : la carte blanche va jusqu'en bas même quand la liste est courte. */
 .agx .agx-sheet { min-height: calc(100dvh - 66px - var(--safe-top, 0px)); }
+
+/* BARRE DU BAS AUX MESURES D'INSTAGRAM (19 déc. 2026, capture du propriétaire) : ≈ 346 × 58 px, 22 px des
+   bords, posée bas (dans la marge du trait d'accueil), onglet actif en pilule 74 × 48, icônes de 24 px.
+   Couleurs et trois états inchangés (actif noir, Agenda beige, autres icône seule). */
+@media (max-width: 1023.98px) {
+  html:root.pro-theme .nvb {
+    left: max(22px, calc(50% - 173px)) !important;
+    right: max(22px, calc(50% - 173px)) !important;
+    bottom: max(12px, calc(var(--safe-bottom, 0px) - 10px)) !important;
+    height: 58px !important;
+    padding: 0 5px !important;
+    border-radius: 29px !important;
+    justify-content: space-between !important;
+  }
+  html:root.pro-theme .nvb .nvi,
+  html:root.pro-theme .nvb .nvi.ctr { width: 58px; height: 48px; border-radius: 24px; }
+  html:root.pro-theme .nvb .nvi.on:not(.ctr) { width: 74px; height: 48px; border-radius: 24px; }
+  html:root.pro-theme .nvb .nvc { width: 46px; height: 46px; border-radius: 23px; }
+  html:root.pro-theme .nvb .nvi.ctr.on { width: 74px; }
+  html:root.pro-theme .nvb .nvi.ctr.on .nvc { width: 74px; height: 48px; border-radius: 24px; }
+  html:root.pro-theme .nvb .nvi:not(.ctr) svg,
+  html:root.pro-theme .nvb .nvc svg { width: 24px !important; height: 24px !important; }
+}
