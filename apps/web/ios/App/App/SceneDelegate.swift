@@ -37,6 +37,7 @@ class SalonBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(ContactsReaderPlugin())
         bloquerZoom()
         sansVoileEnHaut()
+        fondClair()
         // L'application restait AGRANDIE (signalé le 28 oct. 2026) : iOS zoome sur un champ au
         // focus, et une fois l'échelle figée il n'y avait plus de geste pour revenir. On remet
         // donc l'échelle à 1 à chaque fermeture du clavier et à chaque retour au premier plan.
@@ -60,7 +61,38 @@ class SalonBridgeViewController: CAPBridgeViewController {
         #endif
     }
 
+    /**
+     * JAMAIS DE FOND NOIR (19 déc. 2026, capture du propriétaire : l'agenda s'affiche puis devient noir).
+     * L'application est claire seulement : en mode sombre, la vue web transparente laissait voir le fond
+     * NOIR du téléphone dès qu'une partie de la page n'était pas (encore) dessinée. Fond clair partout,
+     * apparence claire imposée.
+     */
+    private func fondClair() {
+        let fond = UIColor(red: 250 / 255, green: 250 / 255, blue: 251 / 255, alpha: 1)
+        view.overrideUserInterfaceStyle = .light
+        view.window?.overrideUserInterfaceStyle = .light
+        view.backgroundColor = fond
+        guard let web = webView else { return }
+        web.isOpaque = true
+        web.backgroundColor = fond
+        web.scrollView.backgroundColor = fond
+        if #available(iOS 15.0, *) { web.underPageBackgroundColor = fond }
+    }
+
+    /**
+     * Page REPERDUE au retour (19 déc. 2026) : si iOS a arrêté le processus de la page pendant que
+     * l'application était en arrière-plan (mémoire), la vue restait figée sur des restes d'affichage.
+     * On vérifie qu'elle répond ; sinon on la recharge.
+     */
+    private func verifierPage() {
+        guard let web = webView else { return }
+        web.evaluateJavaScript("document.readyState") { _, erreur in
+            if erreur != nil { web.reload() }
+        }
+    }
+
     @objc private func remettreEchelle() {
+        verifierPage()
         guard let scroll = webView?.scrollView else { return }
         bloquerZoom()
         if scroll.zoomScale != 1 { scroll.setZoomScale(1, animated: true) }
@@ -83,6 +115,7 @@ class SalonBridgeViewController: CAPBridgeViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         bloquerZoom()
+        fondClair()
     }
 }
 

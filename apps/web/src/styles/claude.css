@@ -6124,3 +6124,17 @@ html:root .agx-grid:not(.sm) .agx-ev.past :is(.n, small, .q, .bas b) { color: #a
 .agx-halo i:nth-child(1) { background: radial-gradient(closest-side, rgb(241 217 198 / 0.85), rgb(241 217 198 / 0)) !important; }
 .agx-halo i:nth-child(2) { background: radial-gradient(closest-side, rgb(216 221 241 / 0.85), rgb(216 221 241 / 0)) !important; }
 .agx .agx-cal, .agx .agx-sheet { background-color: #fff; }
+
+/* AGENDA NOIR SUR IPHONE (19 déc. 2026, capture du propriétaire : l'agenda s'affiche puis redevient noir).
+   Sur iPhone, les calques flous (filter: blur) fixés derrière la page et les ronds en verre (backdrop-filter)
+   épuisent la mémoire d'affichage ; la page n'est plus dessinée et le fond sombre du téléphone apparaît.
+   Halos de l'espace pro = dégradés radiaux SANS flou (même rendu), agenda sans verre. */
+.pro-bga i { filter: none !important; opacity: 1 !important; }
+.pro-bga i:nth-child(1) { width: 480px; height: 600px; left: -280px; top: 150px; background: radial-gradient(closest-side, rgb(241 217 198 / .42), rgb(241 217 198 / .3) 35%, rgb(241 217 198 / .1) 70%, rgb(241 217 198 / 0)); }
+.pro-bga i:nth-child(2) { width: 480px; height: 600px; right: -280px; top: 70px; background: radial-gradient(closest-side, rgb(216 221 241 / .42), rgb(216 221 241 / .3) 35%, rgb(216 221 241 / .1) 70%, rgb(216 221 241 / 0)); }
+@media (min-width: 820px) {
+  .pro-bga i:nth-child(1) { width: 860px; height: 960px; left: -470px; top: calc(25% - 170px); }
+  .pro-bga i:nth-child(2) { width: 860px; height: 960px; right: -470px; top: calc(15% - 170px); }
+}
+.agx .agx-rb, .agx .agx-rb.dk, .agx-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.agx-menu { background: #fff !important; }
