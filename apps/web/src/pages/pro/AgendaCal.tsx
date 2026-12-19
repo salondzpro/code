@@ -300,13 +300,20 @@ export function AgendaCal() {
                             const icone = k === 'pd' ? <Clock size={13} strokeWidth={2.4} /> : k === 'cur' ? <Play size={12} strokeWidth={2.4} /> : cls === 'past' ? <Check size={13} strokeWidth={2.4} /> : null;
                             const etat = k === 'cur' ? (large ? t('En cours · fin {h}', { h: minutesToTime(e) }) : t('fin {h}', { h: minutesToTime(e) })) : `${plage}${k === 'pd' && large ? ` · ${t('À confirmer')}` : ''}`;
                             // Très courte (moins de 52 px) : le nom seul, sur une ligne.
-                            if (hh < 52) return <span className="n">{icone}{b.clientName}</span>;
-                            // Courte (moins de 80 px) : le nom, puis l'heure et la prestation sur une ligne.
+                            if (hh < 52)
+                              return (
+                                <span className="n">
+                                  {icone}
+                                  {b.clientName}
+                                  {large && <i className="sv"> · {b.serviceName}</i>}
+                                </span>
+                              );
+                            // Courte (moins de 80 px) : le nom, puis la prestation (et l'heure en vue Jour).
                             if (hh < 80)
                               return (
                                 <>
-                                  <span className="n">{b.clientName}</span>
-                                  <span className="hr">{icone}{k === 'cur' ? etat : `${plage}${large ? ` · ${b.serviceName}` : ''}`}</span>
+                                  <span className="n">{icone}{b.clientName}</span>
+                                  <small>{large ? `${b.serviceName} · ${k === 'cur' ? etat : plage}` : b.serviceName}</small>
                                 </>
                               );
                             return (
