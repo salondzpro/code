@@ -91,8 +91,12 @@ try {
   await db.from('salons').update({ is_published: true, auto_confirm: false }).eq('id', salon.json.id);
 
   console.log('\n1. Séparation des applications à l\'inscription d\'un appareil');
+  // Salon DZ sert AUSSI les pros depuis le 10 déc. 2026 : son appareil est accepté ET GARDÉ (jusqu'au
+  // 21 déc. 2026, la route l'enregistrait puis le supprimait aussitôt — 204 sans appareil en base).
   const crossPro = await call('POST', '/v1/me/push-tokens', pro.token, { token: fakeFcm(), platform: 'android', appId: 'dz.salondz.app' });
-  ok(crossPro.status === 403, `appareil de l'application CLIENT sur un compte pro : refusé (${crossPro.status})`);
+  ok(crossPro.status === 204, `appareil de l'application Salon DZ sur un compte pro : accepté (${crossPro.status})`);
+  const gardes = (await db.from('push_tokens').select('app_id').eq('user_id', pro.id)).data ?? [];
+  ok(gardes.some((t) => t.app_id === 'dz.salondz.app'), `appareil Salon DZ du pro gardé en base (${gardes.length})`);
   const crossClient = await call('POST', '/v1/me/push-tokens', client.token, { token: fakeApns(), platform: 'ios', appId: 'pro.salondz.app' });
   ok(crossClient.status === 403, `appareil de l'application PRO sur un compte client : refusé (${crossClient.status})`);
 
@@ -110,7 +114,7 @@ try {
   const rc = await reg(client, 'dz.salondz.app');
   ok(rc.every((s) => s === 204), `client : Android, iPhone et navigateur inscrits (${rc.join(', ')})`);
   const dev = await call('GET', '/v1/me/push-devices', pro.token);
-  ok(dev.json?.app === 2 && dev.json?.web === 1, `le pro voit 2 appareils d'application et 1 navigateur (${JSON.stringify(dev.json)})`);
+  ok(dev.json?.app === 3 && dev.json?.web === 1, `le pro voit 3 appareils d'application (Salon DZ Pro ×2, Salon DZ ×1) et 1 navigateur (${JSON.stringify(dev.json)})`);
 
   console.log('\n3. Le client réserve en ligne → le PRO est prévenu sur ses appareils');
   const bk = await call('POST', '/v1/bookings', client.token, { salonId: salon.json.id, serviceIds: [svc.json.id], startsAt: `${day}T10:00:00+01:00` });
