@@ -220,6 +220,11 @@ function PrivacyFr() {
       <ul>
         <li>Le Professionnel chez qui vous réservez voit votre nom, votre numéro de téléphone, vos notes et l'historique de vos rendez-vous dans son établissement — jamais vos rendez-vous ailleurs.</li>
         <li>Nos prestataires techniques (hébergement et base de données, envoi d'e-mails, notifications, fonds de carte) traitent les données uniquement pour notre compte et selon nos instructions. Certains serveurs sont situés hors d'Algérie, dans l'Union européenne, avec un niveau de protection adéquat ; ce transfert est encadré par la loi n° 18-07.</li>
+        <li>
+          Meta (Facebook, Instagram) : pour mesurer l'efficacité de nos publicités, nous lui signalons qu'un compte a été créé, qu'un
+          salon a été publié ou qu'il a reçu son premier rendez-vous. Votre adresse e-mail, votre numéro et l'identifiant du compte
+          sont transmis sous forme chiffrée (empreinte irréversible), sans aucun contenu de vos rendez-vous.
+        </li>
         <li>Les autorités, lorsque la loi l'exige.</li>
         <li>Aucune vente ni location de vos données, à personne.</li>
       </ul>
