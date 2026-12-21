@@ -17,7 +17,7 @@ import { contactsBarriere } from '@/lib/contactsBarriere';
 import { positionADemander } from '@/lib/useAutoLocate';
 import { isNative } from '@/lib/native';
 
-export function ContactsGate() {
+export function ContactsGate({ role = 'client' }: { role?: 'client' | 'pro' }) {
   const { session } = useAuth();
   const uid = session?.user?.id ?? '';
   const remplacer = useReplaceContacts();
@@ -25,8 +25,11 @@ export function ContactsGate() {
   const [, relire] = useState(0);
 
   const candidat = isNative() && !!uid && !fini && accordDonne();
-  // La fenêtre de la position (place de marché) passe d'abord.
-  const position = positionADemander();
+  // La fenêtre de la position (place de marché) passe d'abord — côté CLIENT seulement, comme dans
+  // `NotificationsGate`. Dans l'espace pro, cette question n'est JAMAIS posée : l'attendre bloquait la
+  // barrière pour toujours, et la demande de notifications ne venait jamais (21 déc. 2026 : aucun
+  // téléphone Android de Salon DZ Pro inscrit).
+  const position = role === 'client' && positionADemander();
   useEffect(() => {
     if (!candidat || !position) return;
     const id = window.setInterval(() => relire((x) => x + 1), 800);
