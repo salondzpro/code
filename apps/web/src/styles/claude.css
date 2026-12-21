@@ -6079,8 +6079,8 @@ html:root .agx-grid .agx-ev .n { font-family: var(--font-sans); font-weight: 600
 .agx-grid:not(.sm) .agx-ev.p .n svg { color: #c9862f; }
 .agx-grid:not(.sm) .agx-ev.cur .n svg { color: var(--now); }
 .agx-grid:not(.sm) .agx-ev small { font-size: 14px; line-height: 19px; font-weight: 500; color: #4f4c46; }
-.agx-grid:not(.sm) .agx-ev .n .sv { font-style: normal; font-weight: 500; color: #6a675f; }
-.agx-grid:not(.sm) .agx-ev.past small, .agx-grid:not(.sm) .agx-ev.past .n .sv { color: #a3a19b; }
+.agx-grid:not(.sm) .agx-ev .n .agx-sv { font-style: normal; font-weight: 500; color: #6a675f; }
+.agx-grid:not(.sm) .agx-ev.past small, .agx-grid:not(.sm) .agx-ev.past .n .agx-sv { color: #a3a19b; }
 .agx-grid:not(.sm) .agx-ev.xs .n { font-size: 14.5px; }
 
 /* AGENDA — CARTES À L'APLAT PASTEL (19 déc. 2026, référence du propriétaire, cartes seulement) : sans bord ni

@@ -79,6 +79,9 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Application claire seulement, même quand le téléphone est en mode sombre (21 déc. 2026). -->
+	<key>UIUserInterfaceStyle</key>
+	<string>Light</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<!-- Apple REFUSE une application qui demande une autorisation sans dire pourquoi, et le texte

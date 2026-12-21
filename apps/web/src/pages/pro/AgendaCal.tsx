@@ -306,7 +306,7 @@ export function AgendaCal() {
                               return (
                                 <span className="n">
                                   {b.clientName}
-                                  {large && <i className="sv"> · {b.serviceName}</i>}
+                                  {large && <i className="agx-sv"> · {b.serviceName}</i>}
                                 </span>
                               );
                             if (hh < 80)

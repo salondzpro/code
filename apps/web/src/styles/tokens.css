@@ -143,7 +143,7 @@
   --color-bg-pro: #ffffff;
   /* Titres, noms, heures : la police à empattements (Lora) ; le reste : Poppins. */
   --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
-  color-scheme: light;
+  color-scheme: only light;
   /* Ombre des cartes du thème (alias historique, même valeur que --shadow-card). */
   --pro-shadow: none;
 }
