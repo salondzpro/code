@@ -14,7 +14,7 @@ import { checkPromo, clientCards, clientProgress } from '../lib/loyalty';
 import { clientCredits } from '../lib/promos';
 import { planSync, type ExistingContact } from '../lib/contactsSync';
 import { db } from '../lib/supabase';
-import { CLIENT_APP_ID, PRO_APP_ID, appMatchesRole, sendTestPush } from '../lib/push';
+import { PRO_APP_ID, appMatchesRole, sendTestPush } from '../lib/push';
 import { readLabelSettings } from '../lib/labelSettings';
 import { camelize, snakeize } from '../lib/mappers';
 import { badRequest, unwrap, conflict, notFound } from '../lib/errors';
@@ -251,10 +251,11 @@ const meRoutes: FastifyPluginAsyncZod = async (app) => {
       res = await db.from('push_tokens').upsert(sans, { onConflict: 'token' }).select('id').single();
     }
     unwrap(res);
-    // Ce compte ne peut recevoir QUE dans l'application de son type (4 déc. 2026) : tout jeton de
-    // l'autre application encore rattaché à lui (inscription d'avant la règle du 16 nov.) est retiré.
-    const autre = req.profile!.role === 'pro' ? CLIENT_APP_ID : PRO_APP_ID;
-    await db.from('push_tokens').delete().eq('user_id', req.user!.id).eq('app_id', autre);
+    // Un compte CLIENT ne reçoit jamais dans Salon DZ Pro : un vieux jeton de l'application pro encore
+    // rattaché à lui est retiré. Un compte PRO, lui, reçoit aussi dans Salon DZ (`appMatchesRole`,
+    // 10 déc. 2026) : jusqu'au 21 déc. 2026 cette ligne supprimait, pour un pro, le jeton Salon DZ
+    // qu'elle venait d'enregistrer — inscription « réussie » (204), aucun appareil en base.
+    if (req.profile!.role !== 'pro') await db.from('push_tokens').delete().eq('user_id', req.user!.id).eq('app_id', PRO_APP_ID);
     reply.status(204);
     return null;
   });

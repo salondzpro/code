@@ -87,6 +87,12 @@ async function obtenirJeton(Push: PushPlugin): Promise<string | null> {
  * sur Android), puis enregistre le jeton côté API.
  */
 export async function enableNativePushDetailed(api: ApiClient): Promise<NativeEnableResult> {
+  const r = await inscrire(api);
+  void compterIssue(r);
+  return r;
+}
+
+async function inscrire(api: ApiClient): Promise<NativeEnableResult> {
   try {
     const { PushNotifications: Push } = await load();
     const current = await Push.checkPermissions();
@@ -113,6 +119,34 @@ export async function enableNativePushDetailed(api: ApiClient): Promise<NativeEn
   } catch (err) {
     console.warn('[push natif] enregistrement impossible', err);
     return { ok: false, reason: 'token', detail: err instanceof Error ? err.message : undefined };
+  }
+}
+
+/**
+ * DIAGNOSTIC ANONYME (21 déc. 2026) : aucun téléphone Android de Salon DZ Pro n'était inscrit aux
+ * notifications, sans qu'on sache où ça cassait. Chaque issue est comptée UNE fois par ouverture dans
+ * la mesure d'audience (`site_events`, sans identité) : `push_<and|ios>_<pro|cli>_<ok|refus|bloque|
+ * serveur|jeton>`, et pour `jeton` le début de l'erreur rendue par le système. Lecture :
+ * `select step, count(*) from site_events where step like 'push_%' group by 1`.
+ */
+const dejaCompte = new Set<string>();
+async function compterIssue(r: NativeEnableResult): Promise<void> {
+  try {
+    const { Capacitor } = await import('@capacitor/core');
+    const os = Capacitor.getPlatform() === 'ios' ? 'ios' : 'and';
+    const issue = r.ok ? 'ok' : r.reason === 'denied' ? (r.systemBlocked ? 'bloque' : 'refus') : r.reason;
+    const detail =
+      !r.ok && r.reason === 'token' && r.detail
+        ? '_' + r.detail.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+        : '';
+    // Le serveur n'accepte que [a-z0-9_], 40 caractères au plus.
+    const nom = `push_${os}_${PRO_ONLY ? 'pro' : 'cli'}_${issue}${detail}`.slice(0, 40).replace(/_+$/, '');
+    if (dejaCompte.has(nom)) return;
+    dejaCompte.add(nom);
+    const { etape } = await import('./audience');
+    etape(nom);
+  } catch {
+    /* une mesure ne gêne jamais l'application */
   }
 }
 
