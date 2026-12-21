@@ -13,6 +13,7 @@ import { notifySlotFreed } from '../lib/waitlist';
 import { purgeAudience } from '../lib/audience';
 import { purgerSupprimes } from '../lib/comptesSupprimes';
 import { nudgeProsWithoutSalon, runGrowthWatch } from '../lib/growth';
+import { envoyerEvenementsMeta } from '../lib/metaEvenements';
 import { runMoteur } from '../lib/moteur';
 import { relancerApresExpiration } from '../lib/moteur/demandes';
 import { bilanHebdoPros } from '../lib/moteur/marketing';
@@ -235,6 +236,12 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
     });
     if (relances) req.log.info({ relances }, 'cron: pros sans salon relancés');
     await runGrowthWatch(req.log).catch((err) => req.log.error({ err }, 'cron: veille du parcours'));
+    // Conversions envoyées à Meta (21 déc. 2026, `lib/metaEvenements.ts`) : éteint sans META_DATASET_ID.
+    const meta = await envoyerEvenementsMeta(req.log).catch((err) => {
+      req.log.error({ err }, 'cron: événements Meta');
+      return 0;
+    });
+    if (meta) req.log.info({ meta }, 'cron: événements envoyés à Meta');
 
     // 3 quinquies) MOTEUR DE CROISSANCE (10 déc. 2026, `lib/moteur`) : attribution, signaux des salons,
     //   puis décisions (une fois par heure au plus). Par défaut en OMBRE : rien n'est envoyé tant que le
