@@ -29,7 +29,7 @@
   ouvre Salon DZ Pro s'il est installé, sinon Google Play ; iPhone : App Store, qui affiche « Ouvrir » si elle
   est installée) ; sur ordinateur : QR + les deux stores. « Je suis un client » en lien discret.
   Paramètres : ?audience=client|professional (ou ?pour=), ?source= / ?src= / utm_*. ?ouvrir=1 (QR de la
-  passation cliente) envoie directement au store sur téléphone.
+  passation cliente et des flyers pros) envoie directement au store sur téléphone.
   Mesure anonyme identique au site (POST /v1/t, mêmes identifiants : la session continue sur le site).
   Étapes : professional_cta_click, app_store_redirect, client_cta_click, app_store_redirect_client, store_retour.
 -->
@@ -37,11 +37,12 @@
 <script>
 /* 9 déc. 2026 (demande du propriétaire) : salondz.com/app renvoie droit à salondz.com (deux portes :
    professionnels d'abord, clients), paramètres de campagne gardés. SEULE exception : la passation
-   cliente (?audience=client, QR après une réservation), qui garde cette page et son envoi au store. */
+   cliente (?audience=client, QR après une réservation), qui garde cette page et son envoi au store.
+   22 déc. 2026 : ?ouvrir=1 (QR des flyers pros) garde aussi cette page, qui envoie droit au bon store. */
 (function () {
   var q = new URLSearchParams(location.search);
   var a = (q.get('audience') || q.get('pour') || '').toLowerCase();
-  if (a !== 'client' && a !== 'customer' && a !== 'cliente') location.replace('/' + location.search + location.hash);
+  if (a !== 'client' && a !== 'customer' && a !== 'cliente' && q.get('ouvrir') !== '1') location.replace('/' + location.search + location.hash);
 })();
 </script>
 <meta name="theme-color" content="#ffffff" />
@@ -373,8 +374,8 @@ h1{margin:14px 0 8px;font-family:Lora,Georgia,serif;font-size:28px;line-height:1
   var a = (q.get('audience') || q.get('pour') || '').toLowerCase();
   if (a === 'client' || a === 'customer' || a === 'cliente') pour = 'client';
   afficher();
-  // QR de la passation cliente (après une réservation sur ordinateur) : sur téléphone, droit au store.
-  if (pour === 'client' && os && q.get('ouvrir') === '1') { versStore(); location.replace(lienApp()); }
+  // QR de la passation cliente et des flyers pros (?ouvrir=1) : sur téléphone, droit au bon store.
+  if (os && q.get('ouvrir') === '1') { versStore(); location.replace(lienApp()); }
   // Pendant qu'il lit : le code du site se charge en arrière-plan (bouton « Rejoindre » instantané).
   setTimeout(function () {
     fetch('/app.html').then(function (r) { return r.text(); }).then(function (h) {
