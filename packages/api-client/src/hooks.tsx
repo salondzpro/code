@@ -1008,6 +1008,17 @@ export const useDepositProof = (id: string, enabled = true) => {
   const { api } = useApi();
   return useQuery({ queryKey: ['pro', 'booking', id, 'proof'], queryFn: () => api.pro.bookings.depositProof(id), enabled: !!id && enabled, staleTime: 5 * 60_000, gcTime: 8 * 60_000 });
 };
+/** Photo d'exemple d'un rendez-vous : adresse signée courte, lue par la cliente ou par le salon. `path` renouvelle la lecture quand la photo change. */
+export const useReferencePhoto = (id: string, path: string | null | undefined, cote: 'client' | 'pro', enabled = true) => {
+  const { api } = useApi();
+  return useQuery({
+    queryKey: ['reference-photo', cote, id, path],
+    queryFn: () => (cote === 'pro' ? api.pro.bookings.photo(id) : api.bookings.photo(id)),
+    enabled: !!path && enabled,
+    staleTime: 5 * 60_000,
+    gcTime: 8 * 60_000,
+  });
+};
 export function useDecideDeposit() {
   const { api } = useApi();
   const qc = useQueryClient();

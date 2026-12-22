@@ -37,6 +37,7 @@ import { PickerField } from '@/components/Picker';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { DepositDecision, DepositReview } from '@/components/DepositReview';
+import { PhotoExemplePro } from '@/components/PhotoExemple';
 import { BookingLoyaltyNote } from '@/components/Loyalty';
 import { depositPayNote } from '@/lib/deposit';
 import { ClientContact } from '@/components/ClientContact';
@@ -178,6 +179,11 @@ export function ProBookingDetail() {
         />
       </Carte>
 
+      {b.referencePhotoPath && (
+        <Carte className="mt-3">
+          <PhotoExemplePro booking={b} />
+        </Carte>
+      )}
       <DepositReview booking={b} />
       <BookingLoyaltyNote bookingId={b.id} priceDa={b.priceDa} active={active} />
 

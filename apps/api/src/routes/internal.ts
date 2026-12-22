@@ -11,6 +11,7 @@ import { runDailyRecaps } from '../lib/dailyRecap';
 import { CLIENT_REMINDER_MINUTES, NOTIFICATION_MAX_AGE_DAYS, NOTIFICATION_READ_TTL_DAYS, PENDING_REMINDER_HOURS, PENDING_REQUEST_TTL_HOURS, PENDING_SHORT_NOTICE_HOURS, PENDING_SHORT_REMINDER_MINUTES, PRO_REMINDER_LEAD_MINUTES } from '@salondz/constants';
 import { notifySlotFreed } from '../lib/waitlist';
 import { purgeAudience } from '../lib/audience';
+import { purgerPhotos } from '../lib/referencePhoto';
 import { purgerSupprimes } from '../lib/comptesSupprimes';
 import { nudgeProsWithoutSalon, runGrowthWatch } from '../lib/growth';
 import { envoyerEvenementsMeta } from '../lib/metaEvenements';
@@ -289,6 +290,8 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
 
     // Mesure d'audience (migration 0072) : 180 jours, pas plus.
     await purgeAudience().catch((err) => req.log.error({ err }, 'purge site_events'));
+    // Photos d'exemple : effacées 90 jours après le rendez-vous (annoncé dans la confidentialité).
+    await purgerPhotos().catch((err) => req.log.error({ err }, 'purge photos d’exemple'));
     // Fiches des comptes supprimés : 2 ans au plus (loi 18-07, annoncé dans la politique de confidentialité).
     await purgerSupprimes().catch((err) => req.log.error({ err }, 'purge deleted_accounts'));
 

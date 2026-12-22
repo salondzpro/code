@@ -44,10 +44,11 @@ export function availableSlots(w: World, salon: SalonOwnerView, dateKey: string,
   const staffSet = salon.staff.filter(
     (s) => s.isActive && (!opts.staffId || s.id === opts.staffId) && (!opts.serviceIds || s.allServices || opts.serviceIds.every((id) => s.serviceIds.includes(id))),
   );
-  const busy = [
-    ...w.bookings
+  const rdv = w.bookings
       .filter((b) => b.salonId === salon.id && (b.status === 'pending' || b.status === 'confirmed') && b.id !== opts.excludeBookingId && b.startsAt < dayEnd && b.endsAt > dayStart)
-      .map((b) => ({ staffId: b.staffId as string | null, from: new Date(b.startsAt).getTime() - buffer, to: new Date(b.endsAt).getTime() + buffer })),
+      .map((b) => ({ staffId: b.staffId as string | null, from: new Date(b.startsAt).getTime() - buffer, to: new Date(b.endsAt).getTime() + buffer }));
+  const busy = [
+    ...rdv,
     ...w.blocks
       .filter((t) => t.salonId === salon.id && t.startsAt < dayEnd && t.endsAt > dayStart)
       .map((t) => ({ staffId: t.staffId, from: new Date(t.startsAt).getTime(), to: new Date(t.endsAt).getTime() })),
@@ -67,7 +68,11 @@ export function availableSlots(w: World, salon: SalonOwnerView, dateKey: string,
         }
     }
     for (const [from, to] of windows) {
-      for (let s = from; s + duration * 60_000 <= to; s += step) {
+      const starts: number[] = [];
+      for (let s = from; s + duration * 60_000 <= to; s += step) starts.push(s);
+      // Enchaîner (0086) : dès la fin d'un rendez-vous de ce membre, délai compris, même hors de la grille.
+      for (const x of rdv) if (x.staffId === st.id && x.to >= from && x.to + duration * 60_000 <= to) starts.push(x.to);
+      for (const s of starts) {
         if (s < minStart) continue;
         const e = s + duration * 60_000;
         if (busy.some((x) => (x.staffId === null || x.staffId === st.id) && x.from < e && x.to > s)) continue;

@@ -6,6 +6,7 @@
  * — ces fonctions font le geste, pas le procès-verbal.
  */
 import type { FastifyBaseLogger } from 'fastify';
+import { effacerPhotosDuCompte, effacerPhotosDuSalon } from './referencePhoto';
 import { db } from './supabase';
 import { conflict, notFound, unwrap } from './errors';
 import { getBookingWithStaff } from './queries';
@@ -137,6 +138,7 @@ export async function eraseProAccount(log: FastifyBaseLogger, uid: string, par?:
       await db.storage.from('salons').remove(files.data.map((f) => `${salon.id}/${f.name}`));
       if (files.data.length < 100) break;
     }
+    await effacerPhotosDuSalon(salon.id);
     const gone = await db.from('salons').delete().eq('id', salon.id);
     if (gone.error) throw gone.error;
     log.info({ userId: uid, salonId: salon.id }, 'salon fermé par son professionnel');
@@ -159,6 +161,8 @@ async function wipeAccount(log: FastifyBaseLogger, uid: string, par?: ParQui, sa
   // TRACE avant tout effacement (12 déc. 2026, `lib/comptesSupprimes.ts`) : inscription, appareils, IP,
   // empreintes de l'adresse et du numéro, gardées 2 ans contre la fraude. Ne bloque jamais la suppression.
   await tracerSuppression(log, uid, par, salon);
+  // Photos d'exemple jointes à ses rendez-vous : effacées avant l'anonymisation, qui détache les rendez-vous.
+  await effacerPhotosDuCompte(uid);
   const anonymized = { client_id: null, client_name: 'Client supprimé', client_phone: null, notes: null };
   const steps = [
     db.from('bookings').update(anonymized).eq('client_id', uid),

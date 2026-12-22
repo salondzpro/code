@@ -3220,4 +3220,11 @@ export const ar: Record<string, string> = {
   "Afficher en liste": "عرض كقائمة",
   "Gagner +": "اربح أكثر +",
   "{n} à prévenir": "{n} للتذكير",
+  "Photo d’exemple": "صورة نموذج",
+  "Accepter une photo d’exemple des clientes": "قبول صورة نموذج من الزبونات",
+  "Entre deux rendez-vous": "بين موعدين",
+  "Délai entre deux rendez-vous": "المدة بين موعدين",
+  "Photo envoyée": "تم إرسال الصورة",
+  "Photo non envoyée": "لم تُرسل الصورة",
+  "Photo indisponible": "الصورة غير متاحة",
 };

@@ -6138,3 +6138,33 @@ html:root .agx-grid:not(.sm) .agx-ev.past :is(.n, small, .q, .bas b) { color: #a
 }
 .agx .agx-rb, .agx .agx-rb.dk, .agx-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .agx-menu { background: #fff !important; }
+
+/* PHOTO D'EXEMPLE (22 déc. 2026) : vignette de la photo jointe, à la réservation et chez le pro. */
+html:root .rcp-more {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+html:root .pexl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  text-align: start;
+  font: 500 calc(15px * var(--fz, 1)) var(--font-sans);
+}
+html:root .pexl > span {
+  flex: 1;
+  min-width: 0;
+}
+html:root .pexl-im {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--color-fill);
+}

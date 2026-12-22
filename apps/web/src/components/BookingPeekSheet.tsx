@@ -31,6 +31,7 @@ import type { LucideIcon } from 'lucide-react';
 import { BottomSheet, Button, I, Skeleton, Dim, cancelledLabel } from './ui';
 import { ClientContact } from './ClientContact';
 import { DepositDecision, DepositReview } from './DepositReview';
+import { PhotoExemplePro } from './PhotoExemple';
 import { BookingLoyaltyNote } from './Loyalty';
 import { t } from '@/i18n';
 import { EncaisserSheet } from '@/components/EncaisserSheet';
@@ -195,6 +196,7 @@ export function BookingPeekSheet({ id, onClose }: { id: string; onClose: () => v
               {reminded[b.id] && <p className="pl-pk-note">{remindedLabel(reminded[b.id]!)}</p>}
               {b.notes && <p className="pl-pk-note">« {b.notes} »</p>}
               {b.cancellationReason && <p className="pl-pk-note">{b.cancellationReason}</p>}
+              <PhotoExemplePro booking={b} />
             </div>
             <DepositReview booking={b} />
             <BookingLoyaltyNote bookingId={b.id} priceDa={b.priceDa} active={active} />

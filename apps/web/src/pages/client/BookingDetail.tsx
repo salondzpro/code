@@ -43,6 +43,7 @@ import { ErrorMessage } from '@/components/ErrorMessage';
 import { BookingSummary } from '@/components/BookingSummary';
 import { DepositCard } from '@/components/DepositCard';
 import { depositPayNote } from '@/lib/deposit';
+import { PhotoExempleCliente } from '@/components/PhotoExemple';
 import { FactRow } from '@/components/BookingFacts';
 import { PageLoading } from '@/components/PageLoading';
 import { directionsUrl } from './Bookings';
@@ -170,6 +171,7 @@ export function BookingDetail() {
               <FactRow icon={UserRound} title={`Réservé par ${b.bookedByName}`} />
             )}
             {b.notes && <FactRow icon={StickyNote} title={t("Votre note")} sub={`« ${b.notes} »`} />}
+            <PhotoExempleCliente booking={b} />
             {b.cancellationReason && (
               <FactRow icon={XCircle} tone="danger" title={t("Motif")} sub={b.cancellationReason} />
             )}

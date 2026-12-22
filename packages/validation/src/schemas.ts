@@ -14,6 +14,8 @@ import {
   DEPOSIT_MODES,
   DEPOSIT_PROOF_MAX_BYTES,
   DEPOSIT_PROOF_TYPES,
+  REFERENCE_PHOTO_MAX_BYTES,
+  REFERENCE_PHOTO_TYPES,
   DEPOSIT_SCOPES,
 } from '@salondz/constants';
 import * as p from './primitives';
@@ -645,6 +647,13 @@ export const depositUploadSchema = z.object({
 export const depositProofSchema = z.object({
   path: z.string().min(10).max(200),
 });
+
+/** Photo d'exemple d'une réservation (migration 0086) : adresse d'envoi, puis chemin déposé. */
+export const referencePhotoUploadSchema = z.object({
+  contentType: z.enum(REFERENCE_PHOTO_TYPES),
+  size: z.number().int().min(1).max(REFERENCE_PHOTO_MAX_BYTES),
+});
+export const referencePhotoSchema = z.object({ path: z.string().min(10).max(200) });
 
 /** Décision du salon sur un justificatif. */
 export const depositDecisionSchema = z.object({

@@ -4,20 +4,22 @@
  *   Je valide chaque demande · Réserver au plus tard · Annulation gratuite jusqu'à.
  * BOUCLIER (26 nov. 2026, demande du propriétaire) : + Prestations par rendez-vous (3 par défaut depuis le 5 déc.) et
  *   Rendez-vous à venir par client (2 par défaut) — un client ne remplit plus la journée du pro.
- * Retirés de l'affichage, partout : rendez-vous en même temps, pause entre deux rendez-vous, pas des
+ * 22 déc. 2026 (demande du propriétaire) : + Photo d'exemple (la cliente en joint une ou non) et Entre deux
+ *   rendez-vous (délai, « Aucun » = enchaîner).
+ * Retirés de l'affichage, partout : rendez-vous en même temps, pas des
  * créneaux, réservable jusqu'à, report par le client, et les blocs d'information. Leurs valeurs en base
  * restent celles d'aujourd'hui (défauts du salon) ; rien n'est remis à zéro.
  */
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useBookingGuard, useContactSettings, useProSalon, useProSalonMutations, useSaveBookingGuard, useSaveContactSettings } from '@salondz/api-client';
-import { BOOKING_GUARD_DEFAULT, BOOKING_GUARD_SERVICES_CHOICES, BOOKING_GUARD_UPCOMING_CHOICES } from '@salondz/constants';
+import { BUFFER_CHOICES, BOOKING_GUARD_DEFAULT, BOOKING_GUARD_SERVICES_CHOICES, BOOKING_GUARD_UPCOMING_CHOICES } from '@salondz/constants';
 import { errorText } from '@/components/ErrorMessage';
 import { Toggle } from '@/components/ui';
 import { PickerField } from '@/components/Picker';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
-import { CalendarCheck, CalendarDays, CalendarX, Check, Hourglass, Layers, Phone } from 'lucide-react';
+import { CalendarCheck, CalendarDays, CalendarX, Check, Hourglass, ImagePlus, Layers, Phone, Timer } from 'lucide-react';
 import { Carte, CapsuleBas, Ligne, Tete, TitreSection } from '@/components/SousPage';
 import { t } from '@/i18n';
 
@@ -37,6 +39,7 @@ export function Step10Availability() {
   const [manual, setManual] = useState(false);
   const [lead, setLead] = useState(120);
   const [cancel, setCancel] = useState(2);
+  const [buffer, setBuffer] = useState(0);
   const [error, setError] = useState<string | null>(null);
   // Numéro visible par les clients (26 nov. 2026) : bouton « Appeler » côté client si oui.
   const contactQ = useContactSettings();
@@ -49,8 +52,10 @@ export function Step10Availability() {
   const saveGuard = useSaveBookingGuard();
   const [maxServices, setMaxServices] = useState<number>(BOOKING_GUARD_DEFAULT.maxServices);
   const [maxUpcoming, setMaxUpcoming] = useState<number>(BOOKING_GUARD_DEFAULT.maxUpcoming);
+  const [photos, setPhotos] = useState(BOOKING_GUARD_DEFAULT.clientPhotos);
   useEffect(() => {
     if (!guardQ.data) return;
+    setPhotos(guardQ.data.clientPhotos);
     setMaxServices(guardQ.data.maxServices);
     setMaxUpcoming(guardQ.data.maxUpcoming);
   }, [guardQ.data]);
@@ -60,18 +65,20 @@ export function Step10Availability() {
     setManual(!salon.autoConfirm);
     setLead(salon.bookingLeadTimeMinutes);
     setCancel(salon.cancelMinHours ?? 2);
+    setBuffer(salon.bufferMinutes ?? 0);
   }, [salon]);
 
   if (!salon) return <PageLoading />;
   const leads = LEAD.some((l) => l.v === lead) ? LEAD : [...LEAD, { v: lead, l: `${lead} min` }].sort((a, b) => a.v - b.v);
   const cancels = CANCEL.includes(cancel) ? CANCEL : [...CANCEL, cancel].sort((a, b) => a - b);
+  const buffers = (BUFFER_CHOICES as readonly number[]).includes(buffer) ? [...BUFFER_CHOICES] : [...BUFFER_CHOICES, buffer].sort((a, b) => a - b);
 
   const save = async () => {
     setError(null);
     try {
       await Promise.all([
-        updateSalon.mutateAsync({ bookingLeadTimeMinutes: lead, cancelMinHours: cancel, autoConfirm: !manual }),
-        saveGuard.mutateAsync({ maxServices, maxUpcoming }),
+        updateSalon.mutateAsync({ bookingLeadTimeMinutes: lead, cancelMinHours: cancel, autoConfirm: !manual, bufferMinutes: buffer }),
+        saveGuard.mutateAsync({ maxServices, maxUpcoming, clientPhotos: photos }),
         saveContact.mutateAsync({ showPhone }),
       ]);
       navigate('/pro/parametres');
@@ -80,8 +87,8 @@ export function Step10Availability() {
     }
   };
 
-  const etat = JSON.stringify([manual, lead, cancel, showPhone, maxServices, maxUpcoming]);
-  const initial = contactQ.data && guardQ.data ? JSON.stringify([!salon.autoConfirm, salon.bookingLeadTimeMinutes, salon.cancelMinHours ?? 2, contactQ.data.showPhone, guardQ.data.maxServices, guardQ.data.maxUpcoming]) : null;
+  const etat = JSON.stringify([manual, lead, cancel, buffer, showPhone, maxServices, maxUpcoming, photos]);
+  const initial = contactQ.data && guardQ.data ? JSON.stringify([!salon.autoConfirm, salon.bookingLeadTimeMinutes, salon.cancelMinHours ?? 2, salon.bufferMinutes ?? 0, contactQ.data.showPhone, guardQ.data.maxServices, guardQ.data.maxUpcoming, guardQ.data.clientPhotos]) : null;
   const busy = updateSalon.isPending || saveGuard.isPending || saveContact.isPending;
 
   return (
@@ -90,9 +97,11 @@ export function Step10Availability() {
       <Carte className="mt-3">
         <Ligne icone={CalendarCheck} titre={t('Je valide chaque demande')} droite={<Toggle on={manual} onChange={setManual} label={t('Validation manuelle')} />} />
         <Ligne icone={Phone} titre={t('Numéro visible')} droite={<Toggle on={showPhone} onChange={setShowPhone} label={t('Afficher mon numéro aux clients')} />} />
+        <Ligne icone={ImagePlus} titre={t('Photo d’exemple')} droite={<Toggle on={photos} onChange={setPhotos} label={t('Accepter une photo d’exemple des clientes')} />} />
       </Carte>
       <TitreSection>{t('Délais')}</TitreSection>
       <Carte>
+        <Ligne icone={Timer} titre={t('Entre deux rendez-vous')} droite={<PickerField inline label={t('Délai entre deux rendez-vous')} value={buffer} onChange={setBuffer} options={buffers.map((n) => ({ value: n, label: n === 0 ? t('Aucun') : n === 60 ? '1 h' : `${n} min` }))} />} />
         <Ligne icone={Hourglass} titre={t('Au plus tard')} droite={<PickerField inline label={t('Délai minimum de réservation')} value={lead} onChange={setLead} options={leads.map((l) => ({ value: l.v, label: t('{n} avant', { n: l.l }) }))} />} />
         <Ligne icone={CalendarX} titre={t('Annulation gratuite')} droite={<PickerField inline label={t("Annulation gratuite jusqu'à")} value={cancel} onChange={setCancel} options={cancels.map((c) => ({ value: c, label: t('{n} h avant', { n: c }) }))} />} />
       </Carte>

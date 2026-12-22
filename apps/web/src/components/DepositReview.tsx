@@ -39,13 +39,14 @@ export function DepositChip({ booking: b }: { booking: Pick<Booking, 'depositSta
   );
 }
 
-function ProofViewer({ url, onClose }: { url: string; onClose: () => void }) {
+/** Image en plein écran : reçu de versement, photo d'exemple. */
+export function ProofViewer({ url, onClose, label = t('Justificatif de versement') }: { url: string; onClose: () => void; label?: string }) {
   return (
-    <div className="dp-view" role="dialog" aria-label={t('Justificatif')}>
+    <div className="dp-view" role="dialog" aria-label={label}>
       <button type="button" className="dp-view-x" onClick={onClose} aria-label={t('Fermer')}>
         <I icon={X} size={22} />
       </button>
-      <img src={url} alt={t('Justificatif de versement')} />
+      <img src={url} alt={label} />
     </div>
   );
 }

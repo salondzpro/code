@@ -224,6 +224,8 @@ export interface Booking {
   depositSubmittedAt?: ISODateTime | null;
   depositReviewedAt?: ISODateTime | null;
   depositRejectReason?: string | null;
+  /** Photo d'exemple de la cliente (migration 0086) : chemin privé, lu seulement par adresse signée. */
+  referencePhotoPath?: string | null;
 }
 
 /** Compte sur lequel verser (jamais public : propriétaire, et cliente d'un rendez-vous qui attend son versement). */

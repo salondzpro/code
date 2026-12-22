@@ -3231,4 +3231,11 @@ export const en: Record<string, string> = {
   "Afficher en liste": "Show as list",
   "Gagner +": "Earn +",
   "{n} à prévenir": "{n} to remind",
+  "Photo d’exemple": "Example photo",
+  "Accepter une photo d’exemple des clientes": "Accept an example photo from clients",
+  "Entre deux rendez-vous": "Between appointments",
+  "Délai entre deux rendez-vous": "Gap between appointments",
+  "Photo envoyée": "Photo sent",
+  "Photo non envoyée": "Photo not sent",
+  "Photo indisponible": "Photo unavailable",
 };

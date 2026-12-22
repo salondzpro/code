@@ -37,7 +37,11 @@ export const SALON_PHOTOS_SERVER_MAX = 8;
 export const SALON_WORKS_SERVER_MAX = 40;
 
 /** Buckets Supabase Storage. */
-export const STORAGE_BUCKETS = { salons: 'salons', avatars: 'avatars', deposits: 'deposits', marketing: 'marketing' } as const;
+export const STORAGE_BUCKETS = { salons: 'salons', avatars: 'avatars', deposits: 'deposits', marketing: 'marketing', references: 'references' } as const;
+/** Photo d'exemple jointe à une réservation : image allégée par le site, seau privé, effacée 90 jours après le rendez-vous. */
+export const REFERENCE_PHOTO_MAX_BYTES = 4 * 1024 * 1024;
+export const REFERENCE_PHOTO_TYPES = ['image/webp', 'image/jpeg', 'image/png'] as const;
+export const REFERENCE_PHOTO_TTL_DAYS = 90;
 export * from './acquisition';
 export * from './serviceTemplates';
 export * from './publicLinks';

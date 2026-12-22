@@ -633,7 +633,7 @@ on('GET', '/bookings/:id', (c, p) => {
 
 // ---- Versement à la réservation (migration 0057), le temps de la session de démonstration.
 // Gardés DANS le monde (localStorage) : la démonstration passe d'un compte à l'autre dans le même navigateur.
-type DepositExtras = { depositAccount?: DepositAccount; depositProof?: { url: string; type: string } };
+type DepositExtras = { photoExemple?: string; depositAccount?: DepositAccount; depositProof?: { url: string; type: string } };
 const xs = (o: object) => o as DepositExtras;
 const depositSettingsOf = (s: SalonOwnerView): DepositSettings => {
   const a = xs(s).depositAccount;
@@ -643,7 +643,7 @@ const depositSettingsOf = (s: SalonOwnerView): DepositSettings => {
 const gardes = new Map<string, BookingGuard>();
 on('GET', '/pro/booking-guard', (c) => ok(gardes.get(ownedSalon(c).id) ?? { ...BOOKING_GUARD_DEFAULT }));
 on('PUT', '/pro/booking-guard', (c) => {
-  const v = cleanBookingGuard(c.body as Partial<BookingGuard>);
+  const v = cleanBookingGuard({ ...gardes.get(ownedSalon(c).id), ...(c.body as Partial<BookingGuard>) });
   gardes.set(ownedSalon(c).id, v);
   return ok(v);
 });
@@ -688,6 +688,28 @@ on('POST', '/bookings/:id/deposit/proof', (c, p) => {
   notify(c.w, s.ownerId, 'deposit_submitted', 'Justificatif de versement reçu', `${b.clientName} · à vérifier pour confirmer`, b);
   saveWorld();
   return ok(withSalon(c.w, b));
+});
+// Photo d'exemple (migration 0086) : l'image reste dans ce navigateur.
+on('POST', '/bookings/:id/photo', (c, p) => {
+  const u = requireUser(c);
+  const b = c.w.bookings.find((x) => x.id === p.id && mineBooking(x, u.id));
+  if (!b) throw notFound('Réservation');
+  xs(b).photoExemple = String(c.body.path ?? '');
+  b.referencePhotoPath = `${b.id}/${c.now}.webp`;
+  saveWorld();
+  return ok(withSalon(c.w, b));
+});
+on('GET', '/bookings/:id/photo', (c, p) => {
+  const u = requireUser(c);
+  const b = c.w.bookings.find((x) => x.id === p.id && mineBooking(x, u.id));
+  const url = b && xs(b).photoExemple;
+  if (!url) throw notFound('Photo');
+  return ok({ url });
+});
+on('GET', '/pro/bookings/:id/photo', (c, p) => {
+  const url = xs(proBooking(c, p.id!).b).photoExemple;
+  if (!url) throw notFound('Photo');
+  return ok({ url });
 });
 on('GET', '/pro/bookings/:id/deposit-proof', (c, p) => {
   const { b } = proBooking(c, p.id!);

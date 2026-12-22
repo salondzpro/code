@@ -13,6 +13,7 @@ import { WalletCard } from '@/components/WalletPass';
 import { ICONE } from '@/lib/actionIcons';
 import { directionsUrl } from './Bookings';
 import { Screen } from '@/components/AppFrame';
+import { PhotoEnvoi, type EtatPhoto } from '@/components/PhotoExemple';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { PageLoading } from '@/components/PageLoading';
 import type { BookingWithSalon } from '@salondz/types';
@@ -38,7 +39,7 @@ export function BookingConfirmed() {
  *   versement à faire → orange, « Plus qu'une étape », la carte du versement dessous.
  * Puis la carte du rendez-vous et les actions. Sous `prefers-reduced-motion`, rien ne bouge.
  */
-export function ConfirmedView({ booking: initial }: { booking: BookingWithSalon }) {
+export function ConfirmedView({ booking: initial, photo }: { booking: BookingWithSalon; photo?: { etat: EtatPhoto; reessayer: () => void } }) {
   const navigate = useNavigate();
   // Le cache suit le rendez-vous (justificatif envoyé, versement validé) ; la réponse de la création sert d'amorce.
   const b = useBooking(initial.id).data ?? initial;
@@ -118,6 +119,7 @@ export function ConfirmedView({ booking: initial }: { booking: BookingWithSalon 
             : depositPayNote(b)
         }
       />
+      {photo && <PhotoEnvoi {...photo} />}
       {state !== 'dep' && <DepositCard booking={b} />}
       {/* DEUX BOUTONS sur une ligne, juste sous la carte (16 nov. 2026, comme la fiche du rendez-vous) :
           plus de panneau du bas, plus de « Calendrier ». */}

@@ -212,7 +212,7 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
     '/booking-guard',
     {
       preHandler: app.requireSalon,
-      schema: { body: z.object({ maxServices: z.number().int().min(1).max(5), maxUpcoming: z.number().int().min(1).max(5) }) },
+      schema: { body: z.object({ maxServices: z.number().int().min(1).max(5), maxUpcoming: z.number().int().min(1).max(5), clientPhotos: z.boolean().optional() }) },
     },
     async (req) => saveBookingGuard(req.salon!.id, req.body),
   );

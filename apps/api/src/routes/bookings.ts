@@ -10,6 +10,8 @@ import {
   depositUploadSchema,
   myBookingsQuerySchema,
   reportReviewSchema,
+  referencePhotoSchema,
+  referencePhotoUploadSchema,
   rescheduleBookingSchema,
   uuid,
 } from '@salondz/validation';
@@ -27,6 +29,7 @@ import { readBookingGuard, recordAttempt, scoreAttempt, suspendForFraud } from '
 import { maskSalonPhones } from '../lib/salonContact';
 import { FRAUD_SUSPENSION_REASON, type BookingGuard } from '@salondz/constants';
 import { depositDeadline, loadDepositAccount, notifyDepositSubmitted, proofExt } from '../lib/deposit';
+import { effacerPhotos, enregistrerPhoto, photoSignee, urlEnvoiPhoto } from '../lib/referencePhoto';
 import { STORAGE_BUCKETS } from '@salondz/constants';
 import type { BookingDepositInfo } from '@salondz/types';
 
@@ -280,6 +283,42 @@ const bookingRoutes: FastifyPluginAsyncZod = async (app) => {
       return getBookingWithSalon(b.id);
     },
   );
+
+  /**
+   * PHOTO D'EXEMPLE (22 déc. 2026, migration 0086) : la cliente montre ce qu'elle veut. Seulement si le
+   * salon l'accepte (Règles de réservation) et tant que le rendez-vous est à venir.
+   */
+  const pourPhoto = async (id: string, uid: string) => {
+    const b = await getBookingWithSalon(id);
+    if (!mine(b, uid)) throw notFound('Réservation');
+    if (!['pending', 'confirmed'].includes(b.status) || new Date(b.endsAt).getTime() < Date.now())
+      throw conflict('PHOTO_CLOSED', 'Ce rendez-vous n’accepte plus de photo.');
+    if (!(await readBookingGuard(b.salonId)).clientPhotos) throw forbidden('Ce salon n’accepte pas les photos d’exemple.');
+    return b;
+  };
+  app.post(
+    '/bookings/:id/photo/upload-url',
+    { config: { rateLimit: { max: 10, timeWindow: '10 minutes' } }, schema: { params: z.object({ id: uuid }), body: referencePhotoUploadSchema } },
+    async (req) => urlEnvoiPhoto((await pourPhoto(req.params.id, req.user!.id)).id, req.body.contentType),
+  );
+  app.post(
+    '/bookings/:id/photo',
+    { config: { rateLimit: { max: 10, timeWindow: '10 minutes' } }, schema: { params: z.object({ id: uuid }), body: referencePhotoSchema } },
+    async (req) => {
+      const b = await pourPhoto(req.params.id, req.user!.id);
+      await enregistrerPhoto(b.id, req.body.path);
+      // Une photo remplacée ne sert plus : on ne la garde pas.
+      if (b.referencePhotoPath && b.referencePhotoPath !== req.body.path)
+        await effacerPhotos([b.referencePhotoPath]).catch((err) => req.log.warn({ err }, 'ancienne photo d’exemple'));
+      return getBookingWithSalon(b.id);
+    },
+  );
+  app.get('/bookings/:id/photo', { schema: { params: z.object({ id: uuid }) } }, async (req, reply) => {
+    const b = await getBookingWithSalon(req.params.id);
+    if (!mine(b, req.user!.id) || !b.referencePhotoPath) throw notFound('Photo');
+    reply.header('Cache-Control', 'private, no-store');
+    return { url: await photoSignee(b.referencePhotoPath) };
+  });
 
   app.get('/me/bookings', { schema: { querystring: myBookingsQuerySchema } }, async (req, reply) => {
     const { scope, cursor, limit } = req.query;

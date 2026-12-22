@@ -33,7 +33,8 @@ export async function readBookingGuard(salonId: string): Promise<BookingGuard> {
 }
 
 export async function saveBookingGuard(salonId: string, g: Partial<BookingGuard>): Promise<BookingGuard> {
-  const v = cleanBookingGuard(g);
+  // Une application pas encore à jour n'envoie pas tous les réglages : ceux qui manquent gardent leur valeur.
+  const v = cleanBookingGuard({ ...(await readBookingGuard(salonId)), ...g });
   const res = await db
     .from('app_settings')
     .upsert({ key: guardKey(salonId), value: JSON.stringify(v), updated_at: new Date().toISOString() }, { onConflict: 'key' });

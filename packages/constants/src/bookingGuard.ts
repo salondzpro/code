@@ -18,12 +18,16 @@ export interface BookingGuard {
   maxServices: number;
   /** Rendez-vous à venir (en attente ou confirmés) au plus par client chez ce salon. */
   maxUpcoming: number;
+  /** La cliente peut joindre une photo d'exemple à sa réservation (22 déc. 2026). */
+  clientPhotos: boolean;
 }
 
 // Assoupli le 5 déc. 2026 (demande du propriétaire) : 3 prestations (coupe + barbe + soin) et 2 rendez-vous
 // à venir par client, par défaut ; chaque pro peut resserrer ou élargir dans ses Règles de réservation.
-export const BOOKING_GUARD_DEFAULT: BookingGuard = { maxServices: 3, maxUpcoming: 2 };
+export const BOOKING_GUARD_DEFAULT: BookingGuard = { maxServices: 3, maxUpcoming: 2, clientPhotos: true };
 export const BOOKING_GUARD_SERVICES_CHOICES = [1, 2, 3, 4, 5] as const;
+/** Délai entre deux rendez-vous (`salons.buffer_minutes`), en minutes ; 0 = enchaîner. */
+export const BUFFER_CHOICES = [0, 5, 10, 15, 20, 30, 45, 60] as const;
 export const BOOKING_GUARD_UPCOMING_CHOICES = [1, 2, 3, 5] as const;
 
 export function cleanBookingGuard(x: Partial<BookingGuard> | null | undefined): BookingGuard {
@@ -34,6 +38,7 @@ export function cleanBookingGuard(x: Partial<BookingGuard> | null | undefined): 
   return {
     maxServices: pick(x?.maxServices, BOOKING_GUARD_SERVICES_CHOICES, BOOKING_GUARD_DEFAULT.maxServices),
     maxUpcoming: pick(x?.maxUpcoming, BOOKING_GUARD_UPCOMING_CHOICES, BOOKING_GUARD_DEFAULT.maxUpcoming),
+    clientPhotos: x?.clientPhotos !== false,
   };
 }
 

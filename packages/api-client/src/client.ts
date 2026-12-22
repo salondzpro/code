@@ -843,6 +843,11 @@ export function createApiClient(opts: ApiClientOptions) {
       depositUploadUrl: (id: string, body: { contentType: string; size: number }) =>
         post<{ path: string; token: string; signedUrl: string }>(`/bookings/${id}/deposit/upload-url`, body),
       depositProof: (id: string, path: string) => post<BookingWithSalon>(`/bookings/${id}/deposit/proof`, { path }),
+      /** Photo d'exemple (migration 0086) : adresse d'envoi, déclaration, lecture signée. */
+      photoUploadUrl: (id: string, body: { contentType: string; size: number }) =>
+        post<{ path: string; token: string }>(`/bookings/${id}/photo/upload-url`, body),
+      savePhoto: (id: string, path: string) => post<BookingWithSalon>(`/bookings/${id}/photo`, { path }),
+      photo: (id: string) => get<{ url: string }>(`/bookings/${id}/photo`),
     },
     pro: {
       /** Conseils & nouveautés publiés par l'administration (en tête du rond « Conseil »). */
@@ -1008,6 +1013,8 @@ export function createApiClient(opts: ApiClientOptions) {
           post<BookingWithStaff>('/pro/bookings', body),
         /** Justificatif de versement (adresse signée 10 min). */
         depositProof: (id: string) => get<{ url: string; type: string | null }>(`/pro/bookings/${id}/deposit-proof`),
+        /** Photo d'exemple de la cliente (adresse signée 10 min). */
+        photo: (id: string) => get<{ url: string }>(`/pro/bookings/${id}/photo`),
         /** Valider (confirme le rendez-vous) ou refuser (avec motif) le justificatif. */
         decideDeposit: (id: string, body: { decision: 'accept' | 'reject'; reason?: string }) =>
           post<BookingWithStaff>(`/pro/bookings/${id}/deposit`, body),
