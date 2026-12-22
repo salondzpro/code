@@ -106,7 +106,7 @@ if (a1('abonnes')) {
 }
 
 if (a1('etat') && dossier?.postId) {
-  const e = await z(`/v2/posts/${dossier.postId}?include=platformOptions`).catch((err) => ({ erreur: err.message }));
+  const e = await z(`/v1/posts/${dossier.postId}`).catch((err) => ({ erreur: err.message }));
   const txt = JSON.stringify(e);
   console.log('Collaborateurs retirés :', txt.match(/"droppedCollaborators":\[[^\]]*\]/)?.[0] ?? e.erreur ?? 'aucun');
 }
