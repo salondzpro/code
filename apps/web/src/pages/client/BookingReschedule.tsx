@@ -50,8 +50,11 @@ export function BookingReschedule() {
   const free = new Set((availability.data?.slots ?? []).map((x) => formatTimeDZ(x.startsAt)));
   const grid: { time: string; iso: string; free: boolean }[] = [];
   if (availability.data) {
-    for (const h of hours) for (let m = timeToMinutes(h.opensAt); m + b.durationMinutes <= timeToMinutes(h.closesAt); m += availability.data.slotIntervalMinutes) grid.push({ time: minutesToTime(m), iso: localDateTimeToISO(date, minutesToTime(m)), free: free.has(minutesToTime(m)) });
-    if (grid.length === 0) for (const x of availability.data.slots) grid.push({ time: formatTimeDZ(x.startsAt), iso: x.startsAt, free: true });
+    if (!s.slotsByDuration) for (const h of hours) for (let m = timeToMinutes(h.opensAt); m + b.durationMinutes <= timeToMinutes(h.closesAt); m += availability.data.slotIntervalMinutes) grid.push({ time: minutesToTime(m), iso: localDateTimeToISO(date, minutesToTime(m)), free: free.has(minutesToTime(m)) });
+    // Heures hors de la grille : juste après un rendez-vous, ou salon qui propose au rythme de la prestation.
+    const vues = new Set(grid.map((g) => g.time));
+    for (const x of availability.data.slots) if (!vues.has(formatTimeDZ(x.startsAt))) grid.push({ time: formatTimeDZ(x.startsAt), iso: x.startsAt, free: true });
+    grid.sort((a, z) => a.time.localeCompare(z.time));
   }
 
   return (

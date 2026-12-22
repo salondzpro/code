@@ -69,9 +69,21 @@ export function availableSlots(w: World, salon: SalonOwnerView, dateKey: string,
     }
     for (const [from, to] of windows) {
       const starts: number[] = [];
-      for (let s = from; s + duration * 60_000 <= to; s += step) starts.push(s);
-      // Enchaîner (0086) : dès la fin d'un rendez-vous de ce membre, délai compris, même hors de la grille.
-      for (const x of rdv) if (x.staffId === st.id && x.to >= from && x.to + duration * 60_000 <= to) starts.push(x.to);
+      const d = duration * 60_000;
+      if (salon.slotsByDuration) {
+        // Selon la prestation (0088) : depuis le début de chaque plage libre, et le dernier créneau avant la fermeture.
+        let debut = from;
+        const pris = busy.filter((x) => (x.staffId === null || x.staffId === st.id) && x.from < to && x.to > from).sort((a, b) => a.from - b.from);
+        for (const x of [...pris, { from: to, to }]) {
+          for (let s = debut; s + d <= x.from; s += d + buffer) starts.push(s);
+          if (x.from === to && to - d >= debut) starts.push(to - d);
+          debut = Math.max(debut, x.to);
+        }
+      } else {
+        for (let s = from; s + d <= to; s += step) starts.push(s);
+        // Enchaîner (0086) : dès la fin d'un rendez-vous de ce membre, délai compris, même hors de la grille.
+        for (const x of rdv) if (x.staffId === st.id && x.to >= from && x.to + d <= to) starts.push(x.to);
+      }
       for (const s of starts) {
         if (s < minStart) continue;
         const e = s + duration * 60_000;

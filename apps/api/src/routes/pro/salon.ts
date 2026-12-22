@@ -12,8 +12,7 @@ import {
   RESEAUX_PAGE,
   LABEL_SOCIAL_MAX,
   LABEL_TAGLINE_MAX,
-  slugifier as slugify,
-} from '@salondz/constants';
+  slugifier as slugify, reglesConseillees } from '@salondz/constants';
 import {
   createSalonSchema,
   setOpeningHoursSchema,
@@ -93,7 +92,7 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
       const created = unwrap(
         await db
           .from('salons')
-          .insert({ ...snakeize(rest), owner_id: req.user!.id })
+          .insert({ ...snakeize(reglesConseillees(rest.genderTarget)), ...snakeize(rest), owner_id: req.user!.id })
           .select('id')
           .single(),
       ) as { id: string };

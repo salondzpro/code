@@ -6,6 +6,7 @@
  *   Rendez-vous à venir par client (2 par défaut) — un client ne remplit plus la journée du pro.
  * 22 déc. 2026 (demande du propriétaire) : + Photo d'exemple (la cliente en joint une ou non) et Entre deux
  *   rendez-vous (0 min = enchaîner). Délai et annulation : deux choix rapides et « Autre » à saisir (`ValueSheet`).
+ * + Heures proposées (0088) : toutes les 15 min, ou au rythme de la prestation.
  * Retirés de l'affichage, partout : rendez-vous en même temps, pas des
  * créneaux, réservable jusqu'à, report par le client, et les blocs d'information. Leurs valeurs en base
  * restent celles d'aujourd'hui (défauts du salon) ; rien n'est remis à zéro.
@@ -13,14 +14,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useBookingGuard, useContactSettings, useProSalon, useProSalonMutations, useSaveBookingGuard, useSaveContactSettings } from '@salondz/api-client';
-import { BUFFER_CHOICES, BUFFER_MAX, CANCEL_HOURS_CHOICES, CANCEL_HOURS_MAX, BOOKING_GUARD_DEFAULT, BOOKING_GUARD_SERVICES_CHOICES, BOOKING_GUARD_UPCOMING_CHOICES } from '@salondz/constants';
+import { BUFFER_CHOICES, BUFFER_MAX, CANCEL_HOURS_CHOICES, CANCEL_HOURS_MAX, BOOKING_GUARD_DEFAULT, BOOKING_GUARD_SERVICES_CHOICES, BOOKING_GUARD_UPCOMING_CHOICES, reglesConseillees } from '@salondz/constants';
 import { errorText } from '@/components/ErrorMessage';
 import { I, Toggle } from '@/components/ui';
 import { ValueSheet } from '@/components/ValueSheet';
 import { PickerField } from '@/components/Picker';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
-import { CalendarCheck, CalendarDays, CalendarX, Check, ChevronDown, Hourglass, ImagePlus, Layers, Phone, Timer } from 'lucide-react';
+import { CalendarCheck, CalendarDays, CalendarX, Check, ChevronDown, Clock, Hourglass, ImagePlus, Layers, Phone, Timer } from 'lucide-react';
 import { Carte, CapsuleBas, Ligne, Tete, TitreSection } from '@/components/SousPage';
 import { t } from '@/i18n';
 
@@ -50,6 +51,7 @@ export function Step10Availability() {
   const [lead, setLead] = useState(120);
   const [cancel, setCancel] = useState(2);
   const [buffer, setBuffer] = useState(0);
+  const [parDuree, setParDuree] = useState(false);
   const [fenetre, setFenetre] = useState<'delai' | 'annulation' | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Numéro visible par les clients (26 nov. 2026) : bouton « Appeler » côté client si oui.
@@ -77,16 +79,19 @@ export function Step10Availability() {
     setLead(salon.bookingLeadTimeMinutes);
     setCancel(salon.cancelMinHours ?? 2);
     setBuffer(salon.bufferMinutes ?? 0);
+    setParDuree(!!salon.slotsByDuration);
   }, [salon]);
 
   if (!salon) return <PageLoading />;
   const leads = LEAD.some((l) => l.v === lead) ? LEAD : [...LEAD, { v: lead, l: `${lead} min` }].sort((a, b) => a.v - b.v);
 
+  const conseilDuree = reglesConseillees(salon.genderTarget).slotsByDuration;
+
   const save = async () => {
     setError(null);
     try {
       await Promise.all([
-        updateSalon.mutateAsync({ bookingLeadTimeMinutes: lead, cancelMinHours: cancel, autoConfirm: !manual, bufferMinutes: buffer }),
+        updateSalon.mutateAsync({ bookingLeadTimeMinutes: lead, cancelMinHours: cancel, autoConfirm: !manual, bufferMinutes: buffer, slotsByDuration: parDuree }),
         saveGuard.mutateAsync({ maxServices, maxUpcoming, clientPhotos: photos }),
         saveContact.mutateAsync({ showPhone }),
       ]);
@@ -96,8 +101,8 @@ export function Step10Availability() {
     }
   };
 
-  const etat = JSON.stringify([manual, lead, cancel, buffer, showPhone, maxServices, maxUpcoming, photos]);
-  const initial = contactQ.data && guardQ.data ? JSON.stringify([!salon.autoConfirm, salon.bookingLeadTimeMinutes, salon.cancelMinHours ?? 2, salon.bufferMinutes ?? 0, contactQ.data.showPhone, guardQ.data.maxServices, guardQ.data.maxUpcoming, guardQ.data.clientPhotos]) : null;
+  const etat = JSON.stringify([manual, lead, cancel, buffer, parDuree, showPhone, maxServices, maxUpcoming, photos]);
+  const initial = contactQ.data && guardQ.data ? JSON.stringify([!salon.autoConfirm, salon.bookingLeadTimeMinutes, salon.cancelMinHours ?? 2, salon.bufferMinutes ?? 0, !!salon.slotsByDuration, contactQ.data.showPhone, guardQ.data.maxServices, guardQ.data.maxUpcoming, guardQ.data.clientPhotos]) : null;
   const busy = updateSalon.isPending || saveGuard.isPending || saveContact.isPending;
 
   return (
@@ -110,6 +115,7 @@ export function Step10Availability() {
       </Carte>
       <TitreSection>{t('Délais')}</TitreSection>
       <Carte>
+        <Ligne icone={Clock} titre={t('Créneaux')} droite={<PickerField inline label={t('Heures proposées')} value={parDuree ? 1 : 0} onChange={(v) => setParDuree(v === 1)} options={[{ value: 0, label: t('Toutes les 15 min'), hint: conseilDuree ? undefined : t('Recommandé') }, { value: 1, label: t('Selon la prestation'), hint: `${conseilDuree ? `${t('Recommandé')} · ` : ''}${t('2 h : 9:00, 11:00, 13:00')}` }]} />} />
         <Ligne icone={Timer} titre={t('Entre deux rendez-vous')} droite={<Valeur label={t('Délai entre deux rendez-vous')} onClick={() => setFenetre('delai')}>{`${buffer} min`}</Valeur>} />
         <Ligne icone={Hourglass} titre={t('Au plus tard')} droite={<PickerField inline label={t('Délai minimum de réservation')} value={lead} onChange={setLead} options={leads.map((l) => ({ value: l.v, label: t('{n} avant', { n: l.l }) }))} />} />
         <Ligne icone={CalendarX} titre={t('Annulation gratuite')} droite={<Valeur label={t('Annulation gratuite')} onClick={() => setFenetre('annulation')}>{cancel === 0 ? t('À tout moment') : t('{n} h avant', { n: cancel })}</Valeur>} />

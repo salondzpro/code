@@ -61,7 +61,8 @@ export function useStorySlots(salon: SalonOwnerView, date: string, range?: { fro
       const m = timeToMinutes(formatTimeDZ(s.startsAt));
       if (from !== undefined && to !== undefined && (m < from || m >= to)) continue;
       const g = groups[groups.length - 1];
-      if (g && m - g.last <= step) g.last = m;
+      // Deux créneaux qui se touchent ou se chevauchent forment une seule plage libre.
+      if (g && m - g.last <= Math.max(step, duration)) g.last = m;
       else groups.push({ start: m, last: m });
     }
     // Depuis un créneau de l'agenda, la plage ne déborde pas de ce créneau.

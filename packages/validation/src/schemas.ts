@@ -115,6 +115,8 @@ export const updateSalonSchema = createSalonSchema.partial().extend({
   cancelMinHours: z.number().int().min(0).max(168).optional(),
   /** Temps de battement entre deux rendez-vous (minutes). */
   bufferMinutes: z.number().int().min(0).max(120).optional(),
+  /** Heures proposées selon la durée de la prestation (migration 0088). */
+  slotsByDuration: z.boolean().optional(),
   /** Se déplacer à domicile. */
   homeService: z.boolean().optional(),
   /** Report par le client autorisé (règle « Report client »). */

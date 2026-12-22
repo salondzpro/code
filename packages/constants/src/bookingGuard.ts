@@ -1,3 +1,5 @@
+import type { GenderTarget } from './booking';
+
 /**
  * BOUCLIER DE RÉSERVATION (26 nov. 2026, demande du propriétaire : « un client ne doit pas pouvoir
  * remplir le planning d'un professionnel ; détection des fraudes façon Uber »).
@@ -33,6 +35,15 @@ export const BUFFER_MAX = 120;
 /** Annulation gratuite (`salons.cancel_min_hours`), en heures ; 0 = jusqu'au rendez-vous. « Autre » se saisit à l'heure. */
 export const CANCEL_HOURS_CHOICES = [0, 1] as const;
 export const CANCEL_HOURS_MAX = 168;
+
+/**
+ * Réglages de DÉPART d'un nouveau salon selon sa clientèle (22 déc. 2026, demande du propriétaire). Hommes :
+ * prestations courtes (25 min en médiane), beaucoup d'heures au choix. Femmes : prestations plus longues, heures au
+ * rythme de la prestation et annulation plus tôt (un trou de 2 h ne se remplit pas en une heure). Les salons
+ * existants ne changent jamais tout seuls : l'écran Règles leur signale seulement le choix recommandé.
+ */
+export const reglesConseillees = (cible: GenderTarget | null | undefined) =>
+  cible === 'women' ? { slotsByDuration: true, bufferMinutes: 0, cancelMinHours: 3 } : { slotsByDuration: false, bufferMinutes: 0, cancelMinHours: 1 };
 export const BOOKING_GUARD_UPCOMING_CHOICES = [1, 2, 3, 5] as const;
 
 export function cleanBookingGuard(x: Partial<BookingGuard> | null | undefined): BookingGuard {

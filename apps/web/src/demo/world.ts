@@ -272,6 +272,7 @@ function baseSalon(id: string, ownerId: string, s: { slug: string; name: string;
     autoConfirm: s.autoConfirm,
     cancelMinHours: s.cancelMinHours,
     bufferMinutes: 0,
+    slotsByDuration: false,
     homeService: false,
     allowClientReschedule: true,
     depositRequired: false,

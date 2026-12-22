@@ -202,7 +202,7 @@ test('public : la fiche salon ne renvoie que les clés prévues', async () => {
       'bookingLeadTimeMinutes', 'bufferMinutes', 'cancelMinHours', 'categoryIds', 'city',
       'coverUrl', 'createdAt', 'depositMode', 'depositRequired', 'depositScope', 'depositValue', 'description', 'genderTarget', 'homeService',
       'id', 'isPublished', 'lat', 'lng', 'logoUrl', 'name', 'openingHours', 'phone', 'photos',
-      'ratingAvg', 'ratingCount', 'services', 'slotIntervalMinutes', 'slug', 'staff', 'updatedAt',
+      'ratingAvg', 'ratingCount', 'services', 'slotIntervalMinutes', 'slotsByDuration', 'slug', 'staff', 'updatedAt',
       'wilayaCode', 'works', 'zone',
     ],
   );

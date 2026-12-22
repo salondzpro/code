@@ -115,6 +115,7 @@ const salonBase = z.object({
   autoConfirm: z.boolean(),
   cancelMinHours: num(),
   bufferMinutes: num(),
+  slotsByDuration: z.boolean(),
   homeService: z.boolean(),
   allowClientReschedule: z.boolean(),
   depositRequired: z.boolean(),

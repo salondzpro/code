@@ -79,6 +79,8 @@ export interface Salon {
   autoConfirm: boolean;
   cancelMinHours: number;
   bufferMinutes: number;
+  /** Heures proposées au rythme de la prestation (migration 0088) au lieu de toutes les 15 min. */
+  slotsByDuration: boolean;
   homeService: boolean;
   /** Le client peut déplacer lui-même son rendez-vous (design PRO-F 13 « Report client »). */
   allowClientReschedule: boolean;

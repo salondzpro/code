@@ -88,6 +88,49 @@ try {
   await call('PATCH', '/v1/pro/salon', pro.token, { bufferMinutes: 7 });
   ok(suivante(await heures()) === '10:27', '7 min (saisi à la minute) : 10:27 proposé');
 
+  console.log('\n1 bis. Heures selon la prestation');
+  const horaires = await db.from('opening_hours').select('opens_at, closes_at').eq('salon_id', sid).eq('day_of_week', new Date(`${jour}T12:00:00Z`).getUTCDay()).eq('is_closed', false);
+  if (horaires.error) throw horaires.error;
+  const min = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+  const txt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const attendues = (duree, delai) => {
+    const out = new Set();
+    for (const h of horaires.data) {
+      const [a, b] = [min(h.opens_at), min(h.closes_at)];
+      // Rendez-vous de 10:00 à 10:20.
+      for (const [x, y] of a <= 600 && b >= 620 ? [[a, 600 - delai], [620 + delai, b]] : [[a, b]]) {
+        for (let m = x; m + duree <= y; m += duree + delai) out.add(txt(m));
+        if (y === b && y - duree >= x) out.add(txt(y - duree));
+      }
+    }
+    return [...out].sort();
+  };
+  ok(salon.json.slotsByDuration === false && salon.json.cancelMinHours === 1, 'nouveau salon hommes : toutes les 15 min, annulation 1 h');
+  const pro2 = await account('pro2', 'pro', 'Samia Photo');
+  const sf = await call('POST', '/v1/pro/salon', pro2.token, {
+    name: `Photo Beauty ${RUN}`, wilayaCode: 16, city: 'Alger Centre', address: '12 rue Test', phone: '05 51 23 45 69', genderTarget: 'women', categoryIds: ['onglerie'],
+  });
+  ok(sf.status === 201 && sf.json?.slotsByDuration === true && sf.json?.cancelMinHours === 3, `nouveau salon femmes : selon la prestation, annulation 3 h (${sf.status})`);
+  const longue = await call('POST', '/v1/pro/services', pro.token, { name: 'Soin long', durationMinutes: 120, priceDa: 3000 });
+  const listeDe = async (sv) => {
+    const r = await call('GET', `/v1/salons/${sid}/availability?serviceIds=${sv}&date=${jour}`);
+    if (!r.json?.slots) throw new Error(`disponibilités : ${r.status} ${r.text.slice(0, 200)}`);
+    return r.json.slots.map((x) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Algiers' }).format(new Date(x.startsAt)));
+  };
+  ok((await listeDe(longue.json.id)).length > 12, 'par défaut : toutes les 15 min');
+  const mode = await call('PATCH', '/v1/pro/salon', pro.token, { bufferMinutes: 0, slotsByDuration: true });
+  ok(mode.json?.slotsByDuration === true, `« selon la prestation » enregistré (${mode.status})`);
+  for (const delai of [0, 10]) {
+    await call('PATCH', '/v1/pro/salon', pro.token, { bufferMinutes: delai });
+    for (const [nom, sv, duree] of [['2 h', longue.json.id, 120], ['20 min', svc.json.id, 20]]) {
+      const l = await listeDe(sv);
+      ok(l.length > 0 && l.join() === attendues(duree, delai).join(), `${nom}, délai ${delai} : ${l.slice(0, 5).join(' ')}${l.length > 5 ? ' …' : ''} ${l.at(-1)}`);
+    }
+  }
+  const dernier = (await listeDe(longue.json.id)).at(-1);
+  const rv = await call('POST', '/v1/bookings', autre.token, { salonId: sid, serviceIds: [longue.json.id], startsAt: `${jour}T${dernier}:00+01:00` });
+  ok(rv.status === 201, `dernier créneau ${dernier} réservable (${rv.status})`);
+
   console.log('\n2. Photo d’exemple');
   const webp = Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA', 'base64');
   const demande = { contentType: 'image/webp', size: webp.length };
