@@ -653,7 +653,11 @@ export const referencePhotoUploadSchema = z.object({
   contentType: z.enum(REFERENCE_PHOTO_TYPES),
   size: z.number().int().min(1).max(REFERENCE_PHOTO_MAX_BYTES),
 });
-export const referencePhotoSchema = z.object({ path: z.string().min(10).max(200) });
+export const referencePhotoSchema = z.object({
+  path: z.string().min(10).max(200),
+  /** 1 = première photo (défaut : anciennes applications), 2 = deuxième. */
+  place: z.union([z.literal(1), z.literal(2)]).default(1),
+});
 
 /** Décision du salon sur un justificatif. */
 export const depositDecisionSchema = z.object({

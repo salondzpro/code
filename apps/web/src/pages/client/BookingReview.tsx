@@ -23,7 +23,7 @@ import { BottomSheet, Button, Dim, Field, I, Input, Segmented, Textarea } from '
 import { ConfirmedView } from './BookingConfirmed';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { PageLoading } from '@/components/PageLoading';
-import { PhotoAttente, lirePhotoGardee, garderPhoto, usePhotoExemple } from '@/components/PhotoExemple';
+import { PhotosChoix, lirePhotosGardees, garderPhotos, usePhotoExemple } from '@/components/PhotoExemple';
 import { bookingOrigin } from '@/lib/pageView';
 import { t } from '@/i18n';
 import { etape } from '@/lib/audience';
@@ -73,13 +73,12 @@ export function BookingReview() {
   const [dejaPris, setDejaPris] = useState<{ message: string; bookingId: string | null } | null>(null);
   const [slotError, setSlotError] = useState<string | null>(null);
   const [done, setDone] = useState<BookingWithSalon | null>(null);
-  // Photo d'exemple (22 déc. 2026) : choisie ici, envoyée une fois le rendez-vous créé.
-  const [photo, setPhotoLocale] = useState<File | null>(() => lirePhotoGardee(slug));
-  const setPhoto = (f: File | null) => {
-    garderPhoto(slug, f);
-    setPhotoLocale(f);
+  // Photo d'exemple (22 déc. 2026) : une ou deux, choisies ici, envoyées une fois le rendez-vous créé.
+  const [photos, setPhotosLocales] = useState<File[]>(() => lirePhotosGardees(slug));
+  const setPhotos = (f: File[]) => {
+    garderPhotos(slug, f);
+    setPhotosLocales(f);
   };
-  const photoInput = useRef<HTMLInputElement>(null);
   const envoiPhoto = usePhotoExemple();
   const photosOk = !!useSalonBookingLimits(salon.data?.id).data?.clientPhotos;
 
@@ -108,7 +107,7 @@ export function BookingReview() {
     api.me.intention({ salonId, serviceIds: draft.serviceIds, startsAt: draft.startsAt ?? null }).catch(() => undefined);
   }, [api, salonId, profil?.role, draft.serviceIds, draft.startsAt]);
 
-  if (done) return <ConfirmedView booking={done} photo={photo && photosOk ? { etat: envoiPhoto.etat, reessayer: () => void envoiPhoto.envoyer(done.id, photo) } : undefined} />;
+  if (done) return <ConfirmedView booking={done} photo={photos.length && photosOk ? { etat: envoiPhoto.etat, nombre: photos.length, reessayer: () => void envoiPhoto.envoyerTout(done.id, photos) } : undefined} />;
   if (!draft.startsAt || draft.serviceIds.length === 0) return <Navigate to={`/s/${slug}`} replace />;
   if (salon.isPending || me.isPending) return <PageLoading />;
   if (salon.isError) return <ErrorMessage error={salon.error} retry={() => salon.refetch()} />;
@@ -165,9 +164,9 @@ export function BookingReview() {
       etape('reserve');
       setDone(b);
       // En arrière-plan : le rendez-vous est pris, la photo ne le retarde pas.
-      if (photo && photosOk) {
-        garderPhoto(slug, null);
-        void envoiPhoto.envoyer(b.id, photo);
+      if (photos.length && photosOk) {
+        garderPhotos(slug, []);
+        void envoiPhoto.envoyerTout(b.id, photos);
       }
     } catch (e) {
       if (e instanceof ApiError && ['SALON_BOOKING_LIMIT', 'ALREADY_BOOKED'].includes(e.code ?? '')) {
@@ -278,6 +277,8 @@ export function BookingReview() {
         )}
       </section>
 
+      {photosOk && <PhotosChoix files={photos} onChange={setPhotos} />}
+
       {/* ---- Pour qui ---- */}
       <section className="rcp-who">
         <Segmented
@@ -324,19 +325,7 @@ export function BookingReview() {
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} placeholder={t('Note pour le salon')} aria-label={t('Note pour le salon')} />
         </div>
       )}
-      {photo && photosOk && <PhotoAttente file={photo} onRetirer={() => setPhoto(null)} />}
-      <input
-        ref={photoInput}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) setPhoto(f);
-          e.target.value = '';
-        }}
-      />
-      {((!forOther && promo && !promoOpen) || !noteOpen || (photosOk && !photo)) && (
+      {((!forOther && promo && !promoOpen) || !noteOpen) && (
         <div className="rcp-more">
           {!forOther && promo && !promoOpen && (
             <button type="button" className="pl-link" onClick={() => setPromoOpen(true)}>
@@ -346,11 +335,6 @@ export function BookingReview() {
           {!noteOpen && (
             <button type="button" className="pl-link" onClick={() => setNoteOpen(true)}>
               {t('Ajouter une note')}
-            </button>
-          )}
-          {photosOk && !photo && (
-            <button type="button" className="pl-link" onClick={() => photoInput.current?.click()}>
-              {t('Photo d’exemple')}
             </button>
           )}
         </div>

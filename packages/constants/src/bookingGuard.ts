@@ -26,8 +26,13 @@ export interface BookingGuard {
 // à venir par client, par défaut ; chaque pro peut resserrer ou élargir dans ses Règles de réservation.
 export const BOOKING_GUARD_DEFAULT: BookingGuard = { maxServices: 3, maxUpcoming: 2, clientPhotos: true };
 export const BOOKING_GUARD_SERVICES_CHOICES = [1, 2, 3, 4, 5] as const;
-/** Délai entre deux rendez-vous (`salons.buffer_minutes`), en minutes ; 0 = enchaîner. */
-export const BUFFER_CHOICES = [0, 5, 10, 15, 20, 30, 45, 60] as const;
+/** Délai entre deux rendez-vous (`salons.buffer_minutes`), en minutes ; 0 = enchaîner. Choix rapides ; « Autre » se saisit à la minute. */
+export const BUFFER_CHOICES = [0, 10] as const;
+/** Maximum en base (0008). */
+export const BUFFER_MAX = 120;
+/** Annulation gratuite (`salons.cancel_min_hours`), en heures ; 0 = jusqu'au rendez-vous. « Autre » se saisit à l'heure. */
+export const CANCEL_HOURS_CHOICES = [0, 1] as const;
+export const CANCEL_HOURS_MAX = 168;
 export const BOOKING_GUARD_UPCOMING_CHOICES = [1, 2, 3, 5] as const;
 
 export function cleanBookingGuard(x: Partial<BookingGuard> | null | undefined): BookingGuard {

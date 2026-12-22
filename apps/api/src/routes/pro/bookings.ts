@@ -19,7 +19,7 @@ import { pushAfterBooking } from '../../lib/push';
 import { bookingReward, notifyStamp } from '../../lib/loyalty';
 import { bookingPromo } from '../../lib/promos';
 import { notifySlotFreed } from '../../lib/waitlist';
-import { photoSignee } from '../../lib/referencePhoto';
+import { photosSignees } from '../../lib/referencePhoto';
 import { notifyDepositRejected, signedProofUrl } from '../../lib/deposit';
 
 /** Délai pendant lequel un rendez-vous clôturé automatiquement peut encore être marqué « Client absent ». */
@@ -218,9 +218,8 @@ const proBookingRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get('/bookings/:id/photo', { schema: { params: z.object({ id: uuid }) } }, async (req, reply) => {
     const b = await getBookingWithStaff(req.params.id);
     if (b.salonId !== req.salon!.id) throw notFound('Réservation');
-    if (!b.referencePhotoPath) throw notFound('Photo');
     reply.header('Cache-Control', 'private, no-store');
-    return { url: await photoSignee(b.referencePhotoPath) };
+    return photosSignees(b);
   });
 
   /** Justificatif de versement, par adresse signée de 10 minutes (seau privé). */

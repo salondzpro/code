@@ -203,7 +203,7 @@ function PrivacyFr() {
       <h2 id="donnees-collectees">Données collectées</h2>
       <ul>
         <li>Compte : adresse e-mail, nom et prénom, numéro de téléphone, langue, catalogue préféré, photo de profil si vous en ajoutez une.</li>
-        <li>Rendez-vous : salon, prestation, membre de l'équipe, date et heure, statut, notes et photo d'exemple que vous laissez au salon, personne concernée si vous réservez pour quelqu'un d'autre.</li>
+        <li>Rendez-vous : salon, prestation, membre de l'équipe, date et heure, statut, notes et photos d'exemple que vous laissez au salon, personne concernée si vous réservez pour quelqu'un d'autre.</li>
         <li>Avis : note et commentaire, publiés sous votre prénom et l'initiale de votre nom.</li>
         <li>Position : uniquement si vous l'autorisez, pour afficher les salons proches ou situer un salon ; elle n'est pas conservée par nos serveurs.</li>
         <li>Contacts : avec votre accord (donné à l'inscription ou depuis « Mes contacts »), les noms, numéros et adresses e-mail de votre répertoire, copiés dans votre carnet « Mes contacts » pour le retrouver sur vos autres appareils et inviter vos proches à utiliser l'application. Ils ne sont visibles que par vous, ne sont jamais vendus ni partagés, et vous pouvez les supprimer à tout moment depuis « Mes contacts ».</li>
@@ -221,7 +221,7 @@ function PrivacyFr() {
       </ul>
       <h2>Destinataires</h2>
       <ul>
-        <li>Le Professionnel chez qui vous réservez voit votre nom, votre numéro de téléphone, vos notes, la photo d'exemple que vous joignez et l'historique de vos rendez-vous dans son établissement — jamais vos rendez-vous ailleurs.</li>
+        <li>Le Professionnel chez qui vous réservez voit votre nom, votre numéro de téléphone, vos notes, les photos d'exemple que vous joignez et l'historique de vos rendez-vous dans son établissement — jamais vos rendez-vous ailleurs.</li>
         <li>Nos prestataires techniques (hébergement et base de données, envoi d'e-mails, notifications, fonds de carte) traitent les données uniquement pour notre compte et selon nos instructions. Certains serveurs sont situés hors d'Algérie, dans l'Union européenne, avec un niveau de protection adéquat ; ce transfert est encadré par la loi n° 18-07.</li>
         <li>
           Meta (Facebook, Instagram) : pour mesurer l'efficacité de nos publicités, nous lui signalons qu'un compte a été créé, qu'un
@@ -235,7 +235,7 @@ function PrivacyFr() {
       <ul>
         <li>Données du compte : tant que le compte existe.</li>
         <li>Rendez-vous : conservés dans votre historique et celui du Professionnel tant que le compte existe ; à la suppression du compte, les rendez-vous passés sont anonymisés dans l'historique des salons (la trace comptable subsiste sans votre identité) et le reste est effacé.</li>
-        <li>Photo d'exemple jointe à un rendez-vous : effacée automatiquement 90 jours après le rendez-vous.</li>
+        <li>Photos d'exemple jointes à un rendez-vous : effacées automatiquement 90 jours après le rendez-vous.</li>
         <li>Notifications : effacées automatiquement après 30 jours.</li>
         <li>Journaux techniques : quelques semaines au plus.</li>
         <li>Après la suppression d'un compte, une fiche limitée est conservée 2 ans pour prévenir la fraude : dates d'inscription et de suppression, rôle, nom du salon le cas échéant, adresse e-mail et numéro sous forme d'empreinte non réversible (et masqués), identifiants techniques des appareils et adresses IP utilisés. Elle sert uniquement à reconnaître un compte supprimé qui revient, puis elle est effacée.</li>

@@ -5,7 +5,7 @@
  * BOUCLIER (26 nov. 2026, demande du propriétaire) : + Prestations par rendez-vous (3 par défaut depuis le 5 déc.) et
  *   Rendez-vous à venir par client (2 par défaut) — un client ne remplit plus la journée du pro.
  * 22 déc. 2026 (demande du propriétaire) : + Photo d'exemple (la cliente en joint une ou non) et Entre deux
- *   rendez-vous (délai, « Aucun » = enchaîner).
+ *   rendez-vous (0 min = enchaîner). Délai et annulation : deux choix rapides et « Autre » à saisir (`ValueSheet`).
  * Retirés de l'affichage, partout : rendez-vous en même temps, pas des
  * créneaux, réservable jusqu'à, report par le client, et les blocs d'information. Leurs valeurs en base
  * restent celles d'aujourd'hui (défauts du salon) ; rien n'est remis à zéro.
@@ -13,13 +13,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useBookingGuard, useContactSettings, useProSalon, useProSalonMutations, useSaveBookingGuard, useSaveContactSettings } from '@salondz/api-client';
-import { BUFFER_CHOICES, BOOKING_GUARD_DEFAULT, BOOKING_GUARD_SERVICES_CHOICES, BOOKING_GUARD_UPCOMING_CHOICES } from '@salondz/constants';
+import { BUFFER_CHOICES, BUFFER_MAX, CANCEL_HOURS_CHOICES, CANCEL_HOURS_MAX, BOOKING_GUARD_DEFAULT, BOOKING_GUARD_SERVICES_CHOICES, BOOKING_GUARD_UPCOMING_CHOICES } from '@salondz/constants';
 import { errorText } from '@/components/ErrorMessage';
-import { Toggle } from '@/components/ui';
+import { I, Toggle } from '@/components/ui';
+import { ValueSheet } from '@/components/ValueSheet';
 import { PickerField } from '@/components/Picker';
 import { Screen, SHEET_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
-import { CalendarCheck, CalendarDays, CalendarX, Check, Hourglass, ImagePlus, Layers, Phone, Timer } from 'lucide-react';
+import { CalendarCheck, CalendarDays, CalendarX, Check, ChevronDown, Hourglass, ImagePlus, Layers, Phone, Timer } from 'lucide-react';
 import { Carte, CapsuleBas, Ligne, Tete, TitreSection } from '@/components/SousPage';
 import { t } from '@/i18n';
 
@@ -30,7 +31,16 @@ const LEAD = [
   { v: 240, l: '4 h' },
   { v: 1440, l: '24 h' },
 ];
-const CANCEL = [1, 2, 4, 12, 24];
+
+/** Valeur à droite d'une ligne, qui ouvre sa fenêtre (même dessin que `PickerField` inline). */
+function Valeur({ label, children, onClick }: { label: string; children: string; onClick: () => void }) {
+  return (
+    <button type="button" aria-label={`${label} : ${children}`} aria-haspopup="dialog" onClick={onClick} className="flex max-w-[60%] items-center gap-1 text-end text-[1rem]">
+      <span className="truncate">{children}</span>
+      <I icon={ChevronDown} size={16} className="flex-none text-subtle" />
+    </button>
+  );
+}
 
 export function Step10Availability() {
   const navigate = useNavigate();
@@ -40,6 +50,7 @@ export function Step10Availability() {
   const [lead, setLead] = useState(120);
   const [cancel, setCancel] = useState(2);
   const [buffer, setBuffer] = useState(0);
+  const [fenetre, setFenetre] = useState<'delai' | 'annulation' | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Numéro visible par les clients (26 nov. 2026) : bouton « Appeler » côté client si oui.
   const contactQ = useContactSettings();
@@ -70,8 +81,6 @@ export function Step10Availability() {
 
   if (!salon) return <PageLoading />;
   const leads = LEAD.some((l) => l.v === lead) ? LEAD : [...LEAD, { v: lead, l: `${lead} min` }].sort((a, b) => a.v - b.v);
-  const cancels = CANCEL.includes(cancel) ? CANCEL : [...CANCEL, cancel].sort((a, b) => a - b);
-  const buffers = (BUFFER_CHOICES as readonly number[]).includes(buffer) ? [...BUFFER_CHOICES] : [...BUFFER_CHOICES, buffer].sort((a, b) => a - b);
 
   const save = async () => {
     setError(null);
@@ -101,15 +110,45 @@ export function Step10Availability() {
       </Carte>
       <TitreSection>{t('Délais')}</TitreSection>
       <Carte>
-        <Ligne icone={Timer} titre={t('Entre deux rendez-vous')} droite={<PickerField inline label={t('Délai entre deux rendez-vous')} value={buffer} onChange={setBuffer} options={buffers.map((n) => ({ value: n, label: n === 0 ? t('Aucun') : n === 60 ? '1 h' : `${n} min` }))} />} />
+        <Ligne icone={Timer} titre={t('Entre deux rendez-vous')} droite={<Valeur label={t('Délai entre deux rendez-vous')} onClick={() => setFenetre('delai')}>{`${buffer} min`}</Valeur>} />
         <Ligne icone={Hourglass} titre={t('Au plus tard')} droite={<PickerField inline label={t('Délai minimum de réservation')} value={lead} onChange={setLead} options={leads.map((l) => ({ value: l.v, label: t('{n} avant', { n: l.l }) }))} />} />
-        <Ligne icone={CalendarX} titre={t('Annulation gratuite')} droite={<PickerField inline label={t("Annulation gratuite jusqu'à")} value={cancel} onChange={setCancel} options={cancels.map((c) => ({ value: c, label: t('{n} h avant', { n: c }) }))} />} />
+        <Ligne icone={CalendarX} titre={t('Annulation gratuite')} droite={<Valeur label={t('Annulation gratuite')} onClick={() => setFenetre('annulation')}>{cancel === 0 ? t('À tout moment') : t('{n} h avant', { n: cancel })}</Valeur>} />
       </Carte>
       <TitreSection>{t('Limites par cliente')}</TitreSection>
       <Carte>
         <Ligne icone={Layers} titre={t('Prestations par rendez-vous')} droite={<PickerField inline label={t('Prestations par rendez-vous')} value={maxServices} onChange={setMaxServices} options={BOOKING_GUARD_SERVICES_CHOICES.map((n) => ({ value: n, label: String(n) }))} />} />
         <Ligne icone={CalendarDays} titre={t('Rendez-vous à venir')} droite={<PickerField inline label={t('Rendez-vous à venir par client')} value={maxUpcoming} onChange={setMaxUpcoming} options={BOOKING_GUARD_UPCOMING_CHOICES.map((n) => ({ value: n, label: String(n) }))} />} />
       </Carte>
+      {fenetre === 'delai' && (
+        <ValueSheet
+          title={t('Délai entre deux rendez-vous')}
+          value={buffer}
+          choices={BUFFER_CHOICES.map((n) => ({ value: n, label: `${n} min` }))}
+          min={0}
+          max={BUFFER_MAX}
+          unitLabel="min"
+          onClose={() => setFenetre(null)}
+          onDone={(n) => {
+            setBuffer(n);
+            setFenetre(null);
+          }}
+        />
+      )}
+      {fenetre === 'annulation' && (
+        <ValueSheet
+          title={t('Annulation gratuite')}
+          value={cancel}
+          choices={CANCEL_HOURS_CHOICES.map((n) => ({ value: n, label: n === 0 ? t('À tout moment') : t('{n} h avant', { n }) }))}
+          min={0}
+          max={CANCEL_HOURS_MAX}
+          unitLabel={t('h avant')}
+          onClose={() => setFenetre(null)}
+          onDone={(n) => {
+            setCancel(n);
+            setFenetre(null);
+          }}
+        />
+      )}
       {error && (
         <p className="mt-3 text-[1rem] text-danger" role="alert">
           {error}

@@ -633,7 +633,7 @@ on('GET', '/bookings/:id', (c, p) => {
 
 // ---- Versement à la réservation (migration 0057), le temps de la session de démonstration.
 // Gardés DANS le monde (localStorage) : la démonstration passe d'un compte à l'autre dans le même navigateur.
-type DepositExtras = { photoExemple?: string; depositAccount?: DepositAccount; depositProof?: { url: string; type: string } };
+type DepositExtras = { photosExemple?: string[]; depositAccount?: DepositAccount; depositProof?: { url: string; type: string } };
 const xs = (o: object) => o as DepositExtras;
 const depositSettingsOf = (s: SalonOwnerView): DepositSettings => {
   const a = xs(s).depositAccount;
@@ -694,22 +694,27 @@ on('POST', '/bookings/:id/photo', (c, p) => {
   const u = requireUser(c);
   const b = c.w.bookings.find((x) => x.id === p.id && mineBooking(x, u.id));
   if (!b) throw notFound('Réservation');
-  xs(b).photoExemple = String(c.body.path ?? '');
-  b.referencePhotoPath = `${b.id}/${c.now}.webp`;
+  const photos = [...(xs(b).photosExemple ?? [])];
+  const place = Number(c.body.place) === 2 && photos.length ? 1 : 0;
+  photos[place] = String(c.body.path ?? '');
+  xs(b).photosExemple = photos;
+  const chemin = `${b.id}/${c.now}.webp`;
+  if (place) b.secondReferencePhotoPath = chemin;
+  else b.referencePhotoPath = chemin;
   saveWorld();
   return ok(withSalon(c.w, b));
 });
 on('GET', '/bookings/:id/photo', (c, p) => {
   const u = requireUser(c);
   const b = c.w.bookings.find((x) => x.id === p.id && mineBooking(x, u.id));
-  const url = b && xs(b).photoExemple;
-  if (!url) throw notFound('Photo');
-  return ok({ url });
+  const urls = b && xs(b).photosExemple;
+  if (!urls?.length) throw notFound('Photo');
+  return ok({ url: urls[0], urls });
 });
 on('GET', '/pro/bookings/:id/photo', (c, p) => {
-  const url = xs(proBooking(c, p.id!).b).photoExemple;
-  if (!url) throw notFound('Photo');
-  return ok({ url });
+  const urls = xs(proBooking(c, p.id!).b).photosExemple;
+  if (!urls?.length) throw notFound('Photo');
+  return ok({ url: urls[0], urls });
 });
 on('GET', '/pro/bookings/:id/deposit-proof', (c, p) => {
   const { b } = proBooking(c, p.id!);

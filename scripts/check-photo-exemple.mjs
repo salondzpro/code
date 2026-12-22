@@ -56,6 +56,7 @@ const dayKey = () => {
 };
 
 let photo = null;
+let photo2 = null;
 try {
   const pro = await account('pro', 'pro', 'Karim Photo');
   const client = await account('client', 'client', 'Amel Photo', '+213550990178');
@@ -84,6 +85,8 @@ try {
   const reg = await call('PATCH', '/v1/pro/salon', pro.token, { bufferMinutes: 30 });
   ok(reg.status === 200 && reg.json?.bufferMinutes === 30, `délai de 30 min enregistré (${reg.status})`);
   ok(suivante(await heures()) === '10:50', '30 min : 10:50 proposé');
+  await call('PATCH', '/v1/pro/salon', pro.token, { bufferMinutes: 7 });
+  ok(suivante(await heures()) === '10:27', '7 min (saisi à la minute) : 10:27 proposé');
 
   console.log('\n2. Photo d’exemple');
   const webp = Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA', 'base64');
@@ -103,6 +106,15 @@ try {
   ok((await call('GET', `/v1/bookings/${id}/photo`, autre.token)).status === 404, 'une autre cliente ne la voit pas');
   ok(!(await fetch(`${SUPABASE_URL}/storage/v1/object/public/references/${photo}`)).ok, 'aucun accès public au fichier');
 
+  const u2 = await call('POST', `/v1/bookings/${id}/photo/upload-url`, client.token, demande);
+  photo2 = u2.json?.path ?? null;
+  const env2 = await pub.storage.from('references').uploadToSignedUrl(photo2, u2.json.token, webp, { contentType: 'image/webp' });
+  ok(!env2.error, 'deuxième fichier déposé');
+  const dec2 = await call('POST', `/v1/bookings/${id}/photo`, client.token, { path: photo2, place: 2 });
+  ok(dec2.status === 200 && dec2.json?.referencePhotoPath === photo && dec2.json?.secondReferencePhotoPath === photo2, `deuxième photo rattachée, la première gardée (${dec2.status})`);
+  const vue2 = await call('GET', `/v1/pro/bookings/${id}/photo`, pro.token);
+  ok(vue2.json?.urls?.length === 2 && vue2.json.url === vue2.json.urls[0], 'le salon voit les deux photos');
+
   console.log('\n3. Le salon désactive les photos');
   const off = await call('PUT', '/v1/pro/booking-guard', pro.token, { maxServices: 3, maxUpcoming: 2, clientPhotos: false });
   ok(off.json?.clientPhotos === false, 'réglage enregistré');
@@ -114,7 +126,7 @@ try {
   failures++;
   console.error('\nÉCHEC :', err?.message ?? err);
 } finally {
-  if (photo) await db.storage.from('references').remove([photo]).catch(() => undefined);
+  if (photo) await db.storage.from('references').remove([photo, photo2].filter(Boolean)).catch(() => undefined);
   for (const id of users.reverse()) await db.auth.admin.deleteUser(id).catch(() => undefined);
   console.log('\nNettoyage : comptes jetables supprimés.');
 }

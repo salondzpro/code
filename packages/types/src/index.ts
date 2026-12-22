@@ -226,6 +226,8 @@ export interface Booking {
   depositRejectReason?: string | null;
   /** Photo d'exemple de la cliente (migration 0086) : chemin privé, lu seulement par adresse signée. */
   referencePhotoPath?: string | null;
+  /** Deuxième photo d'exemple (migration 0087), jamais sans la première. */
+  secondReferencePhotoPath?: string | null;
 }
 
 /** Compte sur lequel verser (jamais public : propriétaire, et cliente d'un rendez-vous qui attend son versement). */

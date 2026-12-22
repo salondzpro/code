@@ -39,7 +39,7 @@ export function BookingConfirmed() {
  *   versement à faire → orange, « Plus qu'une étape », la carte du versement dessous.
  * Puis la carte du rendez-vous et les actions. Sous `prefers-reduced-motion`, rien ne bouge.
  */
-export function ConfirmedView({ booking: initial, photo }: { booking: BookingWithSalon; photo?: { etat: EtatPhoto; reessayer: () => void } }) {
+export function ConfirmedView({ booking: initial, photo }: { booking: BookingWithSalon; photo?: { etat: EtatPhoto; nombre: number; reessayer: () => void } }) {
   const navigate = useNavigate();
   // Le cache suit le rendez-vous (justificatif envoyé, versement validé) ; la réponse de la création sert d'amorce.
   const b = useBooking(initial.id).data ?? initial;

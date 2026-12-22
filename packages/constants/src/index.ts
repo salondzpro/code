@@ -42,6 +42,8 @@ export const STORAGE_BUCKETS = { salons: 'salons', avatars: 'avatars', deposits:
 export const REFERENCE_PHOTO_MAX_BYTES = 4 * 1024 * 1024;
 export const REFERENCE_PHOTO_TYPES = ['image/webp', 'image/jpeg', 'image/png'] as const;
 export const REFERENCE_PHOTO_TTL_DAYS = 90;
+/** Photos d'exemple au plus par rendez-vous. */
+export const REFERENCE_PHOTO_MAX = 2;
 export * from './acquisition';
 export * from './serviceTemplates';
 export * from './publicLinks';

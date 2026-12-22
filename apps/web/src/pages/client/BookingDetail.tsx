@@ -171,13 +171,13 @@ export function BookingDetail() {
               <FactRow icon={UserRound} title={`Réservé par ${b.bookedByName}`} />
             )}
             {b.notes && <FactRow icon={StickyNote} title={t("Votre note")} sub={`« ${b.notes} »`} />}
-            <PhotoExempleCliente booking={b} />
             {b.cancellationReason && (
               <FactRow icon={XCircle} tone="danger" title={t("Motif")} sub={b.cancellationReason} />
             )}
           </>
         }
       />
+      <PhotoExempleCliente booking={b} />
       {/* Validation manuelle : le créneau est bloqué pour les autres tant que le salon n'a pas répondu, et
           la demande expire d'elle-même (le client est prévenu, le créneau libéré). */}
       {/* Versement demandé par le salon : la carte du virement prend la place de l'avis d'attente. */}

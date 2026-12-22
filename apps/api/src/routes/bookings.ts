@@ -29,7 +29,7 @@ import { readBookingGuard, recordAttempt, scoreAttempt, suspendForFraud } from '
 import { maskSalonPhones } from '../lib/salonContact';
 import { FRAUD_SUSPENSION_REASON, type BookingGuard } from '@salondz/constants';
 import { depositDeadline, loadDepositAccount, notifyDepositSubmitted, proofExt } from '../lib/deposit';
-import { effacerPhotos, enregistrerPhoto, photoSignee, urlEnvoiPhoto } from '../lib/referencePhoto';
+import { effacerPhotos, enregistrerPhoto, photosSignees, urlEnvoiPhoto } from '../lib/referencePhoto';
 import { STORAGE_BUCKETS } from '@salondz/constants';
 import type { BookingDepositInfo } from '@salondz/types';
 
@@ -306,18 +306,21 @@ const bookingRoutes: FastifyPluginAsyncZod = async (app) => {
     { config: { rateLimit: { max: 10, timeWindow: '10 minutes' } }, schema: { params: z.object({ id: uuid }), body: referencePhotoSchema } },
     async (req) => {
       const b = await pourPhoto(req.params.id, req.user!.id);
-      await enregistrerPhoto(b.id, req.body.path);
+      // Une deuxième photo sans première prend la première place.
+      const place = req.body.place === 2 && b.referencePhotoPath ? 2 : 1;
+      const ancienne = place === 2 ? b.secondReferencePhotoPath : b.referencePhotoPath;
+      await enregistrerPhoto(b.id, req.body.path, place);
       // Une photo remplacée ne sert plus : on ne la garde pas.
-      if (b.referencePhotoPath && b.referencePhotoPath !== req.body.path)
-        await effacerPhotos([b.referencePhotoPath]).catch((err) => req.log.warn({ err }, 'ancienne photo d’exemple'));
+      if (ancienne && ancienne !== req.body.path)
+        await effacerPhotos([ancienne]).catch((err) => req.log.warn({ err }, 'ancienne photo d’exemple'));
       return getBookingWithSalon(b.id);
     },
   );
   app.get('/bookings/:id/photo', { schema: { params: z.object({ id: uuid }) } }, async (req, reply) => {
     const b = await getBookingWithSalon(req.params.id);
-    if (!mine(b, req.user!.id) || !b.referencePhotoPath) throw notFound('Photo');
+    if (!mine(b, req.user!.id)) throw notFound('Photo');
     reply.header('Cache-Control', 'private, no-store');
-    return { url: await photoSignee(b.referencePhotoPath) };
+    return photosSignees(b);
   });
 
   app.get('/me/bookings', { schema: { querystring: myBookingsQuerySchema } }, async (req, reply) => {
