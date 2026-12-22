@@ -35,6 +35,7 @@ import { bookingsOutsideHours } from '../../lib/hours';
 import { loadOwnedSalon, noAccount } from '../../plugins/auth';
 import { readLabelSocials, readLabelStyle, writeLabelSocials, writeLabelStyle } from '../../lib/labelSettings';
 import { ecrireReseaux, lireReseaux } from '../../lib/reseaux';
+import { agirReelCollab, lireReelCollab } from '../../lib/reelCollab';
 import { proClientsClose, readLoyalty, writeLoyalty } from '../../lib/loyalty';
 import { readPromos, writePromos } from '../../lib/promos';
 import { readBookingGuard, saveBookingGuard } from '../../lib/fraud';
@@ -274,6 +275,16 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (req) => ecrireReseaux(req.salon!.id, req.body),
+  );
+  // RÉEL EN COLLABORATION INSTAGRAM (22 déc. 2026) : invitation et résultats (`lib/reelCollab.ts`).
+  app.get('/reel-collab', { preHandler: app.requireSalon }, async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-cache');
+    return { reel: await lireReelCollab(req.salon!.id) };
+  });
+  app.post(
+    '/reel-collab',
+    { preHandler: app.requireSalon, schema: { body: z.object({ action: z.enum(['ouvert', 'plus_tard']) }) } },
+    async (req) => ({ reel: await agirReelCollab(req.salon!.id, req.body.action) }),
   );
   // PROGRAMME FIDÉLITÉ (18 nov. 2026) : carte à tampons réglée par le pro, gardée dans app_settings.
   app.get('/loyalty', { preHandler: app.requireSalon }, async (req, reply) => {

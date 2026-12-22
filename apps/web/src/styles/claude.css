@@ -6168,3 +6168,40 @@ html:root .pexl-im {
   object-fit: cover;
   background: var(--color-fill);
 }
+/* RÉEL EN COLLABORATION INSTAGRAM (22 déc. 2026, maquette `maquettes/reel-collab`) : gabarit `.nr`, tout en place en ~1,5 s. */
+.rc-scene { height: 236px; }
+.rc-scene.sans { height: 148px; }
+.rc-duo { position: absolute; left: 0; right: 0; top: 24px; display: flex; justify-content: center; z-index: 2; direction: ltr; }
+.rc-duo > span { width: 92px; height: 92px; border-radius: 50%; border: 4px solid #fff; background: #fff center / cover; box-shadow: 0 14px 26px -14px rgb(90 30 60 / 0.6); display: grid; place-items: center; font-family: var(--font-serif); font-size: 34px; color: var(--color-text); }
+.rc-duo > span + span { margin-left: -18px; background: #111; color: #fff; }
+.rc-onde { position: absolute; left: 50%; top: 70px; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; border: 2px solid #e0457b; opacity: 0; }
+.rc-aud { position: absolute; left: 0; right: 0; top: 122px; text-align: center; z-index: 2; }
+.rc-aud b, .rc-res b { display: block; font-family: var(--font-serif); font-weight: 500; font-size: 56px; line-height: 66px; font-variant-numeric: tabular-nums; }
+.rc-aud small { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--color-text); }
+.rc-coeur { position: absolute; left: calc(28% + var(--k) * 24%); bottom: 70px; color: #e0457b; opacity: 0; z-index: 1; }
+.rc-res { padding-top: 18px; }
+.rc-l { background: #fff; border: 1px solid var(--color-line); border-radius: 18px; padding: 2px 16px; }
+.rc-l > div { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-size: 15px; line-height: 20px; }
+.rc-l > div + div { border-top: 1px solid var(--color-line); }
+.rc-l i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--color-line); flex: none; }
+.rc-l .ok i { background: var(--color-ok-bg); color: var(--color-ok-fg); border-color: transparent; }
+.rc-l .der i { border-color: #e0457b; }
+.rc-l span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rc-l b { font-family: var(--font-serif); font-weight: 500; font-size: 22px; font-variant-numeric: tabular-nums; }
+.rc-voir { display: flex; align-items: center; justify-content: center; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .rc-duo > span { animation: rc-g 0.5s 0.25s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
+  .rc-duo > span + span { animation-name: rc-d; }
+  .rc-onde { animation: rc-onde 0.8s 0.6s ease-out; }
+  .rc-coeur { animation: rc-coeur 1.9s calc(1.1s + var(--k) * 0.35s) ease-out both; }
+  .rc-et > div { animation: rc-li 0.45s calc(0.6s + var(--k) * 0.2s) ease-out backwards; }
+  .rc-et .der i { animation: rc-bat 0.6s 1.6s ease-in-out 3; }
+  .fen .rc-appel { animation: rc-bat2 0.7s 1.6s ease-in-out 3; }
+}
+@keyframes rc-g { from { opacity: 0; transform: translateX(-120px); } }
+@keyframes rc-d { from { opacity: 0; transform: translateX(120px); } }
+@keyframes rc-onde { 0% { opacity: 0.8; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes rc-coeur { 0% { opacity: 0; transform: scale(0.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120px) scale(1.15); } }
+@keyframes rc-li { from { opacity: 0; transform: translateY(12px); } }
+@keyframes rc-bat { 50% { transform: scale(1.18); } }
+@keyframes rc-bat2 { 50% { transform: scale(1.03); } }

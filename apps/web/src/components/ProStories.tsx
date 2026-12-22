@@ -18,12 +18,14 @@ import { usePlan } from './Plans';
 import { MaPub, PUB_DUREE } from './MaPub';
 import { Fenetre } from './Fenetre';
 import { NouveauteReel, useNouveauteReel } from './NouveauteReel';
+import { ReelCollabFenetre, useReelCollab } from './ReelCollab';
 import { StoryCard } from './StoryCard';
 import { bioVideoVersion, loadBioVideo } from '@/lib/bioVideo';
 import { proProfile, profileQuestion } from '@/lib/proProfile';
 import { MAX_TIPS, proTips, type ProTip } from '@/lib/proTips';
 import { useStoryDefaultDay } from '@/lib/useStorySlots';
 import { prepareVideo } from '@/lib/bioVideoStore';
+import { useActingAs } from '@/lib/actingAs';
 import { t } from '@/i18n';
 
 const PREPARE_AFTER_MS = 3000;
@@ -242,7 +244,29 @@ export function ProStoryRail({ salon, short, url, pending, annonces = true }: { 
   }, [params, news.isFetched]);
 
   // L'annonce « Votre Réel est prêt » (14 déc. 2026) : une fois par salon, sauf si l'on arrive déjà par la notification.
-  const [nouveaute, fermerNouveaute] = useNouveauteReel(salon.isPublished && annonces ? salon.id : undefined);
+  // Le Réel publié en collaboration (22 déc. 2026) passe avant : une seule annonce à la fois.
+  const pilotage = useActingAs();
+  const collab = useReelCollab(!pilotage);
+  const [nouveaute, fermerNouveaute] = useNouveauteReel(salon.isPublished && annonces && collab.pret && !collab.reel ? salon.id : undefined);
+  const [invitation, setInvitation] = useState(false);
+  const inviter = !!collab.reel?.montrer && annonces;
+  useEffect(() => {
+    if (!inviter) return;
+    let id = 0;
+    const essayer = () => {
+      if (document.querySelector('[aria-modal="true"]')) id = window.setTimeout(essayer, 1000);
+      else setInvitation(true);
+    };
+    id = window.setTimeout(essayer, 900);
+    return () => window.clearTimeout(id);
+  }, [inviter]);
+  // Touché depuis la notification (`/pro?reel=1`) : la fenêtre tout de suite.
+  useEffect(() => {
+    if (params.get('reel') !== '1' || !collab.pret) return;
+    setParams((p) => (p.delete('reel'), p), { replace: true });
+    if (collab.reel) setInvitation(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params, collab.pret]);
 
   // Ouvert depuis la notification de la nouveauté « Ma pub » (`/pro?pub=1`) : la vidéo directement (14 déc. 2026).
   useEffect(() => {
@@ -390,6 +414,9 @@ export function ProStoryRail({ salon, short, url, pending, annonces = true }: { 
           link={short}
           onClose={() => setPub(false)}
         />
+      )}
+      {invitation && collab.reel && !pub && (
+        <ReelCollabFenetre reel={collab.reel} salon={salon} lien={short} agir={collab.agir} onClose={() => setInvitation(false)} />
       )}
       {nouveaute && !pub && (
         <NouveauteReel

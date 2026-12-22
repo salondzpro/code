@@ -1,4 +1,4 @@
-import type { ThemeActif, ThemeMode, ReseauPublic, ReseauxPro, BookingGuard, ClientCredit, CreditFile, CreditKind, LabelSettings, LabelSocial, LabelStyle, LoyaltyCard, LoyaltyClientRow, LoyaltyProgram, LoyaltyPublic, LoyaltyState, PlanDef, SalonCreditRow, SalonPromos, ServicePromo } from '@salondz/constants';
+import type { ReelCollab, ThemeActif, ThemeMode, ReseauPublic, ReseauxPro, BookingGuard, ClientCredit, CreditFile, CreditKind, LabelSettings, LabelSocial, LabelStyle, LoyaltyCard, LoyaltyClientRow, LoyaltyProgram, LoyaltyPublic, LoyaltyState, PlanDef, SalonCreditRow, SalonPromos, ServicePromo } from '@salondz/constants';
 
 /** Fidélité d'un rendez-vous (fenêtre du pro) : la récompense à offrir, s'il y en a une. */
 export interface BookingLoyalty {
@@ -866,6 +866,9 @@ export function createApiClient(opts: ApiClientOptions) {
       /** Réseaux sociaux (Instagram, Snapchat) et bouton de la page publique (11 déc. 2026). */
       reseaux: () => get<ReseauxPro>('/pro/reseaux'),
       saveReseaux: (body: Partial<ReseauxPro>) => put<ReseauxPro>('/pro/reseaux', body),
+      /** Réel publié en collaboration Instagram (22 déc. 2026). */
+      reelCollab: () => get<{ reel: ReelCollab | null }>('/pro/reel-collab'),
+      reelCollabAction: (action: 'ouvert' | 'plus_tard') => post<{ reel: ReelCollab | null }>('/pro/reel-collab', { action }),
       /** Paiement de l'abonnement en ligne (Chargily Pay, 26 nov. 2026). */
       planPrices: () =>
         get<{ available: boolean; pro: Record<'1' | '12', number>; salon: Record<'1' | '12', number> }>('/pro/plan/prices'),

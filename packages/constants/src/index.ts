@@ -55,4 +55,5 @@ export * from './metiers';
 export * from './moteur';
 export * from './email';
 export * from './reseaux';
+export * from './reelCollab';
 export * from './saison';

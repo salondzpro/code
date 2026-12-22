@@ -124,6 +124,9 @@ function TermsFr() {
         droits d'auteur et droits voisins et par le droit des marques. Toute reproduction ou extraction non autorisée est interdite. Les
         contenus publiés par les Professionnels (photos, descriptions) restent leur propriété ; ils accordent à l'Éditeur le droit de les
         afficher sur la Plateforme et dans ses aperçus de partage, pour la durée de leur présence sur la Plateforme.
+        Pour faire connaître un salon, l'Éditeur peut aussi publier sur ses propres comptes de réseaux sociaux une vidéo de présentation
+        montrant son nom, ses photos, ses prestations et ses prix, et inviter le Professionnel à la partager. Le Professionnel est libre
+        de refuser l'invitation et peut demander à tout moment le retrait de la vidéo à <Mailto to={SUPPORT} />.
       </p>
       <p>
         Sont notamment interdits, sans autorisation écrite de l'Éditeur : copier ou imiter l'identité visuelle de Salon DZ (logo,

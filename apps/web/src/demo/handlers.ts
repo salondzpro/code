@@ -839,6 +839,8 @@ const demoReseaux = (salonId: string): ReseauxPro => {
   const compte = (id: string) => socials.find((x) => x.id === id)?.handle ?? '';
   return { instagram: compte('instagram'), snapchat: compte('snapchat'), ...(demoReseauxPage.get(salonId) ?? { visible: true, reseau: 'instagram', demande: true }) };
 };
+on('GET', '/pro/reel-collab', () => ok({ reel: null }));
+on('POST', '/pro/reel-collab', () => ok({ reel: null }));
 on('GET', '/pro/reseaux', (c) => ok(demoReseaux(ownedSalon(c).id)));
 on('PUT', '/pro/reseaux', (c) => {
   const id = ownedSalon(c).id;

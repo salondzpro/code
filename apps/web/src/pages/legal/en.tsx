@@ -80,7 +80,9 @@ export function Terms() {
         The Salon DZ brand, name, logo, interface and own content are protected by Ordinance No. 03-05 on copyright and related rights and by
         trademark law. Any unauthorised reproduction or extraction is prohibited. Content published by Professionals (photos, descriptions)
         remains their property; they grant the Publisher the right to display it on the Platform and in its share previews for as long as it
-        is on the Platform.
+        is on the Platform. To promote a salon, the Publisher may also post on its own social media accounts a presentation video showing the
+        salon's name, photos, services and prices, and invite the Professional to share it. The Professional is free to decline the
+        invitation and may request removal of the video at any time at <Mailto to={SUPPORT} />.
       </p>
       <p>
         In particular, the following are prohibited without the Publisher's written permission: copying or imitating the Salon DZ visual
