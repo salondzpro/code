@@ -116,7 +116,7 @@ if (a1('notifier')) {
   if (dossier.notifieLe) throw new Error('Déjà prévenu.');
   const ins = await db
     .from('notifications')
-    .insert({ user_id: salon.owner_id, type: 'booking_completed', title: 'Votre Réel est en ligne', body: 'Acceptez l’invitation pour gagner plus de vues sur Instagram.', data: { kind: 'campaign', audience: 'pro', url: '/pro?reel=1' }, booking_id: null })
+    .insert({ user_id: salon.owner_id, type: 'booking_completed', title: `${salon.name.split('|')[0].trim()}, votre Réel est en ligne`, body: 'Acceptez l’invitation : il s’affiche aussi sur votre profil Instagram, avec votre lien de réservation.', data: { kind: 'campaign', audience: 'pro', url: '/pro?reel=1' }, booking_id: null })
     .select('id')
     .single();
   if (ins.error) throw ins.error;

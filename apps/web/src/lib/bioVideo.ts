@@ -41,7 +41,7 @@ export const BIO_VIDEO_SIZE = { width: 1080, height: 1920 };
 const ECHELLE = 1080 / W;
 export const BIO_VIDEO_MS = 25600;
 /** Change avec le dessin : les vidéos déjà préparées sont refaites. */
-const DESIGN = 23;
+const DESIGN = 24;
 
 /* Charte (styles/claude.css, tokens.css) + les noirs et couleurs d'état de la vidéo des pros. */
 const INK = '#2f2c28';
@@ -76,7 +76,7 @@ export type BioVideoData = {
   initials: string;
   /** Sans validation manuelle, le rendez-vous est pris tout de suite. */
   confirmed: boolean;
-  /** Salon d'hommes : couleur d'accent bleue, sinon rose. */
+  /** Salon d'hommes ou mixte : version bleue ; salon de femmes : version rose. */
   men: boolean;
   accent: string;
   /** Ses 5 premières prestations : prix écrit, montant (pour le compteur), « à partir de », photo. */
@@ -148,7 +148,7 @@ export async function loadBioVideo(salon: SalonOwnerView, link: string, date: st
   const ferme = salon.openingHours.find((h) => h.dayOfWeek === jourSemaine && !h.isClosed)?.closesAt ?? null;
   const ouvert = ferme ? t('Ouvert jusqu’à {time}', { time: ferme.endsWith(':00') ? `${Number(ferme.slice(0, 2))}h` : ferme.replace(':', 'h') }) : null;
   const today = new Date().toISOString().slice(0, 10);
-  const men = salon.genderTarget === 'men';
+  const men = salon.genderTarget !== 'women';
   const jour = (k: string) => capitalize(pretty(k, { weekday: 'long', day: 'numeric', month: 'long' }));
   return {
     salon: salon.name,
@@ -224,7 +224,7 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /* ------------------------------ Outils de dessin ------------------------------ */
 
-export function box(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string | null, stroke?: string, lw = 1) {
+function box(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string | null, stroke?: string, lw = 1) {
   g.beginPath();
   g.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2)));
   if (fill) {
@@ -239,7 +239,7 @@ export function box(g: CanvasRenderingContext2D, x: number, y: number, w: number
 }
 
 /** Une ligne de texte, coupée par « … » si elle dépasse. Rend la largeur dessinée. */
-export function line(g: CanvasRenderingContext2D, text: string, x: number, y: number, font: string, color: string, align: CanvasTextAlign = 'left', max = 0): number {
+function line(g: CanvasRenderingContext2D, text: string, x: number, y: number, font: string, color: string, align: CanvasTextAlign = 'left', max = 0): number {
   g.font = font;
   g.fillStyle = color;
   g.textAlign = align;
@@ -253,7 +253,7 @@ export function line(g: CanvasRenderingContext2D, text: string, x: number, y: nu
 }
 
 /** La plus grande taille qui tient : un long nom de salon reste entier. */
-export function fit(g: CanvasRenderingContext2D, text: string, weight: number, size: number, max: number): string {
+function fit(g: CanvasRenderingContext2D, text: string, weight: number, size: number, max: number): string {
   let px = size;
   g.font = f(weight, px);
   while (px > 20 && g.measureText(text).width > max) {
@@ -264,7 +264,7 @@ export function fit(g: CanvasRenderingContext2D, text: string, weight: number, s
 }
 
 /** Image recadrée (« cover »), avec un zoom facultatif. */
-export function picture(g: CanvasRenderingContext2D, img: Picture, x: number, y: number, w: number, h: number, r = 0, zoom = 1) {
+function picture(g: CanvasRenderingContext2D, img: Picture, x: number, y: number, w: number, h: number, r = 0, zoom = 1) {
   g.save();
   g.beginPath();
   g.roundRect(x, y, w, h, r);
@@ -280,7 +280,7 @@ export function picture(g: CanvasRenderingContext2D, img: Picture, x: number, y:
 }
 
 /** Le rond du salon : son logo, sinon sa photo, sinon ses initiales. */
-export function avatar(g: CanvasRenderingContext2D, d: BioVideoData, x: number, y: number, r: number) {
+function avatar(g: CanvasRenderingContext2D, d: BioVideoData, x: number, y: number, r: number) {
   const img = d.logo ?? d.cover;
   if (img) {
     picture(g, img, x - r, y - r, r * 2, r * 2, r);
@@ -307,7 +307,7 @@ function star(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, co
 }
 
 /** Coche dessinée progressivement (`k` de 0 à 1). */
-export function check(g: CanvasRenderingContext2D, cx: number, cy: number, s: number, k: number, color: string, lw: number) {
+function check(g: CanvasRenderingContext2D, cx: number, cy: number, s: number, k: number, color: string, lw: number) {
   if (k <= 0) return;
   const pts: [number, number][] = [
     [cx - s * 0.5, cy],
@@ -338,7 +338,7 @@ export function check(g: CanvasRenderingContext2D, cx: number, cy: number, s: nu
  * Carte « en 3D » : rotation autour de l'axe vertical (`ry`) et horizontal (`rx`) simulée par un
  * écrasement et un cisaillement — le canvas 2D n'a pas de perspective, l'œil n'y voit que du feu.
  */
-export function tilt(g: CanvasRenderingContext2D, cx: number, cy: number, ry: number, rx: number, s: number, draw: () => void) {
+function tilt(g: CanvasRenderingContext2D, cx: number, cy: number, ry: number, rx: number, s: number, draw: () => void) {
   g.save();
   g.translate(cx, cy);
   g.transform(Math.cos(ry) * s, Math.sin(ry) * 0.2 * s, -Math.sin(rx) * 0.2 * s, Math.cos(rx) * s, 0, 0);
@@ -351,7 +351,7 @@ export function tilt(g: CanvasRenderingContext2D, cx: number, cy: number, ry: nu
  * une ombre floue recalculée à chaque image ralentissait toute la fabrication de la vidéo).
  */
 const cartes = new Map<string, HTMLCanvasElement>();
-export function carteOmbree(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string, blur: number, dy: number, alpha: number, stroke?: string, lw = 1) {
+function carteOmbree(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string, blur: number, dy: number, alpha: number, stroke?: string, lw = 1) {
   const key = [w, h, r, fill, blur, dy, alpha, stroke ?? '', lw].join('|');
   let c = cartes.get(key);
   const pad = blur * 2 + Math.abs(dy);
@@ -370,7 +370,7 @@ export function carteOmbree(g: CanvasRenderingContext2D, x: number, y: number, w
 }
 
 /** Ombre portée douce sous une carte (aplat, jamais de halo coloré). */
-export function shadowed(g: CanvasRenderingContext2D, blur: number, dy: number, alpha: number, draw: () => void) {
+function shadowed(g: CanvasRenderingContext2D, blur: number, dy: number, alpha: number, draw: () => void) {
   g.save();
   g.shadowColor = `rgba(0,0,0,${alpha})`;
   g.shadowBlur = blur;
@@ -415,7 +415,7 @@ function pointerHand(g: CanvasRenderingContext2D, x: number, y: number, s: numbe
   g.restore();
 }
 
-export function finger(g: CanvasRenderingContext2D, x: number, y: number, l: number, tap: number) {
+function finger(g: CanvasRenderingContext2D, x: number, y: number, l: number, tap: number) {
   const arrive = out((l - (tap - 500)) / 450);
   if (arrive <= 0) return;
   const leave = clamp((l - tap - 320) / 240);
@@ -488,29 +488,136 @@ const ei = (x: number) => {
 /** Visible entre `a` et `b` (ms), avec fondu d'entrée et de sortie. */
 const fenetre = (ms: number, a: number, b: number, fin = 200) => Math.min(out((ms - a) / 250), 1 - out((ms - (b - fin)) / fin));
 
-/** Le fond clair de l'accueil : blanc, halo pêche à gauche, halo lavande à droite (peint une fois). */
-let fondCache: HTMLCanvasElement | null = null;
-function fondClair(g: CanvasRenderingContext2D) {
-  if (!fondCache) {
-    fondCache = document.createElement('canvas');
-    fondCache.width = W * ECHELLE;
-    fondCache.height = H * ECHELLE;
-    const c = fondCache.getContext('2d')!;
-    c.scale(ECHELLE, ECHELLE);
-    c.fillStyle = BG;
-    c.fillRect(0, 0, W, H);
-    for (const [x, y, col] of [
-      [-60, 820, '241,217,198'],
-      [780, 380, '216,221,241'],
-    ] as const) {
-      const r = c.createRadialGradient(x, y, 0, x, y, 440);
-      r.addColorStop(0, `rgba(${col},0.9)`);
-      r.addColorStop(1, `rgba(${col},0)`);
-      c.fillStyle = r;
-      c.fillRect(0, 0, W, H);
-    }
+/*
+ * L'ARRIÈRE-PLAN VIVANT (22 déc. 2026, demande du propriétaire : « juste changer le background, mieux animé, sans
+ * rien changer d'autre »). De grandes nappes de couleur qui coulent derrière le téléphone, une teinte par scène, et
+ * une onde douce qui part du doigt à chaque toucher. Peint en tout petit puis agrandi : lisse, et presque gratuit.
+ */
+type Teintes = [string, string, string, string];
+/**
+ * DEUX VERSIONS (22 déc. 2026, demande du propriétaire : « les hommes ne sont pas trop rose ») : rose clair pour les
+ * salons de femmes, bleu nuit pour les salons d'hommes et mixtes, sans aucun rose jusqu'à la fin.
+ * L'ouverture « le lien EN BIO » : le fond et ses nappes, la lumière du téléphone, le titre ; `accent` : les offres.
+ */
+const VERSIONS: Record<'femme' | 'homme', { fond: Teintes; lueur: string[]; texte: string; accent: string }> = {
+  femme: { fond: ['253,243,246', '248,176,204', '252,206,170', '206,204,250'], lueur: ['#ffc7a8', '#f9729f', '#c86be0', '#7f8cf5', '#f9a0bd', '#ffc7a8'], texte: INK, accent: '#e0457b' },
+  homme: { fond: ['9,15,38', '26,66,168', '16,112,150', '40,56,150'], lueur: ['#d9efff', '#5fb4ff', '#2f6bff', '#3f8cff', '#4fd2f0', '#d9efff'], texte: '#ffffff', accent: '#2f62c8' },
+};
+const version = (men: boolean) => VERSIONS[men ? 'homme' : 'femme'];
+/** [début de la scène (ms), le fond, trois nappes] */
+const teintes = (men: boolean): [number, Teintes][] =>
+  men
+    ? [
+        [0, VERSIONS.homme.fond],
+        [3300, ['245,249,253', '168,204,238', '206,222,236', '176,218,232']],
+        [9200, ['244,248,254', '160,192,246', '170,218,238', '204,216,240']],
+        [12400, ['247,249,250', '196,212,226', '232,222,200', '176,206,236']],
+        [14400, ['246,252,248', '178,220,184', '176,220,226', '206,226,214']],
+        [FIN, ['246,249,253', '170,204,240', '208,220,232', '180,216,236']],
+      ]
+    : [
+        [0, VERSIONS.femme.fond],
+        [3300, ['253,247,249', '250,190,212', '252,214,186', '214,214,248']],
+        [9200, ['247,248,254', '190,202,250', '246,198,224', '222,212,250']],
+        [12400, ['254,250,245', '252,210,170', '250,196,206', '248,228,190']],
+        [14400, ['248,252,246', '190,222,176', '250,222,186', '200,226,222']],
+        [FIN, ['253,248,249', '250,196,214', '250,214,190', '212,214,248']],
+      ];
+const melange = (a: string, b: string, k: number) => {
+  const y = b.split(',').map(Number);
+  return a.split(',').map((v, i) => Math.round(mix(Number(v), y[i]!, k))).join(',');
+};
+let petitFond: HTMLCanvasElement | null = null;
+function fondVivant(g: CanvasRenderingContext2D, ms: number, men: boolean) {
+  if (!petitFond) {
+    petitFond = document.createElement('canvas');
+    petitFond.width = 180;
+    petitFond.height = 320;
   }
-  g.drawImage(fondCache, 0, 0, W, H);
+  const c = petitFond.getContext('2d')!;
+  const scenes = teintes(men);
+  const i = scenes.filter(([debut]) => ms >= debut).length - 1;
+  const k = i > 0 ? ei((ms - scenes[i]![0]) / (i === 1 ? 420 : 900)) : 1;
+  const de = scenes[Math.max(0, i - 1)]![1];
+  const vers = scenes[i]![1];
+  const [fond, ...nappes] = vers.map((v, n) => melange(de[n]!, v, k)) as Teintes;
+  c.globalAlpha = 1;
+  c.fillStyle = `rgb(${fond})`;
+  c.fillRect(0, 0, 180, 320);
+  const s = ms / 1000;
+  // chaque nappe suit sa propre courbe, sur un tour de 7 à 11 s : le fond ne repasse jamais deux fois pareil
+  const places: [number, number, number, number][] = [
+    [30 + 62 * Math.sin(s * 0.83), 210 + 74 * Math.cos(s * 0.61), 132, 0.95],
+    [152 + 52 * Math.cos(s * 0.71 + 1), 78 + 66 * Math.sin(s * 0.89 + 0.6), 122, 0.9],
+    [94 + 80 * Math.sin(s * 0.57 + 2.4), 286 + 46 * Math.cos(s * 0.77 + 1.7), 118, 0.85],
+    [70 + 66 * Math.cos(s * 0.66 + 3.6), 24 + 44 * Math.sin(s * 0.93 + 2.2), 92, 0.6],
+  ];
+  places.forEach(([x, y, r, a], n) => {
+    const d = c.createRadialGradient(x, y, 0, x, y, r);
+    const col = nappes[n % 3]!;
+    d.addColorStop(0, `rgba(${col},${a})`);
+    d.addColorStop(0.55, `rgba(${col},${a * 0.45})`);
+    d.addColorStop(1, `rgba(${col},0)`);
+    c.fillStyle = d;
+    c.fillRect(0, 0, 180, 320);
+  });
+  g.save();
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(petitFond, 0, 0, W, H);
+  // l'onde qui s'ouvre derrière le téléphone à chaque toucher, et deux fois à la confirmation
+  const ondes = [...Object.values(TAP), 14650, 15100];
+  ondes.forEach((t0) => {
+    const u = (ms - t0) / 1300;
+    if (u <= 0 || u >= 1) return;
+    const e = out(u);
+    if (t0 === TAP.lien) return; // l'ouverture a sa propre lumière (`lueurInstagram`)
+    g.globalAlpha = (1 - u) * 0.75;
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 5 + 46 * (1 - e);
+    g.beginPath();
+    g.roundRect(360 - 250 - 330 * e, 820 - 520 - 330 * e, 500 + 660 * e, 1040 + 660 * e, 80 + 220 * e);
+    g.stroke();
+  });
+  g.restore();
+}
+
+/*
+ * L'OUVERTURE « le lien EN BIO » (22 déc. 2026, demande du propriétaire : « change-la un
+ * peu ») : une lumière tourne derrière le téléphone, le suit quand la caméra s'approche,
+ * et s'intensifie au toucher du lien. Traits superposés, sans filtre de flou (absent de Safari).
+ */
+function lueurInstagram(g: CanvasRenderingContext2D, ms: number, cx: number, cy: number, sc: number, men: boolean) {
+  const nait = out((ms - 150) / 900);
+  if (nait <= 0) return;
+  const toucher = clamp((ms - TAP.lien) / 120) * (1 - 0.4 * clamp((ms - TAP.lien - 120) / 400));
+  const force = nait * (0.82 + 0.18 * Math.sin(ms / 420) + 0.5 * toucher);
+  const angle = ms / 1000 * 1.5 - 1.2;
+  let couleur: CanvasGradient;
+  if (typeof g.createConicGradient === 'function') couleur = g.createConicGradient(angle, 0, 0);
+  else couleur = g.createLinearGradient(-420 * Math.cos(angle), -420 * Math.sin(angle), 420 * Math.cos(angle), 420 * Math.sin(angle));
+  const { lueur } = version(men);
+  lueur.forEach((c, i) => couleur.addColorStop(i / (lueur.length - 1), c));
+  g.save();
+  g.translate(cx, cy);
+  g.scale(sc, sc);
+  g.strokeStyle = couleur;
+  const N = 26;
+  for (let n = 0; n < N; n += 1) {
+    const e = n / (N - 1);
+    g.globalAlpha = Math.min(1, 0.052 * force);
+    g.lineWidth = 8 + 210 * e * e;
+    g.beginPath();
+    g.roundRect(-250, -520, 500, 1040, 80);
+    g.stroke();
+  }
+  // le liseré net, au ras du téléphone
+  g.globalAlpha = Math.min(1, 0.9 * force);
+  g.lineWidth = 7;
+  g.beginPath();
+  g.roundRect(-251, -521, 502, 1042, 81);
+  g.stroke();
+  g.restore();
 }
 
 /** Petit mot (Poppins) + grand mot (Lora) qui s'écrit lettre par lettre. */
@@ -1278,8 +1385,7 @@ function iphoneAccueil(g: CanvasRenderingContext2D, pouls: number) {
    Aplats blancs ou encre, UNE couleur d'accent (le rose de l'espace clientes), grands chiffres en Lora,
    petites étiquettes en capitales espacées, ombre douce. Aucun relief, aucun dégradé, aucun emoji. Repère 1080. */
 
-const ACCENT = '#e0457b';
-const ACCENT_FOND = '#fdeef3';
+let ACCENT = VERSIONS.femme.accent;
 
 /** Petite étiquette en capitales espacées. */
 function etiquette(g: CanvasRenderingContext2D, txt: string, x: number, y: number, couleur: string, align: 'left' | 'center' = 'center') {
@@ -1289,46 +1395,22 @@ function etiquette(g: CanvasRenderingContext2D, txt: string, x: number, y: numbe
   espace(g, txt, align === 'center' ? x - (w - 5) / 2 : x, y, f(600, 19), couleur, 5);
 }
 
-/** Le cadeau, au trait. */
-function cadeauTrait(g: CanvasRenderingContext2D, x: number, y: number, s: number, couleur: string) {
-  g.save();
-  g.translate(x, y);
-  g.scale(s, s);
-  g.strokeStyle = couleur;
-  g.lineWidth = 3;
-  g.lineJoin = 'round';
-  g.strokeRect(-20, -4, 40, 28);
-  g.strokeRect(-24, -14, 48, 10);
-  g.beginPath();
-  g.moveTo(0, -14);
-  g.lineTo(0, 24);
-  g.moveTo(0, -14);
-  g.bezierCurveTo(-6, -30, -22, -24, 0, -14);
-  g.moveTo(0, -14);
-  g.bezierCurveTo(6, -30, 22, -24, 0, -14);
-  g.stroke();
-  g.restore();
-}
-
-/** Chaque offre : 0 « -25 % », 1 « Prestation offerte », 2 « -15 % sur votre prochaine pose gel », 3 code « BIENVENUE10 »,
- *  4 « -10 % » rond, 5 carte de fidélité « 6e visite offerte ». */
+/** Ce qui tombe dans l'icône : de VRAIS avantages (22 déc. 2026 ; avant : « -25 % », « BIENVENUE10 »… qui n'existaient pas). */
 function objetOffre(g: CanvasRenderingContext2D, k: number) {
   const carte = (w: number, h: number, fond: string, r = 32) => shadowed(g, 40, 22, 0.16, () => box(g, -w / 2, -h / 2, w, h, r, fond));
   if (k === 0) {
     carte(300, 300, '#ffffff');
-    etiquette(g, t('OFFRE'), 0, -84, SOUS);
-    line(g, '-25%', 0, 40, serif(500, 120), INK, 'center');
+    etiquette(g, t('RÉSERVEZ'), 0, -84, SOUS);
+    line(g, '24h/24', 0, 34, serif(500, 80), INK, 'center');
     box(g, -34, 74, 68, 4, 2, ACCENT);
   } else if (k === 1) {
     carte(380, 230, NOIR);
-    cadeauTrait(g, 0, -42, 1.2, '#ffffff');
-    line(g, t('Prestation'), 0, 46, serif(500, 44), '#ffffff', 'center');
-    etiquette(g, t('OFFERTE'), 0, 88, ACCENT);
+    check(g, 0, -44, 58, 1, '#ffffff', 8);
+    line(g, t('Sans appeler'), 0, 62, serif(500, 48), '#ffffff', 'center', 340);
   } else if (k === 2) {
     carte(360, 300, '#ffffff');
-    line(g, '-15%', 0, -6, serif(500, 118), ACCENT, 'center');
-    line(g, t('sur votre prochaine'), 0, 60, f(400, 25), SOUS, 'center');
-    line(g, t('pose gel'), 0, 96, f(600, 27), INK, 'center');
+    line(g, t('Rappel'), 0, 10, serif(500, 88), ACCENT, 'center', 320);
+    line(g, t('avant votre rendez-vous'), 0, 72, f(500, 25), SOUS, 'center', 320);
   } else if (k === 3) {
     carte(420, 170, '#ffffff', 85);
     g.strokeStyle = '#d8d8de';
@@ -1336,8 +1418,8 @@ function objetOffre(g: CanvasRenderingContext2D, k: number) {
     g.setLineDash([9, 8]);
     box(g, -196, -71, 392, 142, 71, null, '#d8d8de', 2.5);
     g.setLineDash([]);
-    etiquette(g, t('CODE'), 0, -24, SOUS);
-    espace(g, 'BIENVENUE10', -150, 34, f(600, 38), INK, 3);
+    etiquette(g, t('EN LIGNE'), 0, -24, SOUS);
+    line(g, 'salondz.com', 0, 36, f(600, 42), INK, 'center');
   } else if (k === 4) {
     shadowed(g, 40, 22, 0.2, () => {
       g.fillStyle = ACCENT;
@@ -1350,30 +1432,23 @@ function objetOffre(g: CanvasRenderingContext2D, k: number) {
     g.beginPath();
     g.arc(0, 0, 112, 0, Math.PI * 2);
     g.stroke();
-    line(g, '-10%', 0, 30, serif(500, 84), '#ffffff', 'center');
+    check(g, 0, 0, 100, 1, '#ffffff', 13);
   } else {
     carte(420, 240, '#ffffff');
-    etiquette(g, t('FIDÉLITÉ'), -180, -66, ACCENT, 'left');
-    line(g, t('6e visite offerte'), -180, -12, serif(500, 40), INK, 'left', 360);
-    for (let i = 0; i < 6; i += 1) {
-      const cx = -165 + i * 66;
+    etiquette(g, t('RENDEZ-VOUS'), 0, -66, ACCENT);
+    line(g, t('En 3 gestes'), 0, -6, serif(500, 48), INK, 'center', 380);
+    for (let i = 0; i < 3; i += 1) {
+      g.fillStyle = i < 2 ? INK : ACCENT;
       g.beginPath();
-      g.arc(cx, 60, 22, 0, Math.PI * 2);
-      if (i < 5) {
-        g.fillStyle = INK;
-        g.fill();
-        check(g, cx, 60, 18, 1, '#ffffff', 3.5);
-      } else {
-        g.fillStyle = ACCENT_FOND;
-        g.fill();
-        cadeauTrait(g, cx, 62, 0.55, ACCENT);
-      }
+      g.arc(-70 + i * 70, 62, 25, 0, Math.PI * 2);
+      g.fill();
+      check(g, -70 + i * 70, 62, 20, 1, '#ffffff', 4);
     }
   }
 }
 
 /** Badge officiel de boutique (330 × 118, repère 1080). */
-export function badge(g: CanvasRenderingContext2D, x: number, y: number, apple: boolean) {
+function badge(g: CanvasRenderingContext2D, x: number, y: number, apple: boolean) {
   box(g, x, y, apple ? 330 : 368, 118, 24, '#000000', '#a6a6a6', 2);
   g.save();
   if (apple) {
@@ -1422,7 +1497,7 @@ function finalApp(g: CanvasRenderingContext2D, ms: number) {
     [t('Téléchargez'), t('l’application'), 'SALON DZ'].forEach((s, i) => line(g, s, 90, 422 + i * 104, serif(500, 96), INK, 'left', 900));
   });
   apparait(420, 24, () => {
-    lignes(g, t('Réservez votre salon en quelques secondes, avec des offres réservées à l’application.'), f(400, 34), 640).forEach((s, i) => line(g, s, 94, 708 + i * 48, f(400, 34), SOUS));
+    lignes(g, t('Réservez votre salon en quelques secondes, sans appeler.'), f(400, 34), 640).forEach((s, i) => line(g, s, 94, 708 + i * 48, f(400, 34), SOUS));
   });
   // les badges officiels, après la pluie d'offres
   [true, false].forEach((apple, i) => {
@@ -1562,16 +1637,10 @@ function lignes(g: CanvasRenderingContext2D, text: string, font: string, max: nu
 
 function sequence(g: CanvasRenderingContext2D, ms: number, d: BioVideoData) {
   const s = ms / 1000;
-  // fond : noir pour Instagram, puis clair
-  fondClair(g);
-  const noir = ms < 3600 ? 1 - out((ms - 3300) / 350) : 0;
-  if (noir > 0) {
-    g.save();
-    g.globalAlpha = noir;
-    bg(g, NOIR);
-    g.restore();
-  }
-  mots(g, ms, 250, 1750, t('le lien'), t('EN BIO'), '#ffffff');
+  // fond : l'ouverture, puis une teinte par scène
+  fondVivant(g, ms, d.men);
+  ACCENT = version(d.men).accent;
+  mots(g, ms, 250, 1750, t('le lien'), t('EN BIO'), version(d.men).texte);
   mots(g, ms, 4100, 9200, t('sa'), t('PAGE'), INK);
   mots(g, ms, 9200, 12400, t('le'), t('CRÉNEAU'), INK);
   mots(g, ms, 12400, 14400, t('presque'), t('FINI'), INK);
@@ -1675,6 +1744,7 @@ function sequence(g: CanvasRenderingContext2D, ms: number, d: BioVideoData) {
     ecran = (e) => ecranOkFond(e, d);
     dessus = () => couchesOk(g, d, ms, eclat);
   }
+  if (ms < 3500) lueurInstagram(g, ms, cx, cy, sc, d.men);
   if (part < 1) telephone(g, cx, cy, ry, rx, rz, sc, 1 - part * 0.6, ecran, dessus);
   // le flash blanc de la plongée dans le lien
   const fl = s > 3.2 && s < 3.9 ? Math.min(out((s - 3.2) / 0.2), 1 - out((s - 3.5) / 0.4)) : 0;
