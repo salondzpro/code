@@ -45,7 +45,8 @@ function zipDir(dir) {
     for (const name of readdirSync(d)) {
       const p = join(d, name);
       const rel = relative(dir, p).split('\\').join('/');
-      if (rel === 'ota' || rel.startsWith('ota/')) continue;
+      // Pages du SITE seulement (maquettes, flyers à imprimer) : 40 Mo de trop dans chaque mise à jour des applications.
+      if (rel === 'ota' || rel === 'maquettes' || rel === 'flyers') continue;
       if (statSync(p).isDirectory()) walk(p);
       else files[rel] = [readFileSync(p), { level: /\.(png|webp|jpg|woff2|zip)$/.test(name) ? 0 : 9 }];
     }

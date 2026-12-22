@@ -224,7 +224,7 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /* ------------------------------ Outils de dessin ------------------------------ */
 
-function box(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string | null, stroke?: string, lw = 1) {
+export function box(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string | null, stroke?: string, lw = 1) {
   g.beginPath();
   g.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2)));
   if (fill) {
@@ -239,7 +239,7 @@ function box(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: nu
 }
 
 /** Une ligne de texte, coupée par « … » si elle dépasse. Rend la largeur dessinée. */
-function line(g: CanvasRenderingContext2D, text: string, x: number, y: number, font: string, color: string, align: CanvasTextAlign = 'left', max = 0): number {
+export function line(g: CanvasRenderingContext2D, text: string, x: number, y: number, font: string, color: string, align: CanvasTextAlign = 'left', max = 0): number {
   g.font = font;
   g.fillStyle = color;
   g.textAlign = align;
@@ -253,7 +253,7 @@ function line(g: CanvasRenderingContext2D, text: string, x: number, y: number, f
 }
 
 /** La plus grande taille qui tient : un long nom de salon reste entier. */
-function fit(g: CanvasRenderingContext2D, text: string, weight: number, size: number, max: number): string {
+export function fit(g: CanvasRenderingContext2D, text: string, weight: number, size: number, max: number): string {
   let px = size;
   g.font = f(weight, px);
   while (px > 20 && g.measureText(text).width > max) {
@@ -264,7 +264,7 @@ function fit(g: CanvasRenderingContext2D, text: string, weight: number, size: nu
 }
 
 /** Image recadrée (« cover »), avec un zoom facultatif. */
-function picture(g: CanvasRenderingContext2D, img: Picture, x: number, y: number, w: number, h: number, r = 0, zoom = 1) {
+export function picture(g: CanvasRenderingContext2D, img: Picture, x: number, y: number, w: number, h: number, r = 0, zoom = 1) {
   g.save();
   g.beginPath();
   g.roundRect(x, y, w, h, r);
@@ -280,7 +280,7 @@ function picture(g: CanvasRenderingContext2D, img: Picture, x: number, y: number
 }
 
 /** Le rond du salon : son logo, sinon sa photo, sinon ses initiales. */
-function avatar(g: CanvasRenderingContext2D, d: BioVideoData, x: number, y: number, r: number) {
+export function avatar(g: CanvasRenderingContext2D, d: BioVideoData, x: number, y: number, r: number) {
   const img = d.logo ?? d.cover;
   if (img) {
     picture(g, img, x - r, y - r, r * 2, r * 2, r);
@@ -307,7 +307,7 @@ function star(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, co
 }
 
 /** Coche dessinée progressivement (`k` de 0 à 1). */
-function check(g: CanvasRenderingContext2D, cx: number, cy: number, s: number, k: number, color: string, lw: number) {
+export function check(g: CanvasRenderingContext2D, cx: number, cy: number, s: number, k: number, color: string, lw: number) {
   if (k <= 0) return;
   const pts: [number, number][] = [
     [cx - s * 0.5, cy],
@@ -338,7 +338,7 @@ function check(g: CanvasRenderingContext2D, cx: number, cy: number, s: number, k
  * Carte « en 3D » : rotation autour de l'axe vertical (`ry`) et horizontal (`rx`) simulée par un
  * écrasement et un cisaillement — le canvas 2D n'a pas de perspective, l'œil n'y voit que du feu.
  */
-function tilt(g: CanvasRenderingContext2D, cx: number, cy: number, ry: number, rx: number, s: number, draw: () => void) {
+export function tilt(g: CanvasRenderingContext2D, cx: number, cy: number, ry: number, rx: number, s: number, draw: () => void) {
   g.save();
   g.translate(cx, cy);
   g.transform(Math.cos(ry) * s, Math.sin(ry) * 0.2 * s, -Math.sin(rx) * 0.2 * s, Math.cos(rx) * s, 0, 0);
@@ -351,7 +351,7 @@ function tilt(g: CanvasRenderingContext2D, cx: number, cy: number, ry: number, r
  * une ombre floue recalculée à chaque image ralentissait toute la fabrication de la vidéo).
  */
 const cartes = new Map<string, HTMLCanvasElement>();
-function carteOmbree(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string, blur: number, dy: number, alpha: number, stroke?: string, lw = 1) {
+export function carteOmbree(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string, blur: number, dy: number, alpha: number, stroke?: string, lw = 1) {
   const key = [w, h, r, fill, blur, dy, alpha, stroke ?? '', lw].join('|');
   let c = cartes.get(key);
   const pad = blur * 2 + Math.abs(dy);
@@ -370,7 +370,7 @@ function carteOmbree(g: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 /** Ombre portée douce sous une carte (aplat, jamais de halo coloré). */
-function shadowed(g: CanvasRenderingContext2D, blur: number, dy: number, alpha: number, draw: () => void) {
+export function shadowed(g: CanvasRenderingContext2D, blur: number, dy: number, alpha: number, draw: () => void) {
   g.save();
   g.shadowColor = `rgba(0,0,0,${alpha})`;
   g.shadowBlur = blur;
@@ -415,7 +415,7 @@ function pointerHand(g: CanvasRenderingContext2D, x: number, y: number, s: numbe
   g.restore();
 }
 
-function finger(g: CanvasRenderingContext2D, x: number, y: number, l: number, tap: number) {
+export function finger(g: CanvasRenderingContext2D, x: number, y: number, l: number, tap: number) {
   const arrive = out((l - (tap - 500)) / 450);
   if (arrive <= 0) return;
   const leave = clamp((l - tap - 320) / 240);
@@ -1373,7 +1373,7 @@ function objetOffre(g: CanvasRenderingContext2D, k: number) {
 }
 
 /** Badge officiel de boutique (330 × 118, repère 1080). */
-function badge(g: CanvasRenderingContext2D, x: number, y: number, apple: boolean) {
+export function badge(g: CanvasRenderingContext2D, x: number, y: number, apple: boolean) {
   box(g, x, y, apple ? 330 : 368, 118, 24, '#000000', '#a6a6a6', 2);
   g.save();
   if (apple) {
