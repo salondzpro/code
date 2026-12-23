@@ -33,6 +33,10 @@ export interface AuthUser {
  * SESSION D'ADMINISTRATION BORNÉE (14 nov. 2026) : au-delà de ce délai depuis la dernière connexion
  * réelle, l'administration exige de se reconnecter. Un téléphone oublié ouvert ne garde pas les clés
  * de la plateforme pendant des semaines (le jeton Supabase, lui, se rafraîchit indéfiniment).
+ *
+ * EXCEPTION (23 déc. 2026, demande du propriétaire) : le niveau `owner` dont la session a passé le
+ * code Google Authenticator (`aal2`) n'expire plus. Le code reste exigé à chaque NOUVELLE connexion,
+ * et retirer l'accès (`disabled_at`) coupe toujours une session en cours.
  */
 export const ADMIN_SESSION_MAX_HOURS = 12;
 
@@ -291,7 +295,8 @@ export default fp(async (app) => {
     }
     // Connexion trop ancienne : on redemande le mot de passe (code dédié, l'écran sait quoi proposer).
     const authAt = req.user!.authAt;
-    if (authAt && Date.now() / 1000 - authAt > ADMIN_SESSION_MAX_HOURS * 3600) {
+    const sansLimite = row.level === 'owner' && req.user!.aal === 'aal2';
+    if (!sansLimite && authAt && Date.now() / 1000 - authAt > ADMIN_SESSION_MAX_HOURS * 3600) {
       throw new AppError(403, 'ADMIN_REAUTH', 'Pour votre sécurité, reconnectez-vous pour continuer dans l’administration.');
     }
     /**

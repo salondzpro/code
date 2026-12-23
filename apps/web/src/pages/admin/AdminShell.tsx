@@ -99,7 +99,11 @@ const BAS: { to: string; label: string; icon: typeof Store; end?: boolean; group
   { to: '/admin/finances', label: 'Argent', icon: Wallet, groupe: 'argent' },
 ];
 
-/** Verrouillage après inactivité (14 nov. 2026) : un poste laissé ouvert ne garde pas les clés. */
+/**
+ * Verrouillage après inactivité (14 nov. 2026) : un poste laissé ouvert ne garde pas les clés.
+ * Sauf le TÉLÉPHONE du propriétaire (23 déc. 2026, sa demande) : il a son propre verrou, on y reste
+ * connecté sans limite.
+ */
 const INACTIVITE_MIN = 20;
 
 /**
@@ -177,9 +181,10 @@ export function AdminLayout() {
   const aTraiter = tableau.data?.aTraiter;
 
   // Verrouillage : sans geste pendant 20 min, la session se ferme et l'on revient à la
-  // connexion, avec retour ici. Le serveur borne aussi la session d'administration à 12 h.
+  // connexion, avec retour ici. Le serveur borne aussi à 12 h la session du niveau `support`.
+  const resteOuvert = me.data?.level === 'owner' && window.matchMedia('(pointer: coarse)').matches;
   useEffect(() => {
-    if (!session) return;
+    if (!session || !me.data || resteOuvert) return;
     let dernier = Date.now();
     const geste = () => (dernier = Date.now());
     const evts = ['pointerdown', 'keydown', 'scroll', 'visibilitychange'] as const;
@@ -194,12 +199,12 @@ export function AdminLayout() {
       window.clearInterval(id);
       evts.forEach((e) => window.removeEventListener(e, geste));
     };
-  }, [session, signOut]);
+  }, [session, signOut, me.data, resteOuvert]);
 
   if (loading || (!!session && me.isPending)) return <PageLoading />;
   // Personne de connecté : l'écran de connexion, et on revient ici ensuite.
   if (!session) return <Navigate to={`/admin/connexion?next=${encodeURIComponent(pathname)}`} replace />;
-  // Connexion trop ancienne (plus de 12 h, `ADMIN_REAUTH`) : on redemande le mot de passe, sans
+  // Connexion trop ancienne (plus de 12 h, `ADMIN_REAUTH`, niveau `support`) : on redemande le mot de passe, sans
   // renvoyer à l'accueil — c'est bien un administrateur.
   if (me.isError && me.error instanceof ApiError && me.error.code === 'ADMIN_REAUTH')
     return (
