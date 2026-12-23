@@ -98,10 +98,10 @@ try {
   p.on('console', (m) => { if (m.type() === 'error') reponses.push(`console: ${m.text().slice(0, 160)}`); });
   const erreurs = [];
   p.on('pageerror', (e) => erreurs.push(e.message));
-  await p.goto(`${SITE}/app`);
-  await p.click('#cta');
+  // `/app` renvoie à l'accueil depuis le 10 déc. : on ouvre directement la création de compte.
+  await p.goto(`${SITE}/pro/acces/creer?mail=1`);
   await p.waitForSelector('#pa-creer-nom');
-  verifier(new URL(p.url()).pathname === '/pro/acces/creer', '« Rejoindre » ouvre la création de compte (pas la connexion)');
+  verifier(new URL(p.url()).pathname === '/pro/acces/creer', 'la création de compte s’ouvre');
   verifier((await p.locator('text=Étape 1 sur 3').count()) === 1, 'progression Étape 1 sur 3');
   await p.fill('#pa-creer-nom', 'Test Parcours');
   await p.fill('#pa-creer-tel', tel);

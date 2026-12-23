@@ -3264,4 +3264,5 @@ export const ar: Record<string, string> = {
   "Code incorrect ou expiré. Vérifiez le dernier e-mail reçu.": "الرمز غير صحيح أو منتهي الصلاحية. تحقق من آخر بريد وصلك.",
   "Trop d’essais. Réessayez dans 15 minutes, ou ouvrez le lien reçu par e-mail.": "محاولات كثيرة. أعد المحاولة بعد 15 دقيقة، أو افتح الرابط الذي وصلك بالبريد.",
   "Cette adresse est déjà confirmée : connectez-vous.": "تم تأكيد هذا العنوان من قبل: سجّل الدخول.",
+  "Code reçu par e-mail": "الرمز الذي وصلك بالبريد",
 };

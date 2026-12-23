@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  nettoyerEmail,
+  EMAIL_CODE_LENGTH, nettoyerEmail,
   CATEGORY_IDS,
   BOOKING_SOURCES,
   BOOKING_STATUSES,
@@ -548,11 +548,11 @@ export const emailLinkSchema = z.object({
   nonce: z.string().max(32).optional(),
 });
 export type EmailLinkInput = z.infer<typeof emailLinkSchema>;
-/** Code à 6 chiffres reçu par e-mail à l'inscription ; `password` : celui tapé sur le même écran. */
+/** Code reçu par e-mail à l'inscription ; `password` : celui tapé sur le même écran. */
 export const emailCodeSchema = z.object({
   email: emailSaisi,
   role: z.enum(USER_ROLES).default('client'),
-  code: z.string().trim().regex(/^\d{6}$/, 'Entrez les 6 chiffres du code.'),
+  code: z.string().trim().regex(new RegExp(`^\\d{${EMAIL_CODE_LENGTH}}$`), `Entrez les ${EMAIL_CODE_LENGTH} chiffres du code.`),
   password: z.string().min(8).max(200).optional(),
 });
 export type EmailCodeInput = z.infer<typeof emailCodeSchema>;

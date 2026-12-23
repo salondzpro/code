@@ -13,3 +13,6 @@ export const ALIAS_DOMAIN = 'alias.salondz.com';
 
 /** Adresse interne ? (à ne jamais afficher : montrer `contact_email` à la place). */
 export const isAliasEmail = (email: string | null | undefined) => !!email && email.toLowerCase().endsWith(`@${ALIAS_DOMAIN}`);
+
+/** Longueur du code d'inscription reçu par e-mail : celle réglée dans Supabase (Auth → Email OTP length). */
+export const EMAIL_CODE_LENGTH = 8;

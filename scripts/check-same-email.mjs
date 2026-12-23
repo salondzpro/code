@@ -73,7 +73,8 @@ try {
   // Un administrateur peut lire un code neuf (même jeton que l'e-mail), sans boîte aux lettres.
   const jeton = async (email) => (await db.auth.admin.generateLink({ type: 'magiclink', email })).data?.properties;
   const cj = await jeton(EMAIL);
-  const faux = cj?.email_otp === '000000' ? '111111' : '000000';
+  ok(cj?.email_otp?.length === 8, `code de 8 chiffres, comme EMAIL_CODE_LENGTH (${cj?.email_otp?.length})`);
+  const faux = cj?.email_otp === '00000000' ? '11111111' : '00000000';
   const cf = await call('POST', '/v1/auth/confirm-code', null, { email: EMAIL, role: 'client', code: faux });
   ok(cf.status === 400 && cf.text.includes('CODE_INVALID'), `mauvais code refusé (${cf.status})`);
   const cc = await call('POST', '/v1/auth/confirm-code', null, { email: EMAIL, role: 'client', code: cj?.email_otp, password: PW_CLIENT });

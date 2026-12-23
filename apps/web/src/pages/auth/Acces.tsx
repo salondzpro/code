@@ -30,7 +30,7 @@ import { useFournisseursEtat } from '@/lib/oauth';
 import { navigateurIntegre } from '@/lib/appLinks';
 import { VisageFemme, VisageHomme } from '@/components/GenderFaces';
 import { PhoneDZField, afficherNumero, numeroConnexion, numeroDZ, type PaysTel } from '@/components/PhoneDZField';
-import { demoAccountForCredentials, nettoyerEmail } from '@salondz/constants';
+import { demoAccountForCredentials, EMAIL_CODE_LENGTH, nettoyerEmail } from '@salondz/constants';
 import { describeAuthError, useAuth, type AuthErrorKind } from '@/lib/auth';
 import { readAuthFlow, writeAuthFlow } from '@/lib/authFlow';
 import { api } from '@/lib/api';
@@ -623,7 +623,7 @@ export function AccesEnvoye() {
 
   /** Le code vaut le lien : il confirme l'adresse et ouvre l'espace (23 déc. 2026). */
   const verifier = async (v: string) => {
-    if (enCours.current || v.length !== 6) return;
+    if (enCours.current || v.length !== EMAIL_CODE_LENGTH) return;
     enCours.current = true;
     setVerif(true);
     setError(null);
@@ -689,7 +689,7 @@ export function AccesEnvoye() {
           noValidate
           className="pa-form"
         >
-          <Field label={t('Code à 6 chiffres')} htmlFor="pa-mail-code-i">
+          <Field label={t('Code reçu par e-mail')} htmlFor="pa-mail-code-i">
             <Input
               id="pa-mail-code-i"
               type="text"
@@ -698,15 +698,15 @@ export function AccesEnvoye() {
               enterKeyHint="go"
               dir="ltr"
               className="pa-code"
-              placeholder="••••••"
+              placeholder={'•'.repeat(EMAIL_CODE_LENGTH)}
               value={code}
               readOnly={verif}
               aria-busy={verif}
               onChange={(e) => {
-                const v = e.target.value.replace(/\D/g, '').slice(0, 6);
+                const v = e.target.value.replace(/\D/g, '').slice(0, EMAIL_CODE_LENGTH);
                 setCode(v);
                 setError(null);
-                if (v.length === 6) void verifier(v);
+                if (v.length === EMAIL_CODE_LENGTH) void verifier(v);
               }}
               err={!!error}
             />

@@ -237,7 +237,7 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
     };
     /**
      * AUCUN COMPTE OUVERT SANS PREUVE DE L'ADRESSE (23 déc. 2026, demande du propriétaire), pro comme
-     * cliente : UN e-mail porte un CODE à 6 chiffres et un LIEN, au choix (`/auth/confirm-code`, ou
+     * cliente : UN e-mail porte un CODE et un LIEN, au choix (`/auth/confirm-code`, ou
      * `EmailLink.tsx`). Remplace l'ouverture immédiate (clientes 14 nov., pros 8 déc.), qui laissait
      * s'inscrire avec l'adresse d'un autre. Ne jamais remettre `email_confirm: true` ici.
      */

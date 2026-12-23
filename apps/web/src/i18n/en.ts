@@ -3275,4 +3275,5 @@ export const en: Record<string, string> = {
   "Code incorrect ou expiré. Vérifiez le dernier e-mail reçu.": "Incorrect or expired code. Check the latest e-mail you received.",
   "Trop d’essais. Réessayez dans 15 minutes, ou ouvrez le lien reçu par e-mail.": "Too many attempts. Try again in 15 minutes, or open the link you received by e-mail.",
   "Cette adresse est déjà confirmée : connectez-vous.": "This address is already confirmed: log in.",
+  "Code reçu par e-mail": "Code received by e-mail",
 };
