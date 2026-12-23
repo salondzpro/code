@@ -17,13 +17,12 @@ import { AtSign, CalendarClock, CalendarOff, Camera, ChevronRight, Clock, Eye, F
 import { useApi, useProReseaux, useProSalon, useProSalonMutations } from '@salondz/api-client';
 import { NOM_RESEAU } from '@/components/Reseaux';
 import { MARKET_LABELS_FR, categoryLabel, reseauAffiche, slugifier, wilayaName, type GenderTarget } from '@salondz/constants';
-import { useLabelUrl } from '@/lib/publicLinks';
+import { lienSalon, useLabelUrl } from '@/lib/publicLinks';
 import { PickerField } from '@/components/Picker';
 import { errorText } from '@/components/ErrorMessage';
 import { Avatar, BackButton, BottomSheet, Button, Dim, Field, I, IconButton, Input, ListRow, Textarea, Toggle } from '@/components/ui';
 import { PhotoProfil } from '@/components/PhotoProfil';
 import { openExternal } from '@/lib/openExternal';
-import { env } from '@/lib/env';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { PageLoading } from '@/components/PageLoading';
 import { t } from '@/i18n';
@@ -193,7 +192,7 @@ export function MonSalon() {
       <div className="mpg-hd">
         <BackButton to="/pro/parametres" />
         <h1>{t('Mon salon')}</h1>
-        <IconButton aria-label={t('Aperçu')} title={t('Aperçu')} onClick={() => void openExternal(`${env.siteUrl}/s/${salon.slug}`)}>
+        <IconButton aria-label={t('Aperçu')} title={t('Aperçu')} onClick={() => void openExternal(lienSalon(salon.slug).url)}>
           <I icon={Eye} size={19} />
         </IconButton>
       </div>

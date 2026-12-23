@@ -19,10 +19,9 @@ import { InstagramLogo, SnapchatLogo } from '@/components/BrandIcons';
 import { BackButton, I, IconButton, Segmented, Skeleton } from '@/components/ui';
 import { Wordmark } from '@/components/Wordmark';
 import { ICONE } from '@/lib/actionIcons';
-import { env } from '@/lib/env';
 import { openExternal } from '@/lib/openExternal';
 import { ShareSheet } from './Link';
-import { usePublicUrl } from '@/lib/publicLinks';
+import { lienSalon, usePublicUrl } from '@/lib/publicLinks';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { Screen, NAV_PAD } from '@/components/AppFrame';
 import { LOCALES, getLocale, t } from '@/i18n';
@@ -145,7 +144,7 @@ export function MaPage() {
         <h1>{t('Ma page')}</h1>
         {salon && (
           <>
-            <IconButton aria-label={t('Aperçu')} onClick={() => void openExternal(`${env.siteUrl}/s/${salon.slug}`)}>
+            <IconButton aria-label={t('Aperçu')} onClick={() => void openExternal(lienSalon(salon.slug).url)}>
               <I icon={ICONE.apercu} size={20} />
             </IconButton>
             <IconButton ink aria-label={t('Partager')} onClick={() => setPartage(true)}>

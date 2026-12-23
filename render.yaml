@@ -153,6 +153,247 @@ services:
       - type: rewrite
         source: /app
         destination: /app-page.html
+      # LIEN COURT D'UN SALON : pages réservées du site, puis /<slug> avec l'aperçu de partage (voir scripts/render-web.mjs).
+      - type: rewrite
+        source: /acces
+        destination: /app.html
+      - type: rewrite
+        source: /admin
+        destination: /app.html
+      - type: rewrite
+        source: /aide
+        destination: /app.html
+      - type: rewrite
+        source: /app
+        destination: /app.html
+      - type: rewrite
+        source: /bienvenue
+        destination: /app.html
+      - type: rewrite
+        source: /carte
+        destination: /app.html
+      - type: rewrite
+        source: /categorie
+        destination: /app.html
+      - type: rewrite
+        source: /cgu
+        destination: /app.html
+      - type: rewrite
+        source: /compte
+        destination: /app.html
+      - type: rewrite
+        source: /confidentialite
+        destination: /app.html
+      - type: rewrite
+        source: /connexion
+        destination: /app.html
+      - type: rewrite
+        source: /favoris
+        destination: /app.html
+      - type: rewrite
+        source: /fidelite
+        destination: /app.html
+      - type: rewrite
+        source: /home
+        destination: /app.html
+      - type: rewrite
+        source: /inscription
+        destination: /app.html
+      - type: rewrite
+        source: /intro
+        destination: /app.html
+      - type: rewrite
+        source: /localisation
+        destination: /app.html
+      - type: rewrite
+        source: /marche
+        destination: /app.html
+      - type: rewrite
+        source: /mentions-legales
+        destination: /app.html
+      - type: rewrite
+        source: /notifications
+        destination: /app.html
+      - type: rewrite
+        source: /pro
+        destination: /app.html
+      - type: rewrite
+        source: /profil
+        destination: /app.html
+      - type: rewrite
+        source: /reglages
+        destination: /app.html
+      - type: rewrite
+        source: /rendez-vous
+        destination: /app.html
+      - type: rewrite
+        source: /s
+        destination: /app.html
+      - type: rewrite
+        source: /supprimer
+        destination: /app.html
+      - type: rewrite
+        source: /moi
+        destination: /app.html
+      - type: rewrite
+        source: /sitemap
+        destination: /app.html
+      - type: rewrite
+        source: /share
+        destination: /app.html
+      - type: rewrite
+        source: /api
+        destination: /app.html
+      - type: rewrite
+        source: /assets
+        destination: /app.html
+      - type: rewrite
+        source: /fonts
+        destination: /app.html
+      - type: rewrite
+        source: /demo
+        destination: /app.html
+      - type: rewrite
+        source: /well-known
+        destination: /app.html
+      - type: rewrite
+        source: /robots
+        destination: /app.html
+      - type: rewrite
+        source: /index
+        destination: /app.html
+      - type: rewrite
+        source: /sw
+        destination: /app.html
+      - type: rewrite
+        source: /manifest
+        destination: /app.html
+      - type: rewrite
+        source: /favicon
+        destination: /app.html
+      - type: rewrite
+        source: /icon
+        destination: /app.html
+      - type: rewrite
+        source: /hors-ligne
+        destination: /app.html
+      - type: rewrite
+        source: /static
+        destination: /app.html
+      - type: rewrite
+        source: /v1
+        destination: /app.html
+      - type: rewrite
+        source: /internal
+        destination: /app.html
+      - type: rewrite
+        source: /salon
+        destination: /app.html
+      - type: rewrite
+        source: /salons
+        destination: /app.html
+      - type: rewrite
+        source: /recherche
+        destination: /app.html
+      - type: rewrite
+        source: /search
+        destination: /app.html
+      - type: rewrite
+        source: /reserver
+        destination: /app.html
+      - type: rewrite
+        source: /reservation
+        destination: /app.html
+      - type: rewrite
+        source: /reservations
+        destination: /app.html
+      - type: rewrite
+        source: /login
+        destination: /app.html
+      - type: rewrite
+        source: /signup
+        destination: /app.html
+      - type: rewrite
+        source: /contact
+        destination: /app.html
+      - type: rewrite
+        source: /blog
+        destination: /app.html
+      - type: rewrite
+        source: /offres
+        destination: /app.html
+      - type: rewrite
+        source: /tarifs
+        destination: /app.html
+      - type: rewrite
+        source: /pricing
+        destination: /app.html
+      - type: rewrite
+        source: /a-propos
+        destination: /app.html
+      - type: rewrite
+        source: /about
+        destination: /app.html
+      - type: rewrite
+        source: /legal
+        destination: /app.html
+      - type: rewrite
+        source: /help
+        destination: /app.html
+      - type: rewrite
+        source: /support
+        destination: /app.html
+      - type: rewrite
+        source: /application
+        destination: /app.html
+      - type: rewrite
+        source: /telecharger
+        destination: /app.html
+      - type: rewrite
+        source: /download
+        destination: /app.html
+      - type: rewrite
+        source: /presse
+        destination: /app.html
+      - type: rewrite
+        source: /partenaires
+        destination: /app.html
+      - type: rewrite
+        source: /emploi
+        destination: /app.html
+      - type: rewrite
+        source: /jobs
+        destination: /app.html
+      - type: rewrite
+        source: /pros
+        destination: /app.html
+      - type: rewrite
+        source: /professionnels
+        destination: /app.html
+      - type: rewrite
+        source: /clients
+        destination: /app.html
+      - type: rewrite
+        source: /avis
+        destination: /app.html
+      - type: rewrite
+        source: /cadeau
+        destination: /app.html
+      - type: rewrite
+        source: /cadeaux
+        destination: /app.html
+      - type: rewrite
+        source: /carte-cadeau
+        destination: /app.html
+      - type: rewrite
+        source: /parrainage
+        destination: /app.html
+      - type: rewrite
+        source: /promo
+        destination: /app.html
+      - type: rewrite
+        source: /:slug
+        destination: https://api.salondz.com/share/s/:slug
       # Le reste est l'application : coquille sans adresse canonique.
       - type: rewrite
         source: /*

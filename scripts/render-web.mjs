@@ -6,6 +6,7 @@
 // Requiert dans .env : RENDER_API_KEY, VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY.
 // Idempotent : relançable sans risque (le site existant est réutilisé, les variables sont réécrites).
 
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { REECRITURES_SEO } from '../apps/web/scripts/seo-pages.mjs';
 
@@ -69,6 +70,15 @@ const SITE_HEADERS = [
   { path: '/.well-known/tdmrep.json', name: 'Content-Type', value: 'application/json' },
 ];
 
+// Adresses d'un seul segment qui ne sont PAS des salons : lues dans la source unique
+// (`RESERVED_ROOT_SEGMENTS`), elles gardent la coquille du site.
+const reserves = (() => {
+  const src = readFileSync(new URL('../packages/constants/src/publicLinks.ts', import.meta.url), 'utf8');
+  const bloc = /RESERVED_ROOT_SEGMENTS[^=]*=\s*\[([\s\S]*?)\n\];/.exec(src)?.[1];
+  if (!bloc) fail('RESERVED_ROOT_SEGMENTS introuvable dans packages/constants/src/publicLinks.ts');
+  return [...new Set([...bloc.replace(/\/\/.*$/gm, '').matchAll(/'([^']+)'/g)].map((m) => m[1]))];
+})();
+
 // Réécritures du site : les pages salon passent par l'API qui renvoie le même index.html enrichi des
 // balises de partage (aperçu WhatsApp/Instagram), tout le reste est l'application.
 const SITE_ROUTES = [
@@ -81,6 +91,10 @@ const SITE_ROUTES = [
   // (`apps/web/scripts/make-app-page.mjs`). L'ancienne adresse /telecharger y renvoie en 301.
   { type: 'redirect', source: '/telecharger', destination: '/app' },
   { type: 'rewrite', source: '/app', destination: '/app-page.html' },
+  // LIEN COURT D'UN SALON (23 déc. 2026) : `salondz.com/<slug>` porte le même aperçu WhatsApp/Facebook
+  // que `/s/<slug>`. Les pages du site d'abord, puis tout autre segment unique = un salon.
+  ...reserves.map((r) => ({ type: 'rewrite', source: `/${r}`, destination: '/app.html' })),
+  { type: 'rewrite', source: '/:slug', destination: `${API_URL}/share/s/:slug` },
   // Le reste est l'application : coquille sans adresse canonique.
   { type: 'rewrite', source: '/*', destination: '/app.html' },
 ];

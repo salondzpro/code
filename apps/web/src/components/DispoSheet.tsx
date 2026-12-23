@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { addDaysToKey, dayChipLabelDZ, toLocalDateKey } from '@salondz/constants';
 import type { SalonOwnerView } from '@salondz/types';
 import { BottomSheet, Button, Dim, Pill, Skeleton } from './ui';
-import { env } from '@/lib/env';
+import { lienSalon } from '@/lib/publicLinks';
 import { storyMessage } from '@/lib/storyImage';
 import { fullStoryDate, useStoryDefaultDay, useStorySlots } from '@/lib/useStorySlots';
 import { t } from '@/i18n';
@@ -29,7 +29,7 @@ export function DispoSheet({ salon, url, onCopy, onClose }: { salon: SalonOwnerV
   const days = Array.from({ length: DAYS_OFFERED }, (_, i) => addDaysToKey(today, i)).filter((d) => d !== today || !noneToday);
   const service = services.find((s) => s.id === serviceId);
   const dayText = date === today || date === tomorrow ? label(date) : fullStoryDate(date);
-  const link = service ? `${env.siteUrl}/s/${salon.slug}/prestations?service=${service.id}` : url;
+  const link = service ? `${lienSalon(salon.slug).url}?service=${service.id}` : url;
   const message = slots.length ? storyMessage(dayText, slots, link, service?.name) : '';
 
   const share = async () => {

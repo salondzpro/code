@@ -19,7 +19,7 @@ import {
 import { writeDraft } from '@/lib/bookingDraft';
 import { recordPageView } from '@/lib/pageView';
 import { useApi, useLoyaltyPrograms, useMyLoyaltyAt } from '@salondz/api-client';
-import { env } from '@/lib/env';
+import { lienSalon } from '@/lib/publicLinks';
 import { SettingRow, Toast } from '@/components/ui';
 import { Check } from 'lucide-react';
 import { MiniMap } from '@/components/MiniMap';
@@ -172,7 +172,7 @@ export function Salon() {
    */
   const [copied, setCopied] = useState(false);
   const partager = async () => {
-    const url = `${env.siteUrl}/s/${slug}`;
+    const url = lienSalon(slug).url;
     const name = salon.data?.name ?? 'Salon DZ';
     if (navigator.share) return navigator.share({ title: name, url }).catch(() => undefined);
     try {

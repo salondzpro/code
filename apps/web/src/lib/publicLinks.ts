@@ -8,23 +8,19 @@ import { useEffect, useState } from 'react';
 import { shortSalonPath } from '@salondz/constants';
 import { env } from './env';
 
-/** Lien public d'un salon : TOUJOURS sur le domaine officiel (env.siteUrl), jamais sur l'adresse de navigation. */
-export function usePublicUrl(slug: string): { url: string; short: string } {
-  return {
-    url: `${env.siteUrl}/s/${slug}`,
-    short: `${env.siteUrl.replace(/^https?:\/\/(www\.)?/, '')}/s/${slug}`,
-  };
-}
-
 /**
- * Lien des ÉTIQUETTES : la forme courte `salondz.com/<slug>` (le QR est plus aéré, le lien
- * imprimé plus lisible). Le lien PARTAGÉ garde `/s/`, seule adresse qui porte l'aperçu
- * WhatsApp / Facebook (réécriture vers `/share/s/:slug`).
+ * LE lien d'un salon, le même partout — copié, partagé, imprimé, affiché : `salondz.com/<slug>`,
+ * jamais `/s/` (23 déc. 2026). Toujours sur le domaine officiel (env.siteUrl), jamais sur l'adresse
+ * de navigation. L'aperçu WhatsApp / Facebook suit : le site réécrit `/<slug>` vers `/share/s/<slug>`
+ * comme il le fait pour `/s/<slug>`, qui continue de marcher.
  */
-export function useLabelUrl(slug: string): { url: string; short: string } {
+export function lienSalon(slug: string): { url: string; short: string } {
   const path = shortSalonPath(slug);
   return { url: `${env.siteUrl}${path}`, short: `${env.siteUrl.replace(/^https?:\/\/(www\.)?/, '')}${path}` };
 }
+
+export const usePublicUrl = lienSalon;
+export const useLabelUrl = lienSalon;
 
 export function useQr(url: string, size = 320): string | null {
   const [data, setData] = useState<string | null>(null);

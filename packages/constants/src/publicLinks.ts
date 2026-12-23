@@ -1,8 +1,8 @@
 /**
- * Lien COURT d'un salon, imprimé sur les étiquettes : `salondz.com/<slug>` au lieu de
+ * Lien COURT d'un salon, le seul qu'on copie, partage ou imprime : `salondz.com/<slug>` au lieu de
  * `salondz.com/s/<slug>` (29 oct. 2026). Le site redirige `/<slug>` vers `/s/<slug>` côté
- * navigateur ; `/s/` reste l'adresse de référence (aperçu de partage WhatsApp/Facebook, liens
- * universels, sitemap) et tout lien existant continue de marcher.
+ * navigateur, et sert le même aperçu de partage WhatsApp/Facebook (`scripts/render-web.mjs`, 23 déc.
+ * 2026) ; `/s/` reste l'adresse technique (sitemap) et tout lien existant continue de marcher.
  *
  * Un nom de salon qui tombe sur une page du site (`pro`, `aide`, `connexion`…) garde la forme
  * `/s/` : son étiquette ne doit jamais ouvrir autre chose que sa page. **Une nouvelle adresse de
