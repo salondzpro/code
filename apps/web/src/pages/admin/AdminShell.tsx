@@ -101,8 +101,8 @@ const BAS: { to: string; label: string; icon: typeof Store; end?: boolean; group
 
 /**
  * Verrouillage après inactivité (14 nov. 2026) : un poste laissé ouvert ne garde pas les clés.
- * Sauf le TÉLÉPHONE du propriétaire (23 déc. 2026, sa demande) : il a son propre verrou, on y reste
- * connecté sans limite.
+ * Sauf le TÉLÉPHONE du propriétaire (23 déc. 2026, sa demande) : il a son propre verrou, et le serveur
+ * ferme la session après 36 h sans requête.
  */
 const INACTIVITE_MIN = 20;
 
@@ -181,7 +181,7 @@ export function AdminLayout() {
   const aTraiter = tableau.data?.aTraiter;
 
   // Verrouillage : sans geste pendant 20 min, la session se ferme et l'on revient à la
-  // connexion, avec retour ici. Le serveur borne aussi à 12 h la session du niveau `support`.
+  // connexion, avec retour ici. Le serveur borne aussi la session : 36 h sans requête (`owner`), 12 h (`support`).
   const resteOuvert = me.data?.level === 'owner' && window.matchMedia('(pointer: coarse)').matches;
   useEffect(() => {
     if (!session || !me.data || resteOuvert) return;
@@ -204,7 +204,7 @@ export function AdminLayout() {
   if (loading || (!!session && me.isPending)) return <PageLoading />;
   // Personne de connecté : l'écran de connexion, et on revient ici ensuite.
   if (!session) return <Navigate to={`/admin/connexion?next=${encodeURIComponent(pathname)}`} replace />;
-  // Connexion trop ancienne (plus de 12 h, `ADMIN_REAUTH`, niveau `support`) : on redemande le mot de passe, sans
+  // Connexion trop ancienne (`ADMIN_REAUTH` : 36 h sans requête pour `owner`, 12 h pour `support`) : on redemande le mot de passe, sans
   // renvoyer à l'accueil — c'est bien un administrateur.
   if (me.isError && me.error instanceof ApiError && me.error.code === 'ADMIN_REAUTH')
     return (
@@ -213,7 +213,7 @@ export function AdminLayout() {
           <I icon={LockKeyhole} size={30} strokeWidth={1.6} />
         </span>
         <h1>{t('Reconnectez-vous')}</h1>
-        <p>{t('Pour votre sécurité, l’administration demande de se reconnecter toutes les 12 heures.')}</p>
+        <p>{t('Pour votre sécurité, reconnectez-vous pour continuer.')}</p>
         <Button icon={ICONE.seConnecter} onClick={() => void signOut({ voile: false }).finally(() => window.location.assign('/admin/connexion'))}>
           {t('Se reconnecter')}
         </Button>

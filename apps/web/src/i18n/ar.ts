@@ -3278,4 +3278,5 @@ export const ar: Record<string, string> = {
   "Un pro sans notification": "محترف بلا إشعارات",
   "Non vus": "لم تُرَ",
   "Par {qui}": "من طرف {qui}",
+  "Pour votre sécurité, reconnectez-vous pour continuer.": "لحمايتك، سجّل الدخول من جديد للمتابعة.",
 };

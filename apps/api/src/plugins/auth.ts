@@ -6,6 +6,7 @@ import { db } from '../lib/supabase';
 import { AppError, forbidden, unauthorized } from '../lib/errors';
 import { camelize } from '../lib/mappers';
 import { trace } from '../lib/audit';
+import { prolongerSessionOwner } from '../lib/sessionAdmin';
 import { readControlToken } from '../lib/control';
 import type { Profile, Salon } from '@salondz/types';
 
@@ -35,8 +36,9 @@ export interface AuthUser {
  * de la plateforme pendant des semaines (le jeton Supabase, lui, se rafraîchit indéfiniment).
  *
  * EXCEPTION (23 déc. 2026, demande du propriétaire) : le niveau `owner` dont la session a passé le
- * code Google Authenticator (`aal2`) n'expire plus. Le code reste exigé à chaque NOUVELLE connexion,
- * et retirer l'accès (`disabled_at`) coupe toujours une session en cours.
+ * code Google Authenticator (`aal2`) dure 36 h GLISSANTES : chaque requête la prolonge
+ * (`lib/sessionAdmin.ts`). Le code reste exigé à chaque NOUVELLE connexion, et retirer l'accès
+ * (`disabled_at`) coupe toujours une session en cours.
  */
 export const ADMIN_SESSION_MAX_HOURS = 12;
 
@@ -295,8 +297,13 @@ export default fp(async (app) => {
     }
     // Connexion trop ancienne : on redemande le mot de passe (code dédié, l'écran sait quoi proposer).
     const authAt = req.user!.authAt;
-    const sansLimite = row.level === 'owner' && req.user!.aal === 'aal2';
-    if (!sansLimite && authAt && Date.now() / 1000 - authAt > ADMIN_SESSION_MAX_HOURS * 3600) {
+    const echue =
+      row.level === 'owner' && req.user!.aal === 'aal2'
+        ? !(await prolongerSessionOwner({ userId: req.user!.id, sessionId: req.user!.sessionId, authAt }, (err) =>
+            req.log.error({ err }, 'session admin : dernière activité illisible'),
+          ))
+        : !!authAt && Date.now() / 1000 - authAt > ADMIN_SESSION_MAX_HOURS * 3600;
+    if (echue) {
       throw new AppError(403, 'ADMIN_REAUTH', 'Pour votre sécurité, reconnectez-vous pour continuer dans l’administration.');
     }
     /**

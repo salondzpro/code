@@ -3289,4 +3289,5 @@ export const en: Record<string, string> = {
   "Un pro sans notification": "One pro without notifications",
   "Non vus": "Not seen",
   "Par {qui}": "By {qui}",
+  "Pour votre sécurité, reconnectez-vous pour continuer.": "For your security, sign in again to continue.",
 };
