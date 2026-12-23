@@ -142,6 +142,9 @@ export async function nudgeProsWithoutSalon(log: FastifyBaseLogger): Promise<num
       if (!palier) continue;
       const adresse = await adresseDe(id);
       if (adresse?.toLowerCase().endsWith(TEST_DOMAIN)) continue;
+      // Adresse pas encore confirmée : personne n'a de session, rien à relancer (23 déc. 2026).
+      const compte = await db.auth.admin.getUserById(id);
+      if (!compte.data.user?.email_confirmed_at) continue;
       // Trace d'abord : une erreur d'envoi ne doit jamais faire relancer deux fois la même personne.
       await ecrireReglage(`onboarding_nudge:${id}`, { ...deja, [palier]: new Date().toISOString() });
       const m = (horsLigne.has(id) ? PALIERS_EN_LIGNE : PALIERS)[palier];

@@ -58,7 +58,7 @@ try {
   console.log(`adresse commune : ${EMAIL}`);
   console.log('\n1. Deux inscriptions avec la même adresse');
   const sc = await call('POST', '/v1/auth/signup', null, { email: EMAIL, password: PW_CLIENT, role: 'client', next: '/', fullName: 'Amel Double', gender: 'female', phone: '+213550990301' });
-  ok(sc.status === 200 && sc.json?.opened && sc.json?.login === EMAIL, `compte client créé sous la vraie adresse (${sc.status} ${sc.text.slice(0, 80)})`);
+  ok(sc.status === 204, `inscription client acceptée, code et lien envoyés (${sc.status} ${sc.text.slice(0, 80)})`);
   const sp = await call('POST', '/v1/auth/signup', null, { email: EMAIL, password: PW_PRO, role: 'pro', next: '/pro' });
   ok(sp.status === 204, `inscription pro acceptée avec la même adresse (${sp.status} ${sp.text.slice(0, 120)})`);
   const all = (await db.auth.admin.listUsers({ perPage: 1000 })).data.users;
@@ -67,8 +67,27 @@ try {
   for (const u of [client, pro]) if (u) ids.push(u.id);
   ok(!!client && !!pro && client.id !== pro.id, 'deux comptes distincts : la vraie adresse (client) et l’adresse interne (pro)');
   ok(pro?.user_metadata?.contact_email === EMAIL, 'le compte pro garde la vraie adresse comme contact');
-  // Le lien de confirmation part à la vraie adresse ; on le « clique » ici en confirmant le compte.
-  if (pro) await db.auth.admin.updateUserById(pro.id, { email_confirm: true });
+  // CODE OU LIEN OBLIGATOIRE DES DEUX CÔTÉS (23 déc. 2026).
+  ok(!client?.email_confirmed_at && !pro?.email_confirmed_at, 'aucun des deux comptes n’est confirmé à l’inscription');
+  ok((await login(EMAIL, PW_CLIENT)) === null, 'compte non confirmé : connexion refusée');
+  // Un administrateur peut lire un code neuf (même jeton que l'e-mail), sans boîte aux lettres.
+  const jeton = async (email) => (await db.auth.admin.generateLink({ type: 'magiclink', email })).data?.properties;
+  const cj = await jeton(EMAIL);
+  const faux = cj?.email_otp === '000000' ? '111111' : '000000';
+  const cf = await call('POST', '/v1/auth/confirm-code', null, { email: EMAIL, role: 'client', code: faux });
+  ok(cf.status === 400 && cf.text.includes('CODE_INVALID'), `mauvais code refusé (${cf.status})`);
+  const cc = await call('POST', '/v1/auth/confirm-code', null, { email: EMAIL, role: 'client', code: cj?.email_otp, password: PW_CLIENT });
+  ok(cc.status === 200 && !!cc.json?.accessToken && cc.json.choosePassword === false, `client : le CODE ouvre la session (${cc.status} ${cc.status === 200 ? '' : cc.text.slice(0, 120)})`);
+  ok((await call('GET', '/v1/me', cc.json?.accessToken, undefined, 'client')).status === 200, 'la session rendue est valable');
+  // Seconde inscription d'un compte en attente : le premier mot de passe ne doit plus valoir.
+  const PW_AUTRE = `Autre-${RUN}-Cc3!`;
+  const sp2 = await call('POST', '/v1/auth/signup', null, { email: EMAIL, password: PW_AUTRE, role: 'pro', next: '/pro' });
+  ok(sp2.status === 204, `inscription pro recommencée (${sp2.status})`);
+  const pj = pro ? await jeton(pro.email) : null;
+  const pv = await createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } }).auth.verifyOtp({ token_hash: pj?.hashed_token ?? '', type: 'magiclink' });
+  ok(!!pv.data?.session, `pro : le LIEN ouvre la session (${pv.error?.message ?? 'ok'})`);
+  ok(!!pro && (await login(pro.email, PW_PRO)) === null && (await login(pro.email, PW_AUTRE)) === null, 'aucun mot de passe posé avant la preuve de l’adresse ne vaut');
+  if (pro) await db.auth.admin.updateUserById(pro.id, { password: PW_PRO });
 
   console.log('\n2. Chaque portail voit SON compte');
   const ec = await call('POST', '/v1/auth/email-check', null, { email: EMAIL, role: 'client' });

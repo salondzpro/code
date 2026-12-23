@@ -237,7 +237,7 @@ export function AccesEmail() {
           <AuthError texte={error.text}>
             {error.kind === 'unconfirmed' && (
               <Button icon={ICONE.renvoyer} sm variant="g" loading={busy === 'resend'} onClick={() => void renvoyer()} disabled={busy !== null}>
-                {t('Renvoyer le lien de confirmation')}
+                {t('Renvoyer le code')}
               </Button>
             )}
           </AuthError>
@@ -337,9 +337,8 @@ export function AccesCreer() {
   /**
    * INSCRIPTION EN UNE SEULE PAGE (22 nov. 2026, audit du parcours) : Prénom et nom, Téléphone,
    * Email, Mot de passe (l'œil remplace la confirmation tapée deux fois), et pour une cliente
-   * « Vous êtes » Femme / Homme — puis « Créer mon compte ». CLIENTE : compte ouvert tout de suite,
-   * retour à la page visée (réservation en cours comprise). PRO : nom et numéro posés sur le compte,
-   * lien de confirmation par e-mail. Avant : deux pages (« Faisons connaissance ») et deux mots de passe.
+   * « Vous êtes » Femme / Homme — puis « Créer mon compte ». Les deux (23 déc. 2026) : un e-mail
+   * porte un code et un lien ; l'un ou l'autre ouvre le compte et mène à la page visée. Avant : deux pages (« Faisons connaissance ») et deux mots de passe.
    */
   const client = role === 'client';
   /**
@@ -411,7 +410,7 @@ export function AccesCreer() {
       if (client) {
         const ouverte = await signUpWithPassword(mail, password, 'client', next, { fullName: name.trim(), gender: gender || undefined, phone });
         etape('inscription');
-        oublierBrouillon();
+        if (ouverte) oublierBrouillon();
         fini.current = ouverte;
         if (gender) setGuestMarket(gender === 'female' ? 'women' : 'men');
         if (ouverte) navigate(estCheminPro(next) ? MARCHE : next, { replace: true });
@@ -421,7 +420,7 @@ export function AccesCreer() {
       // Pro : le nom et le numéro saisis ici sont posés sur le compte (« Vos coordonnées » ne les redemande pas).
       const ouverte = await signUpWithPassword(mail, password, role, next, { phone, fullName: name.trim() });
       etape('inscription_pro');
-      oublierBrouillon();
+      if (ouverte) oublierBrouillon();
       fini.current = ouverte;
       // Nom et numéro sont DÉJÀ au compte : droit à la création du salon (9 déc. 2026). Avant, on passait
       // par « Vos coordonnées », qui s'affichait VIDE avec un seul bouton « Terminer ».
@@ -575,13 +574,13 @@ const RENVOI_S = 60;
 type Mode = 'confirm' | 'link' | 'reset';
 
 const TEXTES: Record<Mode, { titre: string; sous: string }> = {
-  confirm: { titre: 'Vérifiez votre boîte mail', sous: 'Touchez le lien reçu pour ouvrir votre espace.' },
+  confirm: { titre: 'Vérifiez votre boîte mail', sous: 'Entrez le code, ou touchez le lien reçu.' },
   link: { titre: 'Lien de connexion envoyé', sous: 'Touchez le lien reçu pour vous connecter.' },
   reset: { titre: 'Vérifiez votre boîte mail', sous: 'Touchez le lien reçu pour choisir un nouveau mot de passe.' },
 };
 
 export function AccesEnvoye() {
-  const { session, resendConfirmation, sendMagicLink, sendPasswordReset } = useAuth();
+  const { session, confirmCode, resendConfirmation, sendMagicLink, sendPasswordReset } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const flow = readAuthFlow();
@@ -592,6 +591,9 @@ export function AccesEnvoye() {
   const [dans, setDans] = useState(() => Math.max(0, RENVOI_S - Math.floor((Date.now() - (flow?.sentAt ?? 0)) / 1000)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [verif, setVerif] = useState(false);
+  const enCours = useRef(false);
 
   useEffect(() => {
     if (dans <= 0) return;
@@ -600,7 +602,7 @@ export function AccesEnvoye() {
   }, [dans]);
 
   // Le lien a été ouvert dans cet onglet : la session existe, on continue.
-  if (session && mode !== 'reset') return <Navigate to={retour(next)} replace />;
+  if (session && mode !== 'reset' && !enCours.current) return <Navigate to={retour(next)} replace />;
   if (!email) return <Navigate to={base} replace />;
 
   const renvoyer = async () => {
@@ -619,8 +621,31 @@ export function AccesEnvoye() {
     }
   };
 
+  /** Le code vaut le lien : il confirme l'adresse et ouvre l'espace (23 déc. 2026). */
+  const verifier = async (v: string) => {
+    if (enCours.current || v.length !== 6) return;
+    enCours.current = true;
+    setVerif(true);
+    setError(null);
+    try {
+      const choisir = await confirmCode(email, v, role);
+      try {
+        localStorage.removeItem(`salondz:inscription:${role}`);
+      } catch {
+        /* navigation privée */
+      }
+      const suite = estCheminPro(next) === (role === 'pro') ? next : defaut;
+      navigate(choisir ? `/connexion/mot-de-passe?next=${encodeURIComponent(suite)}` : suite, { replace: true });
+    } catch (err) {
+      enCours.current = false;
+      setError(describeAuthError(err).text);
+      setVerif(false);
+    }
+  };
+
   const minutes = `${Math.floor(dans / 60)}:${String(dans % 60).padStart(2, '0')}`;
   const txt = TEXTES[mode];
+  const confirmer = mode === 'confirm';
 
   return (
     <AuthScreen
@@ -640,17 +665,58 @@ export function AccesEnvoye() {
       actions={
         <>
           <MailAppButton email={email} />
-          <Button icon={ICONE.renvoyer} variant="g" loading={busy} disabled={busy || dans > 0} onClick={() => void renvoyer()}>
-            {dans > 0 ? t('Renvoyer le lien dans {temps}', { temps: minutes }) : t('Renvoyer le lien')}
+          <Button icon={ICONE.renvoyer} variant="g" loading={busy} disabled={busy || verif || dans > 0} onClick={() => void renvoyer()}>
+            {confirmer
+              ? dans > 0
+                ? t('Renvoyer le code dans {temps}', { temps: minutes })
+                : t('Renvoyer le code')
+              : dans > 0
+                ? t('Renvoyer le lien dans {temps}', { temps: minutes })
+                : t('Renvoyer le lien')}
           </Button>
-          <button type="button" className="pa-lien centre" onClick={() => navigate(base)}>
+          <button type="button" className="pa-lien centre" onClick={() => navigate(confirmer ? `${base}/creer?mail=1&next=${encodeURIComponent(next)}` : base)}>
             {t('Changer d’adresse')}
           </button>
         </>
       }
     >
-      <p className="pa-note centre">{t('Rien reçu ? Regardez dans les courriers indésirables.')}</p>
-      {error && <AuthError texte={error} />}
+      {confirmer && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void verifier(code);
+          }}
+          noValidate
+          className="pa-form"
+        >
+          <Field label={t('Code à 6 chiffres')} htmlFor="pa-mail-code-i">
+            <Input
+              id="pa-mail-code-i"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              enterKeyHint="go"
+              dir="ltr"
+              className="pa-code"
+              placeholder="••••••"
+              value={code}
+              readOnly={verif}
+              aria-busy={verif}
+              onChange={(e) => {
+                const v = e.target.value.replace(/\D/g, '').slice(0, 6);
+                setCode(v);
+                setError(null);
+                if (v.length === 6) void verifier(v);
+              }}
+              err={!!error}
+            />
+          </Field>
+          {error && <AuthError texte={error} />}
+          <p className="pa-note centre">{t('Rien reçu ? Regardez dans les courriers indésirables.')}</p>
+        </form>
+      )}
+      {!confirmer && <p className="pa-note centre">{t('Rien reçu ? Regardez dans les courriers indésirables.')}</p>}
+      {!confirmer && error && <AuthError texte={error} />}
     </AuthScreen>
   );
 }

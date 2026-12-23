@@ -50,6 +50,12 @@ function borne<T>(p: Promise<T>, ms: number): Promise<T | null> {
   });
 }
 
+/**
+ * Mot de passe tapé à l'inscription, le temps de saisir le code : EN MÉMOIRE seulement, jamais écrit sur
+ * l'appareil. Envoyé avec le code, il devient celui du compte.
+ */
+let enAttente: { email: string; role: UserRole; password: string } | null = null;
+
 interface AuthContextValue {
   session: Session | null;
   user: User | null;
@@ -59,8 +65,8 @@ interface AuthContextValue {
   signInWithPassword: (email: string, password: string, proofFor?: string) => Promise<void>;
   /**
    * Inscription : crée le compte (rôle en métadonnée, lu par le trigger de profil) et envoie
-   * le lien de confirmation. Renvoie `true` si une session est ouverte tout de suite (projet
-   * sans confirmation d'e-mail), `false` s'il faut d'abord cliquer le lien reçu.
+   * un code et un lien. Renvoie `false` : il faut d'abord saisir le code ou toucher le lien
+   * (`true` seulement si le serveur ouvre la session tout de suite).
    */
   signUpWithPassword: (
     email: string,
@@ -69,6 +75,8 @@ interface AuthContextValue {
     next: string,
     extra?: { fullName?: string; gender?: 'male' | 'female'; phone?: string },
   ) => Promise<boolean>;
+  /** Code reçu par e-mail : ouvre la session. `true` = un mot de passe reste à choisir. */
+  confirmCode: (email: string, code: string, role: UserRole) => Promise<boolean>;
   /** Lien de connexion par e-mail (sans mot de passe). */
   sendMagicLink: (email: string, next: string, role?: UserRole) => Promise<void>;
   /** Renvoie le lien de confirmation d'inscription. */
@@ -127,13 +135,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUpWithPassword = useCallback(
     async (email: string, password: string, role: UserRole, next: string, extra?: { fullName?: string; gender?: 'male' | 'female'; phone?: string }) => {
-      // Compte créé par l'API. Professionnel : elle envoie le lien de confirmation (nos e-mails, pas
-      // le SMTP de Supabase), pas de session avant le clic. Cliente avec nom et genre (14 nov. 2026) :
-      // le compte est ouvert d'office, on se connecte aussitôt avec le mot de passe saisi.
+      // Compte créé par l'API, qui envoie un code et un lien (23 déc. 2026, pro comme cliente) : pas de
+      // session avant l'un ou l'autre.
       email = nettoyerEmail(email);
       const acq = provenance();
       const res = await api.auth.signup({ email, password, role, next, ...(extra ?? {}), ...(acq ? { acq } : {}), ...(await preuve(email)) });
-      if (!res?.opened) return false;
+      if (!res?.opened) {
+        enAttente = { email, role, password };
+        return false;
+      }
       // `login` : l'adresse interne quand la vraie sert déjà à un compte de l'autre côté (16 nov. 2026).
       const { error } = await supabase.auth.signInWithPassword({ email: res.login ?? email, password });
       if (error) throw error;
@@ -141,6 +151,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     [],
   );
+
+  const confirmCode = useCallback(async (email: string, code: string, role: UserRole) => {
+    email = nettoyerEmail(email);
+    const password = enAttente?.email === email && enAttente.role === role ? enAttente.password : undefined;
+    const res = await api.auth.confirmCode({ email, code, role, ...(password ? { password } : {}) });
+    const { error } = await supabase.auth.setSession({ access_token: res.accessToken, refresh_token: res.refreshToken });
+    if (error) throw error;
+    enAttente = null;
+    return res.choosePassword;
+  }, []);
 
   // Le portail (`role`) dit QUEL compte de l'adresse est visé : un lien n'ouvre jamais l'autre côté.
   const sendMagicLink = useCallback(async (email: string, next: string, role?: UserRole) => {
@@ -242,6 +262,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       signInWithPassword,
       signUpWithPassword,
+      confirmCode,
       sendMagicLink,
       resendConfirmation,
       sendPasswordReset,
@@ -250,7 +271,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
       signingOut,
     }),
-    [session, loading, signInWithPassword, signUpWithPassword, sendMagicLink, resendConfirmation, sendPasswordReset, updatePassword, demoLogin, signOut, signingOut],
+    [session, loading, signInWithPassword, signUpWithPassword, confirmCode, sendMagicLink, resendConfirmation, sendPasswordReset, updatePassword, demoLogin, signOut, signingOut],
   );
 
   return (
@@ -347,7 +368,7 @@ export function describeAuthError(err: unknown): { kind: AuthErrorKind; text: st
   if (err instanceof ApiError) {
     if (err.isNetwork) return { kind: 'network', text: t("Connexion perdue. Vérifiez votre réseau et réessayez.") };
     // Nos propres refus 429 portent déjà leur phrase en français (verrou de connexion, codes).
-    if (err.status === 429 && ['LOGIN_LOCKED', 'OTP_WAIT', 'OTP_LIMIT'].includes(err.code)) return { kind: 'rate', text: t(err.message) };
+    if (err.status === 429 && ['LOGIN_LOCKED', 'CODE_LOCKED', 'OTP_WAIT', 'OTP_LIMIT'].includes(err.code)) return { kind: 'rate', text: t(err.message) };
     if (err.status === 429) return { kind: 'rate', text: t("Trop de tentatives. Réessayez dans quelques minutes.") };
     if (err.code === 'PRO_EMAIL_EXISTS') return { kind: 'exists', text: t(PRO_EMAIL_EXISTS_TEXT) };
     if (err.code === 'PRO_PHONE_EXISTS') return { kind: 'exists', text: t('Ce numéro a déjà un compte professionnel Salon DZ. Connectez-vous avec l’adresse de ce compte.') };
@@ -358,7 +379,7 @@ export function describeAuthError(err: unknown): { kind: AuthErrorKind; text: st
       const texte = err.message && err.message !== 'Données invalides' ? err.message : 'Certaines informations sont invalides. Vérifiez puis réessayez.';
       return { kind, text: t(texte) };
     }
-    return { kind: API_KINDS[err.code] ?? 'other', text: err.message || 'Une erreur est survenue. Réessayez.' };
+    return { kind: API_KINDS[err.code] ?? 'other', text: t(err.message || 'Une erreur est survenue. Réessayez.') };
   }
   const e = err as { code?: string; message?: string; status?: number } | null;
   const code = (e?.code ?? '').toLowerCase();
@@ -368,7 +389,7 @@ export function describeAuthError(err: unknown): { kind: AuthErrorKind; text: st
   if (has('signups not allowed for otp', 'signup_disabled', 'otp_disabled', 'user_not_found', 'user not found'))
     return { kind: 'no_account', text: t("Aucun compte n’est associé à cette adresse.") };
   if (has('email_not_confirmed', 'email not confirmed'))
-    return { kind: 'unconfirmed', text: t("Votre adresse n’est pas encore confirmée : ouvrez le lien reçu par e-mail.") };
+    return { kind: 'unconfirmed', text: t("Votre adresse n’est pas encore confirmée : demandez un nouveau code.") };
   if (has('invalid_credentials', 'invalid login credentials'))
     return { kind: 'credentials', text: t("E-mail ou mot de passe incorrect.") };
   if (has('user_already_exists', 'email_exists', 'already registered', 'already exists', 'un compte existe déjà'))

@@ -38,7 +38,9 @@ async function call(method, path, token, body) {
   const text = await res.text();
   return { status: res.status, json: text ? JSON.parse(text) : null };
 }
+/** Adresse confirmée comme le ferait le lien de l'e-mail (code ou lien obligatoire, 23 déc. 2026). */
 async function connexion() {
+  await db.query('update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) where email = $1', [EMAIL]);
   const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
     method: 'POST',
     headers: { apikey: ANON, 'content-type': 'application/json' },

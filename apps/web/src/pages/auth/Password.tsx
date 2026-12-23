@@ -30,12 +30,15 @@ export function ForgotPassword() {
 
 export function NewPassword() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const { session, updatePassword, loading } = useAuth();
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const flow = readAuthFlow();
-  const next = flow?.next ?? MARCHE;
+  // `next` : inscription confirmée par le lien, mot de passe à choisir (23 déc. 2026).
+  const vise = params.get('next');
+  const next = vise && /^\/(?!\/)/.test(vise) ? vise : (flow?.next ?? MARCHE);
   const base = flow?.role === 'pro' ? '/pro/acces' : '/acces';
   const assez = password.length >= PASSWORD_MIN;
 

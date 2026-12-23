@@ -89,6 +89,7 @@ import type {
   ReplyReviewInput,
   ClientHistoryStatus,
   EmailSignupInput,
+  EmailCodeInput,
   EmailCheckInput,
   PhoneCodeInput,
   PhoneVerifyInput,
@@ -678,9 +679,12 @@ export function createApiClient(opts: ApiClientOptions) {
       /** Retire cet appareil des notifications sans session (déconnexion faite hors réseau). */
       forgetPushToken: (token: string) => post<void>('/push-tokens/forget', { token }),
       /** Inscription par e-mail : le compte est créé, le lien de confirmation part par nos e-mails. */
-      /** `{ opened: true }` : compte client ouvert tout de suite (se connecter au mot de passe) ; sinon lien envoyé. */
+      /** `null` : code et lien envoyés par e-mail (toujours, depuis le 23 déc. 2026). */
       // `login` : l'adresse de connexion (l'interne quand la vraie sert déjà à un compte de l'autre côté).
       signup: (body: EmailSignupInput) => post<{ opened: boolean; login?: string } | null>('/auth/signup', body),
+      /** Code reçu par e-mail : confirme l'adresse et rend une session. `choosePassword` : mot de passe à choisir. */
+      confirmCode: (body: EmailCodeInput) =>
+        post<{ accessToken: string; refreshToken: string; expiresAt: number | null; choosePassword: boolean }>('/auth/confirm-code', body),
       /** L'adresse est-elle libre ? Appelée dès la saisie, avant toute création de compte. */
       emailCheck: (body: EmailCheckInput) => post<{ status: EmailCheckStatus }>('/auth/email-check', body),
       /** Connexion par numéro : code envoyé par WhatsApp, puis vérifié contre le ticket. */

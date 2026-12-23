@@ -51,30 +51,38 @@ export async function sendMail(log: FastifyBaseLogger, mail: Mail): Promise<void
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 /** Gabarit commun : sobre, lisible sur téléphone, un seul bouton. */
-function layout(title: string, intro: string, cta: string, url: string, footer: string): { html: string; text: string } {
+function layout(title: string, intro: string, cta: string, url: string, footer: string, code?: string): { html: string; text: string } {
   const html = `<!doctype html><html lang="fr"><body style="margin:0;background:#f4f5f6;font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;color:#17181a">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f5f6;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;background:#ffffff;border:1px solid #e6e7e9;border-radius:8px">
 <tr><td style="padding:28px 24px 12px;font-size:15px;font-weight:600;letter-spacing:0.42em;color:#111214">SALON DZ</td></tr>
 <tr><td style="padding:8px 24px 0;font-size:22px;font-weight:600;letter-spacing:-0.4px">${esc(title)}</td></tr>
-<tr><td style="padding:12px 24px 0;font-size:15px;line-height:1.5;color:#3d4043">${esc(intro)}</td></tr>
-<tr><td style="padding:24px 24px 8px"><a href="${esc(url)}" style="display:block;background:#111214;color:#ffffff;text-decoration:none;text-align:center;font-weight:600;font-size:16px;padding:14px 16px;border-radius:6px">${esc(cta)}</a></td></tr>
+<tr><td style="padding:12px 24px 0;font-size:15px;line-height:1.5;color:#3d4043">${esc(intro)}</td></tr>${
+    code
+      ? `
+<tr><td align="center" style="padding:24px 24px 0;font-size:34px;line-height:1.2;font-weight:600;letter-spacing:8px;color:#111214" dir="ltr">${esc(code)}</td></tr>
+<tr><td align="center" style="padding:16px 24px 0;font-size:14px;color:#6b6f73">ou</td></tr>`
+      : ''
+  }
+<tr><td style="padding:${code ? 12 : 24}px 24px 8px"><a href="${esc(url)}" style="display:block;background:#111214;color:#ffffff;text-decoration:none;text-align:center;font-weight:600;font-size:16px;padding:14px 16px;border-radius:6px">${esc(cta)}</a></td></tr>
 <tr><td style="padding:8px 24px 0;font-size:13px;line-height:1.5;color:#6b6f73">${esc(footer)}</td></tr>
 <tr><td style="padding:16px 24px 28px;font-size:12px;line-height:1.5;color:#9a9ea3;word-break:break-all">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>${esc(url)}</td></tr>
 </table></td></tr></table></body></html>`;
-  const text = `${title}\n\n${intro}\n\n${cta} : ${url}\n\n${footer}`;
+  const text = `${title}\n\n${intro}\n\n${code ? `Code : ${code}\n\nou\n\n` : ''}${cta} : ${url}\n\n${footer}`;
   return { html, text };
 }
 
-export function confirmationMail(url: string): Omit<Mail, 'to'> {
+/** Un CODE à saisir et un LIEN à toucher, au choix : le même jeton (23 déc. 2026). */
+export function confirmationMail(url: string, code: string): Omit<Mail, 'to'> {
   return {
-    subject: 'Confirmez votre adresse · Salon DZ',
+    subject: `${code} : votre code Salon DZ`,
     ...layout(
       'Bienvenue sur Salon DZ',
-      'Encore une étape : confirmez votre adresse pour activer votre compte.',
+      'Entrez ce code sur Salon DZ, ou touchez le bouton.',
       'Confirmer mon adresse',
       url,
-      "Ce lien est valable une heure. Si vous n'êtes pas à l'origine de cette inscription, ignorez cet e-mail.",
+      "Valables une heure. Si vous n'êtes pas à l'origine de cette inscription, ignorez cet e-mail et ne donnez ce code à personne.",
+      code,
     ),
   };
 }

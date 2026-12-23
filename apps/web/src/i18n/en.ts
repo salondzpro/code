@@ -3270,4 +3270,9 @@ export const en: Record<string, string> = {
   "EN LIGNE": "ONLINE",
   "RENDEZ-VOUS": "APPOINTMENT",
   "En 3 gestes": "In 3 taps",
+  "Entrez le code, ou touchez le lien reçu.": "Enter the code, or tap the link you received.",
+  "Votre adresse n’est pas encore confirmée : demandez un nouveau code.": "Your address is not confirmed yet: request a new code.",
+  "Code incorrect ou expiré. Vérifiez le dernier e-mail reçu.": "Incorrect or expired code. Check the latest e-mail you received.",
+  "Trop d’essais. Réessayez dans 15 minutes, ou ouvrez le lien reçu par e-mail.": "Too many attempts. Try again in 15 minutes, or open the link you received by e-mail.",
+  "Cette adresse est déjà confirmée : connectez-vous.": "This address is already confirmed: log in.",
 };

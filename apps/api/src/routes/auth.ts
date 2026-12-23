@@ -6,7 +6,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { ALIAS_DOMAIN, DEMO_LOGIN_CODE, demoAccountFor, isAliasEmail } from '@salondz/constants';
 import { verifySupabaseJwt } from '../plugins/auth';
-import { authGoQuerySchema, devLoginSchema, emailCheckSchema, emailLinkSchema, emailSignupSchema, passwordLoginSchema, phoneCodeSchema, phoneVerifySchema, type EmailCheckStatus } from '@salondz/validation';
+import { authGoQuerySchema, devLoginSchema, emailCheckSchema, emailCodeSchema, emailLinkSchema, emailSignupSchema, passwordLoginSchema, phoneCodeSchema, phoneVerifySchema, type EmailCheckStatus } from '@salondz/validation';
 import { config } from '../config';
 import { db } from '../lib/supabase';
 import { reconnaitreRetour } from '../lib/comptesSupprimes';
@@ -118,6 +118,8 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
   };
+  /** Mot de passe que personne ne connaît : annule celui en place. */
+  const motDePasseInconnu = () => randomBytes(32).toString('base64url');
   const linkFailed = () => new AppError(500, 'LINK_FAILED', 'Lien impossible à générer. Réessayez dans un instant.');
   /**
    * Le lien envoyé par e-mail est SUR NOTRE DOMAINE (`api.salondz.com/v1/auth/go`), pas sur
@@ -234,70 +236,42 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
       ...(provenanceCompte ? { acq: provenanceCompte } : {}),
     };
     /**
-     * CLIENTE : COMPTE OUVERT TOUT DE SUITE (14 nov. 2026, demande du propriétaire : « être
-     * facilitateur »). Adresse, mot de passe, nom et « femme / homme », et l'on entre — pas de lien
-     * à aller cliquer. Choix assumé : l'adresse n'est pas vérifiée (un compte client ne donne accès
-     * qu'à ses propres réservations ; « Mot de passe oublié » rend la main au vrai titulaire).
-     * PROFESSIONNEL AUSSI (8 déc. 2026, campagne TikTok : 5 700 visites, 2 comptes pro, 0 salon) :
-     * le lien de confirmation obligeait à quitter le navigateur de TikTok pour la messagerie, et l'on
-     * perdait presque tout le monde. Le pro entre tout de suite et crée son salon dans la foulée ;
-     * même raisonnement que pour la cliente (« Mot de passe oublié » rend la main au vrai titulaire).
+     * AUCUN COMPTE OUVERT SANS PREUVE DE L'ADRESSE (23 déc. 2026, demande du propriétaire), pro comme
+     * cliente : UN e-mail porte un CODE à 6 chiffres et un LIEN, au choix (`/auth/confirm-code`, ou
+     * `EmailLink.tsx`). Remplace l'ouverture immédiate (clientes 14 nov., pros 8 déc.), qui laissait
+     * s'inscrire avec l'adresse d'un autre. Ne jamais remettre `email_confirm: true` ici.
      */
-    if (fullName && !existing) {
-      /**
-       * UN PRO, UN COMPTE (9 déc. 2026) : la même personne qui revient d'une pub avec une autre adresse
-       * créait un second compte pro — puis un second salon. Le numéro est la vraie identité d'un pro en
-       * Algérie : déjà porté par un compte pro → connexion proposée. (Même niveau de révélation que
-       * `/auth/email-check`, derrière la preuve anti-robots de l'inscription.)
-       */
-      if (role === 'pro' && phone) {
-        const dup = await db.from('profiles').select('id').eq('phone', phone).eq('role', 'pro').limit(1);
-        if (dup.error) req.log.error({ err: dup.error }, 'signup pro : contrôle du numéro');
-        else if (dup.data.length) throw conflict('PRO_PHONE_EXISTS', PRO_PHONE_EXISTS_TEXT);
-      }
-      const created = await db.auth.admin.createUser({
-        email: cible,
-        password,
-        email_confirm: true,
-        user_metadata: { ...meta, full_name: fullName },
-      });
-      if (created.error || !created.data.user) {
-        const msg = created.error?.message ?? '';
-        if (/already|registered|exists/i.test(msg)) throw conflict('EMAIL_EXISTS', EXISTS_TEXT);
-        if (/invalid|valid email/i.test(msg)) throw badRequest('EMAIL_INVALID', 'Adresse e-mail invalide.');
-        throw created.error ?? new Error('createUser');
-      }
-      // Compte supprimé qui revient ? (même adresse, numéro ou appareil — lu dans /admin/fraude)
-      reconnaitreRetour(req, created.data.user.id, email, phone ?? null);
-      // Le profil vient du déclencheur (rôle + nom) ; on y ajoute le choix femme / homme, qui ouvre
-      // la place de marché sur le bon côté.
-      if (gender || phone) {
-        const upd = await db
-          .from('profiles')
-          .update({
-            ...(gender && role === 'client' ? { gender, market: gender === 'female' ? 'women' : 'men' } : {}),
-            ...(phone ? { phone } : {}),
-          })
-          .eq('id', created.data.user.id);
-        if (upd.error) req.log.error({ err: upd.error }, 'signup profil');
-      }
-      void recordSignupSource(req.log, role, acq);
-      reply.header('Cache-Control', 'private, no-store');
-      // `login` : l'adresse avec laquelle le site doit se connecter (l'interne le cas échéant).
-      return { opened: true, login: cible };
-    }
     // Compte confirmé DE CE CÔTÉ : AUCUNE seconde inscription. Le serveur décide, quoi qu'ait affiché
     // l'écran (un ancien bundle, un appel direct). L'unicité est tenue par `auth.users`.
     if (existing?.email_confirmed_at) throw conflict('EMAIL_EXISTS', EXISTS_TEXT);
-    let link: string;
-    const to = redirect('/connexion/retour', next);
+    /**
+     * UN PRO, UN COMPTE (9 déc. 2026) : le numéro est la vraie identité d'un pro en Algérie ; déjà porté
+     * par un AUTRE compte pro CONFIRMÉ → connexion proposée. Un compte jamais confirmé ne bloque pas :
+     * une faute de frappe dans l'adresse doit pouvoir être corrigée en recommençant.
+     */
+    if (role === 'pro' && phone) {
+      const dup = await db.from('profiles').select('id').eq('phone', phone).eq('role', 'pro').limit(10);
+      if (dup.error) req.log.error({ err: dup.error }, 'signup pro : contrôle du numéro');
+      for (const d of dup.data ?? []) {
+        if (d.id === existing?.id) continue;
+        const u = await db.auth.admin.getUserById(d.id as string);
+        if (u.error || u.data.user?.email_confirmed_at) throw conflict('PRO_PHONE_EXISTS', PRO_PHONE_EXISTS_TEXT);
+      }
+    }
+    let compteId: string;
+    let props: { hashed_token: string; verification_type: string; email_otp: string };
+    let to = redirect('/connexion/retour', next);
     if (existing) {
-      // Inscription commencée mais jamais confirmée : on garde le compte et on renvoie un lien qui
-      // confirme l'adresse et connecte. LE MOT DE PASSE SAISI ICI N'EST PAS ENREGISTRÉ (sinon
-      // n'importe qui poserait le sien sur le compte d'un autre avant qu'il ne clique le lien).
+      // Inscription commencée mais jamais confirmée. Le mot de passe déjà posé peut être celui d'un
+      // AUTRE : il est remplacé par un mot de passe que personne ne connaît. Celui tapé ici n'est
+      // enregistré qu'avec le code (`/auth/confirm-code`) ; par le lien, la personne en choisit un.
+      const maj = await db.auth.admin.updateUserById(existing.id, { password: motDePasseInconnu(), user_metadata: meta, app_metadata: { mdp_a_choisir: true } });
+      if (maj.error) throw maj.error;
+      to = redirect('/connexion/mot-de-passe', next);
       const gen = await db.auth.admin.generateLink({ type: 'magiclink', email: existing.email, options: { redirectTo: to } });
       if (gen.error) throw gen.error;
-      link = mailLink(req, gen.data.properties, to, role);
+      compteId = existing.id;
+      props = gen.data.properties;
     } else {
       const gen = await db.auth.admin.generateLink({
         type: 'signup',
@@ -305,25 +279,78 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
         password,
         options: { data: meta, redirectTo: to },
       });
-      if (gen.error) {
-        if (/already|registered|exists/i.test(gen.error.message)) throw conflict('EMAIL_EXISTS', EXISTS_TEXT);
-        if (/invalid|valid email/i.test(gen.error.message)) throw badRequest('EMAIL_INVALID', 'Adresse e-mail invalide.');
-        throw gen.error;
+      if (gen.error || !gen.data.user) {
+        const msg = gen.error?.message ?? '';
+        if (/already|registered|exists/i.test(msg)) throw conflict('EMAIL_EXISTS', EXISTS_TEXT);
+        if (/invalid|valid email/i.test(msg)) throw badRequest('EMAIL_INVALID', 'Adresse e-mail invalide.');
+        throw gen.error ?? linkFailed();
       }
-      // Numéro saisi à l'inscription (écran façon Planity, 20 nov. 2026) : posé sur le profil créé par
-      // le déclencheur, pour que « Vos coordonnées » ne le redemande pas.
-      if (phone && gen.data.user?.id) {
-        const upd = await db.from('profiles').update({ phone }).eq('id', gen.data.user.id);
-        if (upd.error) req.log.error({ err: upd.error }, 'signup pro : numéro');
-      }
-      link = mailLink(req, gen.data.properties, to, role);
+      compteId = gen.data.user.id;
+      props = gen.data.properties;
+      // Compte supprimé qui revient ? (même adresse, numéro ou appareil — lu dans /admin/fraude)
+      reconnaitreRetour(req, compteId, email, phone ?? null);
+    }
+    // Le profil vient du déclencheur (rôle + nom) ; on y ajoute le numéro et le choix femme / homme,
+    // qui ouvre la place de marché sur le bon côté.
+    const nom = existing ? fullName?.trim() : undefined;
+    if (gender || phone || nom) {
+      const upd = await db
+        .from('profiles')
+        .update({
+          ...(gender && role === 'client' ? { gender, market: gender === 'female' ? 'women' : 'men' } : {}),
+          ...(phone ? { phone } : {}),
+          ...(nom ? { full_name: nom } : {}),
+        })
+        .eq('id', compteId);
+      if (upd.error) req.log.error({ err: upd.error }, 'signup profil');
     }
     if (!existing) void recordSignupSource(req.log, role, acq);
     // Toujours vers la VRAIE adresse, même pour un compte interne.
-    await sendMail(req.log, { to: email, ...confirmationMail(link) });
+    await sendMail(req.log, { to: email, ...confirmationMail(mailLink(req, props, to, role), props.email_otp) });
     reply.status(204);
     return null;
   });
+
+  /**
+   * CODE REÇU PAR E-MAIL (23 déc. 2026) : confirme l'adresse et ouvre la session, comme le lien du même
+   * e-mail (même jeton Supabase : utiliser l'un annule l'autre). Le code prouve la boîte aux lettres :
+   * le mot de passe envoyé avec lui, celui tapé sur cet écran, devient celui du compte.
+   */
+  const CODE_MAX_FAILS = 10;
+  app.post(
+    '/auth/confirm-code',
+    {
+      config: { rateLimit: { max: 40, timeWindow: '15 minutes', keyGenerator: (req: FastifyRequest) => `confirm-code:${req.ip}` } },
+      schema: { body: emailCodeSchema },
+    },
+    async (req, reply) => {
+      const { email, code, password } = req.body;
+      const role: Portail = req.body.role === 'pro' ? 'pro' : 'client';
+      reply.header('Cache-Control', 'private, no-store');
+      const verrou = `confirm-code:${role}:${email}`;
+      if (hit(verrou, 15 * 60_000) > CODE_MAX_FAILS) throw new AppError(429, 'CODE_LOCKED', 'Trop d’essais. Réessayez dans 15 minutes, ou ouvrez le lien reçu par e-mail.');
+      const invalide = () => badRequest('CODE_INVALID', 'Code incorrect ou expiré. Vérifiez le dernier e-mail reçu.');
+      const user = await accountFor(email, role);
+      if (!user) throw invalide();
+      if (user.email_confirmed_at) throw conflict('ALREADY_CONFIRMED', 'Cette adresse est déjà confirmée : connectez-vous.');
+      const verified = await anon.auth.verifyOtp({ email: user.email, token: code, type: 'email' });
+      if (verified.error || !verified.data.session || !verified.data.user) {
+        if (verified.error?.status && verified.error.status >= 500) throw verified.error;
+        throw invalide();
+      }
+      forget(verrou);
+      let s = verified.data.session;
+      const aChoisir = verified.data.user.app_metadata?.mdp_a_choisir === true && !password;
+      const maj = await db.auth.admin.updateUserById(user.id, {
+        ...(password ? { password } : {}),
+        app_metadata: { email_verifie: true, ...(password ? { mdp_a_choisir: false } : {}) },
+      });
+      if (maj.error) throw maj.error;
+      // Changer le mot de passe ferme les sessions ouvertes : on en ouvre une neuve.
+      if (password) s = await sessionFor(user.email);
+      return { accessToken: s.access_token, refreshToken: s.refresh_token, expiresAt: s.expires_at ?? null, choosePassword: aChoisir };
+    },
+  );
 
   /** Une session pour un compte précis (adresse vraie ou interne), sans e-mail envoyé. */
   const sessionFor = async (email: string) => {
@@ -332,6 +359,21 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
     const verified = otp ? await anon.auth.verifyOtp({ email, token: otp, type: 'email' }) : null;
     if (link.error || !verified || verified.error || !verified.data.session) throw link.error ?? verified?.error ?? new Error('session');
     return verified.data.session;
+  };
+
+  /**
+   * COMPTE OUVERT SANS VÉRIFICATION (14 nov. → 23 déc. 2026) : quelqu'un a pu s'inscrire avec l'adresse
+   * d'un autre et garder un mot de passe valable. Quand le vrai titulaire prouve l'adresse par Google ou
+   * Apple, ce mot de passe est annulé et toutes les sessions sont fermées, une seule fois. Le repère est
+   * dans `app_metadata` (jamais `user_metadata`, modifiable par la personne).
+   */
+  const jamaisVerifie = (u: { app_metadata?: Record<string, unknown>; confirmation_sent_at?: string; identities?: { provider: string }[] | null }) =>
+    !u.app_metadata?.email_verifie && !u.confirmation_sent_at && (u.identities ?? []).some((i) => i.provider === 'email');
+  const reprendre = async (id: string, adresse: string, token?: string) => {
+    const maj = await db.auth.admin.updateUserById(id, { password: motDePasseInconnu(), app_metadata: { email_verifie: true } });
+    if (maj.error) throw maj.error;
+    if (token) await db.auth.admin.signOut(token, 'global').catch(() => undefined);
+    return sessionFor(adresse);
   };
 
   /**
@@ -381,6 +423,11 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
       if (!(user.identities ?? []).some((i) => i.provider === 'email')) await compter(user.id, user.user_metadata, user.created_at, portail);
       // Compte né à l'instant par Google / Apple : un compte supprimé qui revient ? (doublons ignorés)
       if (user.created_at && Date.now() - Date.parse(user.created_at) < 30 * 60_000) reconnaitreRetour(req, user.id, email, null);
+      // Google / Apple vient de prouver l'adresse d'un compte ouvert SANS vérification : voir `reprendre`.
+      if (oauthRecent && identites.some((i) => String(i.identity_data?.email ?? '').toLowerCase() === email) && jamaisVerifie(user)) {
+        const s = await reprendre(user.id, email, req.user!.token);
+        return { switched: true, accessToken: s.access_token, refreshToken: s.refresh_token, expiresAt: s.expires_at ?? null, isNew: false };
+      }
       return { switched: false };
     }
     // Changer de compte exige une vraie connexion Google/Apple récente portant cette adresse.
@@ -413,6 +460,7 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
       const created = await db.auth.admin.createUser({
         email: cible,
         email_confirm: true,
+        app_metadata: { email_verifie: true },
         user_metadata: { role: portail, contact_email: email, login: identites[0]!.provider, ...(typeof nom === 'string' && nom.trim() ? { full_name: nom.trim() } : {}) },
       });
       if (created.error || !created.data.user) {
@@ -426,7 +474,9 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
     } else if ((await roleOf(compte)) !== portail) throw refus();
     let s;
     try {
-      s = await sessionFor(cible);
+      const detail = isNew ? null : await db.auth.admin.getUserById(compte.id);
+      if (detail?.error) throw detail.error;
+      s = detail?.data.user && jamaisVerifie(detail.data.user) ? await reprendre(compte.id, cible) : await sessionFor(cible);
     } catch (err) {
       req.log.error({ err }, 'oauth-portail session');
       throw new AppError(500, 'OAUTH_FAILED', 'Connexion impossible pour le moment. Réessayez dans un instant.');
@@ -469,7 +519,7 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
     return null;
   });
 
-  /** Renvoi du lien de confirmation à un compte non confirmé (celui du portail). */
+  /** Renvoi de l'e-mail de confirmation (code + lien) à un compte non confirmé (celui du portail). */
   app.post('/auth/resend-confirmation', { ...limit, schema: { body: emailLinkSchema } }, async (req, reply) => {
     guard(req, 'resend', req.body.email, req.body);
     const { email, next } = req.body;
@@ -481,10 +531,11 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
       return null;
     }
     if (user.email_confirmed_at) throw conflict('ALREADY_CONFIRMED', 'Cette adresse est déjà confirmée : connectez-vous.');
-    const to = redirect('/connexion/retour', next);
+    const detail = await db.auth.admin.getUserById(user.id);
+    const to = redirect(detail.data.user?.app_metadata?.mdp_a_choisir === true ? '/connexion/mot-de-passe' : '/connexion/retour', next);
     const gen = await db.auth.admin.generateLink({ type: 'magiclink', email: user.email, options: { redirectTo: to } });
     if (gen.error) throw gen.error;
-    await sendMail(req.log, { to: email, ...confirmationMail(mailLink(req, gen.data.properties, to, portail)) });
+    await sendMail(req.log, { to: email, ...confirmationMail(mailLink(req, gen.data.properties, to, portail), gen.data.properties.email_otp) });
     reply.status(204);
     return null;
   });
@@ -559,7 +610,7 @@ const authRoutes: FastifyPluginAsyncZod = async (app) => {
     reply.header('Cache-Control', 'private, no-store');
     if (res.error || !res.data.session) {
       const code = (res.error as { code?: string } | null)?.code ?? '';
-      if (code === 'email_not_confirmed') throw new AppError(400, 'EMAIL_NOT_CONFIRMED', 'Votre adresse n’est pas encore confirmée : ouvrez le lien reçu par e-mail.');
+      if (code === 'email_not_confirmed') throw new AppError(400, 'EMAIL_NOT_CONFIRMED', 'Votre adresse n’est pas encore confirmée : demandez un nouveau code.');
       if (code === 'invalid_credentials' || res.error?.status === 400) {
         hit(`login-fail:${sujet}`, Q);
         throw new AppError(400, 'INVALID_CREDENTIALS', 'E-mail ou mot de passe incorrect.');

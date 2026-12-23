@@ -110,6 +110,12 @@ try {
   await p.fill('#pa-creer-i', password);
   await p.check('.pl-auth-cgu input');
   await p.click('button[type=submit]');
+  // Code reçu par e-mail (23 déc. 2026) : un code neuf est lu par l'administration de Supabase.
+  await p.waitForSelector('#pa-mail-code-i', { timeout: 60000 });
+  verifier(true, 'écran du code affiché après l’inscription');
+  const gen = await db.auth.admin.generateLink({ type: 'magiclink', email });
+  await p.screenshot({ path: 'node_modules/.shots/parcours-code.png' }).catch(() => {});
+  await p.fill('#pa-mail-code-i', gen.data.properties.email_otp);
   await p.waitForURL(/\/pro\/onboarding\/1/, { timeout: 60000, waitUntil: 'commit' });
   await p.waitForSelector('#salon-name');
   verifier(true, 'compte créé, arrivée directe sur « Votre salon »');

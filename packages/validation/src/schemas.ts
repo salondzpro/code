@@ -522,7 +522,7 @@ export const emailSignupSchema = z.object({
   next: nextPathSouple,
   /**
    * INSCRIPTION CLIENTE DIRECTE (14 nov. 2026, demande du propriétaire) : nom + « femme / homme »
-   * donnés sur le même écran que l'adresse et le mot de passe ; le compte s'ouvre aussitôt.
+   * donnés sur le même écran que l'adresse et le mot de passe ; le compte s'ouvre au code ou au lien reçu.
    */
   fullName: z.string().trim().max(200).transform((v) => v.replace(/\s+/g, ' ').slice(0, 80)).pipe(z.string().min(2, 'Indiquez votre prénom et votre nom.')).optional(),
   gender: z.enum(['male', 'female']).optional().catch(undefined),
@@ -548,6 +548,14 @@ export const emailLinkSchema = z.object({
   nonce: z.string().max(32).optional(),
 });
 export type EmailLinkInput = z.infer<typeof emailLinkSchema>;
+/** Code à 6 chiffres reçu par e-mail à l'inscription ; `password` : celui tapé sur le même écran. */
+export const emailCodeSchema = z.object({
+  email: emailSaisi,
+  role: z.enum(USER_ROLES).default('client'),
+  code: z.string().trim().regex(/^\d{6}$/, 'Entrez les 6 chiffres du code.'),
+  password: z.string().min(8).max(200).optional(),
+});
+export type EmailCodeInput = z.infer<typeof emailCodeSchema>;
 /** Vérification d'une adresse AVANT l'inscription (dès la première étape) : libre, ou déjà prise. */
 export const emailCheckSchema = z.object({
   email: emailSaisi,

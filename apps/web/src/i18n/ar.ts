@@ -3259,4 +3259,9 @@ export const ar: Record<string, string> = {
   "EN LIGNE": "عبر الإنترنت",
   "RENDEZ-VOUS": "موعد",
   "En 3 gestes": "في 3 خطوات",
+  "Entrez le code, ou touchez le lien reçu.": "أدخل الرمز، أو المس الرابط الذي وصلك.",
+  "Votre adresse n’est pas encore confirmée : demandez un nouveau code.": "لم يتم تأكيد عنوانك بعد: اطلب رمزًا جديدًا.",
+  "Code incorrect ou expiré. Vérifiez le dernier e-mail reçu.": "الرمز غير صحيح أو منتهي الصلاحية. تحقق من آخر بريد وصلك.",
+  "Trop d’essais. Réessayez dans 15 minutes, ou ouvrez le lien reçu par e-mail.": "محاولات كثيرة. أعد المحاولة بعد 15 دقيقة، أو افتح الرابط الذي وصلك بالبريد.",
+  "Cette adresse est déjà confirmée : connectez-vous.": "تم تأكيد هذا العنوان من قبل: سجّل الدخول.",
 };
