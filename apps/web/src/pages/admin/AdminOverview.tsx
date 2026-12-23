@@ -2,17 +2,18 @@
  * ADMINISTRATION — ACCUEIL (refonte du 13 déc. 2026, maquette validée par le propriétaire).
  *
  * Répond dans l'ordre à ce qui l'intéresse : (1) ce qu'il faut traiter maintenant, (2) les chiffres
- * des 30 derniers jours, (3) la courbe — un chiffre touché change la courbe affichée, (4) où en sont
- * les rendez-vous et les offres des salons, (5) les derniers rendez-vous et les nouveaux salons.
+ * des 30 derniers jours, (3) les dernières réservations prises et les nouveaux salons (remontés le
+ * 23 déc. 2026), (4) la courbe — un chiffre touché change la courbe affichée, (5) où en sont les
+ * rendez-vous et les offres. Salons masqués par la plateforme (vitrine, démonstration) : hors chiffres.
  * Tout vient de `GET /v1/admin/tableau` (vraies tables, rien d'estimé). Les visites ne sont plus
  * répétées ici : elles vivent dans Statistiques.
  */
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, CalendarX2, Check, CheckCircle2, ChevronRight, Clock, EyeOff, Flag, Store, Wallet, X } from 'lucide-react';
+import { AlertTriangle, BellOff, CalendarX2, Check, CheckCircle2, ChevronRight, Clock, Copy, EyeOff, Flag, Store, Wallet, X } from 'lucide-react';
 import { useApi, type AdminTableau } from '@salondz/api-client';
-import { BOOKING_STATUS_LABELS_FR, formatDA, formatDateShortDZ, formatTimeDZ } from '@salondz/constants';
+import { BOOKING_STATUS_LABELS_FR, formatDA, formatDateShortDZ, formatTimeDZ, toLocalDateKey } from '@salondz/constants';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { I, Skeleton } from '@/components/ui';
 import { t } from '@/i18n';
@@ -50,10 +51,22 @@ function ATraiter({ d }: { d: AdminTableau }) {
   const items: { to: string; ton: string; icone: typeof Store; titre: string; texte: string }[] = [];
   if (!cronOk)
     items.push({ to: '/admin/sante', ton: 'no', icone: AlertTriangle, titre: t('Tâche automatique arrêtée'), texte: t('Rappels et expirations ne partent plus') });
+  if (d.aTraiter.rdvNonVus > 0)
+    items.push({ to: '/admin/rendez-vous?vue=non_vus', ton: 'no', icone: EyeOff, titre: d.aTraiter.rdvNonVus > 1 ? t('{n} réservations non vues', { n: d.aTraiter.rdvNonVus }) : t('Une réservation non vue'), texte: t('Le pro n’a pas ouvert, appelez-le') });
+  for (const x of d.aTraiter.doublons)
+    items.push({ to: `/admin/salons?q=${encodeURIComponent(x.telephone)}`, ton: 'no', icone: Copy, titre: t('Salon en double'), texte: x.noms.join(' · ') });
+  if (d.aTraiter.prosSansNotif.length > 0)
+    items.push({
+      to: d.aTraiter.prosSansNotif.length > 1 ? '/admin/salons?activite=actifs' : `/admin/salons/${d.aTraiter.prosSansNotif[0]!.id}`,
+      ton: 'wait',
+      icone: BellOff,
+      titre: d.aTraiter.prosSansNotif.length > 1 ? t('{n} pros sans notification', { n: d.aTraiter.prosSansNotif.length }) : t('Un pro sans notification'),
+      texte: d.aTraiter.prosSansNotif.map((x) => x.name).join(' · '),
+    });
   if (d.aTraiter.signalements > 0)
     items.push({ to: '/admin/signalements', ton: 'no', icone: Flag, titre: d.aTraiter.signalements > 1 ? t('{n} signalements d’avis', { n: d.aTraiter.signalements }) : t('Un signalement d’avis'), texte: t('À examiner') });
   if (d.last30.cancelRate >= 25)
-    items.push({ to: '/admin/rendez-vous', ton: 'no', icone: CalendarX2, titre: t('{n} % d’annulations', { n: d.last30.cancelRate }), texte: t('Sur les 30 derniers jours') });
+    items.push({ to: '/admin/rendez-vous?vue=annules', ton: 'no', icone: CalendarX2, titre: t('{n} % d’annulations', { n: d.last30.cancelRate }), texte: t('Sur les 30 derniers jours') });
   for (const s of d.aTraiter.brouillonsActifs)
     items.push({ to: `/admin/salons/${s.id}`, ton: 'up', icone: EyeOff, titre: t('{nom} n’est pas publié', { nom: s.name }), texte: t('{n} rendez-vous sur 30 jours', { n: s.bookings30 }) });
   if (d.aTraiter.salonsSansRdv > 0)
@@ -61,7 +74,7 @@ function ATraiter({ d }: { d: AdminTableau }) {
   if (d.aTraiter.paiementsEnAttente > 0)
     items.push({ to: '/admin/finances', ton: 'wait', icone: Wallet, titre: d.aTraiter.paiementsEnAttente > 1 ? t('{n} paiements en attente', { n: d.aTraiter.paiementsEnAttente }) : t('Un paiement en attente'), texte: t('Abonnements Chargily') });
   if (d.health.pendingOverdue > 0)
-    items.push({ to: '/admin/rendez-vous', ton: 'wait', icone: Clock, titre: d.health.pendingOverdue > 1 ? t('{n} demandes dépassées', { n: d.health.pendingOverdue }) : t('Une demande dépassée'), texte: t('Heure passée sans réponse du salon') });
+    items.push({ to: '/admin/rendez-vous?status=pending', ton: 'wait', icone: Clock, titre: d.health.pendingOverdue > 1 ? t('{n} demandes dépassées', { n: d.health.pendingOverdue }) : t('Une demande dépassée'), texte: t('Heure passée sans réponse du salon') });
 
   if (items.length === 0)
     return (
@@ -77,7 +90,7 @@ function ATraiter({ d }: { d: AdminTableau }) {
   return (
     <div className="adx-todos">
       {items.map((x) => (
-        <Link key={x.titre} to={x.to} className="adx-todo">
+        <Link key={x.titre + x.texte} to={x.to} className="adx-todo">
           <span className={`adx-todo-i ${x.ton}`}>
             <I icon={x.icone} size={17} />
           </span>
@@ -263,14 +276,9 @@ export function AdminOverview() {
       </div>
 
       <div className="adx-grid">
-        <Courbe d={d} mesure={mesure} />
-        <Repartition d={d} />
-      </div>
-
-      <div className="adx-grid">
         <section className="adx-card">
           <div className="adx-ch">
-            <h2>{t('Derniers rendez-vous')}</h2>
+            <h2>{t('Dernières réservations')}</h2>
             <Link to="/admin/rendez-vous" className="adx-lk">
               {t('Tout voir')}
               <I icon={ChevronRight} size={15} className="rtl:-scale-x-100" />
@@ -280,14 +288,17 @@ export function AdminOverview() {
             {d.derniersRdv.map((b) => (
               <Link key={b.id} to={`/admin/salons/${b.salonId}`} className="adx-row">
                 <span className="min-w-0 flex-1">
-                  <b>{b.salonName}</b>
+                  <b>
+                    {b.clientName} · {b.salonName}
+                  </b>
                   <span>
                     {b.serviceName} · {formatDateShortDZ(b.startsAt)} {formatTimeDZ(b.startsAt)}
                   </span>
                 </span>
                 <StatutRdv statut={b.status} />
-                <span className="adx-num" dir="ltr">
-                  {b.priceDa ? formatDA(b.priceDa) : '—'}
+                {/* Quand elle a été prise : c'est ce qui range la liste. */}
+                <span className="adx-num adx-mute" dir="ltr">
+                  {toLocalDateKey(new Date(b.createdAt)) === toLocalDateKey() ? formatTimeDZ(b.createdAt) : formatDateShortDZ(b.createdAt)}
                 </span>
               </Link>
             ))}
@@ -325,6 +336,11 @@ export function AdminOverview() {
             ))}
           </div>
         </section>
+      </div>
+
+      <div className="adx-grid">
+        <Courbe d={d} mesure={mesure} />
+        <Repartition d={d} />
       </div>
     </div>
   );

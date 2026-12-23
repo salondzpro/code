@@ -266,10 +266,16 @@ export interface AdminTableau extends AdminOverview {
     signalements: number;
     paiementsEnAttente: number;
     salonsSansRdv: number;
+    /** Réservations à venir que le pro n'a pas ouvertes, prises depuis plus d'une heure. */
+    rdvNonVus: number;
+    /** Salons en ligne qui partagent le même numéro de propriétaire. */
+    doublons: { id: string; noms: string[]; telephone: string }[];
+    /** Salons actifs dont le pro ne reçoit aucune notification. */
+    prosSansNotif: { id: string; name: string }[];
     brouillonsActifs: { id: string; name: string; bookings30: number }[];
   };
   offres: { free: number; pro: number; salon: number; essai: number };
-  derniersRdv: Omit<AdminBookingRow, 'origin' | 'clientPhone'>[];
+  derniersRdv: Omit<AdminBookingRow, 'clientPhone'>[];
   nouveauxSalons: { id: string; name: string; city: string | null; createdAt: string; isPublished: boolean; bookings30: number }[];
 }
 
@@ -390,7 +396,13 @@ export interface AdminProfileRow {
   contactsManual: number;
 }
 
+/** Vues de la liste des rendez-vous, chacune dans l'ordre du temps qui la concerne (0089). */
+export type AdminRdvVue = 'recents' | 'a_venir' | 'non_vus' | 'annules';
+
 export interface AdminBookingRow {
+  salonPhone?: string | null;
+  /** Le pro n'a pas encore ouvert cette réservation (preuve : notification non lue). */
+  nonVu?: boolean;
   origin: string | null;
   id: string;
   startsAt: string;
@@ -1052,7 +1064,7 @@ export function createApiClient(opts: ApiClientOptions) {
         get<Paginated<AdminProfileRow> & { total: number }>('/admin/profiles', q as Query),
       profile: (id: string) => get<AdminProfileSheet>(`/admin/profiles/${id}`),
       profileContacts: (id: string) => get<{ items: AdminContactRow[] }>(`/admin/profiles/${id}/contacts`),
-      bookings: (q: { q?: string; status?: string; from?: string; to?: string; cursor?: string; limit?: number } = {}) =>
+      bookings: (q: { q?: string; status?: string; vue?: AdminRdvVue; cursor?: string; limit?: number } = {}) =>
         get<Paginated<AdminBookingRow> & { total: number }>('/admin/bookings', q as Query),
       audit: (q: { cursor?: string; limit?: number } = {}) => get<Paginated<AdminAuditRow>>('/admin/audit', q as Query),
       /** File des signalements d'avis ouverts, du plus récent au plus ancien. */

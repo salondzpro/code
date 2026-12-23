@@ -9,6 +9,7 @@ import { db } from './supabase';
 import { unwrap } from './errors';
 import { camelize } from './mappers';
 import { readAllPlans } from './plans';
+import { etatsAppli } from './appliPro';
 
 const JOURS = 30;
 const jourAlger = (d: Date | string) =>
@@ -27,27 +28,36 @@ interface SalonLigne {
   city: string | null;
   is_published: boolean;
   suspended_at: string | null;
+  suspension_level: string | null;
+  owner_id: string;
+  owner_phone: string | null;
   bookings_30: number;
   created_at: string;
 }
 
 export async function tableauAdmin() {
   const depuis = new Date(Date.now() - JOURS * 86_400_000).toISOString();
-  const [overview, rdv30, comptes30, salons, signalements, paiements, derniers, plans] = await Promise.all([
+  const [overview, rdv30, comptes30, salons, signalements, paiements, derniers, nonVus, plans] = await Promise.all([
     db.rpc('admin_overview'),
-    db.from('bookings').select('created_at, status').gte('created_at', depuis).limit(20_000),
+    db.from('bookings').select('created_at, status, salon_id').gte('created_at', depuis).limit(20_000),
     db.from('profiles').select('created_at, role').gte('created_at', depuis).limit(20_000),
     db.rpc('admin_salons_page', { p_q: null, p_status: null, p_wilaya: null, p_limit: 5000, p_offset: 0 }),
     db.from('review_reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
     db.from('plan_payments').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-    db.rpc('admin_bookings_page', { p_q: null, p_status: null, p_from: null, p_to: null, p_limit: 8, p_offset: 0 }),
+    db.rpc('admin_rdv_page', { p_vue: 'recents', p_limit: 8 }),
+    db.rpc('admin_rdv_page', { p_vue: 'non_vus', p_limit: 1 }),
     readAllPlans(),
   ]);
+
+  const lignes = (unwrap(salons) as SalonLigne[]) ?? [];
+  // Salons masqués par la plateforme (vitrine, démonstration, fraude) : hors de tous les chiffres.
+  const masques = new Set(lignes.filter((s) => s.suspension_level === 'hidden').map((s) => s.id));
 
   const jours = joursRecents();
   const parJour = new Map(jours.map((j) => [j, { jour: j, reservations: 0, annulations: 0, clientes: 0, pros: 0 }]));
   const statuts: Record<string, number> = {};
-  for (const b of (unwrap(rdv30) as { created_at: string; status: string }[]) ?? []) {
+  for (const b of (unwrap(rdv30) as { created_at: string; status: string; salon_id: string }[]) ?? []) {
+    if (masques.has(b.salon_id)) continue;
     const p = parJour.get(jourAlger(b.created_at));
     if (p) {
       p.reservations++;
@@ -60,10 +70,20 @@ export async function tableauAdmin() {
     if (p) c.role === 'pro' ? p.pros++ : p.clientes++;
   }
 
-  const lignes = (unwrap(salons) as SalonLigne[]) ?? [];
   const visibles = lignes.filter((s) => s.is_published && !s.suspended_at);
   const sansRdv = visibles.filter((s) => !Number(s.bookings_30));
-  const brouillonsActifs = lignes.filter((s) => !s.is_published && Number(s.bookings_30) > 0);
+  const brouillonsActifs = lignes.filter((s) => !s.is_published && !s.suspended_at && Number(s.bookings_30) > 0);
+
+  // Deux salons en ligne pour un même numéro : les clientes réservent dans celui que le pro ne
+  // regarde plus (cas réel du 23 déc. 2026). On nomme les salons pour en masquer un.
+  const parNumero = new Map<string, SalonLigne[]>();
+  for (const s of visibles) if (s.owner_phone) parNumero.set(s.owner_phone, [...(parNumero.get(s.owner_phone) ?? []), s]);
+  const doublons = [...parNumero.values()].filter((l) => l.length > 1);
+
+  // Pros qui travaillent mais qu'aucune notification n'atteint : preuves de `lib/appliPro.ts`.
+  const actifs = visibles.filter((s) => Number(s.bookings_30) > 0);
+  const appli = await etatsAppli(actifs.map((s) => s.owner_id)).catch(() => null);
+  const sansNotif = appli ? actifs.filter((s) => !appli.get(s.owner_id)?.notifications) : [];
 
   // Offres : seules celles encore valables comptent (une offre échue redevient Gratuit à la lecture).
   const offres = { free: 0, pro: 0, salon: 0, essai: 0 };
@@ -83,6 +103,9 @@ export async function tableauAdmin() {
       signalements: signalements.count ?? 0,
       paiementsEnAttente: paiements.count ?? 0,
       salonsSansRdv: sansRdv.length,
+      rdvNonVus: Number((unwrap(nonVus) as { total_count: number }[])?.[0]?.total_count ?? 0),
+      doublons: doublons.map((l) => ({ id: l[0]!.id, noms: l.map((s) => s.name), telephone: l[0]!.owner_phone! })),
+      prosSansNotif: sansNotif.map((s) => ({ id: s.id, name: s.name })),
       brouillonsActifs: brouillonsActifs.map((s) => ({ id: s.id, name: s.name, bookings30: Number(s.bookings_30) })),
     },
     offres,
@@ -106,7 +129,7 @@ export async function financesAdmin() {
       .select('id, salon_id, plan, months, amount_da, livemode, status, paid_at, plan_until, created_at, salons(name, slug)')
       .order('created_at', { ascending: false })
       .limit(500),
-    db.from('bookings').select('price_da').eq('status', 'completed').gte('starts_at', depuis).limit(20_000),
+    db.from('bookings').select('price_da, salons!inner(suspension_level)').eq('status', 'completed').or('suspension_level.is.null,suspension_level.neq.hidden', { referencedTable: 'salons' }).gte('starts_at', depuis).limit(20_000),
     readAllPlans(),
     db.from('salons').select('id, name').limit(5000),
   ]);

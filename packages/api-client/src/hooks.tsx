@@ -18,7 +18,7 @@ import type {
 } from '@salondz/validation';
 import type { ApiClient } from './client';
 import { makeQueries, queryKeys, type Queries } from './queries';
-import type { LoyaltyInput, ReviewSort, ServicePromoInput } from './client';
+import type { AdminRdvVue, LoyaltyInput, ReviewSort, ServicePromoInput } from './client';
 import type { BookingGuard, ReportReason } from '@salondz/constants';
 import type { DepositSettings } from '@salondz/types';
 
@@ -652,7 +652,7 @@ export const useAdminProfileContacts = (id: string, enabled = true) => {
   return useQuery({ queryKey: queryKeys.admin.profileContacts(id), queryFn: () => api.admin.profileContacts(id), enabled: enabled && !!id });
 };
 
-export const useAdminBookings = (q: { q?: string; status?: string } = {}, enabled = true) => {
+export const useAdminBookings = (q: { q?: string; status?: string; vue?: AdminRdvVue } = {}, enabled = true) => {
   const { api } = useApi();
   return useInfiniteQuery({
     queryKey: queryKeys.admin.bookings(q),
@@ -660,6 +660,7 @@ export const useAdminBookings = (q: { q?: string; status?: string } = {}, enable
     initialPageParam: 0,
     getNextPageParam: nextOffset,
     staleTime: 30_000,
+    refetchOnWindowFocus: true,
     enabled,
   });
 };

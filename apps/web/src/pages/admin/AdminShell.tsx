@@ -61,13 +61,13 @@ export const GROUPES: Record<string, Onglet[]> = {
   ],
 };
 
-type Lien = { to: string; label: string; icon: typeof Store; end?: boolean; section: string; groupe?: string; compte?: 'support' | 'argent' };
+type Lien = { to: string; label: string; icon: typeof Store; end?: boolean; section: string; groupe?: string; compte?: 'support' | 'argent' | 'rdv' };
 const NAV: Lien[] = [
   { to: '/admin', label: 'Accueil', icon: LayoutGrid, end: true, section: 'Piloter' },
   { to: '/admin/statistiques', label: 'Statistiques', icon: ChartNoAxesColumn, section: 'Piloter', groupe: 'stats' },
   { to: '/admin/salons', label: 'Professionnels', icon: Store, section: 'Place de marché' },
   { to: '/admin/comptes', label: 'Comptes', icon: ContactRound, section: 'Place de marché' },
-  { to: '/admin/rendez-vous', label: 'Rendez-vous', icon: CalendarSearch, section: 'Place de marché' },
+  { to: '/admin/rendez-vous', label: 'Rendez-vous', icon: CalendarSearch, section: 'Place de marché', compte: 'rdv' },
   { to: '/admin/finances', label: 'Finances', icon: Wallet, section: 'Argent', groupe: 'argent', compte: 'argent' },
   { to: '/admin/marketing', label: 'Marketing', icon: Clapperboard, section: 'Relation', groupe: 'pubs' },
   { to: '/admin/notifications', label: 'Notifications', icon: BellRing, section: 'Relation', groupe: 'notifs' },
@@ -92,10 +92,10 @@ function lienActif(n: { to: string; end?: boolean; groupe?: string }, pathname: 
  * MOBILE D'ABORD (14 nov. 2026, demande du propriétaire) : sur téléphone, une barre en bas, à portée
  * de pouce — les quatre écrans du quotidien et « Plus », qui ouvre tout le reste en feuille.
  */
-const BAS: { to: string; label: string; icon: typeof Store; end?: boolean; groupe?: string }[] = [
+const BAS: { to: string; label: string; icon: typeof Store; end?: boolean; groupe?: string; compte?: Lien['compte'] }[] = [
   { to: '/admin', label: 'Accueil', icon: LayoutGrid, end: true },
   { to: '/admin/salons', label: 'Pros', icon: Store },
-  { to: '/admin/rendez-vous', label: 'RDV', icon: CalendarSearch },
+  { to: '/admin/rendez-vous', label: 'RDV', icon: CalendarSearch, compte: 'rdv' },
   { to: '/admin/finances', label: 'Argent', icon: Wallet, groupe: 'argent' },
 ];
 
@@ -226,7 +226,7 @@ export function AdminLayout() {
   const sections = [...new Set(liens.map((n) => n.section))];
   const reste = liens.filter((n) => !BAS.some((x) => x.to === n.to));
   const onglets = groupeDe(pathname)?.filter((o) => owner || !o.owner) ?? null;
-  const compte = (n: Lien) => (n.compte === 'support' ? aTraiter?.signalements : n.compte === 'argent' ? aTraiter?.paiementsEnAttente : 0) || 0;
+  const compte = (n: { compte?: Lien['compte'] }) => (n.compte === 'rdv' ? aTraiter?.rdvNonVus : n.compte === 'support' ? aTraiter?.signalements : n.compte === 'argent' ? aTraiter?.paiementsEnAttente : 0) || 0;
 
   return (
     <div className="ad adx h-app">
@@ -279,6 +279,7 @@ export function AdminLayout() {
             <NavLink key={n.to} to={n.to} end={n.end} className={() => `ad-bas-i${lienActif(n, pathname) ? ' on' : ''}`}>
               <I icon={n.icon} size={21} />
               <span>{t(n.label)}</span>
+              {compte(n) > 0 && <span className="adx-nb adx-nb-bas">{compte(n)}</span>}
             </NavLink>
           ))}
           <button type="button" className={`ad-bas-i${plus || !BAS.some((n) => lienActif(n, pathname)) ? ' on' : ''}`} onClick={() => setPlus(true)} aria-expanded={plus}>

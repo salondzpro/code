@@ -439,29 +439,25 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         querystring: page.extend({
           status: z.enum(BOOKING_STATUSES).optional(),
-          from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-          to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+          // Vues dans l'ordre du temps (0089) : dernières prises, à venir, non vues par le pro, annulées.
+          vue: z.enum(['recents', 'a_venir', 'non_vus', 'annules']).default('recents'),
         }),
       },
     },
     async (req) => {
-      const { q, limit, status, from, to } = req.query;
+      const { q, limit, status, vue } = req.query;
       const offset = Number(req.query.cursor ?? 0) || 0;
       const rows = unwrap(
-        await db.rpc('admin_bookings_page', {
+        await db.rpc('admin_rdv_page', {
           p_q: q ?? null,
+          p_vue: vue,
           p_status: status ?? null,
-          p_from: from ?? null,
-          p_to: to ?? null,
           p_limit: limit,
           p_offset: offset,
         }),
       ) as Record<string, unknown>[];
       const total = rows.length ? Number(rows[0]!.total_count) : 0;
-      // La provenance à part : la liste reste entière même si la colonne n'existe pas encore (0054).
-      const origins = await db.from('bookings').select('id, origin').in('id', rows.map((r) => r.id as string));
-      const originOf = new Map((origins.data ?? []).map((o) => [o.id as string, o.origin as string | null]));
-      const items = rows.map(({ total_count: _t, ...r }) => camelize({ ...r, origin: originOf.get(r.id as string) ?? null }));
+      const items = rows.map(({ total_count: _t, ...r }) => camelize(r));
       return { items, total, nextCursor: items.length === limit ? String(offset + limit) : null };
     },
   );
