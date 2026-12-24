@@ -13,6 +13,7 @@
  */
 import { METIER_CAMPAGNE_NOM, campagnePropre, metierDeCampagne, normaliserSource } from '@salondz/constants';
 import { db } from './supabase';
+import { parLots } from './parLots';
 
 const JOUR = 86_400_000;
 const CLE_DEPENSES = 'ad_spend';
@@ -146,12 +147,12 @@ export async function acquisitionPro(days: number) {
       if (data.users.length < 1000) break;
     }
   }
-  const salons = ids.length ? await db.from('salons').select('id, owner_id, is_published, created_at').in('owner_id', ids) : { data: [], error: null };
+  const salons = await parLots(ids, (lot) => db.from('salons').select('id, owner_id, is_published, created_at').in('owner_id', lot));
   if (salons.error) throw salons.error;
   const publies = new Map<string, string>();
   const sids = (salons.data ?? []).map((s) => s.id as string);
   if (sids.length) {
-    const r = await db.from('app_settings').select('key, value').in('key', sids.map((id) => `salon_published:${id}`));
+    const r = await parLots(sids, (lot) => db.from('app_settings').select('key, value').in('key', lot.map((id) => `salon_published:${id}`)));
     if (r.error) throw r.error;
     for (const x of r.data ?? []) publies.set(String(x.key).slice('salon_published:'.length), lireJson<string>(x.value, ''));
   }

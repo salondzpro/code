@@ -10,6 +10,7 @@
 import type { FastifyBaseLogger } from 'fastify';
 import { SLOT_FREED_MAX_LATER_CLIENTS, toLocalDateKey } from '@salondz/constants';
 import { db } from './supabase';
+import { parLots } from './parLots';
 import { dispatchPendingPush } from './push';
 
 export interface FreedSlot {
@@ -84,7 +85,7 @@ export async function notifySlotFreed(log: FastifyBaseLogger, slot: FreedSlot): 
     const ins = await db.from('notifications').insert(rows);
     if (ins.error) throw ins.error;
     if (alerts.data?.length) {
-      const upd = await db.from('slot_alerts').update({ notified_at: new Date().toISOString() }).in('id', alerts.data.map((a) => a.id));
+      const upd = await parLots(alerts.data.map((a) => a.id as string), (lot) => db.from('slot_alerts').update({ notified_at: new Date().toISOString() }).in('id', lot));
       if (upd.error) throw upd.error;
     }
     await dispatchPendingPush(log);

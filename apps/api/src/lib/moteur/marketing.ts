@@ -14,6 +14,7 @@
 import type { FastifyBaseLogger } from 'fastify';
 import { MARKETING_DEFAUT, MARKETING_REMISE_MIN, MARKETING_REMISE_PLAFOND, type MarketingSalon } from '@salondz/constants';
 import { db } from '../supabase';
+import { parLots } from '../parLots';
 import { dispatchPendingPush } from '../push';
 import { langueDe, type Langue } from '../notifI18n';
 import { salonsMax } from '../plans';
@@ -52,7 +53,7 @@ const COUPE: MarketingSalon = { ...MARKETING_DEFAUT, programme: false, remises: 
 export async function lireMarketing(salonIds: string[]): Promise<Map<string, MarketingSalon>> {
   const out = new Map<string, MarketingSalon>(salonIds.map((id) => [id, normaliserMarketing(null)]));
   if (!salonIds.length) return out;
-  const r = await db.from('app_settings').select('key, value').in('key', salonIds.map(cle));
+  const r = await parLots(salonIds, (lot) => db.from('app_settings').select('key, value').in('key', lot.map(cle)));
   if (r.error) throw r.error;
   for (const row of r.data ?? []) out.set(String(row.key).slice('marketing:'.length), normaliserMarketing(lire(row.value)));
   const max = await salonsMax(salonIds);
@@ -190,9 +191,9 @@ export async function bilanHebdoPros(log: FastifyBaseLogger): Promise<number> {
   if (!liste.length) return 0;
   const ids = liste.map((s) => s.id);
   const [faites, dec, sig, reglages] = await Promise.all([
-    db.from('app_settings').select('key').in('key', ids.map((id) => `marketing_bilan:${id}:${jour}`)),
-    db.from('growth_decisions').select('salon_id, booking_id, bookings(status, price_da)').eq('mode', 'live').not('booking_id', 'is', null).gte('booked_at', new Date(Date.now() - 7 * 86_400_000).toISOString()).in('salon_id', ids),
-    db.from('growth_salon_signals').select('salon_id, open_min_7d, booked_min_7d').in('salon_id', ids),
+    parLots(ids, (lot) => db.from('app_settings').select('key').in('key', lot.map((id) => `marketing_bilan:${id}:${jour}`))),
+    parLots(ids, (lot) => db.from('growth_decisions').select('salon_id, booking_id, bookings(status, price_da)').eq('mode', 'live').not('booking_id', 'is', null).gte('booked_at', new Date(Date.now() - 7 * 86_400_000).toISOString()).in('salon_id', lot)),
+    parLots(ids, (lot) => db.from('growth_salon_signals').select('salon_id, open_min_7d, booked_min_7d').in('salon_id', lot)),
     lireMarketing(ids),
   ]);
   if (faites.error) throw faites.error;

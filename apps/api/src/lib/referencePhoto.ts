@@ -5,6 +5,7 @@
  */
 import { REFERENCE_PHOTO_TTL_DAYS, STORAGE_BUCKETS } from '@salondz/constants';
 import { db } from './supabase';
+import { parLots } from './parLots';
 import { badRequest, notFound } from './errors';
 
 const seau = () => db.storage.from(STORAGE_BUCKETS.references);
@@ -54,7 +55,7 @@ type Ligne = { id: string; reference_photo_path: string; second_reference_photo_
 async function effacerLignes(rows: Ligne[]): Promise<void> {
   if (!rows.length) return;
   await effacerPhotos(rows.flatMap((r) => [r.reference_photo_path, r.second_reference_photo_path]).filter((p): p is string => !!p));
-  const up = await db.from('bookings').update({ reference_photo_path: null, second_reference_photo_path: null }).in('id', rows.map((r) => r.id));
+  const up = await parLots(rows.map((r) => r.id), (lot) => db.from('bookings').update({ reference_photo_path: null, second_reference_photo_path: null }).in('id', lot));
   if (up.error) throw up.error;
 }
 

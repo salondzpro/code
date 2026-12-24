@@ -44,6 +44,7 @@ import {
   type MoteurReglages,
 } from '@salondz/constants';
 import { db } from '../supabase';
+import { parLots } from '../parLots';
 import { dispatchPendingPush } from '../push';
 import { langueDe, type Langue } from '../notifI18n';
 import { activePromos } from '../promos';
@@ -497,12 +498,14 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
 
   /* -------- historique des personnes concernées (garde-fous identiques pour tous les groupes) */
   const users = [...new Set(candidats.map((c) => c.userId))];
-  const histUsers = await db
-    .from('growth_decisions')
-    .select('user_id, policy, salon_id, created_at, booked_at')
-    .in('user_id', users)
-    .gte('created_at', new Date(Date.now() - 30 * J).toISOString())
-    .limit(10000);
+  const histUsers = await parLots(users, (lot) =>
+    db
+      .from('growth_decisions')
+      .select('user_id, policy, salon_id, created_at, booked_at')
+      .in('user_id', lot)
+      .gte('created_at', new Date(Date.now() - 30 * J).toISOString())
+      .limit(10000),
+  );
   if (histUsers.error) throw histUsers.error;
   const parUser = new Map<string, { policy: string; salon_id: string | null; created_at: string; booked_at: string | null }[]>();
   for (const row of (histUsers.data ?? []) as { user_id: string; policy: string; salon_id: string | null; created_at: string; booked_at: string | null }[]) {
@@ -536,13 +539,15 @@ export async function runMoteur(log: FastifyBaseLogger, opts: { force?: boolean 
   /* -------- programme des salons, agendas, bon moment, offres possibles */
   const [marketing, signauxRes, timingRes, offresRes] = await Promise.all([
     lireMarketing(salonIds),
-    db.from('growth_salon_signals').select('salon_id, open_min_7d, booked_min_7d').in('salon_id', salonIds),
+    parLots(salonIds, (lot) => db.from('growth_salon_signals').select('salon_id, open_min_7d, booked_min_7d').in('salon_id', lot)),
     db.rpc('growth_client_timing', { p_users: users }),
-    db
-      .from('growth_offers')
-      .select('user_id, salon_id, valid_until, used_booking_id, created_at')
-      .in('user_id', users)
-      .gte('created_at', new Date(Date.now() - MARKETING_OFFRE_RECHARGE_JOURS * J).toISOString()),
+    parLots(users, (lot) =>
+      db
+        .from('growth_offers')
+        .select('user_id, salon_id, valid_until, used_booking_id, created_at')
+        .in('user_id', lot)
+        .gte('created_at', new Date(Date.now() - MARKETING_OFFRE_RECHARGE_JOURS * J).toISOString()),
+    ),
   ]);
   if (signauxRes.error) throw signauxRes.error;
   if (timingRes.error) log.warn({ err: timingRes.error }, 'moteur : bon moment');

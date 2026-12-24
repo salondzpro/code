@@ -55,8 +55,8 @@ const CACHE_AVAILABILITY = 'public, no-cache';
 // périmée et ne revaliderait qu'en arrière-plan.
 const CACHE_PUBLIC_REVALIDATE = 'public, no-cache';
 
-/** Recherche de la place de marché : 10 s de réponse partagée (le téléphone la garde déjà 60 s). */
-const recherchePartagee = partager<{ items: SalonSummary[]; total: number; nextCursor: string | null }>(10_000);
+/** Recherche de la place de marché : 10 s de réponse partagée, puis servie encore jusqu’à 60 s pendant qu’elle se recalcule (le téléphone la garde déjà 60 s). */
+const recherchePartagee = partager<{ items: SalonSummary[]; total: number; nextCursor: string | null }>(10_000, 60_000);
 
 const publicRoutes: FastifyPluginAsyncZod = async (app) => {
   /** Fidélité : programmes actifs (l'icône sur les cartes de la place de marché). */

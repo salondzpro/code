@@ -349,7 +349,10 @@ equireSalon). Un pro qui ouvre Salon DZ va à /pro (RequireClient, NATIF). Jeton
 - **Clé « en cours » d'un serveur arrêté** (`plugins/idempotency.ts`) : récupérée par une seule reprise après 45 s (4 s pour une réservation). Avant, 409 pendant 24 h.
 - **Téléphone** (`api-client/client.ts`) : délai jusqu'à la fin du corps, `Retry-After` respecté, même clé pour un nouvel appui sur « Confirmer » resté sans réponse (3 min). TanStack Query ne reprend plus par-dessus.
 - **Hors réseau** (`apps/web/src/lib/horsLigne.ts`) : copie par compte des rendez-vous vus (7 j, effacée à la déconnexion), jamais les disponibilités ni les prix ; gestes du pro (statut, annuler, vu) gardés dès le 2e échec puis envoyés une fois. Une RÉSERVATION n'entre jamais dans la file. Message unique : `AvisReseau`.
-- **SQL** : `enriched` de `search_salons_v2` reste MATÉRIALISÉ (sinon chaque salon est calculé 3 à 4 fois) ; `GET /salons` partage son calcul 10 s (`lib/partage.ts`).
+- **SQL** : `enriched` de `search_salons_v2` reste MATÉRIALISÉ (sinon chaque salon est calculé 3 à 4 fois) ; `GET /salons` partage son calcul 10 s, puis le sert encore jusqu'à 60 s pendant qu'il se refait (`lib/partage.ts`).
+- **Listes d'identifiants** : jamais `.in('id', ids)` sur une liste qui grandit (300 passent, 400 échouent en production) → `parLots` / `enLots` (`apps/api/src/lib/parLots.ts`).
+- **Cron** : rappels et relances RÉSERVENT la ligne puis notifient (`reserverPuisNotifier`), jamais l'inverse (450 rappels dus d'un coup repartaient à chaque passage) ; chaque étape est isolée (`etape`, champ `erreurs` de la réponse).
+- **Bouclier** : les sept comptages se lisent en un appel (`booking_risk_facts`) ; seuils et score restent dans `lib/fraud.ts`.
 - **Banc local, jamais la prod, pour toute charge** : `scripts/banc/` (`BANC_DIR` requis) — `banc.mjs init|serve`, `essais.mjs`, `reseau.mts` (tsx), `navigateur.mjs` (`BANC_WEB` = site construit vers le banc).
 
 ## Lieux, suggestions et position (2–3 oct. 2026)

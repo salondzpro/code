@@ -30,6 +30,7 @@ import {
 } from '@salondz/constants';
 import { config } from '../../config';
 import { db } from '../supabase';
+import { parLots } from '../parLots';
 import { readLoyalty } from '../loyalty';
 import { themeCourant } from '../theme';
 import { buildPkpass, type PassSigner } from './pkpass';
@@ -522,8 +523,8 @@ export async function salonPassStats(salonId: string): Promise<{ cards: number; 
   const list = (ids.data ?? []).map((r) => r.id as string);
   let devices = 0;
   if (list.length) {
-    const regs = await db.from('wallet_registrations').select('pass_id', { count: 'exact', head: true }).in('pass_id', list);
-    devices = regs.count ?? 0;
+    const regs = await parLots(list, (lot) => db.from('wallet_registrations').select('pass_id').in('pass_id', lot));
+    devices = regs.data.length;
   }
   return { cards: cards.count ?? 0, devices };
 }

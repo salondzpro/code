@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * ESSAIS SUR LE BANC LOCAL (`banc.mjs serve` lancé) — jamais sur la production.
- *   node scripts/banc/essais.mjs [lectures|charge|concurrence|reponsePerdue|panne|tout]
+ *   node scripts/banc/essais.mjs [lectures|charge|concurrence|reponsePerdue|rappels|panne|tout]
  * Mesure le temps et le NOMBRE de requêtes base par appel, puis rejoue ce qui casse en vrai : trente
  * personnes sur le même créneau, reprises en parallèle, serveur tué au milieu d'une réservation.
  */
@@ -150,11 +150,28 @@ async function reponsePerdue() {
   verdict('serveur tué juste APRÈS l’écriture : la reprise rend le MÊME rendez-vous', bons === 12, `${bons}/12, dont ${coupes} réponses réellement perdues ${JSON.stringify(detail)}`);
   // Une notification réservée par un serveur mort (posée, sans issue) repart au passage du cron.
   await base.query(`update notifications set pushed_at = now() - interval '10 minutes', push_outcome = null, created_at = now() - interval '11 minutes' where id in (select id from notifications where created_at > now() - interval '20 minutes' order by created_at desc limit 10)`);
-  const avant = (await base.query("select count(*)::int n from notifications where pushed_at is not null and push_outcome is null and created_at > now() - interval '1 hour'")).rows[0].n;
+  const avant = (await base.query("select count(*)::int n from notifications where pushed_at < now() - interval '5 minutes' and push_outcome is null and created_at > now() - interval '1 hour'")).rows[0].n;
   const t = await fetch(`${API}/internal/cron/tick`, { method: 'POST', headers: { authorization: 'Bearer banc-cron-token', 'x-cron-token': 'banc-cron-token' } });
   await pause(1500);
-  const apres = (await base.query("select count(*)::int n from notifications where pushed_at is not null and push_outcome is null and created_at > now() - interval '1 hour'")).rows[0].n;
+  const apres = (await base.query("select count(*)::int n from notifications where pushed_at < now() - interval '5 minutes' and push_outcome is null and created_at > now() - interval '1 hour'")).rows[0].n;
   verdict('notifications laissées en plan par un serveur mort : reprises par le cron', t.status < 300 && avant > 0 && apres === 0, `cron ${t.status} · ${avant} en plan → ${apres}`);
+}
+
+/** 450 rendez-vous dans une heure : chacun rappelé UNE fois, même si le cron passe trois fois. */
+async function rappels() {
+  const cron = async () => { const r = await fetch(`${API}/internal/cron/tick`, { method: 'POST', headers: { authorization: 'Bearer banc-cron-token' } }); return { s: r.status, j: await r.json() }; };
+  await cron(); // vide d'abord les rappels de l'heure réelle
+  await base.query(`create table if not exists banc_rappels as select id, client_id, staff_id, starts_at, ends_at from bookings where false; truncate banc_rappels;
+    insert into banc_rappels select distinct on (b.salon_id) b.id, b.client_id, b.staff_id, b.starts_at, b.ends_at from bookings b where b.status='confirmed' and b.starts_at > now() + interval '1 day' order by b.salon_id, b.starts_at limit 450;
+    insert into staff (salon_id, display_name) select distinct b.salon_id, 'banc-rappel' from bookings b join banc_rappels r on r.id = b.id;
+    update bookings b set staff_id = (select st.id from staff st where st.salon_id = b.salon_id and st.display_name = 'banc-rappel'), starts_at = now() + interval '62 minutes', ends_at = now() + interval '92 minutes', created_at = now() - interval '2 days',
+      client_id = ('00000000-0000-4000-b000-' || lpad((8200 + r.n)::text, 12, '0'))::uuid from (select id, row_number() over () n from banc_rappels) r where b.id = r.id;
+    delete from notifications where booking_id in (select id from banc_rappels);`);
+  const dus = (await base.query('select count(*)::int n from banc_rappels')).rows[0].n;
+  const passages = []; for (let i = 0; i < 3; i++) passages.push(await cron());
+  const r = (await base.query(`select count(*)::int total, count(distinct booking_id)::int rdv, max(n)::int au_plus from (select booking_id, user_id, count(*) n from notifications where type='booking_reminder' and booking_id in (select id from banc_rappels) group by 1, 2) z`)).rows[0];
+  verdict(`${dus} rappels dus d’un coup, cron passé 3 fois`, passages.every((x) => x.s === 200 && !x.j.erreurs?.length) && r.rdv === dus && r.total === dus * 2 && r.au_plus === 1, `cron ${passages.map((x) => x.s).join(' ')} · ${r.rdv} rendez-vous, cliente et pro prévenus, au plus ${r.au_plus} fois chacun`);
+  await base.query(`delete from notifications where booking_id in (select id from banc_rappels); update bookings b set starts_at=r.starts_at, ends_at=r.ends_at, client_id=r.client_id, staff_id=r.staff_id from banc_rappels r where r.id=b.id; delete from staff where display_name='banc-rappel'; drop table banc_rappels;`);
 }
 
 async function panne() {
@@ -181,7 +198,7 @@ async function panne() {
 }
 
 const quoi = process.argv[2] ?? 'tout';
-for (const [nom, f] of Object.entries({ lectures, charge, concurrence, reponsePerdue, panne })) if (quoi === 'tout' || quoi === nom) { console.log(`\n== ${nom}`); await f(); }
+for (const [nom, f] of Object.entries({ lectures, charge, concurrence, reponsePerdue, rappels, panne })) if (quoi === 'tout' || quoi === nom) { console.log(`\n== ${nom}`); await f(); }
 await nettoyer();
 await base.end();
 process.exit(ok ? 0 : 1);

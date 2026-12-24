@@ -28,6 +28,7 @@ import {
   type LoyaltyVisit,
 } from '@salondz/constants';
 import { db } from './supabase';
+import { parLots } from './parLots';
 import { dispatchPendingPush } from './push';
 
 const PREFIX = 'loyalty:';
@@ -98,7 +99,7 @@ async function announce(log: FastifyBaseLogger, salon: { id: string; name: strin
   if (res.error) throw res.error;
   const ids = [...new Set((res.data ?? []).map((r) => r.client_id as string))];
   if (ids.length === 0) return 0;
-  const clients = await db.from('profiles').select('id').in('id', ids).eq('role', 'client');
+  const clients = await parLots(ids, (lot) => db.from('profiles').select('id').in('id', lot).eq('role', 'client'));
   if (clients.error) throw clients.error;
   const cond = loyaltyCondition(p);
   const title = p.mode === 'promo' ? `${salon.name} vous offre un code promo` : `${salon.name} lance sa carte fidélité`;

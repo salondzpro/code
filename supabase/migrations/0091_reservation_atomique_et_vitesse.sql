@@ -8,6 +8,8 @@
 --    créneaux partout où il était lu : chaque salon était calculé 3 à 4 fois. Résultats identiques.
 -- 3) `get_available_slots_for` : les rendez-vous se lisent sur 8 jours au lieu de tout l'historique du
 --    salon (le plus long rendez-vous possible dure bien moins). Résultats identiques.
+-- 4) `booking_risk_facts` : les sept comptages du bouclier de réservation en UN appel. Les seuils et le
+--    score restent dans l'API (`lib/fraud.ts`).
 -- Les fonctions remplacées gardent leurs droits (`create or replace`).
 
 create table if not exists public.booking_requests (
@@ -353,3 +355,30 @@ begin
 end $function$
 
 ;
+
+create or replace function public.booking_risk_facts(p_user_id uuid, p_ip text default null)
+returns jsonb
+language sql stable security definer set search_path = public as $$
+  with tentatives as (
+    select outcome, score, created_at from public.booking_attempts
+    where user_id = p_user_id and created_at >= now() - interval '1 day'
+  ),
+  siennes as (
+    select status, cancelled_by, starts_at, created_at, cancelled_at from public.bookings
+    where (client_id = p_user_id or booked_by = p_user_id) and source = 'online'
+      and ((status = 'pending' and starts_at >= now())
+        or (status = 'cancelled' and cancelled_by = 'client' and created_at >= now() - interval '1 day'))
+  )
+  select jsonb_build_object(
+    'n10', (select count(*) from tentatives where outcome = 'ok' and created_at >= now() - interval '10 minutes'),
+    'n60', (select count(*) from tentatives where outcome = 'ok' and created_at >= now() - interval '1 hour'),
+    'nDay', (select count(*) from tentatives where outcome = 'ok'),
+    'refusedDay', (select count(*) from tentatives where outcome <> 'ok' and score > 0),
+    'ipAccounts', (select count(distinct a.user_id) from public.booking_attempts a
+      where p_ip is not null and a.ip = p_ip and a.user_id <> p_user_id and a.created_at >= now() - interval '1 hour'),
+    'pending', (select count(*) from siennes where status = 'pending'),
+    'churn', (select count(*) from siennes where status = 'cancelled' and cancelled_at - created_at < interval '1 hour')
+  )
+$$;
+revoke execute on function public.booking_risk_facts(uuid, text) from public, anon, authenticated;
+grant execute on function public.booking_risk_facts(uuid, text) to service_role;

@@ -20,6 +20,7 @@ import type { FastifyBaseLogger } from 'fastify';
 import { isAliasEmail, supportWhatsAppUrl } from '@salondz/constants';
 import { config } from '../config';
 import { db } from './supabase';
+import { parLots } from './parLots';
 import { proMessageMail, sendMail } from './email';
 
 const H = 3_600_000;
@@ -120,7 +121,7 @@ export async function nudgeProsWithoutSalon(log: FastifyBaseLogger): Promise<num
   const liste = (comptes.data ?? []).filter((c) => !c.suspended_at);
   if (!liste.length) return 0;
   const [salons, admins] = await Promise.all([
-    db.from('salons').select('owner_id, is_published').in('owner_id', liste.map((c) => c.id as string)),
+    parLots(liste.map((c) => c.id as string), (lot) => db.from('salons').select('owner_id, is_published').in('owner_id', lot)),
     adminIds(),
   ]);
   if (salons.error) throw salons.error;
@@ -272,7 +273,7 @@ async function prosSansSalon(): Promise<number> {
   if (r.error) throw r.error;
   const ids = (r.data ?? []).map((x) => x.id as string);
   if (!ids.length) return 0;
-  const [salons, admins] = await Promise.all([db.from('salons').select('owner_id').in('owner_id', ids), adminIds()]);
+  const [salons, admins] = await Promise.all([parLots(ids, (lot) => db.from('salons').select('owner_id').in('owner_id', lot)), adminIds()]);
   if (salons.error) throw salons.error;
   const avec = new Set((salons.data ?? []).map((s) => s.owner_id as string));
   return ids.filter((id) => !avec.has(id) && !admins.has(id)).length;

@@ -10,6 +10,7 @@
  */
 import type { FastifyBaseLogger } from 'fastify';
 import { db } from '../supabase';
+import { parLots } from '../parLots';
 import { dispatchPendingPush } from '../push';
 import { langueDe, type Langue } from '../notifI18n';
 
@@ -35,7 +36,7 @@ export async function relancerApresExpiration(log: FastifyBaseLogger, expirees: 
   const parSalon = new Map<string, string>();
   for (const b of expirees) if (!parSalon.has(b.salon_id)) parSalon.set(b.salon_id, b.starts_at);
   if (!parSalon.size) return 0;
-  const salons = await db.from('salons').select('id, owner_id, auto_confirm, is_visible').in('id', [...parSalon.keys()]);
+  const salons = await parLots([...parSalon.keys()], (lot) => db.from('salons').select('id, owner_id, auto_confirm, is_visible').in('id', lot));
   if (salons.error) throw salons.error;
   let n = 0;
   for (const s of (salons.data ?? []) as { id: string; owner_id: string | null; auto_confirm: boolean; is_visible: boolean }[]) {

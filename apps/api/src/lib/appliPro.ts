@@ -15,6 +15,7 @@
  * jamais accordées sur ce téléphone.
  */
 import { db } from './supabase';
+import { parLots } from './parLots';
 import { appareilPourRole } from './push';
 
 export interface AppliEtat {
@@ -35,8 +36,8 @@ export async function etatsAppli(ids: string[], role: 'pro' | 'client' = 'pro'):
   const out = new Map<string, AppliEtat>();
   if (!ids.length) return out;
   const [vus, jetons] = await Promise.all([
-    db.from('device_sightings').select('user_key, app, ua, last_seen').in('user_key', ids).like('device', 'n:%'),
-    db.from('push_tokens').select('user_id, app_id, platform').in('user_id', ids),
+    parLots(ids, (lot) => db.from('device_sightings').select('user_key, app, ua, last_seen').in('user_key', lot).like('device', 'n:%')),
+    parLots(ids, (lot) => db.from('push_tokens').select('user_id, app_id, platform').in('user_id', lot)),
   ]);
   if (vus.error) throw vus.error;
   if (jetons.error) throw jetons.error;

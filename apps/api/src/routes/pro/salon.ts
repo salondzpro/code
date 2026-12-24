@@ -25,6 +25,7 @@ import { dateKey, depositSettingsSchema } from '@salondz/validation';
 import { loadDepositSettings } from '../../lib/deposit';
 import type { ProDashboardStats, ProStatsRange } from '@salondz/types';
 import { db } from '../../lib/supabase';
+import { parLots } from '../../lib/parLots';
 import { readProNews } from '../../lib/proNews';
 import { badRequest, conflict, unwrap } from '../../lib/errors';
 import { snakeize } from '../../lib/mappers';
@@ -597,12 +598,12 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
       const known = new Set<string>();
       const debut = localDateTimeToISO(from, '00:00');
       if (ids.length) {
-        const prev = await db.from('bookings').select('client_id').eq('salon_id', salonId).in('client_id', ids).lt('created_at', debut).limit(5000);
+        const prev = await parLots(ids, (lot) => db.from('bookings').select('client_id').eq('salon_id', salonId).in('client_id', lot).lt('created_at', debut).limit(5000));
         if (prev.error) throw prev.error;
         for (const p of prev.data ?? []) if (p.client_id) known.add(`c:${p.client_id}`);
       }
       if (phones.length) {
-        const prev = await db.from('bookings').select('client_phone').eq('salon_id', salonId).in('client_phone', phones).lt('created_at', debut).limit(5000);
+        const prev = await parLots(phones, (lot) => db.from('bookings').select('client_phone').eq('salon_id', salonId).in('client_phone', lot).lt('created_at', debut).limit(5000));
         if (prev.error) throw prev.error;
         for (const p of prev.data ?? []) if (p.client_phone) known.add(`p:${p.client_phone}`);
       }

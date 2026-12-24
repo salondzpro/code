@@ -77,7 +77,7 @@ async function serve() {
 
   // Passerelle : l'adresse « Supabase » vue par l'API. Compte les requêtes, ajoute l'aller-retour.
   const rtt = Number(process.env.BANC_RTT ?? 0);
-  const agent = new http.Agent({ keepAlive: true, maxSockets: 200 });
+  const agent = new http.Agent({ keepAlive: true, maxSockets: 200, timeout: 20_000 });
   const vu = { total: 0, routes: {} };
   http.createServer((req, res) => {
     if (req.url === '/_banc') { res.end(JSON.stringify(vu)); vu.total = 0; vu.routes = {}; return; }

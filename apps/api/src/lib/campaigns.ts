@@ -24,6 +24,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyBaseLogger } from 'fastify';
 import { db } from './supabase';
+import { TAILLE_LOT } from './parLots';
 import { CLIENT_APP_ID, PRO_APP_ID, appareilPourRole, dispatchPendingPush } from './push';
 import { readAllPlans } from './plans';
 import { isWebPushToken } from './webpush';
@@ -138,8 +139,8 @@ export async function resolveAudience(a: CampaignAudience): Promise<Person[]> {
   if (a.plan !== 'any') {
     const proIds = list.filter((p) => p.role === 'pro').map((p) => p.id);
     const salons = new Map<string, string>();
-    for (let i = 0; i < proIds.length; i += 500) {
-      const r = await db.from('salons').select('id, owner_id').in('owner_id', proIds.slice(i, i + 500));
+    for (let i = 0; i < proIds.length; i += TAILLE_LOT) {
+      const r = await db.from('salons').select('id, owner_id').in('owner_id', proIds.slice(i, i + TAILLE_LOT));
       if (r.error) throw r.error;
       for (const s of r.data ?? []) if (!salons.has(s.owner_id as string)) salons.set(s.owner_id as string, s.id as string);
     }
@@ -163,8 +164,8 @@ export async function resolveAudience(a: CampaignAudience): Promise<Person[]> {
     const app = new Set<string>();
     const any = new Set<string>();
     const roleOf = new Map(list.map((p) => [p.id, p.role] as const));
-    for (let i = 0; i < ids.length; i += 500) {
-      const r = await db.from('push_tokens').select('user_id, token, app_id').in('user_id', ids.slice(i, i + 500));
+    for (let i = 0; i < ids.length; i += TAILLE_LOT) {
+      const r = await db.from('push_tokens').select('user_id, token, app_id').in('user_id', ids.slice(i, i + TAILLE_LOT));
       if (r.error) throw r.error;
       for (const t of r.data ?? []) {
         const uid = t.user_id as string;
