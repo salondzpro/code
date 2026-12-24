@@ -68,7 +68,12 @@ export function ouvrirCopie(qc: QueryClient, uid: string): void {
     const c = JSON.parse(localStorage.getItem(COPIE + uid) ?? 'null') as Copie | null;
     if (c?.v === VERSION)
       for (const { k, d, t } of c.q)
-        if (Date.now() - t < AGE_MAX && !qc.getQueryState(k)?.data) qc.setQueryData(k, d, { updatedAt: t });
+        if (Date.now() - t < AGE_MAX && !qc.getQueryState(k)?.data) {
+          qc.setQueryData(k, d, { updatedAt: t });
+          // TOUJOURS relue, même vieille de dix secondes : prise pour fraîche, une application rouverte
+          // dans la minute n'affichait pas le rendez-vous arrivé pendant qu'elle était fermée.
+          qc.getQueryCache().find({ queryKey: k, exact: true })?.invalidate();
+        }
   } catch {
     effacer(COPIE);
   }

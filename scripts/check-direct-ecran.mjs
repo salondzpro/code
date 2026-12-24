@@ -112,7 +112,7 @@ try {
   const visible = async (h, max = 25_000) => { const t = Date.now(); while (Date.now() - t < max) { if (await page.evaluate((x) => document.body.innerText.includes(x), h).catch(() => false)) return Date.now() - t; await page.waitForTimeout(100); }
     if (process.env.CAPTURE) { await page.screenshot({ path: `${process.env.CAPTURE}/ecran-${h.replace(':', 'h')}.png` }); console.log('    vu :', page.url(), '|', (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 500)); }
     return null; };
-  const dire = (ms, quoi) => ok(ms !== null, ms !== null ? `${quoi} : affiché en ${(ms / 1000).toFixed(1)} s` : `${quoi} : rien en 25 s`);
+  const dire = (ms, quoi) => ok(ms !== null, ms !== null ? `${quoi} : affiché en ${(ms / 1000).toFixed(1)} s` : `${quoi} : rien à temps`);
 
   await ecran(); await page.waitForTimeout(8_000);
   let r = await reserver(clientes[0], '10:15', `ecran-${RUN}-aaaaaaaa`);
@@ -133,6 +133,12 @@ try {
   r = await reserver(clientes[1], '14:15');
   ok(r.status === 201, `réservation 14:15 pendant la coupure (${r.status})`); await page.waitForTimeout(4_000);
   await retablir(); dire(await visible('14:15'), 'réseau revenu');
+
+  // Fermée puis rouverte dans la minute : la copie de l'appareil s'affiche, mais doit être relue aussitôt.
+  await page.waitForTimeout(3_000); await page.goto(`${SITE}/robots.txt`);
+  r = await reserver(clientes[0], '16:15');
+  ok(r.status === 201, `réservation 16:15, application fermée (${r.status})`);
+  await ecran(); dire(await visible('16:15', 6_000), 'application rouverte dans la minute');
 
   r = await reserver(clientes[1], '15:15', undefined, { beneficiary: { fullName: 'Nadia Autre', phone: '0550990179' } });
   const ligne = (await db.from('bookings').select('client_id, client_name, booked_by, booked_by_name').eq('id', r.json?.id ?? '00000000-0000-0000-0000-000000000000').maybeSingle()).data;
