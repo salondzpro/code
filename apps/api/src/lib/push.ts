@@ -73,6 +73,43 @@ async function retirerJetons(log: FastifyBaseLogger, tokens: string[]): Promise<
   return n;
 }
 
+/** Notifications envoyées en même temps par un lot : dix sockets suffisent, et un appareil lent n'attend personne. */
+const ENVOIS_PARALLELES = 10;
+
+async function parLots<T>(liste: T[], faire: (x: T) => Promise<void>): Promise<void> {
+  const file = [...liste];
+  await Promise.all(
+    Array.from({ length: Math.min(ENVOIS_PARALLELES, file.length) }, async () => {
+      for (let x = file.shift(); x !== undefined; x = file.shift()) await faire(x);
+    }),
+  );
+}
+
+/**
+ * ENVOIS INTERROMPUS (24 déc. 2026) : `pushed_at` est réservé AVANT l'envoi ; un serveur arrêté entre les
+ * deux laissait la notification « poussée » sans que rien ne soit parti, pour toujours. Réservée depuis
+ * plus de 5 min sans issue (`push_outcome`) = interrompue : elle repart, en comptant l'essai perdu.
+ */
+export async function remettreEnFile(log: FastifyBaseLogger): Promise<number> {
+  const il = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+  const res = await db
+    .from('notifications')
+    .select('id, push_attempts')
+    .is('push_outcome', null)
+    .lt('pushed_at', il(5))
+    .gte('created_at', il(6 * 60))
+    .lt('push_attempts', PUSH_MAX_ATTEMPTS)
+    .limit(200);
+  if (res.error) throw res.error;
+  const lignes = (res.data ?? []) as { id: string; push_attempts: number }[];
+  await parLots(lignes, async (n) => {
+    const up = await db.from('notifications').update({ pushed_at: null, push_attempts: n.push_attempts + 1 }).eq('id', n.id).is('push_outcome', null);
+    if (up.error) log.warn({ err: up.error, id: n.id }, 'push : remise en file impossible');
+  });
+  if (lignes.length) log.warn({ n: lignes.length }, 'push : envois interrompus remis en file');
+  return lignes.length;
+}
+
 /** Rôle de chaque destinataire, pour `appMatchesRole`. */
 async function rolesOf(userIds: string[]): Promise<Map<string, string>> {
   const res = await db.from('profiles').select('id, role').in('id', userIds);
@@ -80,11 +117,15 @@ async function rolesOf(userIds: string[]): Promise<Map<string, string>> {
   return new Map((res.data ?? []).map((p) => [p.id as string, p.role as string]));
 }
 
-/** Langue de chaque destinataire (`profiles.locale`) : la notification part dans SA langue. */
-async function languesOf(userIds: string[]): Promise<Map<string, Langue>> {
-  const res = await db.from('profiles').select('id, locale').in('id', userIds);
+/** Rôle et langue (`profiles.locale`) de chaque destinataire : la notification part dans SA langue. */
+async function destinataires(userIds: string[]): Promise<{ roles: Map<string, string>; langues: Map<string, Langue> }> {
+  const res = await db.from('profiles').select('id, role, locale').in('id', userIds);
   if (res.error) throw res.error;
-  return new Map((res.data ?? []).map((p) => [p.id as string, langueDe(p.locale)]));
+  const lignes = res.data ?? [];
+  return {
+    roles: new Map(lignes.map((p) => [p.id as string, p.role as string])),
+    langues: new Map(lignes.map((p) => [p.id as string, langueDe(p.locale)])),
+  };
 }
 
 interface DeviceToken {
@@ -186,14 +227,17 @@ export async function dispatchPendingPush(log: FastifyBaseLogger, bookingId?: st
   // rater) : le réglage « Confirmations » du client n'existe plus, `notify_confirmations` est ignoré.
 
   const lireAppareils = (cols: string) => db.from('push_tokens').select(cols).in('user_id', userIds);
-  let { data: tokensBruts, error: tErr } = await lireAppareils('user_id, token, platform, app_id, device_name, session_id');
+  // Trois lectures indépendantes, ensemble : le professionnel est prévenu deux allers-retours plus tôt.
+  const [appareilsLus, { roles, langues }, nonLues] = await Promise.all([
+    lireAppareils('user_id, token, platform, app_id, device_name, session_id'),
+    destinataires(userIds),
+    db.from('notifications').select('user_id').in('user_id', userIds).is('read_at', null),
+  ]);
+  let { data: tokensBruts, error: tErr } = appareilsLus;
   // Base sans `session_id` (migration 0069 pas encore appliquée) : on lit sans.
   if (tErr && /session_id/.test(tErr.message ?? '')) ({ data: tokensBruts, error: tErr } = await lireAppareils('user_id, token, platform, app_id, device_name'));
   if (tErr) throw tErr;
   // Jamais vers l'application de l'autre côté (voir `appMatchesRole`).
-  const roles = await rolesOf(userIds);
-  // Une langue illisible ne bloque jamais l'envoi : le texte part alors en français.
-  const langues = await languesOf(userIds).catch(() => new Map<string, Langue>());
   const appareils = (tokensBruts ?? []) as unknown as DeviceToken[];
   // Un appareil de l'AUTRE application inscrit sur ce compte (inscription d'avant la règle du 16 nov.)
   // ne recevra jamais rien : il est retiré, pas seulement ignoré. Seulement quand le rôle est connu.
@@ -231,9 +275,8 @@ export async function dispatchPendingPush(log: FastifyBaseLogger, bookingId?: st
    */
   const badges = new Map<string, number>();
   {
-    const { data: nonLues, error } = await db.from('notifications').select('user_id').in('user_id', userIds).is('read_at', null);
-    if (error) log.warn({ err: error }, 'badge: comptage impossible');
-    for (const r of nonLues ?? []) badges.set(r.user_id as string, (badges.get(r.user_id as string) ?? 0) + 1);
+    if (nonLues.error) log.warn({ err: nonLues.error }, 'badge: comptage impossible');
+    for (const r of nonLues.data ?? []) badges.set(r.user_id as string, (badges.get(r.user_id as string) ?? 0) + 1);
   }
 
   /** Le contenu POUSSÉ d'une notification : titre avec emoji, destination, badge. */
@@ -308,28 +351,28 @@ export async function dispatchPendingPush(log: FastifyBaseLogger, bookingId?: st
   // iPhone (Capacitor → APNs). Un iPhone et un Android ne sont JAMAIS le même appareil : quelqu'un
   // qui a les deux doit être prévenu sur les deux, ce canal ne s'exclut donc pas avec Firebase.
   // Le `apns-topic` est celui de l'application qui a enregistré le jeton (grand public ou pro).
-  for (const n of pending) {
-    if (expoByUser.has(n.user_id)) continue;
+  await parLots(pending, async (n) => {
+    if (expoByUser.has(n.user_id)) return;
     const p = pousse(n);
     for (const t of apnsByUser.get(n.user_id) ?? []) {
       await envoyer(n, t.token, () => sendApns(log, { token: t.token, topic: t.app_id ?? undefined, title: p.title, body: p.body, badge: p.badge, data: p.data }), 'apns');
     }
-  }
+  });
 
   // Application mobile (Capacitor → Firebase) : même règle de priorité que le reste, une seule
   // notification par personne. Elle passe avant le navigateur, qui ne sert qu'à qui n'a pas l'application.
-  for (const n of pending) {
-    if (expoByUser.has(n.user_id)) continue;
+  await parLots(pending, async (n) => {
+    if (expoByUser.has(n.user_id)) return;
     const p = pousse(n);
     for (const token of fcmByUser.get(n.user_id) ?? []) {
       await envoyer(n, token, () => sendFcm(log, { token, title: p.title, body: p.body, badge: p.badge, data: p.data }), 'fcm');
     }
-  }
+  });
 
   // Navigateurs : un envoi par abonnement, les abonnements morts sont supprimés. Une personne qui a
   // l'application mobile est prévenue par elle, pas en double par le navigateur ; le navigateur ne sert
   // qu'à qui n'a pas l'application (un jeton mobile mort est retiré au tour précédent, le navigateur prend le relais).
-  for (const n of pending) {
+  await parLots(pending, async (n) => {
     const aLApplication = expoByUser.has(n.user_id) || apnsByUser.has(n.user_id) || fcmByUser.has(n.user_id);
     const p = pousse(n);
     for (const { token, device_name } of webByUser.get(n.user_id) ?? []) {
@@ -343,7 +386,7 @@ export async function dispatchPendingPush(log: FastifyBaseLogger, bookingId?: st
         lastError.set(n.id, 'webpush:failed');
       }
     }
-  }
+  });
 
   if (invalidTokens.length) {
     const n = await retirerJetons(log, invalidTokens);
@@ -354,7 +397,7 @@ export async function dispatchPendingPush(log: FastifyBaseLogger, bookingId?: st
   // attente (pushed_at à null) : le cron la reprendra, jusqu'à PUSH_MAX_ATTEMPTS fois.
   let sent = 0;
   const now = new Date().toISOString();
-  for (const n of pending) {
+  await parLots(pending, async (n) => {
     const ok = accepted.get(n.id) ?? 0;
     const ko = transient.get(n.id) ?? 0;
     sent += ok;
@@ -374,7 +417,7 @@ export async function dispatchPendingPush(log: FastifyBaseLogger, bookingId?: st
       })
       .eq('id', n.id);
     if (upd.error) log.warn({ err: upd.error, id: n.id }, 'push : issue non enregistrée');
-  }
+  });
 
   return sent;
 }

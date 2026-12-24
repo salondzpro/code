@@ -105,6 +105,8 @@ export class ApiError extends Error {
     public readonly code: string,
     message: string,
     public readonly details?: unknown,
+    /** Attente demandée par le serveur (`Retry-After`), 0 si aucune. */
+    public readonly retryAfterMs: number = 0,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -115,7 +117,20 @@ export class ApiError extends Error {
   }
 }
 
+/** Une action qui n'a pas pu partir, avec SA clé : rejouée telle quelle, le serveur ne l'exécute qu'une fois. */
+export interface ActionEnAttente {
+  method: string;
+  path: string;
+  body?: unknown;
+  cle: string;
+}
+
 export interface ApiClientOptions {
+  /**
+   * L'écriture n'a pas pu joindre le serveur, deux fois de suite. Rend `true` si l'action est
+   * GARDÉE sur l'appareil et partira au retour du réseau : l'appelant reçoit alors `QUEUED`.
+   */
+  garder?: (action: ActionEnAttente) => boolean;
   baseUrl: string;
   /** Retourne le JWT Supabase courant (ou null si anonyme). */
   getAccessToken: () => Promise<string | null> | string | null;
@@ -568,6 +583,22 @@ export function createApiClient(opts: ApiClientOptions) {
    * rien — mieux vaut une erreur affichée que deux rendez-vous créés.
    */
   const ATTENTES = [400, 1200, 2500];
+  /** Le serveur dit d'attendre : au-delà, on rend l'erreur plutôt que de figer l'écran. */
+  const ATTENTE_MAX = 8_000;
+  /** Écart au hasard : après une coupure du réseau, tous les téléphones ne reviennent pas à la même milliseconde. */
+  const attente = (essai: number, demandee: number) => Math.max(demandee, ATTENTES[essai - 1]! * (0.75 + Math.random() * 0.5));
+
+  /**
+   * UN NOUVEL APPUI APRÈS UN ÉCHEC RÉSEAU = LA MÊME DEMANDE (24 déc. 2026). « Confirmer » a échoué, la
+   * personne appuie de nouveau : avec une clé neuve, le serveur ne reconnaissait pas la demande et
+   * répondait « Vous avez déjà un rendez-vous » à celle dont la réservation avait en fait abouti. La clé
+   * d'une création de rendez-vous restée SANS RÉPONSE resservira donc, à corps identique, pendant 3 min —
+   * et plus dès qu'une autre action sur un rendez-vous aboutit (annuler puis reprendre = nouvelle demande).
+   */
+  const SANS_REPONSE_MS = 3 * 60_000;
+  const sansReponse = new Map<string, { cle: string; le: number }>();
+  const signature = (method: string, path: string, body: unknown): string | null =>
+    method === 'POST' && (path === '/bookings' || path === '/pro/bookings') ? `${path} ${JSON.stringify(body)}` : null;
 
   /** Un identifiant par APPEL LOGIQUE, réutilisé à chaque reprise du même appel. */
   const nouvelleCle = (): string =>
@@ -578,7 +609,8 @@ export function createApiClient(opts: ApiClientOptions) {
   function passager(err: unknown): boolean {
     if (!(err instanceof ApiError)) return false;
     if (err.status === 0) return true; // réseau coupé, délai dépassé
-    if (err.status === 429) return true; // trop de requêtes : on laisse retomber
+    // Trop de requêtes : on laisse retomber — sauf un refus de fond, que réessayer ne ferait qu'aggraver.
+    if (err.status === 429) return err.code !== 'FLOOD_BLOCKED' && err.code !== 'BOOKING_TOO_FAST' && err.retryAfterMs <= ATTENTE_MAX;
     if (err.status >= 500) return true; // panne serveur
     // Une reprise arrivée pendant que la première est encore en cours.
     return err.status === 409 && err.code === 'IDEMPOTENCY_IN_PROGRESS';
@@ -592,19 +624,38 @@ export function createApiClient(opts: ApiClientOptions) {
     const ecriture = method !== 'GET' && method !== 'HEAD';
     // La clé est tirée UNE FOIS, hors de la boucle : c'est ce qui fait qu'une reprise est reconnue
     // comme telle. La tirer à chaque tentative reviendrait à n'avoir aucune protection.
-    const cle = ecriture ? nouvelleCle() : null;
+    const sig = ecriture ? signature(method, path, init.body) : null;
+    const gardee = sig ? sansReponse.get(sig) : undefined;
+    const cle = !ecriture ? null : gardee && Date.now() - gardee.le < SANS_REPONSE_MS ? gardee.cle : nouvelleCle();
     const reprenable = !ecriture || cle !== null;
 
     let derniere: unknown;
     for (let essai = 0; essai <= (reprenable ? ATTENTES.length : 0); essai++) {
-      if (essai > 0) await new Promise((f) => setTimeout(f, ATTENTES[essai - 1]));
+      if (essai > 0) {
+        const demandee = derniere instanceof ApiError ? Math.min(derniere.retryAfterMs, ATTENTE_MAX) : 0;
+        await new Promise((f) => setTimeout(f, attente(essai, demandee)));
+      }
       try {
-        return await envoyer<T>(method, path, init, cle);
+        const reponse = await envoyer<T>(method, path, init, cle);
+        if (sig) sansReponse.delete(sig);
+        else if (ecriture && path.includes('/bookings/')) sansReponse.clear();
+        return reponse;
       } catch (err) {
         derniere = err;
-        if (!reprenable || !passager(err)) throw err;
+        if (!reprenable || !passager(err)) {
+          // Réponse illisible (portail Wi-Fi, page d'erreur) : on ne sait pas si la demande a abouti.
+          if (sig && err instanceof ApiError && err.code === 'BAD_RESPONSE') break;
+          if (sig) sansReponse.delete(sig);
+          throw err;
+        }
+        // Deuxième échec réseau (ou un délai entier écoulé) : l'action se garde TOUT DE SUITE. Attendre la
+        // fin des reprises, c'était la perdre si l'application se ferme entre-temps.
+        const e = err as ApiError;
+        if (cle && e.status === 0 && (essai > 0 || e.code === 'TIMEOUT') && opts.garder?.({ method, path, body: init.body, cle }))
+          throw new ApiError(0, 'QUEUED', 'Pas de réseau. L’action partira seule au retour de la connexion.');
       }
     }
+    if (sig) sansReponse.set(sig, { cle: cle!, le: Date.now() });
     throw derniere;
   }
 
@@ -634,7 +685,19 @@ export function createApiClient(opts: ApiClientOptions) {
     }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
+    // Le délai court jusqu'à la FIN du corps : une réponse coupée au milieu est une coupure comme une
+    // autre, reprise comme les autres (elle laissait l'écran attendre sans fin, ou une erreur brute).
+    const coupure = (err: unknown) => {
+      clearTimeout(timer);
+      const lent = controller.signal.aborted || (err as Error)?.name === 'AbortError';
+      return new ApiError(
+        0,
+        lent ? 'TIMEOUT' : 'NETWORK',
+        lent ? 'Connexion trop lente. Réessayez.' : 'Pas de connexion. Vérifiez votre réseau.',
+      );
+    };
     let res: Response;
+    let text: string;
     try {
       res = await doFetch(url.toString(), {
         method,
@@ -642,19 +705,13 @@ export function createApiClient(opts: ApiClientOptions) {
         body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
         signal: controller.signal,
       });
+      text = res.status === 204 ? '' : await res.text();
     } catch (err) {
-      clearTimeout(timer);
-      const aborted = (err as Error)?.name === 'AbortError';
-      throw new ApiError(
-        0,
-        aborted ? 'TIMEOUT' : 'NETWORK',
-        aborted ? 'Connexion trop lente. Réessayez.' : 'Pas de connexion. Vérifiez votre réseau.',
-      );
+      throw coupure(err);
     }
     clearTimeout(timer);
 
     if (res.status === 204) return undefined as T;
-    const text = await res.text();
     let json: unknown = null;
     if (text) {
       try {
@@ -672,6 +729,7 @@ export function createApiClient(opts: ApiClientOptions) {
         body?.error?.code ?? 'HTTP_ERROR',
         body?.error?.message ?? `Erreur ${res.status}`,
         body?.error?.details,
+        Math.max(0, Number(res.headers.get('retry-after')) || 0) * 1000,
       );
     }
     return json as T;
@@ -687,6 +745,8 @@ export function createApiClient(opts: ApiClientOptions) {
 
   return {
     request,
+    /** Rejoue une action gardée, avec sa clé d'origine (une seule tentative). */
+    rejouer: (a: ActionEnAttente) => envoyer<unknown>(a.method, a.path, { body: a.body }, a.cle),
     auth: {
       /** Retire cet appareil des notifications sans session (déconnexion faite hors réseau). */
       forgetPushToken: (token: string) => post<void>('/push-tokens/forget', { token }),

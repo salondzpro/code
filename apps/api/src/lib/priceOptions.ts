@@ -1,20 +1,18 @@
 /**
  * PRIX « À PARTIR DE » ET SUPPLÉMENTS (migration 0076). `create_booking_multi` fige nom, durée et prix
- * des prestations ; ce qui suit s'écrit JUSTE APRÈS, sur le rendez-vous créé :
+ * des prestations ; ce qui suit s'écrit DANS LA MÊME TRANSACTION (`create_booking_full`, 0091) :
  *  - `price_from` si une des prestations a un prix « à partir de » ;
  *  - les suppléments cochés : prix ajouté au total, noms ajoutés au nom du rendez-vous (« Piercing nez
  *    + Avec motif » — c'est ce que l'agenda, les fiches et l'historique affichent déjà), liste figée
  *    dans `bookings.options` ;
  *  - leur TEMPS EN PLUS : le rendez-vous est allongé. Les disponibilités l'ont déjà compté
  *    (`optionsMinutes`, route publique) ; si un autre rendez-vous a pris la place entre-temps,
- *    l'exclusion de la base refuse l'allongement : le rendez-vous est retiré et le créneau dit pris ;
+ *    l'exclusion de la base refuse tout le rendez-vous et le créneau est dit pris ;
  *  - le versement éventuel, recalculé sur le nouveau total (même règle que `depositFor`).
  * Un identifiant de supplément qui n'appartient pas aux prestations choisies est ignoré.
  */
-import { depositFor, type DepositMode } from '@salondz/constants';
 import type { ServiceOption } from '@salondz/types';
 import { db } from './supabase';
-import { conflict } from './errors';
 
 async function loadOptions(salonId: string, serviceIds: string[]) {
   const res = await db
@@ -38,55 +36,18 @@ export async function optionsMinutes(salonId: string, serviceIds: string[], opti
   return chosen.reduce((a, o) => a + (o.minutes ?? 0), 0);
 }
 
-export async function applyPriceOptions(
-  bookingId: string,
+/** Ce que `create_booking_full` écrit avec le rendez-vous : prix « à partir de » et suppléments cochés. */
+export async function priceOptionsParams(
   salonId: string,
   serviceIds: string[],
   optionIds: string[] = [],
-): Promise<void> {
+): Promise<{ p_price_from: boolean; p_options: { id: string; name: string; priceDa: number; minutes?: number }[] | null }> {
   const rows = await loadOptions(salonId, serviceIds);
-  const priceFrom = rows.some((r) => r.price_from);
   const chosen = pick(rows, serviceIds, optionIds);
-  if (!priceFrom && chosen.length === 0) return;
-
-  const cur = await db
-    .from('bookings')
-    .select('price_da, service_name, duration_minutes, starts_at, deposit_amount, salons!inner(deposit_mode, deposit_value)')
-    .eq('id', bookingId)
-    .single();
-  if (cur.error) throw cur.error;
-  const b = cur.data as unknown as {
-    price_da: number;
-    service_name: string;
-    duration_minutes: number;
-    starts_at: string;
-    deposit_amount: number | null;
-    salons: { deposit_mode: DepositMode | null; deposit_value: number | null };
+  return {
+    p_price_from: rows.some((r) => r.price_from),
+    p_options: chosen.length
+      ? chosen.map((o) => ({ id: o.id, name: o.name, priceDa: o.priceDa, ...(o.minutes ? { minutes: o.minutes } : {}) }))
+      : null,
   };
-  const patch: Record<string, unknown> = { price_from: priceFrom };
-  if (chosen.length) {
-    const extra = chosen.reduce((a, o) => a + o.priceDa, 0);
-    const minutes = chosen.reduce((a, o) => a + (o.minutes ?? 0), 0);
-    const price = b.price_da + extra;
-    patch.price_da = price;
-    patch.service_name = [b.service_name, ...chosen.map((o) => o.name)].join(' + ').slice(0, 200);
-    patch.options = chosen.map((o) => ({ id: o.id, name: o.name, priceDa: o.priceDa, ...(o.minutes ? { minutes: o.minutes } : {}) }));
-    if (minutes > 0) {
-      const duration = b.duration_minutes + minutes;
-      patch.duration_minutes = duration;
-      patch.ends_at = new Date(new Date(b.starts_at).getTime() + duration * 60_000).toISOString();
-    }
-    if (b.deposit_amount != null)
-      patch.deposit_amount =
-        depositFor(price, b.salons.deposit_mode ?? 'off', b.salons.deposit_value ?? 0) ?? b.deposit_amount;
-  }
-  const upd = await db.from('bookings').update(patch).eq('id', bookingId);
-  if (upd.error) {
-    // 23P01 = exclusion : le temps en plus chevauche un autre rendez-vous pris entre-temps.
-    if (upd.error.code === '23P01') {
-      await db.from('bookings').delete().eq('id', bookingId);
-      throw conflict('SLOT_TAKEN', 'Ce créneau ne laisse plus le temps du supplément. Choisissez une autre heure.');
-    }
-    throw upd.error;
-  }
 }

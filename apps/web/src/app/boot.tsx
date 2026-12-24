@@ -14,9 +14,11 @@ import { AuthProvider } from '../lib/auth';
 import { router } from './router';
 import { AppareilBloque } from '../components/AppareilBloque';
 import { preparerAppareil } from '../lib/appareil';
+import { demarrerHorsLigne } from '../lib/horsLigne';
 
 export function render(): void {
   void preparerAppareil();
+  demarrerHorsLigne(queryClient, api.rejouer);
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>

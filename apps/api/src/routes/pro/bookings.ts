@@ -14,7 +14,7 @@ import {
 import { db } from '../../lib/supabase';
 import { badRequest, conflict, notFound, unwrap } from '../../lib/errors';
 import { BOOKING_WITH_STAFF_SELECT, getBookingWithStaff, mapBookingWithStaff } from '../../lib/queries';
-import { applyPriceOptions } from '../../lib/priceOptions';
+import { priceOptionsParams } from '../../lib/priceOptions';
 import { pushAfterBooking } from '../../lib/push';
 import { bookingReward, notifyStamp } from '../../lib/loyalty';
 import { bookingPromo } from '../../lib/promos';
@@ -139,9 +139,20 @@ const proBookingRoutes: FastifyPluginAsyncZod = async (app) => {
       .gte('starts_at', localDateTimeToISO(from, '00:00'))
       .lt('starts_at', localDateTimeToISO(addDaysToKey(to, 1), '00:00'))
       .order('starts_at', { ascending: true })
+      // Départage stable : deux rendez-vous à la même heure ne sautent pas d'une page à l'autre.
+      .order('id', { ascending: true })
       .range(offset, offset + limit - 1);
     if (status) q = q.eq('status', status);
     if (staffId) q = q.eq('staff_id', staffId);
+    if (req.query.sameClientAs) {
+      const ref = await db.from('bookings').select('client_name, client_phone').eq('id', req.query.sameClientAs).eq('salon_id', req.salon!.id).maybeSingle();
+      if (ref.error) throw ref.error;
+      if (!ref.data) throw notFound('Réservation');
+      const { client_name, client_phone } = ref.data as { client_name: string; client_phone: string | null };
+      // Même règle que l'écran : le numéro quand les deux en ont un, sinon le nom.
+      const nom = `"${client_name.replace(/[\\"]/g, '\\$&')}"`;
+      q = client_phone ? q.or(`client_phone.eq."${client_phone}",and(client_phone.is.null,client_name.eq.${nom})`) : q.eq('client_name', client_name);
+    }
     const rows = unwrap(await q) as Record<string, unknown>[];
     const items = rows.map(mapBookingWithStaff);
     reply.header('Cache-Control', 'private, no-store');
@@ -177,7 +188,11 @@ const proBookingRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post('/bookings', { config: { rateLimit: { max: 60, timeWindow: '1 minute' } }, schema: { body: createWalkInBookingSchema } }, async (req, reply) => {
     const b = req.body;
     const serviceIds = b.serviceIds?.length ? b.serviceIds : [b.serviceId!];
-    const res = await db.rpc('create_booking_multi', {
+    const prix = await priceOptionsParams(req.salon!.id, serviceIds);
+    const res = await db.rpc('create_booking_full', {
+      ...prix,
+      p_request_key: req.idempotencyKey ?? null,
+      p_request_user: req.user!.id,
       p_salon_id: req.salon!.id,
       p_service_ids: serviceIds,
       p_staff_id: b.staffId,
@@ -190,7 +205,6 @@ const proBookingRoutes: FastifyPluginAsyncZod = async (app) => {
       p_enforce_rules: false,
     });
     const created = unwrap(res) as { id: string };
-    await applyPriceOptions(created.id, req.salon!.id, serviceIds);
     reply.status(201);
     return getBookingWithStaff(created.id);
   });

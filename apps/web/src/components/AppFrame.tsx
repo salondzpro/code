@@ -10,6 +10,7 @@ import { useProPendingUnseenCount, useProUnseenBookings } from '@salondz/api-cli
 import { useRemindersToSend } from '@/lib/reminders';
 import { Calendar, CalendarDays, Inbox, LayoutGrid, Menu, User, Users, type LucideIcon } from 'lucide-react';
 import { I } from './ui';
+import { AvisReseau } from './AvisReseau';
 import { PushToast } from './PushToast';
 import { useDesktop } from '@/lib/breakpoint';
 import { t } from '@/i18n';
@@ -41,6 +42,7 @@ export function AppFrame({
       {children}
       {/* Notification reçue application ouverte : un bandeau, sur tous les écrans. */}
       <PushToast />
+      <AvisReseau />
     </div>
   );
 }

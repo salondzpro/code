@@ -119,6 +119,8 @@ export async function buildApp(): Promise<App> {
     // Authentification par jeton Bearer : aucun cookie, donc pas de credentials.
     credentials: false,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    // Lisible par le site : ses reprises attendent le temps demandé au lieu d'insister.
+    exposedHeaders: ['Retry-After'],
     // Chaque requête porte des en-têtes propres (`X-Salondz-Device`…) : la vérification préalable
     // du navigateur est gardée 2 h au lieu d'être refaite toutes les 5 s sur un réseau 4G.
     maxAge: 7200,

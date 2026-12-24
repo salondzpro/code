@@ -3279,4 +3279,8 @@ export const ar: Record<string, string> = {
   "Non vus": "لم تُرَ",
   "Par {qui}": "من طرف {qui}",
   "Pour votre sécurité, reconnectez-vous pour continuer.": "لحمايتك، سجّل الدخول من جديد للمتابعة.",
+  "Connexion revenue : action envoyée.": "عاد الاتصال: تم إرسال الإجراء.",
+  "Action gardée : envoi au retour du réseau.": "تم حفظ الإجراء: سيُرسل عند عودة الشبكة.",
+  "Pas de réseau : derniers rendez-vous connus.": "لا توجد شبكة: آخر المواعيد المعروفة.",
+  "Pas de réseau. L’action partira seule au retour de la connexion.": "لا توجد شبكة. سيُرسل الإجراء تلقائيًا عند عودة الاتصال.",
 };

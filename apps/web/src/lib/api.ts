@@ -1,6 +1,7 @@
-import { createApiClient } from '@salondz/api-client';
+import { ApiError, createApiClient } from '@salondz/api-client';
 import { env } from './env';
-import { supabase } from './supabase';
+import { sessionGardee, supabase } from './supabase';
+import { garderAction } from './horsLigne';
 import { isDemo } from '@/demo/session';
 import { actingAsToken } from './actingAs';
 import { APPLI } from './flavor';
@@ -16,6 +17,7 @@ export const api = createApiClient({
   // « Accès refusé » sur un appareil bloqué (`components/AppareilBloque.tsx`).
   device: () => (isDemo() ? '' : enteteAppareil()),
   onBlocked: () => marquerBloque(true),
+  garder: garderAction,
   /**
    * Démonstration : tout est servi dans le navigateur (aucune requête ne part). Le moteur
    * (monde, règles, routeur) est chargé À LA DEMANDE : un visiteur ordinaire ne télécharge
@@ -33,8 +35,17 @@ export const api = createApiClient({
   actingAsToken: () => (isDemo() ? null : actingAsToken()),
   getAccessToken: async () => {
     if (isDemo()) return 'demo';
-    const { data } = await supabase.auth.getSession();
-    return data.session?.access_token ?? null;
+    const gardee = sessionGardee();
+    const expire = !!gardee && (gardee.expires_at ?? 0) * 1000 < Date.now() + 10_000;
+    const coupe = () => new ApiError(0, 'NETWORK', 'Pas de connexion. Vérifiez votre réseau.');
+    // Jeton à renouveler sans réseau : c'est une coupure, pas une session fermée. Partir sans jeton
+    // rendait 401 ; attendre Supabase figeait l'écran trente secondes.
+    if (expire && navigator.onLine === false) throw coupe();
+    const lu = supabase.auth.getSession();
+    const r = expire ? await Promise.race([lu, new Promise<null>((f) => setTimeout(() => f(null), 12_000))]) : await lu;
+    if (r?.data.session) return r.data.session.access_token;
+    if (sessionGardee()) throw coupe();
+    return null;
   },
   // Jeton refusé (session révoquée, expirée, mot de passe changé ailleurs) : on repart de la connexion
   // en gardant la page visée, au lieu de laisser un écran « Accès refusé » sans issue.

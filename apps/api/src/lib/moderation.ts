@@ -128,6 +128,8 @@ export async function eraseProAccount(log: FastifyBaseLogger, uid: string, par?:
         booking_id: null,
         // Déjà poussée par la notification du déclencheur quand elle existe ; sinon elle part avec le prochain envoi.
         pushed_at: (already.data ?? []).length ? now : null,
+        // Issue posée : sans elle, la remise en file des envois interrompus la repousserait.
+        push_outcome: (already.data ?? []).length ? 'sent' : null,
       });
       if (trace.error) log.warn({ err: trace.error, bookingId: b.id }, 'fermeture de salon : trace');
     }

@@ -72,7 +72,8 @@ export function ProBookingDetail() {
   const b = booking.data;
   const today = toLocalDateKey();
   const history = useProBookings(
-    { from: addDaysToKey(today, -365), to: addDaysToKey(today, 90), limit: 200 },
+    // Cette personne seulement : toute l'année du salon était téléchargée à chaque fiche ouverte.
+    { from: addDaysToKey(today, -365), to: addDaysToKey(today, 90), sameClientAs: b?.id, limit: 200 },
     !!b,
   );
   const [cancelling, setCancelling] = useState(false);
@@ -174,7 +175,7 @@ export function ProBookingDetail() {
         <Ligne
           media={<span className="clx-av">{b.clientName.charAt(0).toUpperCase()}</span>}
           titre={<span className="bdx-cl">{initials}</span>}
-          sous={visits.length > 1 ? t('{n} rendez-vous chez vous', { n: visits.length }) : t('Première visite')}
+          sous={!history.data ? undefined : visits.length > 1 ? t('{n} rendez-vous chez vous', { n: visits.length }) : t('Première visite')}
           droite={<ClientContact booking={b} salon={salon} remind={b.status === 'confirmed' && !past} sansSms />}
         />
       </Carte>

@@ -3290,4 +3290,8 @@ export const en: Record<string, string> = {
   "Non vus": "Not seen",
   "Par {qui}": "By {qui}",
   "Pour votre sécurité, reconnectez-vous pour continuer.": "For your security, sign in again to continue.",
+  "Connexion revenue : action envoyée.": "Back online: action sent.",
+  "Action gardée : envoi au retour du réseau.": "Action saved: it will be sent once you're back online.",
+  "Pas de réseau : derniers rendez-vous connus.": "No connection: last known appointments.",
+  "Pas de réseau. L’action partira seule au retour de la connexion.": "No connection. The action will be sent automatically once you're back online.",
 };

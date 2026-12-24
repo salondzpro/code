@@ -344,6 +344,14 @@ equireSalon). Un pro qui ouvre Salon DZ va à /pro (RequireClient, NATIF). Jeton
 - **Reprises automatiques** (0,4 / 1,2 / 2,5 s) : toujours pour une LECTURE, et pour une écriture seulement parce qu'elle porte sa clé. Sans clé, aucune reprise — mieux vaut une erreur affichée que deux rendez-vous. Vérifié en prod par `node --env-file=.env scripts/check-idempotence.mjs`.
 - Clés purgées à 24 h par le cron (`/internal/cron/tick`).
 
+## Rendez-vous sans perte, réseau faible, mode dégradé (24 déc. 2026, migration 0091)
+- **Une réservation = UNE transaction** : `create_booking_full` (rendez-vous, suppléments, versement, qui a réservé, provenance) sous la clé du téléphone (`booking_requests`, purge 7 j). Rejouée, elle rend le rendez-vous DÉJÀ pris. Ne jamais revenir à des écritures séparées après la création. La migration s'applique AVANT de pousser l'API qui l'appelle.
+- **Clé « en cours » d'un serveur arrêté** (`plugins/idempotency.ts`) : récupérée par une seule reprise après 45 s (4 s pour une réservation). Avant, 409 pendant 24 h.
+- **Téléphone** (`api-client/client.ts`) : délai jusqu'à la fin du corps, `Retry-After` respecté, même clé pour un nouvel appui sur « Confirmer » resté sans réponse (3 min). TanStack Query ne reprend plus par-dessus.
+- **Hors réseau** (`apps/web/src/lib/horsLigne.ts`) : copie par compte des rendez-vous vus (7 j, effacée à la déconnexion), jamais les disponibilités ni les prix ; gestes du pro (statut, annuler, vu) gardés dès le 2e échec puis envoyés une fois. Une RÉSERVATION n'entre jamais dans la file. Message unique : `AvisReseau`.
+- **SQL** : `enriched` de `search_salons_v2` reste MATÉRIALISÉ (sinon chaque salon est calculé 3 à 4 fois) ; `GET /salons` partage son calcul 10 s (`lib/partage.ts`).
+- **Banc local, jamais la prod, pour toute charge** : `scripts/banc/` (`BANC_DIR` requis) — `banc.mjs init|serve`, `essais.mjs`, `reseau.mts` (tsx), `navigateur.mjs` (`BANC_WEB` = site construit vers le banc).
+
 ## Lieux, suggestions et position (2–3 oct. 2026)
 - **Une seule source pour TOUS les champs « ville ou adresse »** — place de marché, écran Localisation, adresse du salon côté pro : `apps/web/src/lib/places.ts` + `components/PlaceSuggestions.tsx`. Trois listes recopiées divergeaient, et c'est ainsi que celle de la marketplace ne proposait que les quartiers DÉJÀ pourvus d'un salon — donc rien du tout sur une place de marché qui démarre.
 - **Les 1 536 communes d'Algérie sont EMBARQUÉES** (`lib/communes.data.ts`, **fichier généré** par `node scripts/fetch-communes.mjs` depuis OpenStreetMap). Réponse dès la PREMIÈRE lettre, sans réseau, sans accent (« bejaia » → Béjaïa) et en arabe. Jamais importé statiquement : 56 ko chargés à la demande, dans leur propre morceau. Photon ne sert plus qu'à l'adresse fine, et `geocodeDZ` lève `GeocodeIndisponible` au lieu de rendre une liste vide — « rien trouvé » et « je n'ai pas pu demander » ne se disent pas pareil.

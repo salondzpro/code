@@ -1415,12 +1415,14 @@ on('GET', '/pro/bookings', (c) => {
   const to = c.query.get('to') ?? addDaysToKey(from, 6);
   const status = c.query.get('status');
   const staffId = c.query.get('staffId');
+  const ref = c.w.bookings.find((b) => b.salonId === s.id && b.id === c.query.get('sameClientAs'));
   const limit = num(c.query.get('limit'), 100);
   const offset = num(c.query.get('cursor'), 0);
   const fromI = localDateTimeToISO(from, '00:00');
   const toI = localDateTimeToISO(addDaysToKey(to, 1), '00:00');
   const rows = c.w.bookings
     .filter((b) => b.salonId === s.id && b.startsAt >= fromI && b.startsAt < toI && (!status || b.status === status) && (!staffId || b.staffId === staffId))
+    .filter((b) => !ref || (b.clientPhone && ref.clientPhone ? b.clientPhone === ref.clientPhone : b.clientName === ref.clientName))
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
     .map((b) => withStaff(c.w, b));
   return ok(page(rows, offset, limit));

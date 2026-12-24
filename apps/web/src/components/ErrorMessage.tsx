@@ -6,6 +6,7 @@ import { t } from '@/i18n';
 const FALLBACKS: Record<string, string> = {
   NETWORK: 'Pas de connexion. Vérifiez votre réseau puis réessayez.',
   TIMEOUT: 'Connexion trop lente. Réessayez.',
+  QUEUED: 'Pas de réseau. L’action partira seule au retour de la connexion.',
   UNAUTHORIZED: 'Connectez-vous pour continuer.',
   FORBIDDEN: 'Accès refusé.',
   NOT_FOUND: 'Introuvable.',
@@ -145,6 +146,8 @@ export function ErrorState({
 
 export function ErrorMessage({ error, retry, className = '' }: { error: unknown; retry?: () => void; className?: string }) {
   if (!error) return null;
+  // Gardée pour le retour du réseau : le message flottant le dit déjà (`AvisReseau`), ce n'est pas une erreur.
+  if (error instanceof ApiError && error.code === 'QUEUED') return null;
   const details = errorDetails(error);
   return (
     <div role="alert" className={`rounded-[var(--radius-card)] border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger ${className}`}>

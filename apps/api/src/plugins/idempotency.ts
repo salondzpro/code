@@ -18,6 +18,12 @@
  *   - clé déjà prise mais requête encore EN COURS → 409. On ne lance pas le même travail deux fois
  *     en parallèle ; le client réessaie dans un instant et récupère la réponse conservée.
  *   - rien n'est conservé pour les réponses 5xx : une panne serveur doit pouvoir être retentée.
+ *
+ * SERVEUR ARRÊTÉ EN PLEIN TRAVAIL (24 déc. 2026) : la clé restait « en cours » 24 h et chaque reprise
+ * recevait 409, sans savoir si le rendez-vous était pris. Passé `CLE_PERIMEE_MS`, UNE reprise la
+ * récupère (mise à jour conditionnelle : deux reprises ne la gagnent jamais ensemble) et refait la
+ * demande. Une réservation se récupère bien plus tôt : la base reconnaît sa clé
+ * (`create_booking_full`, 0091) et rend le rendez-vous déjà pris.
  */
 import { createHash } from 'node:crypto';
 import fp from 'fastify-plugin';
@@ -25,6 +31,10 @@ import type { FastifyPluginAsync } from 'fastify';
 import { db } from '../lib/supabase';
 
 const ECRITURES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+/** Au-delà, une clé encore « en cours » est celle d'un serveur arrêté. */
+const CLE_PERIMEE_MS = 45_000;
+const CLE_PERIMEE_RESERVATION_MS = 4_000;
 
 /** Empreinte du corps : courte, stable, et qui ne conserve aucune donnée personnelle. */
 const empreinte = (corps: unknown): string =>
@@ -34,6 +44,8 @@ declare module 'fastify' {
   interface FastifyRequest {
     /** Clé d'idempotence retenue pour cette requête, s'il y en a une. */
     idempotencyKey?: string;
+    /** La clé a été reprise à un serveur arrêté : la demande a peut-être déjà abouti. */
+    idempotencyReprise?: boolean;
   }
 }
 
@@ -64,11 +76,16 @@ export const idempotencyPlugin: FastifyPluginAsync = fp(async (app) => {
     }
 
     // Déjà vue. On relit ce qui en a été fait.
-    const { data: vue } = await db
+    const { data: vue, error: illisible } = await db
       .from('idempotency_keys')
-      .select('fingerprint, status, response, user_id')
+      .select('fingerprint, status, response, user_id, created_at')
       .eq('key', cle)
       .maybeSingle();
+
+    // Clé DÉJÀ prise (23505) mais illisible : l'exécuter quand même ferait un doublon. On fait patienter.
+    if (illisible && error.code === '23505') {
+      return reply.status(503).send({ error: { code: 'IDEMPOTENCY_UNAVAILABLE', message: 'Service momentanément indisponible. Réessayez dans un instant.' } });
+    }
 
     if (!vue) {
       // L'insertion a échoué pour une autre raison (base indisponible) : on ne bloque pas une
@@ -83,6 +100,21 @@ export const idempotencyPlugin: FastifyPluginAsync = fp(async (app) => {
       });
     }
     if (vue.status === null || vue.status === undefined) {
+      const delai = req.method === 'POST' && ligne.path.endsWith('/bookings') ? CLE_PERIMEE_RESERVATION_MS : CLE_PERIMEE_MS;
+      const reprise = await db
+        .from('idempotency_keys')
+        .update({ created_at: new Date().toISOString() })
+        .eq('key', cle)
+        .is('status', null)
+        .lt('created_at', new Date(Date.now() - delai).toISOString())
+        .select('key')
+        .maybeSingle();
+      if (reprise.data) {
+        req.idempotencyKey = cle;
+        req.idempotencyReprise = true;
+        return;
+      }
+      reply.header('Retry-After', '2');
       return reply.status(409).send({
         error: { code: 'IDEMPOTENCY_IN_PROGRESS', message: 'Demande déjà en cours. Réessayez dans un instant.' },
       });
@@ -107,10 +139,12 @@ export const idempotencyPlugin: FastifyPluginAsync = fp(async (app) => {
         corps = null;
       }
     }
-    await db
-      .from('idempotency_keys')
-      .update({ status: reply.statusCode, response: corps })
-      .eq('key', req.idempotencyKey);
+    // Un échec passager laisserait la clé « en cours » : on insiste une fois, puis on le dit.
+    for (let essai = 0; essai < 2; essai++) {
+      const { error } = await db.from('idempotency_keys').update({ status: reply.statusCode, response: corps }).eq('key', req.idempotencyKey);
+      if (!error) break;
+      if (essai) req.log.error({ err: error }, 'idempotence : réponse non conservée');
+    }
     return payload;
   });
 });

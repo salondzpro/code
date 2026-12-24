@@ -66,6 +66,7 @@ function useWatchedChannel(
     let retry: ReturnType<typeof setTimeout> | null = null;
     let attempt = 0;
     let connectedOnce = false;
+    let rattrapage: ReturnType<typeof setTimeout> | null = null;
     let lastRefresh = Date.now(); // le montage vient de charger les données : pas de doublon
 
     const refresh = () => {
@@ -77,22 +78,35 @@ function useWatchedChannel(
       }, REALTIME_DEBOUNCE_MS);
     };
 
-    /** Rattrapage après un trou de réseau, borné pour ne pas se répéter à chaque bascule d'onglet. */
+    /**
+     * Rattrapage après un trou de réseau, borné pour ne pas se répéter à chaque bascule d'onglet. Trop
+     * tôt, il est REPORTÉ, jamais abandonné : une réservation arrivée pendant une courte coupure
+     * restait invisible jusqu'au prochain événement.
+     */
     const resync = () => {
-      if (!alive || Date.now() - lastRefresh < REALTIME_RESYNC_MIN_MS) return;
-      refresh();
+      if (!alive || rattrapage) return;
+      const reste = REALTIME_RESYNC_MIN_MS - (Date.now() - lastRefresh);
+      if (reste <= 0) return refresh();
+      rattrapage = setTimeout(() => {
+        rattrapage = null;
+        refresh();
+      }, reste);
     };
 
     const connect = () => {
       if (!alive) return;
-      if (channel) void supabase.removeChannel(channel);
-      channel = bindRef.current(supabase.channel(`${name}:${key}:${uid()}`), refresh).subscribe(
+      const ancien = channel;
+      const nouveau = bindRef.current(supabase.channel(`${name}:${key}:${uid()}`), refresh);
+      channel = nouveau;
+      // Après l'affectation : retirer l'ancien canal émet « CLOSED », qui relançait une connexion de plus.
+      if (ancien) void supabase.removeChannel(ancien);
+      nouveau.subscribe(
         (status) => {
-          if (!alive) return;
+          if (!alive || channel !== nouveau) return;
           if (status === 'SUBSCRIBED') {
             // Première connexion : les données viennent d'être chargées, rien à rattraper.
-            // Reconnexion : on a pu manquer des événements, donc on réconcilie.
-            if (connectedOnce) resync();
+            // Reconnexion, ou première connexion obtenue après un échec : on a pu manquer des événements.
+            if (connectedOnce || attempt > 0) resync();
             connectedOnce = true;
             attempt = 0;
             return;
@@ -119,6 +133,7 @@ function useWatchedChannel(
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', resync);
       if (debounce) clearTimeout(debounce);
+      if (rattrapage) clearTimeout(rattrapage);
       if (retry) clearTimeout(retry);
       if (channel) void supabase.removeChannel(channel);
     };

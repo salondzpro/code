@@ -2523,6 +2523,10 @@ html .sl-fav {
   }
 }
 /* Messages flottants (nouvelle réservation, rendez-vous ajouté…) : verre foncé, le texte reste blanc. */
+html .toast,
+html .toast > svg:first-child {
+  color: #fff;
+}
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   html .toast {
     background: rgb(28 28 30 / 0.82);

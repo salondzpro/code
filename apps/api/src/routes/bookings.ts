@@ -22,7 +22,7 @@ import { camelize } from '../lib/mappers';
 import { BOOKING_WITH_SALON_SELECT, getBookingWithSalon, mapBookingWithSalon } from '../lib/queries';
 import { pushAfterBooking } from '../lib/push';
 import { applyPromo } from '../lib/loyalty';
-import { applyPriceOptions } from '../lib/priceOptions';
+import { priceOptionsParams } from '../lib/priceOptions';
 import { notifySlotFreed } from '../lib/waitlist';
 import { clientFilter, clientStanding, type ClientRef } from '../lib/standing';
 import { readBookingGuard, recordAttempt, scoreAttempt, suspendForFraud } from '../lib/fraud';
@@ -81,6 +81,18 @@ const bookingRoutes: FastifyPluginAsyncZod = async (app) => {
     const body = req.body;
     const forOther = !!body.beneficiary && body.beneficiary.phone !== profile.phone;
 
+    // Demande reprise à un serveur arrêté : si le rendez-vous a été pris, le voici (0091).
+    if (req.idempotencyReprise) {
+      const pris = await db.from('booking_requests').select('booking_id').eq('request_key', req.idempotencyKey!).eq('user_id', profile.id).maybeSingle();
+      if (pris.error) throw pris.error;
+      if (pris.data) {
+        const id = pris.data.booking_id as string;
+        pushAfterBooking(req.log, id);
+        reply.status(201);
+        return getBookingWithSalon(id);
+      }
+    }
+
     /**
      * POUR QUELQU'UN D'AUTRE : le rendez-vous appartient à la personne concernée. Son
      * numéro l'identifie ; s'il correspond à un compte, le rendez-vous s'y rattache et
@@ -134,11 +146,20 @@ const bookingRoutes: FastifyPluginAsyncZod = async (app) => {
      * réserve ; les limites du salon et les chevauchements, sur la PERSONNE CONCERNÉE. Chaque tentative
      * est inscrite au journal, refusée ou non : c'est ce qui mesure la vitesse de la suivante.
      */
+    // Lectures indépendantes, lancées ENSEMBLE ; les refus se décident ensuite, dans le même ordre qu'avant.
+    const lireGarde = readBookingGuard(body.salonId);
+    const autorisee = assertClientCanBook({ id: clientId, phone: clientPhone }, body.salonId, serviceIds, body.startsAt, forOther, lireGarde).then(
+      () => null,
+      (err: unknown) => ({ err }),
+    );
+    const prixPromis = priceOptionsParams(body.salonId, serviceIds, body.optionIds);
+    prixPromis.catch(() => {}); // relue plus bas : un refus entre-temps ne doit pas laisser une promesse orpheline
     const [risque, guard] = await Promise.all([
       scoreAttempt({ userId: profile.id, ip: req.ip ?? null, accountCreatedAt: profile.createdAt ?? null }),
-      readBookingGuard(body.salonId),
+      lireGarde,
     ]);
     let issue: 'ok' | 'refused' | 'blocked' = 'ok';
+    let inscrite: Promise<void> = Promise.resolve();
     try {
       if (risque.verdict === 'block') {
         issue = 'blocked';
@@ -156,16 +177,27 @@ const bookingRoutes: FastifyPluginAsyncZod = async (app) => {
             : `Ce salon accepte au plus ${guard.maxServices} prestations par rendez-vous.`,
         );
       // Les règles se lisent sur la PERSONNE CONCERNÉE, par compte et par numéro.
-      await assertClientCanBook({ id: clientId, phone: clientPhone }, body.salonId, serviceIds, body.startsAt, forOther, guard);
+      const refus = await autorisee;
+      if (refus) throw refus.err;
     } catch (err) {
       if (issue === 'ok') issue = 'refused';
       throw err;
     } finally {
-      await recordAttempt(req.log, { userId: profile.id, salonId: body.salonId, ip: req.ip ?? null, outcome: issue, score: risque.score, reasons: risque.reasons });
+      inscrite = recordAttempt(req.log, { userId: profile.id, salonId: body.salonId, ip: req.ip ?? null, outcome: issue, score: risque.score, reasons: risque.reasons });
+      // Un refus attend son inscription (la rafale suivante la lit) ; une réservation acceptée l'écrit pendant sa création.
+      if (issue !== 'ok') await inscrite;
       if (issue === 'blocked') await suspendForFraud(req.log, profile.id, risque).catch((err) => req.log.error({ err }, 'fraude : suspension'));
     }
 
-    const res = await db.rpc('create_booking_multi', {
+    // Prix « à partir de », suppléments, « qui a réservé » et provenance : écrits avec le rendez-vous,
+    // dans la même transaction, sous la clé de la demande (0091).
+    const [res] = await Promise.all([db.rpc('create_booking_full', {
+      ...(await prixPromis),
+      p_request_key: req.idempotencyKey ?? null,
+      p_request_user: profile.id,
+      p_booked_by: forOther ? profile.id : null,
+      p_booked_by_name: forOther ? (profile.fullName ?? null) : null,
+      p_origin: body.origin ?? null,
       p_salon_id: body.salonId,
       p_service_ids: serviceIds,
       p_staff_id: body.staffId ?? null,
@@ -176,26 +208,11 @@ const bookingRoutes: FastifyPluginAsyncZod = async (app) => {
       p_notes: body.notes ?? null,
       p_source: 'online',
       p_enforce_rules: true,
-    });
+    }), inscrite]);
     const created = unwrap(res) as { id: string };
-    // Prix « à partir de » et suppléments cochés (0076) : avant la notification poussée.
-    await applyPriceOptions(created.id, body.salonId, serviceIds, body.optionIds);
-    // Qui a réservé : écrit juste après, la fonction SQL étant partagée avec la saisie du
-    // pro. Ces deux colonnes ne déclenchent aucune notification (le déclencheur ne regarde
-    // que le statut et l'horaire).
-    if (forOther)
-      await db
-        .from('bookings')
-        .update({ booked_by: profile.id, booked_by_name: profile.fullName ?? null })
-        .eq('id', created.id);
-    // Jamais bloquant : le rendez-vous est pris, la provenance n'est qu'un renseignement.
-    if (body.origin) {
-      const saved = await db.from('bookings').update({ origin: body.origin }).eq('id', created.id);
-      if (saved.error) req.log.warn({ err: saved.error.message }, 'provenance non enregistrée');
-    }
     pushAfterBooking(req.log, created.id);
     // Offre ciblée de la cliente chez ce salon (marketing ciblé) : rattachée au rendez-vous, jamais bloquant.
-    await attacherOffre({ id: created.id, salonId: body.salonId, userId: profile.id, startsAt: body.startsAt }).catch((err) =>
+    const offre = attacherOffre({ id: created.id, salonId: body.salonId, userId: profile.id, startsAt: body.startsAt }).catch((err) =>
       req.log.warn({ err }, 'offre ciblée non rattachée'),
     );
     // Code promo : retenu pour ce rendez-vous si valable (jamais bloquant).
@@ -203,8 +220,9 @@ const bookingRoutes: FastifyPluginAsyncZod = async (app) => {
       const full = await getBookingWithSalon(created.id);
       await applyPromo(req.log, { id: full.id, salonId: full.salonId, clientId: full.clientId, priceDa: full.priceDa }, body.promoCode);
     }
+    const [rendu] = await Promise.all([getBookingWithSalon(created.id), offre]);
     reply.status(201);
-    return getBookingWithSalon(created.id);
+    return rendu;
   });
 
   /**
@@ -440,7 +458,7 @@ async function assertClientCanBook(
   serviceIds: string[],
   startsAt: string,
   forOther = false,
-  guard?: BookingGuard,
+  garde?: Promise<BookingGuard>,
 ): Promise<void> {
   const nowIso = new Date().toISOString();
   const mine = clientFilter(who);
@@ -468,14 +486,18 @@ async function assertClientCanBook(
   if (t.n !== serviceIds.length) return; // la fonction SQL renverra SERVICE_INACTIVE
   const startIso = new Date(startsAt).toISOString();
   const endIso = new Date(new Date(startsAt).getTime() + t.duration_minutes * 60_000).toISOString();
-  const dup = await db
-    .from('bookings')
-    .select('id', { count: 'exact' })
-    .or(mine)
-    .eq('salon_id', salonId)
-    .in('status', ACTIVE_STATUSES)
-    .lt('starts_at', endIso)
-    .gt('ends_at', startIso);
+  // Limite par salon : le COMPTE compte toujours ; le NUMÉRO seul ne compte que pour une réservation
+  // EN LIGNE (c'est la fraude visée : plusieurs comptes, un même numéro). Un rendez-vous saisi au
+  // comptoir par le salon avec le numéro de quelqu'un n'est ni le sien ni ouvrable par son compte :
+  // il le bloquait devant un « Voir mon rendez-vous » qui répondait « Introuvable » (1er déc. 2026).
+  const limite = [who.id ? `client_id.eq.${who.id}` : null, who.phone ? `and(client_phone.eq.${who.phone},source.eq.online)` : null]
+    .filter(Boolean)
+    .join(',');
+  const [dup, ailleurs, chezLui] = await Promise.all([
+    db.from('bookings').select('id', { count: 'exact' }).or(mine).eq('salon_id', salonId).in('status', ACTIVE_STATUSES).lt('starts_at', endIso).gt('ends_at', startIso),
+    db.from('bookings').select('id', { count: 'exact', head: true }).or(mine).neq('salon_id', salonId).in('status', ACTIVE_STATUSES).lt('starts_at', endIso).gt('ends_at', startIso),
+    db.from('bookings').select('id, client_id, booked_by', { count: 'exact' }).or(limite || mine).eq('salon_id', salonId).in('status', ACTIVE_STATUSES).gte('ends_at', nowIso).order('starts_at').limit(1),
+  ]);
   if (dup.error) throw dup.error;
   if (dup.count)
     throw new AppError(
@@ -487,23 +509,13 @@ async function assertClientCanBook(
       // Pour soi : le rendez-vous en question, que l'écran propose d'ouvrir (26 nov. 2026).
       !forOther && dup.data?.[0] ? { bookingId: (dup.data[0] as { id: string }).id } : undefined,
     );
+  const guard = await garde;
   if (!guard) return;
   /**
    * Limites FERMES du bouclier (26 nov. 2026) : on ne peut pas être dans deux salons à la fois, et un
    * client ne garde chez un salon que le nombre de rendez-vous à venir que ce salon accepte (1 par
    * défaut, réglable par le pro) — sinon une seule personne remplit la journée d'un professionnel.
    */
-  // Limite par salon : le COMPTE compte toujours ; le NUMÉRO seul ne compte que pour une réservation
-  // EN LIGNE (c'est la fraude visée : plusieurs comptes, un même numéro). Un rendez-vous saisi au
-  // comptoir par le salon avec le numéro de quelqu'un n'est ni le sien ni ouvrable par son compte :
-  // il le bloquait devant un « Voir mon rendez-vous » qui répondait « Introuvable » (1er déc. 2026).
-  const limite = [who.id ? `client_id.eq.${who.id}` : null, who.phone ? `and(client_phone.eq.${who.phone},source.eq.online)` : null]
-    .filter(Boolean)
-    .join(',');
-  const [ailleurs, chezLui] = await Promise.all([
-    db.from('bookings').select('id', { count: 'exact', head: true }).or(mine).neq('salon_id', salonId).in('status', ACTIVE_STATUSES).lt('starts_at', endIso).gt('ends_at', startIso),
-    db.from('bookings').select('id, client_id, booked_by', { count: 'exact' }).or(limite || mine).eq('salon_id', salonId).in('status', ACTIVE_STATUSES).gte('ends_at', nowIso).order('starts_at').limit(1),
-  ]);
   if (ailleurs.error) throw ailleurs.error;
   if (chezLui.error) throw chezLui.error;
   if (ailleurs.count)

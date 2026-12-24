@@ -1,6 +1,22 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type Session } from '@supabase/supabase-js';
 import { REALTIME_EVENTS_PER_SECOND } from '@salondz/constants';
 import { env } from './env';
+
+const CLE_SESSION = 'salondz-auth';
+
+/**
+ * SESSION GARDÉE SUR L'APPAREIL, telle quelle. Jeton expiré et réseau coupé : Supabase rend « pas de
+ * session » (après 30 s d'essais), et l'application renvoyait à la connexion quelqu'un de connecté. Il
+ * n'efface la session gardée que si le serveur l'a REFUSÉE : présente, elle est encore bonne.
+ */
+export function sessionGardee(): Session | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(CLE_SESSION) ?? 'null') as Session | null;
+    return s?.refresh_token && s.access_token && s.user?.id ? s : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Client navigateur (clé publique) : auth, realtime (affichage), storage. */
 export const supabase = createClient(env.supabaseUrl, env.supabasePublishableKey, {
@@ -15,7 +31,7 @@ export const supabase = createClient(env.supabaseUrl, env.supabasePublishableKey
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
-    storageKey: 'salondz-auth',
+    storageKey: CLE_SESSION,
   },
   realtime: { params: { eventsPerSecond: REALTIME_EVENTS_PER_SECOND } },
 });

@@ -5,7 +5,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { config } from '../config';
 import { db } from '../lib/supabase';
 import { unauthorized, unwrap } from '../lib/errors';
-import { dispatchPendingPush } from '../lib/push';
+import { dispatchPendingPush, remettreEnFile } from '../lib/push';
 import { runDueCampaigns } from '../lib/campaigns';
 import { runDailyRecaps } from '../lib/dailyRecap';
 import { CLIENT_REMINDER_MINUTES, NOTIFICATION_MAX_AGE_DAYS, NOTIFICATION_READ_TTL_DAYS, PENDING_REMINDER_HOURS, PENDING_REQUEST_TTL_HOURS, PENDING_SHORT_NOTICE_HOURS, PENDING_SHORT_REMINDER_MINUTES, PRO_REMINDER_LEAD_MINUTES } from '@salondz/constants';
@@ -38,6 +38,10 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
     if (ticking) return { skipped: true };
     ticking = true;
     try {
+      // LES NOTIFICATIONS D'ABORD (24 déc. 2026) : elles attendaient la fin de toutes les étapes, et une
+      // seule étape en erreur les retenait jusqu'au passage suivant, dix minutes plus tard.
+      await remettreEnFile(req.log).catch((err) => req.log.error({ err }, 'cron: envois interrompus'));
+      await dispatchPendingPush(req.log).catch((err) => req.log.error({ err }, 'cron: envois en attente'));
       return await tick(req.log);
     } finally {
       ticking = false;
@@ -283,6 +287,10 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
       .delete({ count: 'exact' })
       .lt('created_at', new Date(Date.now() - 24 * 3600_000).toISOString());
     if (purgedKeys.error) throw purgedKeys.error;
+
+    // Clés des réservations (0091) : au-delà de 7 jours, plus aucun téléphone ne rejoue la demande.
+    const purgedRequests = await db.from('booking_requests').delete().lt('created_at', new Date(Date.now() - 7 * 86_400_000).toISOString());
+    if (purgedRequests.error) req.log.error({ err: purgedRequests.error }, 'purge booking_requests');
 
     // Journal des tentatives de réservation (bouclier, migration 0067) : 30 jours suffisent au moteur de fraude.
     const purgedAttempts = await db.from('booking_attempts').delete().lt('created_at', new Date(Date.now() - 30 * 86_400_000).toISOString());

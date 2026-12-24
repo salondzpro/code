@@ -17,6 +17,7 @@ import type {
   SearchSuggestions,
 } from '@salondz/types';
 import { db } from '../lib/supabase';
+import { partager } from '../lib/partage';
 import { camelize } from '../lib/mappers';
 import { badRequest, notFound, unwrap } from '../lib/errors';
 import { readBookingGuard } from '../lib/fraud';
@@ -53,6 +54,9 @@ const CACHE_AVAILABILITY = 'public, no-cache';
 // apparaisse immédiatement. Pas de stale-while-revalidate : Chrome resservirait la copie
 // périmée et ne revaliderait qu'en arrière-plan.
 const CACHE_PUBLIC_REVALIDATE = 'public, no-cache';
+
+/** Recherche de la place de marché : 10 s de réponse partagée (le téléphone la garde déjà 60 s). */
+const recherchePartagee = partager<{ items: SalonSummary[]; total: number; nextCursor: string | null }>(10_000);
 
 const publicRoutes: FastifyPluginAsyncZod = async (app) => {
   /** Fidélité : programmes actifs (l'icône sur les cartes de la place de marché). */
@@ -160,6 +164,7 @@ const publicRoutes: FastifyPluginAsyncZod = async (app) => {
     { schema: { querystring: searchSalonsQuerySchema, response: { 200: searchSalonsResponse } } },
     async (req, reply) => {
       const q = req.query;
+      const page = await recherchePartagee(JSON.stringify(q), async () => {
       const res = await db.rpc('search_salons_v2', {
         p_q: q.q ?? null,
         p_wilaya: q.wilaya ?? null,
@@ -210,12 +215,14 @@ const publicRoutes: FastifyPluginAsyncZod = async (app) => {
         attachNextSlots(items, req.log),
       ]);
       if (plans) items.sort((a, b) => planRank(plans, b.id) - planRank(plans, a.id));
-      reply.header('Cache-Control', CACHE_PUBLIC_SHORT);
       return {
         items,
         total,
         nextCursor: items.length === q.limit ? String(q.offset + q.limit) : null,
       };
+      });
+      reply.header('Cache-Control', CACHE_PUBLIC_SHORT);
+      return page;
     },
   );
 

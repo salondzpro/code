@@ -17,7 +17,8 @@ import { ApiError, queryKeys } from '@salondz/api-client';
 import { demoAccountFor, nettoyerEmail, type UserRole } from '@salondz/constants';
 import { api } from './api';
 import { preuve } from './antibot';
-import { supabase } from './supabase';
+import { sessionGardee, supabase } from './supabase';
+import { fermerCopie, ouvrirCopie } from './horsLigne';
 import { currentDemo, startDemo, stopDemo, DEMO_USER_IDS } from '@/demo/session';
 import { stopActingAs } from './actingAs';
 import { t } from '@/i18n';
@@ -103,15 +104,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted || currentDemo()) return;
-      setSession(data.session);
+    const poser = (s: Session | null) => {
+      if (s) ouvrirCopie(qc, s.user.id);
+      setSession(s);
       setLoading(false);
+    };
+    // Réseau lent ou coupé : la session gardée ouvre l'application, sa vérification suit (`sessionGardee`).
+    // Jamais sur une page qui OUVRE une session (retour Google, lien d'e-mail) : ce serait l'ancien compte.
+    const secours = setTimeout(() => {
+      if (/access_token=|\/connexion|\/lien/.test(window.location.href)) return;
+      const s = sessionGardee();
+      if (mounted && !currentDemo() && s) poser(s);
+    }, 1_500);
+    supabase.auth.getSession().then(({ data }) => {
+      clearTimeout(secours);
+      if (!mounted || currentDemo()) return;
+      poser(data.session ?? sessionGardee());
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
       if (currentDemo()) return;
-      setSession(next);
-      setLoading(false);
+      if (event === 'SIGNED_OUT') fermerCopie();
+      poser(next ?? (event === 'INITIAL_SESSION' ? sessionGardee() : null));
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
         qc.invalidateQueries({ queryKey: queryKeys.me });
         if (event === 'SIGNED_OUT') qc.clear();
@@ -119,6 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     return () => {
       mounted = false;
+      clearTimeout(secours);
       sub.subscription.unsubscribe();
     };
   }, [qc]);
@@ -240,6 +254,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // ferme QUE la session de CET appareil — révoquée côté serveur (ses notifications s'arrêtent :
         // `push_sessions_alive`), jamais celles des autres téléphones, tablettes ou ordinateurs du compte.
         // Avant, la fermeture était globale et déconnectait tous les appareils d'un coup.
+        fermerCopie();
         const fin = await borne(supabase.auth.signOut({ scope: 'local' }), 4000);
         if (!fin || fin.error) await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
         qc.clear();

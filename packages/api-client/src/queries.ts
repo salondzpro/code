@@ -8,6 +8,30 @@ import type {
 import type { ApiClient } from './client';
 
 /** Clés de cache TanStack — centralisées pour des invalidations fiables (web + mobile). */
+/** Garde-fou : `limit` × 10 rendez-vous sur une plage, aucun salon n'en approche. */
+const PAGES_MAX = 10;
+
+/**
+ * TOUS les rendez-vous de la plage (24 déc. 2026). L'écran demandait 100 ou 200 lignes et ignorait la
+ * suite : dès cinq rendez-vous par jour, la fin du mois manquait dans l'agenda, sans aucun signe.
+ */
+async function toutesLesPages<T extends { id: string }, Q extends { cursor?: string }>(
+  q: Q,
+  lire: (q: Q) => Promise<{ items: T[]; nextCursor: string | null }>,
+): Promise<{ items: T[]; nextCursor: string | null }> {
+  const premiere = await lire(q);
+  if (!premiere.nextCursor || q.cursor) return premiere;
+  const par = new Map(premiere.items.map((b) => [b.id, b]));
+  let suite: string | null = premiere.nextCursor;
+  for (let n = 1; suite && n < PAGES_MAX; n++) {
+    const page = await lire({ ...q, cursor: suite });
+    // Un rendez-vous pris pendant la lecture décale les pages : jamais deux fois le même.
+    for (const b of page.items) par.set(b.id, b);
+    suite = page.nextCursor;
+  }
+  return { items: [...par.values()], nextCursor: suite };
+}
+
 export const queryKeys = {
   categories: ['categories'] as const,
   wilayas: ['wilayas'] as const,
@@ -220,7 +244,7 @@ export function makeQueries(api: ApiClient) {
       bookings: (q: Partial<ListBookingsQuery> = {}) =>
         queryOptions({
           queryKey: queryKeys.pro.bookings(q),
-          queryFn: () => api.pro.bookings.list(q),
+          queryFn: () => toutesLesPages(q, api.pro.bookings.list),
           staleTime: 15_000,
         }),
       pending: () =>

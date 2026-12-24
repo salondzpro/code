@@ -383,6 +383,8 @@ export const listBookingsQuerySchema = z.object({
   to: p.dateKey.optional(),
   status: z.enum(BOOKING_STATUSES).optional(),
   staffId: p.uuid.optional(),
+  /** Seulement les rendez-vous de la même personne que celui-ci (même numéro, sinon même nom). */
+  sameClientAs: p.uuid.optional(),
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(200).default(100),
 });
