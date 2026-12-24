@@ -345,6 +345,7 @@ equireSalon). Un pro qui ouvre Salon DZ va à /pro (RequireClient, NATIF). Jeton
 - Clés purgées à 24 h par le cron (`/internal/cron/tick`).
 
 ## Rendez-vous sans perte, réseau faible, mode dégradé (24 déc. 2026, migration 0091)
+- **Temps réel : « SUBSCRIBED » ne veut pas dire « j'écoute la base »** (`lib/realtime.ts`). Seul le message `system` (`extension: postgres_changes`, `status: ok`) le dit ; une réservation tombée entre les deux n'était JAMAIS annoncée. À ce message, une relecture unique ; repli à 5 s s'il ne vient pas ; `status` ≠ ok = reconnexion. Contrôle à l'écran, annonce perdue et coupure provoquées : `node --env-file=.env scripts/check-direct-ecran.mjs` (`DIST=apps/web/dist` pour essayer un site avant de le publier).
 - **Une réservation = UNE transaction** : `create_booking_full` (rendez-vous, suppléments, versement, qui a réservé, provenance) sous la clé du téléphone (`booking_requests`, purge 7 j). Rejouée, elle rend le rendez-vous DÉJÀ pris. Ne jamais revenir à des écritures séparées après la création. La migration s'applique AVANT de pousser l'API qui l'appelle.
 - **Clé « en cours » d'un serveur arrêté** (`plugins/idempotency.ts`) : récupérée par une seule reprise après 45 s (4 s pour une réservation). Avant, 409 pendant 24 h.
 - **Téléphone** (`api-client/client.ts`) : délai jusqu'à la fin du corps, `Retry-After` respecté, même clé pour un nouvel appui sur « Confirmer » resté sans réponse (3 min). TanStack Query ne reprend plus par-dessus.

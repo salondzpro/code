@@ -65,7 +65,7 @@ function useWatchedChannel(
     let debounce: ReturnType<typeof setTimeout> | null = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
     let attempt = 0;
-    let connectedOnce = false;
+    let ecoute: ReturnType<typeof setTimeout> | null = null;
     let rattrapage: ReturnType<typeof setTimeout> | null = null;
     let lastRefresh = Date.now(); // le montage vient de charger les données : pas de doublon
 
@@ -100,20 +100,35 @@ function useWatchedChannel(
       channel = nouveau;
       // Après l'affectation : retirer l'ancien canal émet « CLOSED », qui relançait une connexion de plus.
       if (ancien) void supabase.removeChannel(ancien);
+      const relancer = () => {
+        if (ecoute) clearTimeout(ecoute);
+        if (retry) clearTimeout(retry);
+        retry = setTimeout(connect, realtimeRetryDelay(attempt++));
+      };
+      /**
+       * « SUBSCRIBED » arrive AVANT que Supabase écoute vraiment la base (24 déc. 2026, vu en production :
+       * une confirmation tombée dans cet intervalle n'est jamais annoncée). Le message `system` dit quand
+       * l'écoute est réelle : une relecture rattrape alors ce qui est passé avant. S'il dit « error », le
+       * canal est ouvert mais muet : on se reconnecte.
+       */
+      nouveau.on('system', {}, (m: { extension?: string; status?: string }) => {
+        if (!alive || channel !== nouveau || m.extension !== 'postgres_changes') return;
+        if (m.status !== 'ok') return relancer();
+        if (ecoute) clearTimeout(ecoute);
+        attempt = 0;
+        resync();
+      });
       nouveau.subscribe(
         (status) => {
           if (!alive || channel !== nouveau) return;
           if (status === 'SUBSCRIBED') {
-            // Première connexion : les données viennent d'être chargées, rien à rattraper.
-            // Reconnexion, ou première connexion obtenue après un échec : on a pu manquer des événements.
-            if (connectedOnce || attempt > 0) resync();
-            connectedOnce = true;
-            attempt = 0;
+            // Le message `system` prend la suite ; s'il ne vient pas, on relit quand même.
+            if (ecoute) clearTimeout(ecoute);
+            ecoute = setTimeout(resync, 5_000);
             return;
           }
           if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-            if (retry) clearTimeout(retry);
-            retry = setTimeout(connect, realtimeRetryDelay(attempt++));
+            relancer();
           }
         },
       );
@@ -135,6 +150,7 @@ function useWatchedChannel(
       if (debounce) clearTimeout(debounce);
       if (rattrapage) clearTimeout(rattrapage);
       if (retry) clearTimeout(retry);
+      if (ecoute) clearTimeout(ecoute);
       if (channel) void supabase.removeChannel(channel);
     };
   }, [key, name, qc]);
