@@ -3918,7 +3918,7 @@ html:root .vt .sa-h2 {
 .wl-badge { display: block; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; -webkit-tap-highlight-color: transparent; transition: opacity 0.15s ease; }
 .wl-badge:active { opacity: 0.7; }
 .wl-badge[aria-busy='true'] { opacity: 0.55; }
-.wl-svg { height: 48px; width: auto; display: block; }
+.wl-svg { direction: ltr; height: 48px; width: auto; display: block; }
 .wl-err { font-size: calc(13px * var(--fz, 1)); color: var(--color-danger); text-align: center; }
 /* Dans « Ma fidélité », le badge seul : visible d'emblée (pas d'animation d'arrivée). */
 .fid-card .wl-act { opacity: 1; transform: none; }
@@ -6311,3 +6311,47 @@ html:root .pexl-im {
 @keyframes rc-li { from { opacity: 0; transform: translateY(12px); } }
 @keyframes rc-bat { 50% { transform: scale(1.18); } }
 @keyframes rc-bat2 { 50% { transform: scale(1.03); } }
+
+/* ==========================================================================
+   MES CARTES FIDÉLITÉ (24 déc. 2026, maquette validée) — carte blanche à trait, sans arrière-plan ;
+   logo du salon, progression à l'encre, QR code à toucher pour l'agrandir (`components/MesCartes.tsx`).
+   ========================================================================== */
+.mcf { gap: 15px !important; }
+.mcf-id { display: flex; align-items: center; gap: 12px; }
+.mcf-id > .av { flex: none; border-radius: var(--radius-pill); overflow: hidden; box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--color-line); }
+.mcf-nom { flex: 1; min-width: 0; }
+.mcf-nom > b { display: block; overflow-wrap: anywhere; font: 600 calc(18.5px * var(--fz, 1)) / 1.18 var(--font-vitrine); letter-spacing: -0.04em; color: var(--color-ink); }
+.mcf-nom > span { display: block; margin-top: 4px; font: 500 calc(13.5px * var(--fz, 1)) / 1.3 var(--font-vitrine); letter-spacing: -0.02em; color: var(--vitrine-texte); }
+.mcf-nom > .ok { color: var(--color-ok-fg); }
+.mcf-qr { position: relative; width: 80px; height: 80px; flex: none; margin-inline-end: 4px; padding: 5px; border: 1px solid var(--color-line); border-radius: 10px; background: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mcf-qr img { display: block; width: 100%; height: 100%; }
+.mcf-qr i { position: absolute; inset-inline-end: -10px; bottom: -10px; width: 26px; height: 26px; display: grid; place-items: center; border: 2px solid #fff; border-radius: var(--radius-pill); background: var(--color-ink); color: #fff; }
+.mcf-pg { display: flex; align-items: center; gap: 7px; }
+.mcf-st { flex: 0 1 27px; min-width: 0; aspect-ratio: 1; display: grid; place-items: center; border: 1.5px dashed var(--vitrine-gris); border-radius: var(--radius-pill); font: 600 11px / 1 var(--font-vitrine); color: var(--vitrine-texte); }
+.mcf-st.on { border: 0; background: var(--color-ink); color: #fff; }
+.mcf-st.kdo { border: 1.5px solid var(--color-ink); color: var(--color-ink); }
+.mcf-st.kdo.ok { border: 0; background: var(--color-ok); color: #fff; }
+.mcf-br { flex: 1; height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--color-line); }
+.mcf-br + .mcf-st { flex: none; width: 27px; }
+.mcf-br i { display: block; height: 100%; border-radius: inherit; background: var(--color-ink); }
+.mcf-ac { display: flex; align-items: flex-start; gap: 10px; }
+.mcf-ac > .btn { flex: 1; width: auto; min-width: 0; height: 46px; min-height: 46px; }
+.mcf-ac .wl-act { flex: none; opacity: 1; transform: none; }
+.mcf-ac .wl-svg { height: 46px; }
+.mcf-ac .wl-err { max-width: 153px; }
+.mcf-vide { padding: 36px 0; text-align: center; color: var(--color-muted); }
+
+.mcf-g { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: safe center; overflow-y: auto; padding: calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom)); background: rgb(18 18 21 / 0.62); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.mcf-gc { width: 100%; max-width: 360px; flex: none; display: flex; flex-direction: column; gap: 15px; padding: 22px 20px 24px; border-radius: 14px; background: #fff; }
+.mcf-gq { width: 100%; max-width: 274px; margin: 7px auto 0; padding: 10px 10px 13px; border: 1px solid var(--color-line); border-radius: 14px; background: #fff; text-align: center; }
+.mcf-gq > img, .mcf-gq > span { display: block; width: 100%; aspect-ratio: 1; }
+.mcf-gq b { display: block; margin-top: 4px; font: 500 16px / 1.2 var(--font-sans); letter-spacing: 0.06em; color: var(--color-ink); }
+.mcf-x { width: 54px; height: 54px; flex: none; margin-top: 20px; display: grid; place-items: center; border: 0; border-radius: var(--radius-pill); background: #fff; color: var(--color-ink); cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .mcf-g { animation: mcf-voile 0.22s ease-out; }
+  .mcf-gc { animation: mcf-zoom 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.1); }
+}
+@keyframes mcf-voile { from { opacity: 0; } }
+@keyframes mcf-zoom { from { transform: scale(0.86); } }
+/* Rien à droite du titre : il prend la largeur (petits Android, 360 px : une seule ligne). */
+html.client-theme .tb:has(~ .search):has(~ :is(.mcf, .mcf-vide)) .tb-t { max-width: 82%; }

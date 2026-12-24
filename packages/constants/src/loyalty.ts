@@ -218,8 +218,10 @@ export interface LoyaltyPublic {
   giftMonths: number;
 }
 
-/** La carte d'un client chez un salon (« Ma fidélité »). */
+/** La carte d'un client chez un salon (« Mes cartes fidélité »). */
 export interface LoyaltyCard extends LoyaltyState {
+  /** Numéro de la carte : son QR code mène à `/carte/<numéro>`. */
+  serial: string | null;
   program: LoyaltyPublic;
   salon: { id: string; slug: string; name: string; logoUrl: string | null; coverUrl: string | null; city: string | null };
 }

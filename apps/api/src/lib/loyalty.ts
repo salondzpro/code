@@ -178,8 +178,19 @@ export async function clientCards(clientId: string): Promise<LoyaltyCard[]> {
     cards.push({
       ...loyaltyState(p, bySalon.get(s.id as string) ?? []),
       program: toPublic(s.id as string, p),
+      serial: null,
       salon: { id: s.id as string, slug: s.slug as string, name: s.name as string, logoUrl: (s.logo_url as string) ?? null, coverUrl: (s.cover_url as string) ?? null, city: (s.city as string) ?? null },
     });
+  }
+  // Le numéro porté par le QR code. Une panne ici n'enlève que les QR, jamais les cartes.
+  if (cards.length) {
+    try {
+      const { ensureSerials } = await import('./wallet');
+      const serials = await ensureSerials(clientId, cards.map((c) => c.salon.id));
+      for (const c of cards) c.serial = serials.get(c.salon.id) ?? null;
+    } catch (err) {
+      console.warn('numéros de carte', err);
+    }
   }
   return cards.sort((a, b) => loyaltyCloseness(b) - loyaltyCloseness(a));
 }

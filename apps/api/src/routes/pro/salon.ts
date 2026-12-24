@@ -403,6 +403,10 @@ const proSalonRoutes: FastifyPluginAsyncZod = async (app) => {
         const { error } = await db.from('salons').update(snakeize(rest)).eq('id', salon.id);
         if (error) throw error;
       }
+      // La photo de profil est sur les cartes de fidélité : elles se redessinent.
+      if (rest.logoUrl !== undefined && rest.logoUrl !== salon.logoUrl) {
+        void import('../../lib/wallet').then((m) => m.refreshSalonPasses(req.log, salon.id)).catch((err) => req.log.warn({ err }, 'wallet logo'));
+      }
       // PREMIÈRE MISE EN LIGNE (9 déc. 2026) : l'heure est gardée une fois pour toutes — délai clic → salon
       // publié et coût par salon publié (`lib/acquisitionPro.ts`). Jamais bloquant ; jamais en pilotage admin.
       if (rest.isPublished === true && !salon.isPublished && !req.actingAs) {

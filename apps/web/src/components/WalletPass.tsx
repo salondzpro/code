@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Gift, QrCode } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { useApi, useLoyaltyPrograms, useMyLoyaltyAt, useWalletAvailable } from '@salondz/api-client';
-import { loyaltyHeadline, loyaltyReward } from '@salondz/constants';
+import { loyaltyHeadline, loyaltyReward, type LoyaltyPublic } from '@salondz/constants';
 import { Wordmark } from './Wordmark';
 import { errorText } from './ErrorMessage';
 import { mobileOS, navigateurIntegre, ouvrirNavigateur } from '@/lib/appLinks';
@@ -117,6 +117,15 @@ function rdvCourt(iso: string): string {
   return `${jour} · ${heure}`;
 }
 
+/** Ce qu'il RESTE à faire pour le cadeau (« Plus que 2 visites pour −20 % »), comme sur la vraie carte. */
+export function loyaltyReste(program: Pick<LoyaltyPublic, 'mode' | 'threshold' | 'rewardKind' | 'rewardValue' | 'minSpend'>, progress: number): string {
+  const reste = program.threshold - progress;
+  if (progress === 0) return loyaltyHeadline(program);
+  if (program.mode === 'points') return t('Plus que {n} points pour {recompense}', { n: reste, recompense: loyaltyReward(program) });
+  if (reste === 1) return t('Plus qu’une visite pour {recompense}', { recompense: loyaltyReward(program) });
+  return t('Plus que {n} visites pour {recompense}', { n: reste, recompense: loyaltyReward(program) });
+}
+
 /**
  * La carte de la confirmation (11 déc. 2026, demande du propriétaire : « anime très bien, pour que la
  * cliente comprenne, ultra designé »). Au lieu d'un badge seul, la cliente VOIT ce qu'elle ajoute :
@@ -156,20 +165,13 @@ export function WalletCard({ salonId, salonName, startsAt }: { salonId: string; 
   const etat = mine.data ?? null;
   const progress = etat?.progress ?? 0;
   const gift = !!etat?.giftAvailable;
-  const reste = (program?.threshold ?? 0) - progress;
   const sous = !program
     ? t('Carte de fidélité')
     : gift
       ? t('{recompense} offert', { recompense: loyaltyReward(program) })
       : program.mode === 'promo'
         ? t('{recompense} avec votre code', { recompense: loyaltyReward(program) })
-        : progress === 0
-          ? loyaltyHeadline(program)
-          : program.mode === 'points'
-            ? t('Plus que {n} points pour {recompense}', { n: reste, recompense: loyaltyReward(program) })
-            : reste === 1
-              ? t('Plus qu’une visite pour {recompense}', { recompense: loyaltyReward(program) })
-              : t('Plus que {n} visites pour {recompense}', { n: reste, recompense: loyaltyReward(program) });
+        : loyaltyReste(program, progress);
   const entete =
     program && program.mode !== 'promo'
       ? { label: program.mode === 'points' ? t('POINTS') : t('PASSAGES'), value: gift ? t('Cadeau') : `${progress}/${program.threshold}` }

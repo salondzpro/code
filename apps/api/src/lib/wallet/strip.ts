@@ -23,6 +23,7 @@ const C = {
   fond: [246, 246, 248] as Rgb, // couleur de la carte (pass.json backgroundColor)
   encre: [29, 29, 32] as Rgb, // --color-ink
   gris: [157, 157, 164] as Rgb, // --vitrine-gris (seconde ligne des titres)
+  texte: [110, 110, 118] as Rgb, // --vitrine-texte (sous le nom, à côté du logo)
   trait: [200, 200, 206] as Rgb, // tampons à venir
   piste: [228, 228, 233] as Rgb, // barre des points
   vert: [95, 138, 78] as Rgb, // --color-ok : cadeau gagné
@@ -51,6 +52,13 @@ export interface StripInput {
   gift: boolean;
   /** Décor saisonnier (`saisonWallet` dans index.ts) : flocons, éclats dorés, « Bonnes fêtes ». */
   saison: 'fetes' | null;
+  /** Photo de profil du salon (`logo.ts`) ; absente : titre centré, comme avant. */
+  logo?: StripLogo | null;
+}
+/** Le logo, déjà réduit : RVB carré de 62 points à chaque échelle. */
+export interface StripLogo {
+  cle: string;
+  px: Record<number, Uint8Array>;
 }
 
 // ------------------------------------------------------------------------------- police (atlas)
@@ -320,39 +328,26 @@ function taille(text: string, max: number, min: number, utile: number): number {
   return s;
 }
 
-export function renderStrip(p: StripInput, scale: number): Buffer {
-  const px: Px = { w: STRIP_W * scale, h: STRIP_H * scale, scale, data: new Uint8Array(STRIP_W * STRIP_H * scale * scale * 3) };
-  fond(px);
+/** Pose le logo en rond (rayon `r` points) avec un liseré blanc puis un filet, comme dans l'application. */
+function poserLogo(px: Px, img: Uint8Array, cx: number, cy: number, r: number) {
+  const s = px.scale;
+  const n = r * 2 * s;
+  const box: [number, number, number, number] = [cx - r - 4, cy - r - 4, cx + r + 4, cy + r + 4];
+  forme(px, disque(cx, cy, r + 3), C.trait, box);
+  forme(px, disque(cx, cy, r + 2.2), C.blanc, box);
+  const x0 = Math.round((cx - r) * s);
+  const y0 = Math.round((cy - r) * s);
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const cov = Math.max(0, Math.min(1, 0.5 - (Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) - n / 2)));
+      const o = (y * n + x) * 3;
+      if (cov > 0) blend(px, x0 + x, y0 + y, [img[o]!, img[o + 1]!, img[o + 2]!], cov);
+    }
+  }
+}
 
-  // Titre : le nom du salon le plus grand possible (28 → 19 points) ; la ligne grise jamais plus
-  // grande que lui (24 → 16). Au-delà, « … ».
-  const utile = STRIP_W - MARGE * 2 - (p.saison ? 40 : 0);
-  const s1 = taille(p.title, 28, 19, utile);
-  const s2 = p.subtitle ? Math.min(s1, taille(p.subtitle, 24, 16, utile)) : 0;
-  const l1 = tenir(p.title, s1, utile);
-  const l2 = p.subtitle ? tenir(p.subtitle, s2, utile) : '';
-  const sur = p.saison === 'fetes' ? 'Bonnes fêtes' : '';
-  const hSur = sur ? 17 : 0;
-  const hTexte = s1 * 1.06 + (l2 ? s2 * 1.12 : 0);
-  const hTampons = p.mode ? 26 : 0;
-  const ecart = p.mode ? 12 : 0;
-  const top = (STRIP_H - (hSur + hTexte + ecart + hTampons)) / 2;
-  if (p.saison === 'fetes') {
-    // Le décor contourne ce qui se lit : lignes de texte et rangée des tampons (ou barre).
-    const centre = (w: number, y0: number, y1: number): Zone => [(STRIP_W - w) / 2, y0, (STRIP_W + w) / 2, y1];
-    const zones: Zone[] = [centre(largeur(l1, s1), top + hSur, top + hSur + s1 * 1.06)];
-    if (l2) zones.push(centre(largeur(l2, s2), top + hSur + s1 * 1.06, top + hSur + hTexte));
-    const nT = p.threshold + 1;
-    const largeurTampons =
-      p.mode === 'points' ? Math.min(240, utile - 38) + 38 : nT * Math.min(26, (STRIP_W - MARGE * 2 - (nT - 1) * 8) / nT) + (nT - 1) * 8;
-    if (p.mode) zones.push(centre(largeurTampons, top + hSur + hTexte + ecart - 2, top + hSur + hTexte + ecart + hTampons + 2));
-    fetes(px, zones);
-  }  if (sur) ecrire(px, sur, STRIP_W / 2, top + 11, 12.5, OR);
-  const base1 = top + hSur + s1 * 0.86;
-  ecrire(px, l1, STRIP_W / 2, base1, s1, C.encre);
-  if (l2) ecrire(px, l2, STRIP_W / 2, base1 + s1 * 0.2 + s2 * 0.98, s2, C.gris);
-
-  const cy = top + hSur + hTexte + ecart + hTampons / 2;
+/** Tampons (passages) ou barre (points), centrés sur la ligne `cy`. */
+function progression(px: Px, p: StripInput, cy: number, utile: number) {
   if (p.mode === 'points') {
     const r = 13;
     const largeurBarre = Math.min(240, utile - 2 * r - 12);
@@ -399,13 +394,82 @@ export function renderStrip(p: StripInput, scale: number): Buffer {
       }
     }
   }
+}
+
+/** Bandeau AVEC le logo du salon : logo à gauche, nom et cadeau à droite, progression dessous. */
+function renderAvecLogo(px: Px, p: StripInput, img: Uint8Array): Buffer {
+  const r = 31;
+  const x0 = 26;
+  const tx = x0 + r * 2 + 14;
+  const large = STRIP_W - MARGE - tx;
+  const sur = p.saison === 'fetes' ? 'Bonnes fêtes' : '';
+  const s1 = taille(p.title, 24, 17, large);
+  const s2 = p.subtitle ? Math.min(s1, taille(p.subtitle, 16, 12, large)) : 0;
+  const l1 = tenir(p.title, s1, large);
+  const l2 = p.subtitle ? tenir(p.subtitle, s2, large) : '';
+  const hTexte = (sur ? 16 : 0) + s1 * 1.1 + (l2 ? s2 * 1.25 : 0);
+  const top = (STRIP_H - (r * 2 + (p.mode ? 12 + 26 : 0))) / 2;
+  const cyLogo = top + r;
+  const cyProg = top + r * 2 + 12 + 13;
+  const t0 = cyLogo - hTexte / 2;
+  if (sur) {
+    const zones: Zone[] = [[x0 - 4, top - 4, tx + Math.max(largeur(l1, s1), largeur(l2, s2 || 1), largeur(sur, 12.5)), top + r * 2 + 4]];
+    if (p.mode) zones.push([MARGE, cyProg - 15, STRIP_W - MARGE, cyProg + 15]);
+    fetes(px, zones);
+  }
+  poserLogo(px, img, x0 + r, cyLogo, r);
+  const gauche = (txt: string, base: number, size: number, c: Rgb) => ecrire(px, txt, tx + largeur(txt, size) / 2, base, size, c);
+  if (sur) gauche(sur, t0 + 11, 12.5, OR);
+  const base1 = t0 + (sur ? 16 : 0) + s1 * 0.86;
+  gauche(l1, base1, s1, C.encre);
+  if (l2) gauche(l2, base1 + s1 * 0.24 + s2 * 0.98, s2, C.texte);
+  progression(px, p, cyProg, STRIP_W - MARGE * 2);
+  return png(px.w, px.h, px.data);
+}
+
+export function renderStrip(p: StripInput, scale: number): Buffer {
+  const px: Px = { w: STRIP_W * scale, h: STRIP_H * scale, scale, data: new Uint8Array(STRIP_W * STRIP_H * scale * scale * 3) };
+  fond(px);
+  const img = p.logo?.px[scale];
+  if (img) return renderAvecLogo(px, p, img);
+
+  // Titre : le nom du salon le plus grand possible (28 → 19 points) ; la ligne grise jamais plus
+  // grande que lui (24 → 16). Au-delà, « … ».
+  const utile = STRIP_W - MARGE * 2 - (p.saison ? 40 : 0);
+  const s1 = taille(p.title, 28, 19, utile);
+  const s2 = p.subtitle ? Math.min(s1, taille(p.subtitle, 24, 16, utile)) : 0;
+  const l1 = tenir(p.title, s1, utile);
+  const l2 = p.subtitle ? tenir(p.subtitle, s2, utile) : '';
+  const sur = p.saison === 'fetes' ? 'Bonnes fêtes' : '';
+  const hSur = sur ? 17 : 0;
+  const hTexte = s1 * 1.06 + (l2 ? s2 * 1.12 : 0);
+  const hTampons = p.mode ? 26 : 0;
+  const ecart = p.mode ? 12 : 0;
+  const top = (STRIP_H - (hSur + hTexte + ecart + hTampons)) / 2;
+  if (p.saison === 'fetes') {
+    // Le décor contourne ce qui se lit : lignes de texte et rangée des tampons (ou barre).
+    const centre = (w: number, y0: number, y1: number): Zone => [(STRIP_W - w) / 2, y0, (STRIP_W + w) / 2, y1];
+    const zones: Zone[] = [centre(largeur(l1, s1), top + hSur, top + hSur + s1 * 1.06)];
+    if (l2) zones.push(centre(largeur(l2, s2), top + hSur + s1 * 1.06, top + hSur + hTexte));
+    const nT = p.threshold + 1;
+    const largeurTampons =
+      p.mode === 'points' ? Math.min(240, utile - 38) + 38 : nT * Math.min(26, (STRIP_W - MARGE * 2 - (nT - 1) * 8) / nT) + (nT - 1) * 8;
+    if (p.mode) zones.push(centre(largeurTampons, top + hSur + hTexte + ecart - 2, top + hSur + hTexte + ecart + hTampons + 2));
+    fetes(px, zones);
+  }  if (sur) ecrire(px, sur, STRIP_W / 2, top + 11, 12.5, OR);
+  const base1 = top + hSur + s1 * 0.86;
+  ecrire(px, l1, STRIP_W / 2, base1, s1, C.encre);
+  if (l2) ecrire(px, l2, STRIP_W / 2, base1 + s1 * 0.2 + s2 * 0.98, s2, C.gris);
+
+  const cy = top + hSur + hTexte + ecart + hTampons / 2;
+  progression(px, p, cy, utile);
   return png(px.w, px.h, px.data);
 }
 
 const cache = new Map<string, Buffer>();
 /** Bandeau mis en cache (clé : tout ce qui se voit, et l'échelle). */
 export function strip(p: StripInput, scale: number): Buffer {
-  const k = JSON.stringify([p.title, p.subtitle, p.mode, p.threshold, p.gift ? 'g' : p.progress, p.saison, scale]);
+  const k = JSON.stringify([p.title, p.subtitle, p.mode, p.threshold, p.gift ? 'g' : p.progress, p.saison, p.logo?.cle ?? null, scale]);
   let b = cache.get(k);
   if (!b) {
     b = renderStrip(p, scale);

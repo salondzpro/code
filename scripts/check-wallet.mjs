@@ -41,7 +41,7 @@ try {
   const avail = await (await fetch(`${API}/v1/wallet/available`)).json();
   ok(avail.apple === true, `Apple Wallet annoncé (${JSON.stringify(avail)})`);
 
-  const salon = await db.from('salons').select('id, name').eq('is_visible', true).limit(1).single();
+  const salon = await db.from('salons').select('id, name').eq('is_visible', true).not('logo_url', 'is', null).limit(1).single();
   if (salon.error) throw salon.error;
 
   // Cliente jetable, session par lien magique (aucun e-mail envoyé).
@@ -79,6 +79,8 @@ try {
   try {
     execFileSync('tar', ['-xf', 'c.pkpass'], { cwd: dir });
     const pass = JSON.parse(fs.readFileSync(path.join(dir, 'pass.json'), 'utf8'));
+    // CHECK_BANDEAU=<fichier> : garder le bandeau servi, pour voir le logo du salon.
+    if (process.env.CHECK_BANDEAU) fs.copyFileSync(path.join(dir, 'strip@3x.png'), process.env.CHECK_BANDEAU);
     ok(pass.passTypeIdentifier === PASS_TYPE && pass.serialNumber === serial, 'pass.json : type et numéro');
     ok(pass.webServiceURL === `${API}/v1/wallet/apple`, `service web ${pass.webServiceURL}`);
     ok(pass.barcodes?.[0]?.message?.endsWith(`/carte/${serial}`), 'QR code → /carte/<numéro>');

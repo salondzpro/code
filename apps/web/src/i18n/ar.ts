@@ -3283,4 +3283,11 @@ export const ar: Record<string, string> = {
   "Action gardée : envoi au retour du réseau.": "تم حفظ الإجراء: سيُرسل عند عودة الشبكة.",
   "Pas de réseau : derniers rendez-vous connus.": "لا توجد شبكة: آخر المواعيد المعروفة.",
   "Pas de réseau. L’action partira seule au retour de la connexion.": "لا توجد شبكة. سيُرسل الإجراء تلقائيًا عند عودة الاتصال.",
+  "Mes cartes fidélité": "بطاقات الوفاء",
+  "Aucune carte à ce nom": "لا توجد بطاقة بهذا الاسم",
+  "Agrandir le QR code de {salon}": "تكبير رمز QR الخاص بـ {salon}",
+  "QR code de la carte": "رمز QR للبطاقة",
+  "Plus que {n} points pour {recompense}": "بقي {n} نقطة للحصول على {recompense}",
+  "Plus que {n} visites pour {recompense}": "بقي {n} زيارات للحصول على {recompense}",
+  "Plus qu’une visite pour {recompense}": "بقيت زيارة واحدة للحصول على {recompense}",
 };

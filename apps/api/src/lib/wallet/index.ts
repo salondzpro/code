@@ -35,6 +35,7 @@ import { readLoyalty } from '../loyalty';
 import { themeCourant } from '../theme';
 import { buildPkpass, type PassSigner } from './pkpass';
 import { ecrivable, strip, type StripInput } from './strip';
+import { chargerLogo } from './logo';
 import { WALLET_IMAGES } from './images';
 import { APPLE_WWDR_G4 } from './wwdr';
 
@@ -96,6 +97,24 @@ export async function ensurePass(salonId: string, userId: string): Promise<PassR
   return ins.data as PassRow;
 }
 
+/** Les numéros de carte d'une cliente chez plusieurs salons, créés au besoin (« Mes cartes fidélité »). */
+export async function ensureSerials(userId: string, salonIds: string[]): Promise<Map<string, string>> {
+  const lire = async () => {
+    const r = await db.from('wallet_passes').select('salon_id, serial').eq('user_id', userId);
+    if (r.error) throw r.error;
+    return new Map((r.data ?? []).map((x) => [x.salon_id as string, x.serial as string]));
+  };
+  const connus = await lire();
+  const neufs = salonIds.filter((id) => !connus.has(id));
+  if (neufs.length === 0) return connus;
+  const ins = await db.from('wallet_passes').upsert(
+    neufs.map((salon_id) => ({ serial: newSerial(), auth_token: randomBytes(24).toString('base64url'), salon_id, user_id: userId })),
+    { onConflict: 'salon_id,user_id', ignoreDuplicates: true },
+  );
+  if (ins.error) throw ins.error;
+  return lire();
+}
+
 export async function passBySerial(serial: string): Promise<PassRow | null> {
   const r = await db.from('wallet_passes').select(COLS).eq('serial', serial).maybeSingle();
   if (r.error) throw r.error;
@@ -111,6 +130,7 @@ interface SalonInfo {
   city: string | null;
   lat: number | null;
   lng: number | null;
+  logoUrl: string | null;
 }
 
 export interface PassContent {
@@ -160,7 +180,7 @@ const dateCourte = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'num
 
 export async function passContent(pass: PassRow): Promise<PassContent> {
   const [salonR, profR, program, visitsR, nextR, message] = await Promise.all([
-    db.from('salons').select('id, name, slug, address, city, lat, lng').eq('id', pass.salon_id).single(),
+    db.from('salons').select('id, name, slug, address, city, lat, lng, logo_url').eq('id', pass.salon_id).single(),
     db.from('profiles').select('full_name').eq('id', pass.user_id).maybeSingle(),
     readLoyalty(pass.salon_id),
     db
@@ -193,6 +213,7 @@ export async function passContent(pass: PassRow): Promise<PassContent> {
     city: (s.city as string) ?? null,
     lat: (s.lat as number) ?? null,
     lng: (s.lng as number) ?? null,
+    logoUrl: (s.logo_url as string) ?? null,
   };
   const actif = program.enabled ? program : null;
   let progress = 0;
@@ -247,11 +268,15 @@ export function contentHash(c: PassContent): string {
     m: c.message?.at ?? null,
     v: PASS_DESIGN,
     s: c.saison,
+    // Absent sans logo : l'empreinte de ces cartes, inchangées, ne bouge pas.
+    ...(c.salon.logoUrl ? { l: c.salon.logoUrl } : {}),
   };
   return createHash('sha256').update(JSON.stringify(visible)).digest('hex').slice(0, 32);
 }
 /** À augmenter quand l'apparence de la carte change : toutes les cartes se redemandent. */
 const PASS_DESIGN = 3;
+/** À augmenter pour que le cron relise UNE fois toutes les cartes (seules celles qui changent sont poussées). */
+const PASS_TOURNEE = 1;
 
 /**
  * DÉCOR DES FÊTES (11 déc. 2026, demande du propriétaire : « un peu de Noël ») : flocons, éclats dorés
@@ -265,7 +290,7 @@ export async function saisonWallet(): Promise<'fetes' | null> {
 
 /** Le thème actif a changé depuis le dernier passage → toutes les cartes se redessinent. */
 export async function walletSaison(log: FastifyBaseLogger): Promise<number> {
-  const now = (await saisonWallet()) ?? 'aucune';
+  const now = `${(await saisonWallet()) ?? 'aucune'}:${PASS_TOURNEE}`;
   const k = 'wallet_saison';
   const r = await db.from('app_settings').select('value').eq('key', k).maybeSingle();
   if (r.data?.value === now) return 0;
@@ -384,10 +409,10 @@ export function applePassJson(c: PassContent, pass: PassRow) {
   return json;
 }
 
-function images(c: PassContent): Record<string, Buffer> {
+async function images(c: PassContent): Promise<Record<string, Buffer>> {
   const out: Record<string, Buffer> = {};
   for (const [n, b64] of Object.entries(WALLET_IMAGES)) out[n] = Buffer.from(b64, 'base64');
-  const s = bandeau(c);
+  const s: StripInput = { ...bandeau(c), logo: await chargerLogo(c.salon.logoUrl) };
   out['strip.png'] = strip(s, 1);
   out['strip@2x.png'] = strip(s, 2);
   out['strip@3x.png'] = strip(s, 3);
@@ -397,7 +422,7 @@ function images(c: PassContent): Record<string, Buffer> {
 export async function applePkpass(pass: PassRow): Promise<{ file: Buffer; content: PassContent }> {
   if (!signer) throw new Error('Apple Wallet non configuré');
   const content = await passContent(pass);
-  return { file: buildPkpass(applePassJson(content, pass), images(content), signer), content };
+  return { file: buildPkpass(applePassJson(content, pass), await images(content), signer), content };
 }
 
 // --------------------------------------------------------------------------------- notifications APNs

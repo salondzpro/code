@@ -3294,4 +3294,11 @@ export const en: Record<string, string> = {
   "Action gardée : envoi au retour du réseau.": "Action saved: it will be sent once you're back online.",
   "Pas de réseau : derniers rendez-vous connus.": "No connection: last known appointments.",
   "Pas de réseau. L’action partira seule au retour de la connexion.": "No connection. The action will be sent automatically once you're back online.",
+  "Mes cartes fidélité": "My loyalty cards",
+  "Aucune carte à ce nom": "No card with that name",
+  "Agrandir le QR code de {salon}": "Enlarge the QR code for {salon}",
+  "QR code de la carte": "Card QR code",
+  "Plus que {n} points pour {recompense}": "{n} more points for {recompense}",
+  "Plus que {n} visites pour {recompense}": "{n} more visits for {recompense}",
+  "Plus qu’une visite pour {recompense}": "One more visit for {recompense}",
 };

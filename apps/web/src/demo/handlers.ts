@@ -937,6 +937,7 @@ on('GET', '/me/loyalty', (c) => {
       .map(({ s, p }) => ({
         ...loyaltyState(p, loyaltyVisits(c, s!.id, u.id), new Date(c.now)),
         program: loyaltyPublic(s!.id, p),
+        serial: 'DEMACARTE222',
         salon: { id: s!.id, slug: s!.slug, name: s!.name, logoUrl: s!.logoUrl ?? null, coverUrl: s!.coverUrl ?? null, city: s!.city ?? null },
       }))
       .sort((a, b) => loyaltyCloseness(b) - loyaltyCloseness(a)),

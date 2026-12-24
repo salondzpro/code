@@ -25,7 +25,7 @@ export const DEST_CLIENT = [
   { v: '', l: 'Ouvrir l’application' },
   { v: '/salons', l: 'Place de marché' },
   { v: '/rendez-vous', l: 'Mes rendez-vous' },
-  { v: '/fidelite', l: 'Ma fidélité' },
+  { v: '/fidelite', l: 'Mes cartes fidélité' },
   { v: '/notifications', l: 'Mes notifications' },
 ];
 export const DEST_PRO = [
