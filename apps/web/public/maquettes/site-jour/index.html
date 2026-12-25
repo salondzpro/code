@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Maquette · salondz.com, une journée au salon (25 déc. 2026)</title>
+<!-- MAQUETTE À VALIDER : rien n'est codé. Écrans réels de Nails by Imene (salon vitrine, clientes fictives).
+     Idée : la photo du salon devient la couverture de sa page, puis l'heure avance avec le défilement. -->
+<style>
+@font-face{font-family:Jakarta;font-weight:200 800;src:url(/fonts/jakarta-latin.woff2) format("woff2")}
+:root{--txt:#2f2c28;--mut:#6e6e76;--line:#ececef;--ink:#1d1d20;--beige:#fbf1e8;--bleu:#eef2fb;--rose:#fbecee;--gris:#f6f6f8;--w:min(300px,37svh)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Jakarta,system-ui,sans-serif;color:var(--txt);background:#fff;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a,button{color:inherit;text-decoration:none;font:inherit;background:none;border:0;cursor:pointer}
+svg,img{display:block}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+h1,h2,h3{font-weight:600;letter-spacing:-.03em;word-spacing:.03em;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(42px,8vw,104px)}
+h2{font-size:clamp(34px,5.6vw,72px)}
+h3{font-size:clamp(24px,2.6vw,34px);line-height:1.12}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 24px;border-radius:14px;font-size:16px;font-weight:600;white-space:nowrap;background:#fff;box-shadow:inset 0 0 0 1px #dfdfe4;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.n{background:var(--ink);color:#fff;box-shadow:none}
+.act{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+header{position:fixed;inset:0 0 auto;z-index:20;height:60px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;background:rgb(255 255 255/.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+header img{height:10px}
+header .btn{min-height:40px;padding:0 16px;font-size:14px;border-radius:11px}
+header div{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mut)}
+
+/* téléphone */
+.ph{position:relative;width:var(--w);border:7px solid #fff;border-radius:calc(var(--w)*.15);background:#fafafb;overflow:hidden;box-shadow:0 0 0 1px #e2e2e7,0 50px 90px -40px rgb(47 44 40/.35)}
+.ph .sb{height:calc(var(--w)*.115);display:flex;align-items:center;justify-content:space-between;padding:4px 8% 0;font-size:calc(var(--w)*.043);font-weight:600;font-variant-numeric:tabular-nums}
+.ph .sb i{width:19px;height:10px;border:1.5px solid currentColor;border-radius:3px;position:relative}
+.ph .sb i::after{content:"";position:absolute;inset:1.5px 4px 1.5px 1.5px;background:currentColor;border-radius:1px}
+.ec{position:relative;aspect-ratio:390/844;overflow:hidden}
+.ec img{position:absolute;inset:0;width:100%;height:100%}
+
+/* 1. ouverture : la photo devient la page du salon */
+.ouv{height:260svh}
+.sc{position:sticky;top:0;height:100svh;overflow:hidden}
+.o-t{position:absolute;inset:0 0 auto;z-index:3;padding:calc(60px + 5svh) 20px 0;text-align:center}
+.o-t .act{margin-top:26px}
+.o-ph{position:absolute;left:50%;bottom:-6svh;transform:translateX(-50%);opacity:0}
+.o-img{position:absolute;z-index:2;overflow:hidden;will-change:left,top,width,height}
+.o-img img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.o-f{position:absolute;inset:0 0 auto;z-index:3;padding:calc(60px + 5svh) 20px 0;text-align:center;opacity:0;pointer-events:none}
+.o-f h2{font-size:clamp(32px,4.8vw,62px)}
+.cv{position:absolute;left:0;width:100%;top:14.34%;height:27.25%}
+
+/* 2. la journée */
+.jour{height:460svh;position:relative}
+.jour .sc{background:var(--beige)}
+.j-g{height:100%;max-width:1180px;margin:0 auto;padding:60px 20px 0;display:flex;flex-direction:column;align-items:center}
+.j-t{text-align:center;padding-top:3svh;width:100%}
+.h{font-size:clamp(84px,25vw,132px);font-weight:300;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
+.mots{position:relative;height:2.3em;font-size:clamp(28px,7.4vw,34px);margin-top:10px}
+.mots h2{position:absolute;inset:0;font-size:inherit;line-height:1.12;opacity:0;transform:translateY(18px);transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.mots h2.on{opacity:1;transform:none}
+.j-p{margin-top:2svh;--w:min(320px,42svh)}
+.jour .ec img{transform:translateY(100%);transition:transform .7s cubic-bezier(.3,.8,.2,1)}
+.jour .ec img.on,.jour .ec img.av{transform:none}
+
+/* 3. composants en grand */
+.bl{max-width:1240px;margin:0 auto;padding:130px 16px 0}
+.bl>h2{text-align:center;margin-bottom:52px}
+.gr{display:grid;gap:14px}
+.tu{position:relative;border-radius:30px;overflow:hidden;min-height:420px;padding:34px 28px;background:var(--gris)}
+.tu h3{position:relative;z-index:2;max-width:11em}
+.tu .c{border-radius:18px;box-shadow:0 34px 60px -28px rgb(47 44 40/.32);background:#fff}
+.t-rdv{background:#f3ebe3}
+.t-rdv .f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:35% 50%}
+.t-rdv .c{position:absolute;left:24px;right:24px;bottom:28px;width:calc(100% - 48px);max-width:440px}
+.t-fid{background:var(--beige)}
+.t-fid .c{position:absolute;left:28px;bottom:70px;width:max(116%,470px);transform:rotate(-7deg)}
+.t-lien{background:var(--bleu);display:flex;flex-direction:column;justify-content:space-between}
+.url{font-size:clamp(30px,8.6vw,84px);font-weight:600;letter-spacing:-.045em;line-height:1.02;overflow-wrap:anywhere}
+.res{display:flex;flex-wrap:wrap;gap:8px}
+.res span{height:42px;padding:0 16px;border-radius:12px;background:#fff;display:flex;align-items:center;font-size:15px;font-weight:500}
+.t-ver{background:var(--rose);display:flex;flex-direction:column;justify-content:space-between}
+.t-ver b{font-size:clamp(110px,30vw,170px);font-weight:300;letter-spacing:-.07em;line-height:.8;margin-left:-.05em}
+.t-ver img{height:46px;width:auto;border-radius:10px;align-self:flex-start}
+
+/* 4. chiffres remplis par la photo du salon */
+.ch{padding:150px 16px 0;text-align:center}
+.ch b{display:block;font-size:min(43vw,560px);font-weight:700;letter-spacing:-.07em;line-height:.82;padding:.03em .07em .05em 0;color:transparent;background:url(salon-photo.webp) center 62%/100% auto;-webkit-background-clip:text;background-clip:text}
+.ch p{font-size:clamp(22px,3vw,36px);font-weight:600;letter-spacing:-.02em;margin-top:18px}
+.ch ul{list-style:none;display:flex;justify-content:center;gap:clamp(36px,8vw,110px);margin-top:44px}
+.ch li{font-size:15px;color:var(--mut)}
+.ch li strong{display:block;font-size:clamp(40px,5vw,60px);font-weight:300;letter-spacing:-.04em;color:var(--txt);line-height:1.15}
+
+/* 5. métiers */
+.me{padding-top:150px}
+.me h2{text-align:center;padding:0 20px}
+.ru{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 max(16px,calc(50vw - 604px));padding:48px max(16px,calc(50vw - 604px)) 24px;scrollbar-width:none}
+.ru::-webkit-scrollbar{display:none}
+.ru a{flex:none;width:min(74vw,350px);scroll-snap-align:start;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.ru span{display:block;aspect-ratio:3/4;border-radius:28px;overflow:hidden;margin-bottom:14px}
+.ru img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.ru a:hover img{transform:scale(1.05)}}
+.me .act{margin-top:20px}
+
+/* 6. fin */
+.fin{margin:150px 16px 0;border-radius:34px;background:var(--beige);text-align:center;overflow:hidden;padding:88px 24px 0}
+.fin .act{margin-top:30px}
+.fin .lg{width:100%;margin:96px 0 44px}
+footer{padding:36px 20px 50px;display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;font-size:14px;color:var(--mut)}
+footer a{min-height:44px;display:flex;align-items:center}
+footer small{width:100%;text-align:center;font-size:13px;margin-top:6px}
+
+@media(max-width:380px){.o-t .btn{padding:0 18px;font-size:15px}}
+@media(min-width:820px){
+  :root{--w:min(330px,38svh)}
+  header{padding:0 32px}header img{height:13px}header div{gap:18px}
+  .o-ph{bottom:-16svh}
+  .j-g{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;padding:60px 32px 0}
+  .j-t{text-align:start;padding:0}
+  .h{font-size:min(17vw,230px);margin-left:-.06em}
+  .mots{font-size:clamp(34px,4.2vw,54px);margin-top:26px}
+  .j-p{justify-self:center;margin:0;--w:min(350px,38svh)}
+  .bl{padding:180px 32px 0}
+  .gr{grid-template-columns:repeat(6,1fr)}
+  .tu{min-height:520px;padding:44px}
+  .t-rdv{grid-column:span 4}.t-fid{grid-column:span 2}.t-ver{grid-column:span 2}.t-lien{grid-column:span 4}
+  .t-rdv .c{left:auto;right:44px;bottom:44px}
+  .t-rdv .f{object-position:50% 50%}
+  .t-fid .c{width:600px;left:44px;bottom:110px}
+  .t-ver b{font-size:min(11.5vw,150px)}
+  .url{font-size:min(7.4vw,96px)}
+  .fin{margin:180px 32px 0;padding:120px 56px 0}.fin .lg{margin:130px 0 56px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <img src="/logo/salondz.svg" alt="Salon DZ" />
+  <div><span>FR</span><a class="btn n" href="/pro/acces/creer">Commencer</a></div>
+</header>
+
+<main>
+  <section class="ouv" id="ouv">
+    <div class="sc">
+      <div class="o-t" id="oT">
+        <h1>Vos clientes réservent seules.</h1>
+        <div class="act">
+          <a class="btn n" href="/pro/acces/creer"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11v9h16v-9M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0M10 20v-5h4v5"/></svg>Je suis pro</a>
+          <a class="btn" href="/salons"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Je suis client</a>
+        </div>
+      </div>
+      <div class="o-f" id="oF"><h2>Votre salon, dans leur téléphone.</h2></div>
+      <div class="ph o-ph" id="oP"><div class="sb"><span>9:41</span><i></i></div><div class="ec"><img src="salon.webp" alt="Page de réservation de Nails by Imene" /><span class="cv" id="cv"></span></div></div>
+      <div class="o-img" id="oI"><img src="salon-photo.webp" alt="Le salon Nails by Imene" /></div>
+    </div>
+  </section>
+
+  <section class="jour" id="jour">
+    <div class="sc" id="jS">
+      <div class="j-g">
+        <div class="j-t">
+          <div class="h" id="h" aria-hidden="true">09:20</div>
+          <div class="mots" id="mots">
+            <h2>Votre journée est prête.</h2>
+            <h2>Votre agenda se remplit.</h2>
+            <h2>Rappelez-les d’un toucher.</h2>
+            <h2>Elles reviendront.</h2>
+          </div>
+        </div>
+        <div class="ph j-p"><div class="sb"><span id="hp">09:20</span><i></i></div>
+          <div class="ec" id="ec"><img src="accueil.webp" alt="Accueil : le rendez-vous en cours" /><img src="agenda.webp" alt="Agenda du jour" /><img src="rappels.webp" alt="Rappels à envoyer" /><img src="fidelite.webp" alt="Programme fidélité" /></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bl">
+    <h2>Tout ce qui compte. En grand.</h2>
+    <div class="gr">
+      <article class="tu t-rdv"><img class="f" src="mains.webp" alt="" loading="lazy" /><h3>Qui vient, quand, pour quoi.</h3><img class="c" src="c-rdv.webp" alt="Rendez-vous en cours : Sonia Mebarki, pédicure spa" loading="lazy" /></article>
+      <article class="tu t-fid"><h3>La fidélité, sans carton.</h3><img class="c" src="c-fid.webp" alt="Carte fidélité à 40 points sur 100" loading="lazy" /></article>
+      <article class="tu t-ver"><h3>Un versement pour réserver.</h3><b>30%</b><img src="/marques/baridimob.webp" alt="BaridiMob" loading="lazy" /></article>
+      <article class="tu t-lien"><h3>Un lien. Partout.</h3><div class="url" dir="ltr">salondz.com/<br />votre-salon</div><div class="res"><span>Instagram</span><span>TikTok</span><span>WhatsApp</span><span>QR code</span></div></article>
+    </div>
+  </section>
+
+  <section class="ch">
+    <b>670</b>
+    <p>rendez-vous pris</p>
+    <ul><li><strong>209</strong>salons</li><li><strong>4,6</strong>sur 5</li><li><strong>24/24</strong>ouvert</li></ul>
+  </section>
+
+  <section class="me">
+    <h2>Et vous, on vous fait quoi ?</h2>
+    <div class="ru" tabindex="0" aria-label="Métiers">
+      <a href="/salons"><span><img src="/site/ongles.webp" alt="" loading="lazy" /></span>Ongles</a>
+      <a href="/salons"><span><img src="/site/coiffure.webp" alt="" loading="lazy" /></span>Coiffure</a>
+      <a href="/salons"><span><img src="/site/cils.webp" alt="" loading="lazy" /></span>Cils</a>
+      <a href="/salons"><span><img src="/site/henne.webp" alt="" loading="lazy" /></span>Henné</a>
+      <a href="/salons"><span><img src="/site/maquillage.webp" alt="" loading="lazy" /></span>Maquillage</a>
+      <a href="/salons"><span><img src="/site/hommes-barbe.webp" alt="" loading="lazy" /></span>Barbier</a>
+    </div>
+    <div class="act"><a class="btn" href="/salons">Trouver un salon</a></div>
+  </section>
+
+  <section class="fin">
+    <h2>Demain, 09:00.<br />Votre salon est prêt ?</h2>
+    <div class="act">
+      <a class="btn n" href="/pro/acces/creer">Créer mon espace</a>
+      <a class="btn" href="https://apps.apple.com/app/id6817317513">App Store</a>
+      <a class="btn" href="https://play.google.com/store/apps/details?id=dz.salondz.app">Google Play</a>
+    </div>
+    <img class="lg" src="/logo/salondz.svg" alt="" />
+  </section>
+</main>
+<footer>
+  <a href="/professionnels">Salon DZ Pro</a><a href="https://wa.me/33603044618">WhatsApp</a><a href="/aide">Aide</a><a href="/cgu">CGU</a><a href="/confidentialite">Confidentialité</a><a href="/mentions-legales">Mentions légales</a>
+  <small>© 2026 Salon DZ · Fait en Algérie</small>
+</footer>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},c=function(x){return Math.max(0,Math.min(1,x))},
+  r=function(p,a,b){return c((p-a)/(b-a))},e=function(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+  calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Étapes : heure (en minutes) et lumière du moment, du matin au soir.
+  var H=[560,770,855,1140],L=[[251,241,232],[246,248,244],[238,242,251],[236,232,244]];
+  var mots=$('mots').children,ecs=$('ec').children,cur=-1;
+  function av(id){var b=$(id).getBoundingClientRect();return c(-b.top/(b.height-innerHeight))}
+  function ouv(){
+    var p=av('ouv');if(calme)p=p<.3?0:1;
+    var W=document.documentElement.clientWidth,V=innerHeight,m=W<820?12:24,t=$('oT').offsetHeight+(W<820?30:44);
+    var s=$('oI').parentNode.getBoundingClientRect(),v=$('cv').getBoundingClientRect(),k=e(r(p,.08,.72));
+    var A=[m,t,W-2*m,Math.max(V-t+30,V*.4)],B=[v.left-s.left,v.top-s.top,v.width,v.height],S=$('oI').style;
+    ['left','top','width','height'].forEach(function(n,i){S[n]=A[i]+(B[i]-A[i])*k+'px'});
+    S.borderRadius=28*(1-k)+'px';S.opacity=1-r(p,.76,.84);
+    $('oT').style.opacity=1-r(p,.06,.28);$('oT').style.pointerEvents=p>.25?'none':'';$('oT').style.transform='translateY('+(-60*r(p,.06,.28))+'px)';
+    $('oP').style.opacity=r(p,.24,.46);
+    $('oF').style.opacity=r(p,.36,.54);
+  }
+  function jour(){
+    var p=av('jour')*4.2-.35,i=Math.max(0,Math.min(3,Math.floor(p+.15))),f=Math.max(0,Math.min(2.999,p-.35)),a=Math.floor(f),q=e(r(f-a,.15,.85));
+    if(calme){a=i;q=0}
+    var mn=Math.round(H[a]+((H[a+1]||H[a])-H[a])*q),x=('0'+Math.floor(mn/60)).slice(-2)+':'+('0'+mn%60).slice(-2);
+    $('h').textContent=x;$('hp').textContent=x;
+    var l=L[a],n=L[a+1]||l;$('jS').style.backgroundColor='rgb('+l.map(function(z,k){return Math.round(z+(n[k]-z)*q)}).join()+')';
+    var vu=calme?i:Math.min(3,a+(q>.5?1:0));
+    if(vu!==cur){cur=vu;for(var k=0;k<4;k++){mots[k].classList.toggle('on',k===vu);mots[k].setAttribute('aria-hidden',k!==vu);ecs[k].classList.toggle('on',k===vu);ecs[k].classList.toggle('av',k<vu)}}
+  }
+  var t=0;function go(){if(!t)t=requestAnimationFrame(function(){t=0;ouv();jour()})}
+  addEventListener('scroll',go,{passive:true});addEventListener('resize',go);addEventListener('load',go);document.fonts&&document.fonts.ready.then(go);go();
+})();
+</script>
+</body>
+</html>
