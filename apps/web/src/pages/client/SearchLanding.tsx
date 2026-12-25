@@ -8,7 +8,7 @@
  *      clair ; « Je suis client » (carte encre, le choix principal) / « Je suis professionnel » (carte
  *      blanche, badge « Gratuit ») → porte pro `/pro/commencer` ;
  *   2. client : « Vous êtes… » Femme / Homme en tuiles photo → marché de la place de marché ;
- *   (14 déc. 2026) SITE seulement : la suite de la page (`components/SiteSuite.tsx`) sous l'étape « qui ».
+ *   (25 déc. 2026) SITE seulement : l'étape « qui » est la page `components/SiteJour.tsx`.
  *   3. position demandée SEULEMENT si elle ne l'est pas encore (`positionADemander`), puis la place de
  *      marché, déjà filtrée sur le bon côté.
  *
@@ -18,11 +18,11 @@
  */
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { BellRing, CalendarCheck, ChevronLeft, ChevronRight, Search, Store, Wallet } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, Store } from 'lucide-react';
 import type { Market } from '@salondz/constants';
 import { LangSwitch } from '@/components/LangSwitch';
 import { Wordmark } from '@/components/Wordmark';
-import { SiteWhatsApp, TeteVitrine, Telephone } from '@/components/SiteApp';
+import { TeteVitrine, Telephone } from '@/components/SiteApp';
 import { Button, I, IconButton } from '@/components/ui';
 import { ICONE } from '@/lib/actionIcons';
 import { etape as mesurer } from '@/lib/audience';
@@ -33,8 +33,8 @@ import { t } from '@/i18n';
 
 export const RECHERCHE_VUE = 'salondz:recherche:vu';
 
-/** Suite de la page du SITE (chiffres, fonctionnalités…), chargée à part : l'application ne la télécharge jamais. */
-const SiteSuite = lazy(() => import('@/components/SiteSuite').then((m) => ({ default: m.SiteSuite })));
+/** Page du SITE « Une journée au salon » (25 déc. 2026), chargée à part : l'application ne la télécharge jamais. */
+const SiteJour = lazy(() => import('@/components/SiteJour').then((m) => ({ default: m.SiteJour })));
 
 type Etape = 'qui' | 'genre' | 'position';
 
@@ -92,39 +92,18 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
     : ['/site/ongles.webp', '/site/cils.webp', '/site/coiffure.webp'];
   const titreLigne = etape === 'genre' ? t('Vous êtes…') : null;
 
-  // Site (17 déc. 2026) : la carte pro dit ce que la pro GAGNE, une notification y change toute seule,
-  // et elle mène droit à la création du compte (1 visite sur 27 passait le carrousel de la porte pro).
-  const cartePro = (
-    <button type="button" className={`ch-card${site ? ' main ch-pro' : ''}`} onClick={pro}>
-      <span className="ch-ic">
-        <I icon={Store} size={22} />
-      </span>
-      <span className="ch-txt">
-        <b>{t('Je suis professionnel')}</b>
-        {!site && <small>{t('Gérer mon salon et mes réservations')}</small>}
-      </span>
-      <I icon={ChevronRight} size={20} className="ch-chev rtl:-scale-x-100" />
-      {site && (
-        <span className="ch-fil" aria-hidden>
-          <span>
-            <I icon={CalendarCheck} size={16} />
-            <b>{t('Nouvelle réservation')}</b>
-            <small>{t('Lina · Pose gel · 14:00')}</small>
-          </span>
-          <span>
-            <I icon={Wallet} size={16} />
-            <b>{t('Acompte reçu')}</b>
-            <small>{t('1 000 DA · BaridiMob')}</small>
-          </span>
-          <span>
-            <I icon={BellRing} size={16} />
-            <b>{t('Rappel envoyé')}</b>
-            <small>{t('Amel · demain 10:30')}</small>
-          </span>
-        </span>
-      )}
-    </button>
-  );
+  if (site && etape === 'qui')
+    return (
+      <Suspense fallback={<div className="h-app bg-bg" />}>
+        <SiteJour
+          onPro={pro}
+          onClient={() => {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            client();
+          }}
+        />
+      </Suspense>
+    );
 
   return (
     <div className={`ch vt ch--${etape} h-app`}>
@@ -148,15 +127,11 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
         {etape === 'qui' && (
           <>
             <TeteVitrine k="" t1={t('Bienvenue')} t2="" h1 />
-            {/* Site : plus d'écran de place de marché en tête, il parlait aux clientes avant les pros. */}
-            {!site && (
-              <div className="vt-entree">
-                <Telephone src="/site/ecrans/c-salons.webp" />
-              </div>
-            )}
+            <div className="vt-entree">
+              <Telephone src="/site/ecrans/c-salons.webp" />
+            </div>
             <div className="ch-cards">
-              {site && cartePro}
-              <button type="button" className={`ch-card${site ? '' : ' main'}`} onClick={client}>
+              <button type="button" className="ch-card main" onClick={client}>
                 <span className="ch-stack" aria-hidden>
                   {vignettes.map((v) => (
                     <img key={v} src={v} alt="" />
@@ -171,15 +146,17 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
                 </span>
                 <I icon={ChevronRight} size={20} className="ch-chev rtl:-scale-x-100" />
               </button>
-              {!site && cartePro}
-              {site && <SiteWhatsApp />}
+              <button type="button" className="ch-card" onClick={pro}>
+                <span className="ch-ic">
+                  <I icon={Store} size={22} />
+                </span>
+                <span className="ch-txt">
+                  <b>{t('Je suis professionnel')}</b>
+                  <small>{t('Gérer mon salon et mes réservations')}</small>
+                </span>
+                <I icon={ChevronRight} size={20} className="ch-chev rtl:-scale-x-100" />
+              </button>
             </div>
-            {/* Site : le vrai accueil de l'appli Pro SOUS les cartes (17 déc. 2026). */}
-            {site && (
-              <div className="vt-entree ch-ecran-pro">
-                <Telephone src="/site/ecrans/p-accueil.webp" />
-              </div>
-            )}
           </>
         )}
 
@@ -241,17 +218,6 @@ export function SearchLanding({ site = false }: { site?: boolean } = {}) {
           </div>
         )}
       </main>
-      {site && etape === 'qui' && (
-        <Suspense fallback={null}>
-          <SiteSuite
-            onPro={pro}
-            onClient={() => {
-              window.scrollTo({ top: 0 });
-              client();
-            }}
-          />
-        </Suspense>
-      )}
     </div>
   );
 }

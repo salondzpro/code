@@ -57,7 +57,7 @@ export function SiteEcran({ pro = false, connexion, children }: { pro?: boolean;
 
 /**
  * Un iPhone dessiné (cadre, Dynamic Island, barre d'état) autour d'un VRAI écran de l'application.
- * `ecrans` + `actif` : plusieurs écrans empilés, l'actif en fondu (`SiteSuite`) ; `children` : par-dessus l'écran.
+ * `ecrans` + `actif` : plusieurs écrans empilés, l'actif en fondu (place de marché) ; `children` : par-dessus l'écran.
  */
 export function Telephone({ src, ecrans, actif = 0, children }: { src: string; ecrans?: string[]; actif?: number; children?: ReactNode }) {
   return (

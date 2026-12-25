@@ -94,6 +94,11 @@
   --vitrine-halo-sable: rgb(246 236 226 / 0.8);
   --vitrine-gris: #9d9da4; /* seconde ligne des titres */
   --vitrine-texte: #6e6e76; /* surtitre et phrase */
+  /* salondz.com « Une journée au salon » (25 déc. 2026) : aplats très clairs. */
+  --jour-beige: #fbf1e8;
+  --jour-bleu: #eef2fb;
+  --jour-rose: #fbecee;
+  --jour-gris: #f6f6f8;
   /* Carte Wallet (11 déc. 2026) : fond de la vraie carte, décor des fêtes (1er déc. → 7 janv.). */
   --wallet-fond: #f6f6f8;
   --wallet-or: #c9a86a;

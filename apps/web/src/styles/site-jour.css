@@ -1,0 +1,146 @@
+/* ============================================================================================
+   salondz.com, « UNE JOURNÉE AU SALON » (25 déc. 2026, `components/SiteJour.tsx`).
+   Aplats clairs `--jour-*` (tokens.css), un seul noir : les boutons principaux. Jamais de dégradé.
+   ============================================================================================ */
+html:root .sj { --svh:1vh; --w:min(300px,calc(37*var(--svh))); }
+html:root .sj { font-family:var(--font-vitrine); color:var(--color-text); background:#fff; -webkit-font-smoothing:antialiased; overflow-x:clip; }
+html:root .sj a { color:inherit; text-decoration:none; }
+@supports(height:1svh) { html:root .sj { --svh:1svh; } }
+html:root .sj svg, html:root .sj img { display:block; }
+html:root .sj :focus-visible { outline:2px solid var(--color-ink); outline-offset:3px; }
+html:root .sj h1, html:root .sj h2, html:root .sj h3 { font-weight:600; letter-spacing:-.03em; word-spacing:.03em; line-height:1.05; text-wrap:balance; }
+html:root .sj h1 { font-size:clamp(42px,8vw,104px); }
+html:root .sj h2 { font-size:clamp(34px,5.6vw,72px); }
+html:root .sj h3 { font-size:clamp(24px,2.6vw,34px); line-height:1.12; }
+html:root .sj .sj-btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:52px; padding:0 24px; border-radius:14px; font-size:16px; font-weight:600; white-space:nowrap; background:#fff; box-shadow:inset 0 0 0 1px var(--color-line); transition:transform .15s; }
+html:root .sj .sj-btn:active { transform:scale(.97); }
+html:root .sj .sj-btn.n { background:var(--color-ink); color:#fff; box-shadow:none; }
+html:root .sj .sj-act { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+html:root .sj header { position:fixed; inset:0 0 auto; z-index:20; height:calc(60px + var(--safe-top,0px)); padding:var(--safe-top,0px) 20px 0; display:flex; align-items:center; justify-content:space-between; background:rgb(255 255 255/.82); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
+html:root .sj header img { height:10px; }
+html:root .sj header .sj-btn { min-height:40px; padding:0 16px; font-size:14px; border-radius:11px; }
+html:root .sj .sj-hd { display:flex; align-items:center; gap:12px; font-size:14px; color:var(--vitrine-texte); }
+
+/* téléphone */
+html:root .sj .sj-ph { position:relative; width:var(--w); border:7px solid #fff; border-radius:calc(var(--w)*.15); background:var(--color-bg-accueil); overflow:hidden; box-shadow:0 0 0 1px var(--color-line),0 50px 90px -40px rgb(47 44 40/.35); }
+html:root .sj .sj-ph .sj-sb { height:calc(var(--w)*.115); display:flex; align-items:center; justify-content:space-between; padding:4px 8% 0; font-size:calc(var(--w)*.043); font-weight:600; font-variant-numeric:tabular-nums; }
+html:root .sj .sj-ph .sj-sb i { width:19px; height:10px; border:1.5px solid currentColor; border-radius:3px; position:relative; }
+html:root .sj .sj-ph .sj-sb i::after { content:""; position:absolute; inset:1.5px 4px 1.5px 1.5px; background:currentColor; border-radius:1px; }
+html:root .sj .sj-ec { position:relative; aspect-ratio:390/844; overflow:hidden; }
+html:root .sj .sj-ec img { position:absolute; inset:0; width:100%; height:100%; }
+
+/* 1. ouverture : la photo devient la page du salon */
+html:root .sj .sj-ouv { height:calc(260*var(--svh)); }
+html:root .sj .sj-sc { position:-webkit-sticky; position:sticky; top:0; height:calc(100*var(--svh)); overflow:hidden; }
+html:root .sj .sj-o-t { position:absolute; inset:0 0 auto; z-index:3; padding:calc(60px + calc(5*var(--svh))) 20px 0; text-align:center; }
+html:root .sj .sj-o-t .sj-act { margin-top:26px; }
+html:root .sj .sj-o-ph { position:absolute; left:50%; bottom:calc(-6*var(--svh)); transform:translateX(-50%); opacity:0; }
+html:root .sj .sj-o-img { position:absolute; z-index:2; overflow:hidden; will-change:left,top,width,height; }
+html:root .sj .sj-o-img img { width:100%; height:100%; object-fit:cover; object-position:50% 50%; }
+html:root .sj .sj-o-f { position:absolute; inset:0 0 auto; z-index:3; padding:calc(60px + calc(5*var(--svh))) 20px 0; text-align:center; opacity:0; pointer-events:none; }
+html:root .sj .sj-o-f h2 { font-size:clamp(32px,4.8vw,62px); }
+html:root .sj .sj-cv { position:absolute; left:0; width:100%; top:14.34%; height:27.25%; }
+
+/* 2. la journée */
+html:root .sj .sj-jour { height:calc(460*var(--svh)); position:relative; }
+html:root .sj .sj-jour { background:var(--jour-beige); }
+html:root .sj .sj-j-g { height:100%; max-width:1180px; margin:0 auto; padding:60px 20px 0; display:flex; flex-direction:column; align-items:center; }
+html:root .sj .sj-j-t { text-align:center; padding-top:calc(3*var(--svh)); width:100%; }
+html:root .sj .sj-h { font-size:clamp(84px,25vw,132px); font-weight:300; letter-spacing:-.06em; line-height:1; font-variant-numeric:tabular-nums; }
+html:root .sj .sj-mots { position:relative; height:2.3em; font-size:clamp(28px,7.4vw,34px); margin-top:10px; }
+html:root .sj .sj-mots h2 { position:absolute; inset:0; font-size:inherit; line-height:1.12; opacity:0; transform:translateY(18px); transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1); }
+html:root .sj .sj-mots h2.on { opacity:1; transform:none; }
+html:root .sj .sj-j-p { margin-top:calc(2*var(--svh)); --w:min(320px,calc(42*var(--svh))); }
+html:root .sj .sj-jour .sj-ec img { transform:translateY(100%); transition:transform .7s cubic-bezier(.3,.8,.2,1); }
+html:root .sj .sj-jour .sj-ec img.on, html:root .sj .sj-jour .sj-ec img.av { transform:none; }
+
+/* 3. composants en grand */
+html:root .sj .sj-bl { max-width:1240px; margin:0 auto; padding:130px 16px 0; }
+html:root .sj .sj-bl>h2 { text-align:center; margin-bottom:52px; }
+html:root .sj .sj-gr { display:grid; gap:14px; }
+html:root .sj .sj-tu { position:relative; border-radius:30px; overflow:hidden; min-height:420px; padding:34px 28px; background:var(--jour-gris); }
+html:root .sj .sj-tu h3 { position:relative; z-index:2; max-width:11em; }
+html:root .sj .sj-tu .sj-c { border-radius:18px; box-shadow:0 34px 60px -28px rgb(47 44 40/.32); background:#fff; }
+html:root .sj .sj-t-rdv { background:var(--jour-beige); }
+html:root .sj .sj-t-rdv .sj-f { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:35% 50%; }
+html:root .sj .sj-t-rdv .sj-c { position:absolute; left:24px; right:24px; bottom:28px; width:calc(100% - 48px); max-width:440px; }
+html:root .sj .sj-t-fid { background:var(--jour-beige); }
+html:root .sj .sj-t-fid .sj-c { position:absolute; left:28px; bottom:70px; width:max(116%,470px); transform:rotate(-7deg); }
+html:root .sj .sj-t-lien { background:var(--jour-bleu); display:flex; flex-direction:column; justify-content:space-between; }
+html:root .sj .sj-url { font-size:clamp(30px,8.6vw,84px); font-weight:600; letter-spacing:-.045em; line-height:1.02; overflow-wrap:anywhere; }
+html:root .sj .sj-res { display:flex; flex-wrap:wrap; gap:8px; }
+html:root .sj .sj-res span { height:42px; padding:0 16px; border-radius:12px; background:#fff; display:flex; align-items:center; font-size:15px; font-weight:500; }
+html:root .sj .sj-t-ver { background:var(--jour-rose); display:flex; flex-direction:column; justify-content:space-between; }
+html:root .sj .sj-t-ver b { font-size:clamp(110px,30vw,170px); font-weight:300; letter-spacing:-.07em; line-height:.8; margin-left:-.05em; }
+html:root .sj .sj-t-ver img { height:46px; width:auto; border-radius:10px; align-self:flex-start; }
+
+/* 4. chiffres remplis par la photo du salon */
+html:root .sj .sj-ch { padding:150px 16px 0; text-align:center; }
+html:root .sj .sj-ch b { display:block; font-size:min(43vw,560px); font-weight:700; letter-spacing:-.07em; line-height:.82; padding:.03em .07em .05em 0; color:transparent; background:url(/site/journee/salon-photo.webp) center 62%/100% auto; -webkit-background-clip:text; background-clip:text; }
+html:root .sj .sj-ch p { font-size:clamp(22px,3vw,36px); font-weight:600; letter-spacing:-.02em; margin-top:18px; }
+html:root .sj .sj-ch ul { list-style:none; display:flex; justify-content:center; gap:clamp(36px,8vw,110px); margin-top:44px; }
+html:root .sj .sj-ch li { font-size:15px; color:var(--vitrine-texte); }
+html:root .sj .sj-ch li strong { display:block; font-size:clamp(40px,5vw,60px); font-weight:300; letter-spacing:-.04em; color:var(--color-text); line-height:1.15; }
+
+/* 5. métiers */
+html:root .sj .sj-me { padding-top:150px; }
+html:root .sj .sj-me h2 { text-align:center; padding:0 20px; }
+html:root .sj .sj-ru { display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:0 max(16px,calc(50vw - 604px)); padding:48px max(16px,calc(50vw - 604px)) 24px; scrollbar-width:none; }
+html:root .sj .sj-ru::-webkit-scrollbar { display:none; }
+html:root .sj .sj-ru button { text-align:start; flex:none; width:min(74vw,350px); scroll-snap-align:start; font-size:22px; font-weight:600; letter-spacing:-.02em; }
+html:root .sj .sj-ru span { display:block; aspect-ratio:3/4; border-radius:28px; overflow:hidden; margin-bottom:14px; }
+html:root .sj .sj-ru img { width:100%; height:100%; object-fit:cover; transition:transform .9s cubic-bezier(.2,.8,.2,1); }
+@media(hover:hover) {
+  html:root .sj .sj-ru button:hover img { transform:scale(1.05); }
+}
+html:root .sj .sj-me .sj-act { margin-top:20px; }
+
+/* 6. fin */
+html:root .sj .sj-fin { margin:150px 16px 0; border-radius:34px; background:var(--jour-beige); text-align:center; overflow:hidden; padding:88px 24px 0; }
+html:root .sj .sj-fin .sj-act { margin-top:30px; }
+html:root .sj .sj-fin .sj-lg { width:100%; margin:96px 0 44px; }
+html:root .sj footer { padding:36px 20px 50px; display:flex; flex-wrap:wrap; justify-content:center; gap:0 24px; font-size:14px; color:var(--vitrine-texte); }
+html:root .sj footer>a { min-height:44px; display:flex; align-items:center; }
+html:root .sj footer small { width:100%; text-align:center; font-size:13px; margin-top:6px; }
+@media(max-width:380px) {
+  html:root .sj .sj-o-t .sj-btn { padding:0 18px; font-size:15px; }
+}
+@media(min-width:820px) {
+  html:root .sj { --w:min(330px,calc(38*var(--svh))); }
+  html:root .sj header { padding-inline:32px; }
+  html:root .sj header img { height:13px; }
+  html:root .sj .sj-hd { gap:18px; }
+  html:root .sj .sj-o-ph { bottom:calc(-16*var(--svh)); }
+  html:root .sj .sj-j-g { display:grid; grid-template-columns:1.25fr 1fr; align-items:center; padding:60px 32px 0; }
+  html:root .sj .sj-j-t { text-align:start; padding:0; }
+  html:root .sj .sj-h { font-size:min(17vw,230px); margin-left:-.06em; }
+  html:root .sj .sj-mots { font-size:clamp(34px,4.2vw,54px); margin-top:26px; }
+  html:root .sj .sj-j-p { justify-self:center; margin:0; --w:min(350px,calc(38*var(--svh))); }
+  html:root .sj .sj-bl { padding:180px 32px 0; }
+  html:root .sj .sj-gr { grid-template-columns:repeat(6,1fr); }
+  html:root .sj .sj-tu { min-height:520px; padding:44px; }
+  html:root .sj .sj-t-rdv { grid-column:span 4; }
+  html:root .sj .sj-t-fid { grid-column:span 2; }
+  html:root .sj .sj-t-ver { grid-column:span 2; }
+  html:root .sj .sj-t-lien { grid-column:span 4; }
+  html:root .sj .sj-t-rdv .sj-c { left:auto; right:44px; bottom:44px; }
+  html:root .sj .sj-t-rdv .sj-f { object-position:50% 50%; }
+  html:root .sj .sj-t-fid .sj-c { width:600px; left:44px; bottom:110px; }
+  html:root .sj .sj-t-ver b { font-size:min(11.5vw,150px); }
+  html:root .sj .sj-url { font-size:min(7.4vw,96px); }
+  html:root .sj .sj-fin { margin:180px 32px 0; padding:120px 56px 0; }
+  html:root .sj .sj-fin .sj-lg { margin:130px 0 56px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html:root .sj * { transition:none!important; }
+}
+@media(max-width:480px) {
+  html:root .sj header .lng-n { display:none; }
+}
+
+/* Arabe : lettres liées, donc jamais d'espacement négatif ; interlignage plus haut */
+[dir='rtl'] .sj h1, [dir='rtl'] .sj h2, [dir='rtl'] .sj h3, [dir='rtl'] .sj .sj-ch p, [dir='rtl'] .sj .sj-ru button { text-align:start; letter-spacing:0 !important; line-height:1.3 !important; }
+[dir='rtl'] .sj .sj-mots { height:2.7em !important; }
+[dir='rtl'] .sj .sj-t-fid .sj-c { left:auto; right:28px; transform:rotate(7deg); }
+[dir='rtl'] .sj h1, [dir='rtl'] .sj h2, [dir='rtl'] .sj h3, [dir='rtl'] .sj p { text-align:inherit !important; }
+[dir='rtl'] .sj .sj-bl>h2, [dir='rtl'] .sj .sj-me h2 { text-align:center !important; }
