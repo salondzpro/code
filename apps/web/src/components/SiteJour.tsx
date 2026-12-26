@@ -1,16 +1,20 @@
 /**
- * salondz.com, « UNE JOURNÉE AU SALON » (25 déc. 2026, demande du propriétaire : moins encombré, couleurs plus
- * claires, premium et créatif ; maquette validée « applique la meilleure »). REMPLACE l'entrée du SITE (étape
- * « qui » de `SearchLanding site`) et son ancienne suite `SiteSuite`. salondz.com/app y renvoie.
+ * salondz.com, « UNE JOURNÉE AU SALON » (25 déc. 2026). REMPLACE l'entrée du SITE (étape « qui » de
+ * `SearchLanding site`) et son ancienne suite `SiteSuite`. salondz.com/app y renvoie.
  *
- *   1. la photo du salon rétrécit au défilement et devient la couverture de sa page, dans le téléphone ;
- *   2. l'heure avance (09:20 → 19:00) : fond, phrase et vrai écran du moment changent ;
- *   3. composants réels en grand, chiffres remplis par la photo, métiers, appel final.
+ *   1. ouverture : salon de femmes et barbier côte à côte, chacun avec sa page dans un téléphone ;
+ *   2. la journée : quatre tableaux (09:20 → 19:00), l'heure tourne quand le tableau arrive ;
+ *   3. composants réels en grand, chiffres remplis par les photos, métiers, appel final.
  *
- * Écrans : salon vitrine « Nails by Imene » (clientes fictives), `public/site/journee/*.webp`. À refaire quand ces
- * écrans changent. Styles `.sj-*` (`styles/site-jour.css`). `prefers-reduced-motion` : étapes sans transition.
+ * DÉFILEMENT TOUJOURS LIBRE (demande du propriétaire : « on dirait que le site est bloqué ») : aucune scène collée
+ * à l'écran, aucune animation pilotée par le doigt ; un bloc apparaît une fois, en arrivant (`useApparitions`).
+ * FEMMES ET HOMMES À PARTS ÉGALES : photos, écrans et métiers alternés, textes neutres (« vos clients »).
+ *
+ * Photos `photo-*.webp` : fournies par le propriétaire (26 déc.).
+ * Écrans : `public/site/journee/*.webp` (salon vitrine « Nails by Imene », clientes fictives) et `h-*.webp`
+ * (« Karim Barber Club », démonstration du navigateur). À refaire quand ces écrans changent.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { Search, Store } from 'lucide-react';
 import { supportWhatsAppUrl } from '@salondz/constants';
@@ -24,19 +28,64 @@ const IMG = '/site/journee';
 /** Chiffres donnés par le propriétaire (14 déc. 2026). */
 const CHIFFRES = { rdv: '670', salons: '209', note: '4,6' };
 
-/** Heure de chaque étape, en minutes, et lumière du moment (du matin au soir). */
-const HEURES = [560, 770, 855, 1140] as const;
-const LUMIERES = [
-  [251, 241, 232],
-  [246, 248, 244],
-  [238, 242, 251],
-  [236, 232, 244],
-] as const;
-
-const borne = (x: number) => Math.max(0, Math.min(1, x));
-const entre = (p: number, a: number, b: number) => borne((p - a) / (b - a));
-const doux = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const heure = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+/**
+ * Chaque bloc `[data-ap]` apparaît une fois, en entrant dans l'écran (`.vu`). Les blocs ne sont masqués que si
+ * l'observateur est en place (`.sj-ap` sur la racine) : sans lui, tout est visible.
+ */
+function useApparitions() {
+  const racine = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = racine.current;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const obs = new IntersectionObserver(
+      (vues) => {
+        for (const v of vues) {
+          if (!v.isIntersecting) continue;
+          v.target.classList.add('vu');
+          obs.unobserve(v.target);
+        }
+      },
+      { rootMargin: '0px 0px -6% 0px' },
+    );
+    el.classList.add('sj-ap');
+    el.querySelectorAll('[data-ap]').forEach((b) => obs.observe(b));
+    return () => obs.disconnect();
+  }, []);
+  return racine;
+}
+
+/** L'heure du tableau : elle tourne depuis l'étape précédente, une seule fois, quand elle arrive à l'écran. */
+function Heure({ de, a }: { de: number; a: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const obs = new IntersectionObserver(([v]) => {
+      if (!v?.isIntersecting) return;
+      obs.disconnect();
+      const debut = performance.now();
+      const pas = (t0: number) => {
+        const p = Math.min(1, Math.max(0, (t0 - debut) / 900));
+        el.textContent = heure(Math.round(de + (a - de) * (1 - Math.pow(1 - p, 4))));
+        if (p < 1) raf = requestAnimationFrame(pas);
+      };
+      raf = requestAnimationFrame(pas);
+    });
+    obs.observe(el);
+    return () => {
+      obs.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [de, a]);
+  return (
+    <div className="sj-h" dir="ltr" ref={ref}>
+      {heure(a)}
+    </div>
+  );
+}
 
 function BarreEtat({ children }: { children: string }) {
   return (
@@ -47,108 +96,40 @@ function BarreEtat({ children }: { children: string }) {
   );
 }
 
-/** Avancée (0 → 1) d'une section haute dont la scène reste collée à l'écran. */
-function avancee(section: HTMLElement, scene: HTMLElement) {
-  const r = section.getBoundingClientRect();
-  return borne(-r.top / Math.max(1, r.height - scene.clientHeight));
+function Telephone({ ecran, nom, h, vite }: { ecran: string; nom: string; h: string; vite?: boolean }) {
+  return (
+    <div className="sj-ph">
+      <BarreEtat>{h}</BarreEtat>
+      <div className="sj-ec">
+        <img src={`${IMG}/${ecran}.webp`} alt={nom} loading={vite ? undefined : 'lazy'} />
+      </div>
+    </div>
+  );
 }
 
 export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () => void }) {
-  const ouv = useRef<HTMLElement>(null);
-  const scene = useRef<HTMLDivElement>(null);
-  const titre = useRef<HTMLDivElement>(null);
-  const suite = useRef<HTMLDivElement>(null);
-  const tel = useRef<HTMLDivElement>(null);
-  const cadre = useRef<HTMLSpanElement>(null);
-  const photo = useRef<HTMLDivElement>(null);
-  const jour = useRef<HTMLElement>(null);
-  const sceneJour = useRef<HTMLDivElement>(null);
-  const [etape, setEtape] = useState(0);
-  const [minutes, setMinutes] = useState<number>(HEURES[0]);
-
-  useEffect(() => {
-    const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let raf = 0;
-
-    const ouverture = () => {
-      const s = scene.current;
-      if (!ouv.current || !s || !titre.current || !suite.current || !tel.current || !cadre.current || !photo.current) return;
-      let p = avancee(ouv.current, s);
-      if (calme) p = p < 0.3 ? 0 : 1;
-      const W = s.clientWidth;
-      const H = s.clientHeight;
-      const marge = W < 820 ? 12 : 24;
-      const haut = titre.current.offsetHeight + (W < 820 ? 30 : 44);
-      const cs = s.getBoundingClientRect();
-      const cv = cadre.current.getBoundingClientRect();
-      const k = doux(entre(p, 0.08, 0.72));
-      const de = [marge, haut, W - 2 * marge, Math.max(H - haut + 30, H * 0.4)];
-      const vers = [cv.left - cs.left, cv.top - cs.top, cv.width, cv.height];
-      const [x, y, l, h] = de.map((a, i) => `${a + (vers[i]! - a) * k}px`);
-      Object.assign(photo.current.style, { left: x, top: y, width: l, height: h, borderRadius: `${28 * (1 - k)}px`, opacity: String(1 - entre(p, 0.76, 0.84)) });
-      const part = entre(p, 0.06, 0.28);
-      Object.assign(titre.current.style, { opacity: String(1 - part), transform: `translateY(${-60 * part}px)`, visibility: part === 1 ? 'hidden' : 'visible' });
-      tel.current.style.opacity = String(entre(p, 0.24, 0.46));
-      suite.current.style.opacity = String(entre(p, 0.36, 0.54));
-    };
-
-    const journee = () => {
-      if (!jour.current || !sceneJour.current) return;
-      const p = avancee(jour.current, sceneJour.current) * 4.2 - 0.35;
-      const f = Math.max(0, Math.min(2.999, p - 0.35));
-      let a = Math.floor(f);
-      let q = doux(entre(f - a, 0.15, 0.85));
-      if (calme) {
-        a = Math.max(0, Math.min(3, Math.floor(p + 0.15)));
-        q = 0;
-      }
-      const suivante = Math.min(3, a + 1);
-      setMinutes(Math.round(HEURES[a]! + (HEURES[suivante]! - HEURES[a]!) * q));
-      setEtape(q > 0.5 ? suivante : a);
-      const l = LUMIERES[a]!;
-      const n = LUMIERES[suivante]!;
-      jour.current.style.backgroundColor = `rgb(${l.map((z, i) => Math.round(z + (n[i]! - z) * q)).join(' ')})`;
-    };
-
-    const maj = () => {
-      raf = 0;
-      ouverture();
-      journee();
-    };
-    const demander = () => {
-      if (!raf) raf = requestAnimationFrame(maj);
-    };
-    maj();
-    window.addEventListener('scroll', demander, { passive: true });
-    // Polices, rotation, barre d'adresse : la hauteur du titre et de la scène change.
-    const ro = new ResizeObserver(demander);
-    if (scene.current) ro.observe(scene.current);
-    if (titre.current) ro.observe(titre.current);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', demander);
-      ro.disconnect();
-    };
-  }, []);
-
-  const phrases = [t('Votre journée est prête.'), t('Votre agenda se remplit.'), t('Rappelez-les d’un toucher.'), t('Elles reviendront.')];
-  const ecrans: [string, string][] = [
-    ['accueil', t('Accueil')],
-    ['agenda', t('Agenda')],
-    ['rappels', t('Rappels')],
-    ['fidelite', t('Fidélité')],
+  const racine = useApparitions();
+  /** [début du défilé de l'heure, heure, phrase, écran, nom de l'écran] : barbier, onglerie, onglerie, barbier. */
+  const journee: [number, number, string, string, string][] = [
+    [480, 560, t('Votre journée est prête.'), 'h-accueil', t('Accueil')],
+    [560, 770, t('Votre agenda se remplit.'), 'agenda', t('Agenda')],
+    [770, 855, t('Rappelez-les d’un toucher.'), 'rappels', t('Rappels')],
+    [855, 1140, t('Ils reviendront.'), 'h-fidelite', t('Fidélité')],
   ];
   const metiers: [string, string][] = [
-    ['ongles', t('Ongles')],
-    ['coiffure', t('Coiffure')],
-    ['cils', t('Cils')],
-    ['henne', t('Henné')],
-    ['maquillage', t('Maquillage')],
-    ['hommes-barbe', t('Barbier')],
+    ['site/ongles', t('Ongles')],
+    ['demo/h-defrisage', t('Barbe')],
+    ['site/journee/photo-brushing', t('Coiffure')],
+    ['site/hommes-barbe', t('Dégradé')],
+    ['site/cils', t('Cils')],
+    ['demo/h-coupe-lissage', t('Coupe homme')],
+    ['site/maquillage', t('Maquillage')],
+    ['demo/h-tracage', t('Barbier')],
+    ['site/henne', t('Henné')],
   ];
 
   return (
-    <div className="sj">
+    <div className="sj" ref={racine}>
       <header>
         <img src="/logo/salondz.svg" alt="Salon DZ" />
         <div className="sj-hd">
@@ -160,82 +141,58 @@ export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () 
       </header>
 
       <main>
-        <section className="sj-ouv" ref={ouv}>
-          <div className="sj-sc" ref={scene}>
-            <div className="sj-o-t" ref={titre}>
-              <h1>{t('Vos clientes réservent seules.')}</h1>
-              <div className="sj-act">
-                <button type="button" className="sj-btn n" onClick={onPro}>
-                  <I icon={Store} size={19} />
-                  {t('Je suis pro')}
-                </button>
-                <button type="button" className="sj-btn" onClick={onClient}>
-                  <I icon={Search} size={19} />
-                  {t('Je suis client')}
-                </button>
-              </div>
+        <section className="sj-ouv">
+          <h1>{t('Vos clients réservent seuls.')}</h1>
+          <div className="sj-act">
+            <button type="button" className="sj-btn n" onClick={onPro}>
+              <I icon={Store} size={19} />
+              {t('Je suis pro')}
+            </button>
+            <button type="button" className="sj-btn" onClick={onClient}>
+              <I icon={Search} size={19} />
+              {t('Je suis client')}
+            </button>
+          </div>
+          <div className="sj-duo">
+            <div className="sj-vo">
+              <img src={`${IMG}/photo-cils.webp`} alt="" fetchPriority="high" />
+              <Telephone ecran="salon" nom="Nails by Imene" h="9:41" vite />
             </div>
-            <div className="sj-o-f" ref={suite}>
-              <h2>{t('Votre salon, dans leur téléphone.')}</h2>
-            </div>
-            <div className="sj-ph sj-o-ph" ref={tel}>
-              <BarreEtat>9:41</BarreEtat>
-              <div className="sj-ec">
-                <img src={`${IMG}/salon.webp`} alt="" />
-                <span className="sj-cv" ref={cadre} />
-              </div>
-            </div>
-            <div className="sj-o-img" ref={photo}>
-              <img src={`${IMG}/salon-photo.webp`} alt="" fetchPriority="high" />
+            <div className="sj-vo">
+              <img src={`${IMG}/photo-barbier.webp`} alt="" fetchPriority="high" />
+              <Telephone ecran="h-salon" nom="Karim Barber Club" h="9:41" vite />
             </div>
           </div>
         </section>
 
-        <section className="sj-jour" ref={jour}>
-          <div className="sj-sc" ref={sceneJour}>
-            <div className="sj-j-g">
-              <div className="sj-j-t">
-                <div className="sj-h" dir="ltr" aria-hidden>
-                  {heure(minutes)}
-                </div>
-                <div className="sj-mots">
-                  {phrases.map((p, i) => (
-                    <h2 key={p} className={i === etape ? 'on' : ''}>
-                      {p}
-                    </h2>
-                  ))}
-                </div>
-              </div>
-              <div className="sj-ph sj-j-p">
-                <BarreEtat>{heure(minutes)}</BarreEtat>
-                <div className="sj-ec">
-                  {ecrans.map(([f, nom], i) => (
-                    <img key={f} src={`${IMG}/${f}.webp`} alt={nom} className={i === etape ? 'on' : i < etape ? 'av' : ''} />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+        <section className="sj-jour">
+          {journee.map(([de, a, phrase, ecran, nom], i) => (
+            <article key={ecran} className={`sj-ta sj-ta-${i + 1}`} data-ap>
+              <Heure de={de} a={a} />
+              <h2>{phrase}</h2>
+              <Telephone ecran={ecran} nom={nom} h={heure(a)} />
+            </article>
+          ))}
         </section>
 
         <section className="sj-bl">
           <h2>{t('Tout ce qui compte. En grand.')}</h2>
           <div className="sj-gr">
-            <article className="sj-tu sj-t-rdv">
+            <article className="sj-tu sj-t-rdv" data-ap>
               <img className="sj-f" src={`${IMG}/mains.webp`} alt="" loading="lazy" />
               <h3>{t('Qui vient, quand, pour quoi.')}</h3>
               <img className="sj-c" src={`${IMG}/c-rdv.webp`} alt="" loading="lazy" />
             </article>
-            <article className="sj-tu sj-t-fid">
+            <article className="sj-tu sj-t-fid" data-ap>
               <h3>{t('La fidélité, sans carton.')}</h3>
-              <img className="sj-c" src={`${IMG}/c-fid.webp`} alt="" loading="lazy" />
+              <img className="sj-c" src={`${IMG}/h-c-fid.webp`} alt="" loading="lazy" />
             </article>
-            <article className="sj-tu sj-t-ver">
+            <article className="sj-tu sj-t-ver" data-ap>
               <h3>{t('Un versement pour réserver.')}</h3>
               <b dir="ltr">30%</b>
               <img src="/marques/baridimob.webp" alt="BaridiMob" loading="lazy" />
             </article>
-            <article className="sj-tu sj-t-lien">
+            <article className="sj-tu sj-t-lien" data-ap>
               <h3>{t('Un lien. Partout.')}</h3>
               <div className="sj-url" dir="ltr">
                 salondz.com/
@@ -252,7 +209,7 @@ export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () 
           </div>
         </section>
 
-        <section className="sj-ch">
+        <section className="sj-ch" data-ap>
           <b>{CHIFFRES.rdv}</b>
           <p>{t('rendez-vous pris')}</p>
           <ul>
@@ -277,7 +234,7 @@ export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () 
             {metiers.map(([f, nom]) => (
               <button key={f} type="button" onClick={onClient}>
                 <span>
-                  <img src={`/site/${f}.webp`} alt="" loading="lazy" />
+                  <img src={`/${f}.webp`} alt="" loading="lazy" />
                 </span>
                 {nom}
               </button>
@@ -291,7 +248,7 @@ export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () 
           </div>
         </section>
 
-        <section className="sj-fin">
+        <section className="sj-fin" data-ap>
           <h2>
             {t('Demain, 09:00.')}
             <br />
