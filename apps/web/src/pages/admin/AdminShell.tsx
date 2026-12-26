@@ -11,7 +11,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, Navigate, useLocation } from 'react-router';
-import { Activity, BellRing, CalendarSearch, ChartNoAxesColumn, ChevronRight, Clapperboard, ContactRound, LayoutGrid, LifeBuoy, LockKeyhole, LogOut, Menu, Settings, ShieldAlert, Store, Wallet } from 'lucide-react';
+import { Activity, BellRing, CalendarSearch, ChartNoAxesColumn, ChevronRight, Clapperboard, ContactRound, LayoutGrid, LifeBuoy, LockKeyhole, LogOut, Menu, Settings, ShieldAlert, Store, Video, Wallet } from 'lucide-react';
 import { ApiError, useAdminMe, useApi } from '@salondz/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
@@ -72,6 +72,7 @@ const NAV: Lien[] = [
   { to: '/admin/marketing', label: 'Marketing', icon: Clapperboard, section: 'Relation', groupe: 'pubs' },
   { to: '/admin/notifications', label: 'Notifications', icon: BellRing, section: 'Relation', groupe: 'notifs' },
   { to: '/admin/signalements', label: 'Support', icon: LifeBuoy, section: 'Relation', compte: 'support' },
+  { to: '/admin/ugc', label: 'UGC', icon: Video, section: 'Outils' },
   { to: '/admin/fraude', label: 'Sécurité', icon: ShieldAlert, section: 'Confiance', groupe: 'securite' },
   { to: '/admin/sante', label: 'Santé', icon: Activity, section: 'Confiance' },
   { to: '/admin/theme', label: 'Réglages', icon: Settings, section: 'Réglages', groupe: 'reglages' },

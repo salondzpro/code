@@ -1,0 +1,261 @@
+/* Outils › UGC (26 déc. 2026) : aperçu et téléchargement en tête, réglages dessous ; deux colonnes sur ordinateur. */
+.ugc-vue {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.ugc-cadre {
+  position: relative;
+  height: 46svh;
+  min-height: 300px;
+  overflow: hidden;
+  border-radius: var(--radius-sheet);
+  background: var(--color-ink);
+  box-shadow: 0 0 0 4px var(--color-surface), var(--shadow-toast);
+}
+.ugc-cadre.story {
+  aspect-ratio: 9 / 16;
+}
+.ugc-cadre.post {
+  aspect-ratio: 3 / 4;
+}
+.ugc-cadre canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ugc-cadre button {
+  position: absolute;
+  inset-inline-end: 8px;
+  bottom: 8px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(20 20 22 / 0.5);
+  color: #fff;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.ugc-bts {
+  display: flex;
+  width: 100%;
+  max-width: 420px;
+  gap: 10px;
+}
+.ugc-bt {
+  position: relative;
+  display: flex;
+  flex: 1;
+  height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: var(--color-text);
+  font-weight: 500;
+  font-size: calc(15px * var(--fz, 1));
+}
+.ugc-bt.n {
+  background: var(--surface-ink);
+  box-shadow: var(--gloss-shadow);
+  color: var(--color-on-ink);
+}
+.ugc-bt:disabled {
+  opacity: 0.6;
+}
+.ugc-bt i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: rgb(255 255 255 / 0.22);
+}
+.ugc-bt span,
+.ugc-bt svg {
+  position: relative;
+}
+.ugc-err {
+  width: 100%;
+  max-width: 420px;
+  padding: 12px 14px;
+  border-radius: var(--radius-card-sm);
+  background: var(--color-cancel-bg);
+  color: var(--color-cancel-fg);
+  font-size: calc(13.5px * var(--fz, 1));
+}
+.ugc-err button {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.ugc-col {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ugc-puces {
+  display: flex;
+  gap: 8px;
+  margin: 0 -14px;
+  padding: 2px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ugc-puces::-webkit-scrollbar {
+  display: none;
+}
+.ugc-puce {
+  display: flex;
+  flex: none;
+  height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 0 13px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-text);
+  font-weight: 500;
+  font-size: calc(14px * var(--fz, 1));
+  white-space: nowrap;
+}
+.ugc-puce.on,
+.ugc-vis button.on {
+  background: var(--surface-ink);
+  box-shadow: var(--gloss-shadow);
+  color: var(--color-on-ink);
+}
+.ugc-carte {
+  padding: 4px 16px;
+}
+.ugc-ch {
+  display: block;
+  padding: 11px 0 10px;
+}
+.ugc-ch + .ugc-ch,
+.ugc-rang + .ugc-rang {
+  border-top: 1px solid var(--color-line-soft);
+}
+.ugc-ch span {
+  display: block;
+  color: var(--color-muted);
+  font-size: calc(12.5px * var(--fz, 1));
+}
+.ugc-ch textarea {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 2px 0 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--color-text);
+  font-size: 16px;
+  line-height: 1.4;
+  resize: none;
+  text-align: start;
+  unicode-bidi: plaintext;
+}
+.ugc-ch.titre textarea {
+  font: 600 21px/1.25 var(--font-serif);
+}
+.ugc-ch:focus-within span {
+  color: var(--color-text);
+}
+.ugc-vis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.ugc-vis button {
+  display: grid;
+  height: 74px;
+  place-items: center;
+  align-content: center;
+  gap: 5px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-text);
+  font-weight: 500;
+  font-size: calc(12.5px * var(--fz, 1));
+}
+.ugc-rang {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ugc-rang > b {
+  color: var(--color-text);
+  font-weight: 500;
+  font-size: calc(14.5px * var(--fz, 1));
+}
+.ugc-rang .seg {
+  width: auto;
+}
+.ugc-coul {
+  display: flex;
+  gap: 8px;
+}
+.ugc-coul button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+.ugc-pt {
+  display: flex;
+  height: 38px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: var(--color-text);
+  font-weight: 500;
+  font-size: calc(13.5px * var(--fz, 1));
+}
+@media (min-width: 1024px) {
+  .adx-page.ugc {
+    display: grid;
+    max-width: 1080px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px 48px;
+  }
+  .ugc .adx-hd {
+    grid-column: 1 / -1;
+  }
+  .ugc-vue {
+    position: sticky;
+    top: 88px;
+    grid-row: 2;
+    grid-column: 2;
+    align-self: start;
+  }
+  .ugc-cadre {
+    height: min(66vh, 680px);
+  }
+  .ugc-col {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .ugc-puces {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+  }
+}

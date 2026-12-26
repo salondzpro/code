@@ -14,6 +14,9 @@ const CODECS = ['avc1.640028', 'avc1.4D4028', 'avc1.42E028', 'avc1.42E01F', 'avc
  * propre, plus la vidéo publiée reste nette. Le fichier téléchargé ou partagé est CELUI-CI, octet pour octet.
  */
 const BITRATE = 20_000_000;
+/** 2160 × 3840 (annonces de l'administration) : niveau 5.1 au moins, et un débit à la mesure. */
+const CODECS_4K = ['avc1.640033', 'avc1.640034', 'avc1.4D4033'];
+const BITRATE_4K = 50_000_000;
 const AUDIO_BITRATE = 192_000;
 const KEY_EVERY = FPS * 2;
 
@@ -23,7 +26,8 @@ type Sample = { data: Uint8Array; key: boolean };
 export async function encodeVideo(
   size: { width: number; height: number },
   durationMs: number,
-  draw: (g: CanvasRenderingContext2D, ms: number) => void,
+  /** Peut attendre (vidéo importée à caler sur l'instant). */
+  draw: (g: CanvasRenderingContext2D, ms: number) => void | Promise<void>,
   onProgress: (ratio: number) => void,
   stopped: () => boolean,
   /** Bande son facultative : sans encodeur audio sur le téléphone, la vidéo sort muette. */
@@ -31,8 +35,9 @@ export async function encodeVideo(
 ): Promise<Blob | null> {
   if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
   let config: VideoEncoderConfig | null = null;
-  for (const codec of CODECS) {
-    const c: VideoEncoderConfig = { codec, ...size, bitrate: BITRATE, bitrateMode: 'variable', latencyMode: 'quality', framerate: FPS, avc: { format: 'avc' } };
+  const quatreK = size.width > 1200;
+  for (const codec of quatreK ? CODECS_4K : CODECS) {
+    const c: VideoEncoderConfig = { codec, ...size, bitrate: quatreK ? BITRATE_4K : BITRATE, bitrateMode: 'variable', latencyMode: 'quality', framerate: FPS, avc: { format: 'avc' } };
     const support = await VideoEncoder.isConfigSupported(c).catch(() => null);
     if (support?.supported) {
       config = c;
@@ -69,7 +74,8 @@ export async function encodeVideo(
       if (encoder.state !== 'closed') encoder.close();
       return null;
     }
-    draw(g, (i * 1000) / FPS);
+    const attente = draw(g, (i * 1000) / FPS);
+    if (attente) await attente;
     const frame = new VideoFrame(canvas, { timestamp: Math.round((i * 1_000_000) / FPS), duration: Math.round(1_000_000 / FPS) });
     encoder.encode(frame, { keyFrame: i % KEY_EVERY === 0 });
     frame.close();
