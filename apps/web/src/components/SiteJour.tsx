@@ -14,12 +14,14 @@
  * Écrans : `public/site/journee/*.webp` (salon vitrine « Nails by Imene », clientes fictives) et `h-*.webp`
  * (« Karim Barber Club », démonstration du navigateur). À refaire quand ces écrans changent.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import { Link } from 'react-router';
 import { Search, Store } from 'lucide-react';
 import { supportWhatsAppUrl } from '@salondz/constants';
+import { OffresGlissantes } from '@/components/OffresGlissantes';
 import { LangSwitch } from '@/components/LangSwitch';
 import { I } from '@/components/ui';
+import { etape as mesurer } from '@/lib/audience';
 import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/appLinks';
 import { t } from '@/i18n';
 import '@/styles/site-jour.css';
@@ -63,8 +65,8 @@ function Heure({ de, a }: { de: number; a: number }) {
     const el = ref.current;
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let raf = 0;
-    const obs = new IntersectionObserver(([v]) => {
-      if (!v?.isIntersecting) return;
+    const obs = new IntersectionObserver((vues) => {
+      if (!vues.some((v) => v.isIntersecting)) return;
       obs.disconnect();
       const debut = performance.now();
       const pas = (t0: number) => {
@@ -107,6 +109,12 @@ function Telephone({ ecran, nom, h, vite }: { ecran: string; nom: string; h: str
   );
 }
 
+/** « Tarifs & Gratuit » : descend aux offres, sur la même page. */
+function versOffres(e: MouseEvent) {
+  e.preventDefault();
+  document.getElementById('offres')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
 export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () => void }) {
   const racine = useApparitions();
   /** [début du défilé de l'heure, heure, phrase, écran, nom de l'écran] : barbier, onglerie, onglerie, barbier. */
@@ -134,9 +142,9 @@ export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () 
         <img src="/logo/salondz.svg" alt="Salon DZ" />
         <div className="sj-hd">
           <LangSwitch tone="light" />
-          <Link className="sj-btn n" to="/professionnels#offres">
+          <a className="sj-btn n" href="#offres" onClick={versOffres}>
             {t('Tarifs & Gratuit')}
-          </Link>
+          </a>
         </div>
       </header>
 
@@ -207,6 +215,11 @@ export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () 
               </div>
             </article>
           </div>
+        </section>
+
+        <section className="sj-of" id="offres">
+          <h2>{t('Offres')}</h2>
+          <OffresGlissantes creer="/pro/acces/creer" onCreer={() => mesurer('professional_cta_click')} />
         </section>
 
         <section className="sj-ch" data-ap>

@@ -7,10 +7,10 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Check, CreditCard, Crown, Gift } from 'lucide-react';
+import { Check, CreditCard, Crown, Gift, ShieldCheck } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useApi, usePublicPlans } from '@salondz/api-client';
-import { PLANS, PLAN_FEATURE_MARKETING_IA, PLAN_PROMO_END, PLAN_PROMO_UNLIMITED, PLAN_TRIAL_MONTHS, formatDA, planById, supportWhatsAppUrl, type PlanId } from '@salondz/constants';
+import { PLANS, PLAN_FEATURE_MARKETING_IA, PLAN_GARANTIE_MAX, PLAN_PROMO_END, PLAN_PROMO_UNLIMITED, PLAN_TRIAL_MONTHS, formatDA, planById, supportWhatsAppUrl, type PlanId } from '@salondz/constants';
 import { WhatsAppLogo } from './BrandIcons';
 import { I } from './ui';
 import { EtincellesIA } from '@/lib/customIcons';
@@ -53,6 +53,16 @@ export function SupportWhatsApp({ text, label }: { text?: string; label?: string
       <WhatsAppLogo size={20} />
       {label ?? t('Une question ? Écrivez-nous sur WhatsApp')}
     </a>
+  );
+}
+
+/** « Satisfait ou remboursé si 0 RDV » sur Max : un toucher ouvre les conditions (CGU § 10). */
+function GarantieMax() {
+  return (
+    <Link to="/cgu#garantie-max" className="plan-garantie">
+      <I icon={ShieldCheck} size={17} />
+      {t(PLAN_GARANTIE_MAX)}
+    </Link>
   );
 }
 
@@ -165,6 +175,7 @@ export function PlanCards({
                   </li>
                 ))}
               </ul>
+              {p.id === 'salon' && <GarantieMax />}
               {onPay && p.id !== 'free' ? (
                 <>
                   <button type="button" className="btn plan-btn" onClick={() => onPay(p.id as 'pro' | 'salon')}>
@@ -259,6 +270,7 @@ export function OffreCarte({
           </li>
         ))}
       </ul>
+      {p.id === 'salon' && <GarantieMax />}
       {children}
     </article>
   );

@@ -111,6 +111,12 @@ export function Terms() {
         be deleted, to prevent unpaid debts and fraud; the email address and password remain editable for account security. The restriction is
         lifted as soon as the Professional records the payment.
       </p>
+      <p id="garantie-max">
+        Max plan guarantee, “Satisfied or refunded if 0 bookings”: if a Professional has received no appointment booked online on Salon DZ
+        during a paid month of the Max plan, that month is refunded (one twelfth of the price for a yearly subscription). Their page must
+        have stayed online and open to bookings for the whole month, and the request must be made on WhatsApp within the following 15 days.
+        Free months are not covered.
+      </p>
       <h2>11. Personal data</h2>
       <p>
         The processing of personal data is described in the <Link to="/confidentialite">privacy policy</Link>, which forms part of these Terms.

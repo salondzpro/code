@@ -59,7 +59,9 @@ export const PLANS: PlanDef[] = [
     yearly: 8900,
     // 11 déc. 2026 (demande du propriétaire : pousser Max) : l'IA en avant, plus « avec une équipe » (95 % de solos).
     tagline: 'Votre agenda rempli par l’IA',
-    features: ['Tout Pro', 'Marketing ciblé IA', 'Équipe : jusqu’à 8 personnes', 'Un agenda par personne', 'En tête de votre ville'],
+    // 26 déc. 2026 (demande du propriétaire) : ce que fait l'IA, dit clairement ; tout est réservé à Max par le
+    // serveur (`lireMarketing` coupe les autres offres). Les remises exigent l'accord du pro (`/pro/marketing`).
+    features: ['Tout Pro', 'Marketing ciblé IA', 'Relance des clients absents', 'Relance pour remplir vos créneaux vides', 'Remises ciblées, avec votre accord', 'Équipe : jusqu’à 8 personnes', 'Un agenda par personne', 'En tête de votre ville'],
   },
 ];
 
@@ -68,6 +70,12 @@ export const PLANS: PlanDef[] = [
  * (avec ses étincelles, `Plans.tsx`) ET verrouillé par le serveur (`lib/moteur/marketing.ts`).
  */
 export const PLAN_FEATURE_MARKETING_IA = 'Marketing ciblé IA';
+
+/**
+ * GARANTIE DE L'OFFRE MAX (26 déc. 2026, demande du propriétaire). Conditions : CGU § 10 (`/cgu#garantie-max`),
+ * à modifier ensemble. Remboursement fait à la main par le propriétaire, sur demande WhatsApp.
+ */
+export const PLAN_GARANTIE_MAX = 'Satisfait ou remboursé si 0 RDV';
 
 /** Essai offert à chaque nouveau professionnel : mois de Max gratuits, une fois par salon (6 déc. 2026). */
 export const PLAN_TRIAL_MONTHS = 3;

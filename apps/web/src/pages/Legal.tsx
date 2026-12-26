@@ -157,6 +157,12 @@ function TermsFr() {
         et la fraude ; l'adresse e-mail et le mot de passe restent modifiables pour la sécurité du compte. Le blocage est levé dès le
         règlement enregistré par le Professionnel.
       </p>
+      <p id="garantie-max">
+        Garantie de l'offre Max, « Satisfait ou remboursé si 0 RDV » : si un Professionnel n'a reçu aucun rendez-vous réservé en ligne
+        sur Salon DZ pendant un mois d'offre Max payé, ce mois lui est remboursé (un douzième du prix pour un abonnement annuel). Sa page
+        doit être restée en ligne et ouverte à la réservation tout le mois, et la demande être faite sur WhatsApp dans les 15 jours qui
+        suivent. Les mois offerts ne sont pas concernés.
+      </p>
       <h2>11. Données personnelles</h2>
       <p>
         Le traitement des données personnelles est décrit dans la <Link to="/confidentialite">politique de confidentialité</Link>, qui fait

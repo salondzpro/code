@@ -76,6 +76,15 @@ html:root .sj .sj-t-ver { background:var(--jour-rose); display:flex; flex-direct
 html:root .sj .sj-t-ver b { font-size:clamp(110px,30vw,170px); font-weight:300; letter-spacing:-.07em; line-height:.8; margin-left:-.05em; }
 html:root .sj .sj-t-ver img { height:46px; width:auto; border-radius:10px; align-self:flex-start; }
 
+/* offres en glissant : cartes de « Mon abonnement », bord à bord sur téléphone */
+html:root .sj .sj-of { max-width:1240px; margin:0 auto; padding-top:130px; }
+html:root .sj #offres { scroll-margin-top:-40px; }
+html:root .sj .sj-of>h2 { text-align:center; margin-bottom:24px; }
+html:root .sj .sj-of .og { --og-b:16px; }
+html:root .sj .sj-of h3 { font-family:var(--font-display); font-size:20px; letter-spacing:0; }
+html:root .sj .sj-of .ab-o { font-family:var(--font-sans); }
+html:root .sj .sj-of .ab-note { text-align:center; padding:0 20px; }
+
 /* 4. chiffres remplis par la photo du salon */
 html:root .sj .sj-ch { padding:150px 16px 0; text-align:center; }
 html:root .sj .sj-ch b { display:block; font-size:min(43vw,560px); font-weight:700; letter-spacing:-.07em; line-height:.82; padding:.03em .07em .05em 0; color:transparent; background:url(/site/journee/salon-photo.webp) 0 62%/50.2% auto no-repeat,url(/demo/cover-hommes.webp) 100% 50%/auto 100% no-repeat; -webkit-background-clip:text; background-clip:text; }
@@ -116,6 +125,7 @@ html:root .sj footer small { width:100%; text-align:center; font-size:13px; marg
   html:root .sj header img { height:13px; }
   html:root .sj .sj-hd { gap:18px; }
   html:root .sj .sj-ouv { padding-inline:32px; }
+  html:root .sj .sj-of .og { --og-b:32px; --og-g:16px; }
   html:root .sj .sj-duo { gap:16px; max-width:1240px; margin:44px auto 0; }
   html:root .sj .sj-vo { height:620px; border-radius:34px; }
   html:root .sj .sj-vo .sj-ph { border-width:7px; border-radius:44px; }
@@ -155,4 +165,4 @@ html:root .sj footer small { width:100%; text-align:center; font-size:13px; marg
 [dir='rtl'] .sj h1, [dir='rtl'] .sj h2, [dir='rtl'] .sj h3, [dir='rtl'] .sj .sj-ch p, [dir='rtl'] .sj .sj-ru button { text-align:start; letter-spacing:0 !important; line-height:1.3 !important; }
 [dir='rtl'] .sj .sj-t-fid .sj-c { left:auto; right:28px; transform:rotate(7deg); }
 [dir='rtl'] .sj h1, [dir='rtl'] .sj h2, [dir='rtl'] .sj h3, [dir='rtl'] .sj p { text-align:inherit !important; }
-[dir='rtl'] .sj .sj-ouv h1, [dir='rtl'] .sj .sj-ta h2, [dir='rtl'] .sj .sj-bl>h2, [dir='rtl'] .sj .sj-me h2 { text-align:center !important; }
+[dir='rtl'] .sj .sj-of>h2, [dir='rtl'] .sj .sj-ouv h1, [dir='rtl'] .sj .sj-ta h2, [dir='rtl'] .sj .sj-bl>h2, [dir='rtl'] .sj .sj-me h2 { text-align:center !important; }

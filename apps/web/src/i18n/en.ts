@@ -3318,4 +3318,9 @@ export const en: Record<string, string> = {
   "Vos clients réservent seuls.": "Your clients book on their own.",
   "Ils reviendront.": "They’ll be back.",
   "Tarifs & Gratuit": "Pricing & Free",
+  "Relance des clients absents": "Win-back of absent clients",
+  "Relance pour remplir vos créneaux vides": "Reminders to fill your empty slots",
+  "Remises ciblées, avec votre accord": "Targeted discounts, with your approval",
+  "Satisfait ou remboursé si 0 RDV": "Satisfied or refunded if 0 bookings",
+  "Paiement par BaridiMob ou CCP. Vos clients ne paient jamais.": "Payment by BaridiMob or CCP. Your clients never pay.",
 };

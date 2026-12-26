@@ -13,10 +13,9 @@ import { useAuth } from '@/lib/auth';
 import { etape } from '@/lib/audience';
 import { ICONE } from '@/lib/actionIcons';
 import { DemoPro } from '@/components/DemoPro';
-import { WhatsAppLogo } from '@/components/BrandIcons';
-import { OffreCarte, SupportWhatsApp, useOffres } from '@/components/Plans';
+import { OffresGlissantes } from '@/components/OffresGlissantes';
+import { SupportWhatsApp, useOffres } from '@/components/Plans';
 import { SiteCarte, SiteEcran, SiteLignes, SiteTitre, SiteWhatsApp, Volets } from '@/components/SiteApp';
-import { LinkButton } from '@/components/ui';
 import { ECRANS } from '@/pages/pro/Commencer';
 import { t } from '@/i18n';
 
@@ -59,7 +58,7 @@ const QUESTIONS: { q: string; r: string }[] = [
 
 export function ProSite() {
   const { session } = useAuth();
-  const { plans, promo, trialMonths } = useOffres();
+  const { trialMonths } = useOffres();
 
   const creer = session ? '/pro' : '/pro/acces/creer?next=%2Fpro';
   const entrer = session ? '/pro' : '/pro/acces';
@@ -97,28 +96,7 @@ export function ProSite() {
 
       <section className="sa-sec" id="offres">
         <SiteTitre>{t('Offres')}</SiteTitre>
-        <div className="ab-list">
-          {plans.map((p) => (
-            <OffreCarte key={p.id} plan={p} promo={promo} conseil={p.id === 'salon'} cadeau={trialMonths}>
-              {p.id === 'free' ? (
-                <LinkButton to={creer} variant="g" icon={ICONE.creerEspace}>
-                  {t('Commencer gratuitement')}
-                </LinkButton>
-              ) : (
-                <a
-                  className="btn g"
-                  href={supportWhatsAppUrl(t('Bonjour, je veux l’offre {offre} à {prix} par mois{salon}.', { offre: t(p.name), prix: formatDA(promo ? p.promo : p.price), salon: '' }))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <WhatsAppLogo size={18} />
-                  {t('Choisir {offre}', { offre: t(p.name) })}
-                </a>
-              )}
-            </OffreCarte>
-          ))}
-        </div>
-        <p className="ab-note">{t('Paiement par BaridiMob ou CCP. Les clientes ne paient jamais.')}</p>
+        <OffresGlissantes creer={creer} onCreer={clic} cadeau={trialMonths} />
       </section>
 
       <section className="sa-sec">

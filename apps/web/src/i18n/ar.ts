@@ -3307,4 +3307,9 @@ export const ar: Record<string, string> = {
   "Vos clients réservent seuls.": "زبائنك يحجزون بأنفسهم.",
   "Ils reviendront.": "سيعودون إليك.",
   "Tarifs & Gratuit": "الأسعار والمجاني",
+  "Relance des clients absents": "تذكير الزبائن الغائبين",
+  "Relance pour remplir vos créneaux vides": "تذكيرات لملء أوقاتك الفارغة",
+  "Remises ciblées, avec votre accord": "تخفيضات موجّهة، بموافقتك",
+  "Satisfait ou remboursé si 0 RDV": "راضٍ أو نعيد لك مالك إذا 0 موعد",
+  "Paiement par BaridiMob ou CCP. Vos clients ne paient jamais.": "الدفع عبر بريدي موب أو CCP. زبائنك لا يدفعون أبدًا.",
 };

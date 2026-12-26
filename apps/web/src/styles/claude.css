@@ -6358,3 +6358,49 @@ html.client-theme .tb:has(~ .search):has(~ :is(.mcf, .mcf-vide)) .tb-t { max-wid
 
 /* « Tarifs & Gratuit » de salondz.com ouvre cette section : le titre reste visible (26 déc. 2026). */
 #offres { scroll-margin-top: calc(var(--safe-top, 0px) + 44px); }
+
+/* Garantie de l'offre Max (26 déc. 2026) : une ligne, au-dessus du bouton ; un toucher ouvre les conditions. */
+.plan-garantie { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 4px 0; font-size: 14px; font-weight: 600; color: var(--color-ok-text, var(--color-text)); }
+.plan-garantie svg { flex: none; }
+#garantie-max { scroll-margin-top: 80px; }
+
+/* OFFRES EN GLISSANT (26 déc. 2026, `components/OffresGlissantes.tsx`) : `--p` = position du doigt (0 → 2),
+   `--e` = distance d'une carte au centre (0 → 1). Transformations et opacité seulement, pour rester fluide. */
+.og { --p: 0; --og-g: 12px; min-width: 0; }
+.og-on { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); max-width: 420px; margin: 0 auto 18px; border-bottom: 1px solid var(--color-line); }
+.og-on button { min-height: 48px; font-size: 16px; font-weight: 500; opacity: .6; transition: opacity .25s; }
+.og-on button.on { opacity: 1; font-weight: 600; }
+.og-on i { position: absolute; bottom: -1px; inset-inline-start: 0; width: calc(100% / var(--n)); height: 2px; background: var(--color-ink); transform: translateX(calc(var(--p) * 100%)); }
+[dir='rtl'] .og-on i { transform: translateX(calc(var(--p) * -100%)); }
+.og-pi { display: flex; gap: var(--og-g); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px var(--og-b, 0px) 14px; scroll-padding-inline: var(--og-b, 0px); }
+.og-pi::-webkit-scrollbar { display: none; }
+.og-ca { flex: 0 0 88%; max-width: 400px; scroll-snap-align: center; scroll-snap-stop: always; display: flex; transform: scale(calc(1 - var(--e, 0) * .05)); opacity: calc(1 - var(--e, 0) * .35); transform-origin: 50% 40%; will-change: transform; }
+html .og .ab-o { width: 100%; display: flex; flex-direction: column; }
+html:root .og.og .ab-o > .btn { margin-top: auto; }
+html .og .ab-o > .plan-garantie { margin-top: 8px; }
+.og .ab-o li { opacity: 0; transform: translateY(8px); }
+.og.vu .og-ca.on li { opacity: 1; transform: none; transition: opacity .35s, transform .45s cubic-bezier(.2, .8, .2, 1); }
+.og.vu .og-ca:not(.on) li { opacity: .5; transform: none; transition: opacity .25s; }
+.og.vu .og-ca.on li:nth-child(2) { transition-delay: .05s; }
+.og.vu .og-ca.on li:nth-child(3) { transition-delay: .1s; }
+.og.vu .og-ca.on li:nth-child(4) { transition-delay: .15s; }
+.og.vu .og-ca.on li:nth-child(5) { transition-delay: .2s; }
+.og.vu .og-ca.on li:nth-child(6) { transition-delay: .25s; }
+.og.vu .og-ca.on li:nth-child(7) { transition-delay: .3s; }
+.og.vu .og-ca.on li:nth-child(n + 8) { transition-delay: .35s; }
+/* le petit aller-retour qui montre qu'on peut glisser, une fois */
+.og.vu .og-ca > .ab-o { animation: og-indice 1.1s .5s cubic-bezier(.4, 0, .2, 1); }
+[dir='rtl'] .og.vu .og-ca > .ab-o { animation-name: og-indice-ar; }
+@keyframes og-indice { 45% { transform: translateX(-54px); } }
+@keyframes og-indice-ar { 45% { transform: translateX(54px); } }
+@media (min-width: 1000px) {
+  .sj .og-on { display: none; }
+  .sj .og-pi { overflow: visible; }
+  .sj .og-ca { flex: 1 1 0; max-width: none; transform: none; opacity: 1; }
+  html .sj .og.vu .og-ca li { opacity: 1; transition: opacity .35s; }
+  .sj .og.vu .og-ca > .ab-o { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html .og .ab-o li { opacity: 1; transform: none; transition: none !important; }
+  .og.vu .og-ca > .ab-o { animation: none !important; }
+}
