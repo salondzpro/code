@@ -6355,3 +6355,6 @@ html:root .pexl-im {
 @keyframes mcf-zoom { from { transform: scale(0.86); } }
 /* Rien à droite du titre : il prend la largeur (petits Android, 360 px : une seule ligne). */
 html.client-theme .tb:has(~ .search):has(~ :is(.mcf, .mcf-vide)) .tb-t { max-width: 82%; }
+
+/* « Tarifs & Gratuit » de salondz.com ouvre cette section : le titre reste visible (26 déc. 2026). */
+#offres { scroll-margin-top: calc(var(--safe-top, 0px) + 44px); }

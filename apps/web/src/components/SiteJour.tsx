@@ -134,9 +134,9 @@ export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () 
         <img src="/logo/salondz.svg" alt="Salon DZ" />
         <div className="sj-hd">
           <LangSwitch tone="light" />
-          <button type="button" className="sj-btn n" onClick={onPro}>
-            {t('Commencer')}
-          </button>
+          <Link className="sj-btn n" to="/professionnels#offres">
+            {t('Tarifs & Gratuit')}
+          </Link>
         </div>
       </header>
 

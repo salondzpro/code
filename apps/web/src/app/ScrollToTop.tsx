@@ -32,8 +32,15 @@ export function ScrollToTop() {
   useEffect(() => {
     // Lien vers une section (`/confidentialite#donnees-collectees`) : on y va au lieu de remonter.
     if (hash) {
-      const h = window.setTimeout(() => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' }), 60);
-      return () => window.clearTimeout(h);
+      // La page peut être encore en chargement (`lazy`) : on attend la section, 5 s au plus.
+      const id = decodeURIComponent(hash.slice(1));
+      let essais = 0;
+      const h = window.setInterval(() => {
+        const cible = document.getElementById(id);
+        if (cible) cible.scrollIntoView({ block: 'start' });
+        if (cible || ++essais >= 80) window.clearInterval(h);
+      }, 60);
+      return () => window.clearInterval(h);
     }
     if (type === 'POP') return;
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });

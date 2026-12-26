@@ -3317,4 +3317,5 @@ export const en: Record<string, string> = {
   "Bonjour, j’ai une question sur Salon DZ.": "Hello, I have a question about Salon DZ.",
   "Vos clients réservent seuls.": "Your clients book on their own.",
   "Ils reviendront.": "They’ll be back.",
+  "Tarifs & Gratuit": "Pricing & Free",
 };

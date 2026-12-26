@@ -3306,4 +3306,5 @@ export const ar: Record<string, string> = {
   "Bonjour, j’ai une question sur Salon DZ.": "مرحبًا، لدي سؤال حول Salon DZ.",
   "Vos clients réservent seuls.": "زبائنك يحجزون بأنفسهم.",
   "Ils reviendront.": "سيعودون إليك.",
+  "Tarifs & Gratuit": "الأسعار والمجاني",
 };
