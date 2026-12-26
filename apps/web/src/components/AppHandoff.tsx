@@ -14,15 +14,13 @@ import { AppleLogo, GooglePlayLogo } from './BrandIcons';
 import { useEffect, useState } from 'react';
 import { BellRing, CalendarSync } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
-import { mobileOS, storeUrl } from '@/lib/appLinks';
+import { APP_LINK, mobileOS, storeUrl } from '@/lib/appLinks';
 import { PRO_ONLY } from '@/lib/flavor';
 import { ICONE } from '@/lib/actionIcons';
 import { BottomSheet, Button, Dim, SettingRow } from './ui';
 import { t } from '@/i18n';
 
 const natif = (): boolean => Boolean((window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
-/** QR de la passation cliente : la page /app côté clientes, qui envoie droit au store du téléphone. */
-export const APP_LINK = 'https://salondz.com/app?audience=client&ouvrir=1&src=qr';
 
 function Contenu({ onStore }: { onStore?: () => void }) {
   const os = mobileOS();

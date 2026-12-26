@@ -19,6 +19,8 @@ export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=dz.
 /** Salon DZ Pro (pro.salondz.app). */
 export const APP_STORE_PRO_URL = 'https://apps.apple.com/app/id6821947874';
 export const PLAY_STORE_PRO_URL = 'https://play.google.com/store/apps/details?id=pro.salondz.app';
+/** Adresse des QR codes affichés sur ordinateur : la page /app envoie droit au store du téléphone qui scanne. */
+export const APP_LINK = 'https://salondz.com/app?audience=client&ouvrir=1&src=qr';
 const PAQUET = 'dz.salondz.app';
 
 const natif = (): boolean => Boolean((window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());

@@ -109,6 +109,9 @@ html:root .sj .sj-me .sj-act { margin-top:20px; }
 /* 6. fin */
 html:root .sj .sj-fin { margin:150px 16px 0; border-radius:34px; background:var(--jour-beige); text-align:center; overflow:hidden; padding:88px 24px 0; }
 html:root .sj .sj-fin .sj-act { margin-top:30px; }
+html:root .sj #application { scroll-margin-top:80px; }
+html:root .sj .sj-qr { flex:0 0 100%; display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:26px; font-size:15px; font-weight:500; }
+html:root .sj .sj-qr img { width:148px; height:148px; padding:14px; box-sizing:content-box; background:#fff; border-radius:22px; }
 html:root .sj .sj-fin .sj-lg { width:100%; margin:96px 0 44px; }
 html:root .sj footer { padding:36px 20px 50px; display:flex; flex-wrap:wrap; justify-content:center; gap:0 24px; font-size:14px; color:var(--vitrine-texte); }
 html:root .sj footer>a { min-height:44px; display:flex; align-items:center; }
@@ -119,6 +122,12 @@ html:root .sj footer small { width:100%; text-align:center; font-size:13px; marg
   html:root .sj .sj-hd { gap:6px; }
   html:root .sj header .sj-btn { padding:0 11px; font-size:13px; }
   html:root .sj .sj-ouv .sj-btn { padding:0 15px; font-size:15px; }
+}
+/* téléchargement : pleine largeur sous les deux portes sur téléphone, à leur suite sur ordinateur */
+@media(max-width:480px) {
+  html:root .sj .sj-ouv .sj-act { display:grid; grid-template-columns:1fr 1fr; max-width:366px; margin-inline:auto; }
+  html:root .sj .sj-ouv .sj-tl { grid-column:1/-1; }
+  html:root .sj .sj-ouv .sj-btn { padding-inline:8px; }
 }
 @media(min-width:820px) {
   html:root .sj header { padding-inline:32px; }

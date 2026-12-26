@@ -14,15 +14,16 @@
  * Écrans : `public/site/journee/*.webp` (salon vitrine « Nails by Imene », clientes fictives) et `h-*.webp`
  * (« Karim Barber Club », démonstration du navigateur). À refaire quand ces écrans changent.
  */
-import { useEffect, useRef, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router';
-import { Search, Store } from 'lucide-react';
+import { Download, Search, Store } from 'lucide-react';
 import { supportWhatsAppUrl } from '@salondz/constants';
+import { AppleLogo, GooglePlayLogo } from '@/components/BrandIcons';
 import { OffresGlissantes } from '@/components/OffresGlissantes';
 import { LangSwitch } from '@/components/LangSwitch';
 import { I } from '@/components/ui';
 import { etape as mesurer } from '@/lib/audience';
-import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/appLinks';
+import { APP_LINK, APP_STORE_URL, PLAY_STORE_URL, mobileOS, storeUrl } from '@/lib/appLinks';
 import { t } from '@/i18n';
 import '@/styles/site-jour.css';
 
@@ -109,10 +110,67 @@ function Telephone({ ecran, nom, h, vite }: { ecran: string; nom: string; h: str
   );
 }
 
-/** « Tarifs & Gratuit » : descend aux offres, sur la même page. */
-function versOffres(e: MouseEvent) {
+/** Descend à une section de la page (`href="#…"`). */
+function descendre(e: MouseEvent<HTMLAnchorElement>) {
   e.preventDefault();
-  document.getElementById('offres')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById(e.currentTarget.hash.slice(1))?.scrollIntoView({ block: 'start', behavior: calme ? 'auto' : 'smooth' });
+}
+
+/**
+ * TÉLÉCHARGER L'APPLICATION (26 déc. 2026, demande du propriétaire) : l'appareil est reconnu tout seul
+ * (`mobileOS`). iPhone et iPad → App Store ; Android → Google Play ; ordinateur → les deux boutiques et un
+ * QR code qui mène à celle du téléphone. `court` = bouton de l'ouverture (sur ordinateur, il descend au QR code).
+ */
+function Telecharger({ court = false }: { court?: boolean }) {
+  const os = mobileOS();
+  const [qr, setQr] = useState<string | null>(null);
+  useEffect(() => {
+    if (os || court) return;
+    let actif = true;
+    void import('qrcode')
+      .then(({ default: QRCode }) => QRCode.toDataURL(APP_LINK, { margin: 0, width: 360, color: { dark: '#202020', light: '#ffffff' } }))
+      .then((x) => actif && setQr(x))
+      .catch(() => undefined);
+    return () => {
+      actif = false;
+    };
+  }, [os, court]);
+
+  if (os) {
+    return (
+      <a className="sj-btn sj-tl" href={storeUrl(os)} onClick={() => mesurer('app_store_redirect_client')}>
+        {os === 'ios' ? <AppleLogo size={20} /> : <GooglePlayLogo size={19} />}
+        {court ? t('Télécharger l’application') : os === 'ios' ? t('Télécharger sur l’App Store') : t('Disponible sur Google Play')}
+      </a>
+    );
+  }
+  if (court) {
+    return (
+      <a className="sj-btn sj-tl" href="#application" onClick={descendre}>
+        <I icon={Download} size={19} />
+        {t('Télécharger l’application')}
+      </a>
+    );
+  }
+  return (
+    <>
+      <a className="sj-btn" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">
+        <AppleLogo size={20} />
+        App Store
+      </a>
+      <a className="sj-btn" href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">
+        <GooglePlayLogo size={19} />
+        Google Play
+      </a>
+      {qr && (
+        <div className="sj-qr">
+          <img src={qr} alt={t('QR code de l’application')} />
+          {t('Scannez avec votre téléphone')}
+        </div>
+      )}
+    </>
+  );
 }
 
 export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () => void }) {
@@ -142,7 +200,7 @@ export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () 
         <img src="/logo/salondz.svg" alt="Salon DZ" />
         <div className="sj-hd">
           <LangSwitch tone="light" />
-          <a className="sj-btn n" href="#offres" onClick={versOffres}>
+          <a className="sj-btn n" href="#offres" onClick={descendre}>
             {t('Tarifs & Gratuit')}
           </a>
         </div>
@@ -160,6 +218,7 @@ export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () 
               <I icon={Search} size={19} />
               {t('Je suis client')}
             </button>
+            <Telecharger court />
           </div>
           <div className="sj-duo">
             <div className="sj-vo">
@@ -261,7 +320,7 @@ export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () 
           </div>
         </section>
 
-        <section className="sj-fin" data-ap>
+        <section className="sj-fin" id="application" data-ap>
           <h2>
             {t('Demain, 09:00.')}
             <br />
@@ -272,12 +331,7 @@ export function SiteJour({ onPro, onClient }: { onPro: () => void; onClient: () 
               <I icon={Store} size={19} />
               {t('Créer mon espace')}
             </button>
-            <a className="sj-btn" href={APP_STORE_URL}>
-              App Store
-            </a>
-            <a className="sj-btn" href={PLAY_STORE_URL}>
-              Google Play
-            </a>
+            <Telecharger />
           </div>
           <img className="sj-lg" src="/logo/salondz.svg" alt="" />
         </section>
