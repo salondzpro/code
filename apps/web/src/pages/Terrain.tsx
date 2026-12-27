@@ -281,7 +281,7 @@ export function Terrain() {
         return;
       }
       // Un seul flyer demandé : son numéro. Un paquet : le nombre RÉELLEMENT enregistré.
-      setFait(r.jusqua === r.numero ? `N° ${numeroFlyer(lot.numero, r.numero)}` : r.nombre > 1 ? t('{n} flyers', { n: r.nombre }) : t('1 flyer'));
+      setFait(r.jusqua === r.numero ? t('N° {n} enregistré', { n: numeroFlyer(lot.numero, r.numero) }) : r.nombre > 1 ? t('{n} flyers enregistrés', { n: r.nombre }) : t('1 flyer enregistré'));
       window.setTimeout(() => setFait(null), 2400);
       if (r.deja > 0) {
         setAvis(t('{n} déjà enregistrés avant : non comptés deux fois.', { n: r.deja }));
@@ -417,7 +417,7 @@ export function Terrain() {
       )}
       {fait && (
         <div className="toast" role="status">
-          <I icon={Check} size={16} /> {t('{n} enregistré', { n: fait })}
+          <I icon={Check} size={16} /> {fait}
         </div>
       )}
 
