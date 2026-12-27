@@ -178,8 +178,6 @@ function Lot({ l, code }: { l: FlyerLot; code: string }) {
   const [copie, setCopie] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const lien = `${window.location.origin}/terrain/${l.terrainToken}`;
-  /** Ce qu'on envoie au distributeur : le lien et son code d'accès, demandé une fois sur son téléphone. */
-  const message = `${lien}\n${t('Code : {c}', { c: code })}`;
 
   const imprimer = async () => {
     setErr(null);
@@ -200,11 +198,11 @@ function Lot({ l, code }: { l: FlyerLot; code: string }) {
   };
   const copier = async () => {
     try {
-      await navigator.clipboard.writeText(message);
+      await navigator.clipboard.writeText(lien);
       setCopie(true);
       window.setTimeout(() => setCopie(false), 1800);
     } catch {
-      window.prompt(t('Lien terrain'), message);
+      window.prompt(t('Lien terrain'), lien);
     }
   };
 
@@ -218,6 +216,7 @@ function Lot({ l, code }: { l: FlyerLot; code: string }) {
           <b>
             {l.modele === 'hommes' ? t('Hommes') : t('Femmes')} · {t('{n} flyers', { n: entier(l.quantite) })}
           </b>
+          <small>{t('Code d’accès du lien terrain : {c}', { c: code })}</small>
         </span>
       </div>
       <Entonnoir e={l.entonnoir} />

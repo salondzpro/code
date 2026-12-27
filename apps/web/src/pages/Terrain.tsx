@@ -158,8 +158,16 @@ function CodeAcces({ erreur, onCode }: { erreur: string | null; onCode: (pin: st
   );
 }
 
+/** Jeton du lot = 24 caractères (18 octets en base64url). Tout ce qui suit (un code collé avec le lien,
+ * un espace, un retour à la ligne) est ignoré, et l'adresse est nettoyée. */
+const JETON_LONGUEUR = 24;
+
 export function Terrain() {
-  const { jeton = '' } = useParams();
+  const { jeton: brut = '' } = useParams();
+  const jeton = (brut.match(/^[A-Za-z0-9_-]+/)?.[0] ?? '').slice(0, JETON_LONGUEUR);
+  useEffect(() => {
+    if (jeton && brut !== jeton) window.history.replaceState(window.history.state, '', `/terrain/${jeton}`);
+  }, [brut, jeton]);
   const { api } = useApi();
   const qc = useQueryClient();
   const [pin, setPin] = useState(() => pinGarde(jeton));
