@@ -329,6 +329,8 @@ export interface AdminFlyers {
   /** Boutiques et salons où des flyers ont été laissés ; `rayonKm` = distance jusqu'au salon inscrit le plus éloigné. */
   lieux: (FlyerEntonnoir & { lat: number; lng: number; salon: string | null; lot: number; rayonKm: number | null; etat: 'distribue' | 'scanne' | 'inscrit' | 'actif' })[];
   scansParJour: { jour: string; n: number }[];
+  /** Code d'accès à donner avec chaque lien terrain. */
+  codeTerrain: string;
 }
 export interface FlyerDuLot {
   code: string;
@@ -1175,9 +1177,10 @@ export function createApiClient(opts: ApiClientOptions) {
      */
     /** Page TERRAIN des distributeurs de flyers : lien personnel du lot, sans compte (27 déc. 2026). */
     terrain: {
-      lot: (jeton: string) => get<TerrainLot>(`/terrain/${jeton}`, undefined, false),
-      flyer: (jeton: string, code: string) => get<{ numero: number; donne: boolean }>(`/terrain/${jeton}/flyer/${code}`, undefined, false),
-      distribuer: (jeton: string, body: { code?: string; numero?: number; quantite?: number; jusqua?: number; salon?: string | null; lat?: number | null; lng?: number | null }) =>
+      /** `pin` : code d'accès du lien (demandé une fois, retenu par l'appareil). */
+      lot: (jeton: string, pin: string) => get<TerrainLot>(`/terrain/${jeton}`, { pin }, false),
+      flyer: (jeton: string, code: string, pin: string) => get<{ numero: number; donne: boolean }>(`/terrain/${jeton}/flyer/${code}`, { pin }, false),
+      distribuer: (jeton: string, body: { pin: string; code?: string; numero?: number; quantite?: number; jusqua?: number; salon?: string | null; lat?: number | null; lng?: number | null }) =>
         post<{ numero: number; jusqua: number; nombre: number; deja: number }>(`/terrain/${jeton}/distribuer`, body),
     },
     admin: {

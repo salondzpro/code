@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, LocateFixed, MapPinOff, X } from 'lucide-react';
-import { useApi } from '@salondz/api-client';
+import { ApiError, useApi } from '@salondz/api-client';
 import { WILAYA_BY_CODE } from '@salondz/constants';
 import { BottomSheet, Button, Dim, Field, I, Input, Skeleton } from '@/components/ui';
 import { Wordmark } from '@/components/Wordmark';
@@ -115,11 +115,72 @@ function Camera({ titre, onLu, onClose }: { titre: string; onLu: (texte: string)
   );
 }
 
+/** Le code d'accès est demandé UNE fois : l'appareil le retient pour ce lien. */
+const clePin = (jeton: string) => `salondz:terrain-pin:${jeton}`;
+const pinGarde = (jeton: string) => {
+  try {
+    return localStorage.getItem(clePin(jeton)) ?? '';
+  } catch {
+    return '';
+  }
+};
+
+/** Écran du code d'accès (lien partagé + code donné à part). */
+function CodeAcces({ erreur, onCode }: { erreur: string | null; onCode: (pin: string) => void }) {
+  const [pin, setPin] = useState('');
+  return (
+    <main className="ft">
+      <header className="ft-hd">
+        <Wordmark pro size={1.1} />
+      </header>
+      <section className="ft-card ft-code">
+        <h1 className="ft-h">{t('Code d’accès')}</h1>
+        <Input
+          lg
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          value={pin}
+          onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))}
+          onKeyDown={(e) => e.key === 'Enter' && pin.length >= 4 && onCode(pin)}
+          aria-label={t('Code d’accès')}
+          dir="ltr"
+        />
+        {erreur && (
+          <p className="text-[1rem] text-danger" role="alert">
+            {erreur}
+          </p>
+        )}
+        <Button icon={ICONE.continuer} disabled={pin.length < 4} onClick={() => onCode(pin)}>
+          {t('Entrer')}
+        </Button>
+      </section>
+    </main>
+  );
+}
+
 export function Terrain() {
   const { jeton = '' } = useParams();
   const { api } = useApi();
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ['terrain', jeton], queryFn: () => api.terrain.lot(jeton), staleTime: 30_000 });
+  const [pin, setPin] = useState(() => pinGarde(jeton));
+  const q = useQuery({
+    queryKey: ['terrain', jeton, pin],
+    queryFn: () => api.terrain.lot(jeton, pin),
+    enabled: !!pin,
+    staleTime: 30_000,
+    retry: (n, e) => !(e instanceof ApiError && e.status < 500) && n < 2,
+  });
+  // Bon code : retenu sur l'appareil. Mauvais code : effacé, l'écran du code revient.
+  useEffect(() => {
+    if (q.isSuccess && pin) {
+      try {
+        localStorage.setItem(clePin(jeton), pin);
+      } catch {
+        /* navigation privée */
+      }
+    }
+  }, [q.isSuccess, pin, jeton]);
+  const codeRefuse = q.error instanceof ApiError && q.error.code.startsWith('TERRAIN_CODE');
   /** Ce que la caméra ou la saisie vise : le premier flyer du paquet, ou le dernier. */
   const [camera, setCamera] = useState<'debut' | 'fin' | null>(null);
   const [saisie, setSaisie] = useState<'debut' | 'fin' | null>(null);
@@ -148,12 +209,12 @@ export function Terrain() {
       const cible = camera ?? 'debut';
       setCamera(null);
       api.terrain
-        .flyer(jeton, m[1]!.toUpperCase())
+        .flyer(jeton, m[1]!.toUpperCase(), pin)
         .then((r) => poser(cible, r.numero))
         .catch((e) => setErreur(errorText(e)));
       return true;
     },
-    [api, jeton, camera, poser],
+    [api, jeton, pin, camera, poser],
   );
 
   /** « 7-0123 », « 0123 » ou « 123 » : le numéro dans le lot. */
@@ -183,7 +244,7 @@ export function Terrain() {
     setErreur(null);
     try {
       const pos = ici && typeof ici === 'object' ? ici : null;
-      const r = await api.terrain.distribuer(jeton, { numero: de, jusqua: a, salon: salon.trim() || null, lat: pos?.lat ?? null, lng: pos?.lng ?? null });
+      const r = await api.terrain.distribuer(jeton, { pin, numero: de, jusqua: a, salon: salon.trim() || null, lat: pos?.lat ?? null, lng: pos?.lng ?? null });
       try {
         navigator.vibrate?.([16, 50, 16]);
       } catch {
@@ -202,6 +263,21 @@ export function Terrain() {
     }
   };
 
+  if (!pin || codeRefuse)
+    return (
+      <CodeAcces
+        erreur={pin && codeRefuse ? errorText(q.error) : null}
+        onCode={(p) => {
+          try {
+            localStorage.removeItem(clePin(jeton));
+          } catch {
+            /* rien */
+          }
+          if (p === pin) void q.refetch();
+          else setPin(p);
+        }}
+      />
+    );
   if (q.isError)
     return (
       <main className="ft">

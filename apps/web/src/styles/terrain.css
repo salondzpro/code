@@ -131,3 +131,7 @@
 .ft-paquet .ft-total { align-items: center; justify-content: center; background: var(--surface-ink); box-shadow: none; padding: 10px 14px; }
 .ft-paquet .ft-total b { color: #fff; font-size: 1.714rem; line-height: 1; }
 .ft-paquet .ft-total span { color: rgb(255 255 255 / 0.7); font-size: 0.786rem; }
+
+/* Code d'accès du lien terrain, demandé une fois (27 déc. 2026). */
+.ft-code { display: flex; flex-direction: column; gap: 12px; }
+.ft-code input { text-align: center; letter-spacing: 0.4em; font-size: 1.5rem; }

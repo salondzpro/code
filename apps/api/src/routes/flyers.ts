@@ -21,6 +21,7 @@ import {
   codesPourImpression,
   creerLot,
   distribuer,
+  codeTerrain,
   numeroDuCode,
   enregistrerScan,
   flyersDuLot,
@@ -52,19 +53,41 @@ export const flyerScanRoutes: FastifyPluginAsyncZod = async (app) => {
   });
 };
 
+/** Code du lien terrain : demandé une fois sur le téléphone du distributeur, puis retenu par l'appareil.
+ *  Après 10 codes faux en 15 min, l'IP attend (un code à 4 chiffres ne doit pas se deviner en boucle). */
+const ratesCode = new Map<string, { n: number; depuis: number }>();
+async function verifierCode(pin: string | undefined, ip: string) {
+  const r = ratesCode.get(ip);
+  if (r && Date.now() - r.depuis > 15 * 60_000) ratesCode.delete(ip);
+  if ((ratesCode.get(ip)?.n ?? 0) >= 10) throw new AppError(429, 'TERRAIN_CODE_BLOQUE', 'Trop d’essais. Réessayez dans 15 minutes.');
+  if (pin && pin === (await codeTerrain())) return;
+  if (pin) {
+    const x = ratesCode.get(ip) ?? { n: 0, depuis: Date.now() };
+    x.n++;
+    ratesCode.set(ip, x);
+  }
+  throw new AppError(403, 'TERRAIN_CODE', pin ? 'Code incorrect.' : 'Code d’accès requis.');
+}
+
 export const terrainRoutes: FastifyPluginAsyncZod = async (app) => {
   const jeton = z.object({ jeton: z.string().min(20).max(40) });
-  app.get('/terrain/:jeton', { schema: { params: jeton } }, async (req, reply) => {
+  const pinQ = z.object({ pin: z.string().trim().max(12).optional() });
+  app.get('/terrain/:jeton', { schema: { params: jeton, querystring: pinQ } }, async (req, reply) => {
     reply.header('Cache-Control', 'private, no-store');
+    await verifierCode(req.query.pin, req.ip);
     const t = await terrain(req.params.jeton);
     if (!t) throw introuvable('Lien de distribution inconnu.');
     return t;
   });
   app.get(
     '/terrain/:jeton/flyer/:code',
-    { config: { rateLimit: { max: 120, timeWindow: '1 minute' } }, schema: { params: z.object({ jeton: z.string().min(20).max(40), code: z.string().trim().toUpperCase().max(20) }) } },
+    {
+      config: { rateLimit: { max: 120, timeWindow: '1 minute' } },
+      schema: { params: z.object({ jeton: z.string().min(20).max(40), code: z.string().trim().toUpperCase().max(20) }), querystring: pinQ },
+    },
     async (req, reply) => {
       reply.header('Cache-Control', 'private, no-store');
+      await verifierCode(req.query.pin, req.ip);
       if (!codeValide(req.params.code)) throw badRequest('FLYER', 'Ce QR n’est pas un flyer Salon DZ.');
       const r = await numeroDuCode(req.params.jeton, req.params.code);
       if (r === 'lot') throw introuvable('Lien de distribution inconnu.');
@@ -83,6 +106,7 @@ export const terrainRoutes: FastifyPluginAsyncZod = async (app) => {
           numero: z.number().int().min(1).max(20000).optional(),
           quantite: z.number().int().min(1).max(1000).optional(),
           jusqua: z.number().int().min(1).max(20000).optional(),
+          pin: z.string().trim().max(12).optional(),
           salon: z.string().trim().max(80).optional().nullable(),
           lat: z.number().min(-90).max(90).optional().nullable(),
           lng: z.number().min(-180).max(180).optional().nullable(),
@@ -91,6 +115,7 @@ export const terrainRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (req) => {
       const b = req.body;
+      await verifierCode(b.pin, req.ip);
       if (!b.code && !b.numero) throw badRequest('FLYER', 'Scannez le flyer ou tapez son numéro.');
       if (b.code && !codeValide(b.code)) throw badRequest('FLYER', 'Ce QR n’est pas un flyer Salon DZ.');
       const r = await distribuer(req.params.jeton, b);
@@ -103,7 +128,7 @@ export const terrainRoutes: FastifyPluginAsyncZod = async (app) => {
 
 /** Enregistré DANS `routes/admin.ts` : hérite de sa garde, de ses limites et de `no-store`. */
 export const adminFlyerRoutes: FastifyPluginAsyncZod = async (app) => {
-  app.get('/flyers', async () => tableauFlyers());
+  app.get('/flyers', async () => ({ ...(await tableauFlyers()), codeTerrain: await codeTerrain() }));
   app.post(
     '/flyers/lots',
     {

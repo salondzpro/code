@@ -173,7 +173,7 @@ function Classement({ titre, lignes }: { titre: string; lignes: { cle: string; n
 }
 
 // ------------------------------------------------------------------ un lot
-function Lot({ l }: { l: FlyerLot }) {
+function Lot({ l, code }: { l: FlyerLot; code: string }) {
   const { api } = useApi();
   const qc = useQueryClient();
   const [ouvert, setOuvert] = useState(false);
@@ -181,6 +181,8 @@ function Lot({ l }: { l: FlyerLot }) {
   const [copie, setCopie] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const lien = `${window.location.origin}/terrain/${l.terrainToken}`;
+  /** Ce qu'on envoie au distributeur : le lien et son code d'accès, demandé une fois sur son téléphone. */
+  const message = `${lien}\n${t('Code : {c}', { c: code })}`;
 
   const imprimer = async () => {
     setErr(null);
@@ -201,11 +203,11 @@ function Lot({ l }: { l: FlyerLot }) {
   };
   const copier = async () => {
     try {
-      await navigator.clipboard.writeText(lien);
+      await navigator.clipboard.writeText(message);
       setCopie(true);
       window.setTimeout(() => setCopie(false), 1800);
     } catch {
-      window.prompt(t('Lien terrain'), lien);
+      window.prompt(t('Lien terrain'), message);
     }
   };
 
@@ -482,7 +484,7 @@ export function AdminFlyers() {
           </div>
           <h2 className="adx-pub-h">{t('Lots')}</h2>
           {d.lots.map((l) => (
-            <Lot key={l.id} l={l} />
+            <Lot key={l.id} l={l} code={d.codeTerrain} />
           ))}
         </>
       )}

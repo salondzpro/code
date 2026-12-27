@@ -488,6 +488,23 @@ export async function lierFlyer(code: string, cible: string | null): Promise<'ok
 
 // ---------------------------------------------------------------- Page TERRAIN (distributeur, sans compte)
 
+/** Code d'accès des liens terrain (27 déc. 2026, choisi par le propriétaire : 1111). `app_settings.flyer_terrain_code`
+ *  le remplace s'il existe ; gardé 60 s en mémoire. */
+export const CODE_TERRAIN_DEFAUT = '1111';
+let codeCache: { v: string; at: number } | null = null;
+export async function codeTerrain(): Promise<string> {
+  if (codeCache && Date.now() - codeCache.at < 60_000) return codeCache.v;
+  const r = await db.from('app_settings').select('value').eq('key', 'flyer_terrain_code').maybeSingle();
+  let v = CODE_TERRAIN_DEFAUT;
+  if (!r.error && r.data?.value) {
+    const brut = typeof r.data.value === 'string' ? r.data.value : JSON.stringify(r.data.value);
+    const m = brut.match(/\d{4,8}/);
+    if (m) v = m[0];
+  }
+  codeCache = { v, at: Date.now() };
+  return v;
+}
+
 async function lotDuJeton(jeton: string) {
   if (!/^[A-Za-z0-9_-]{20,40}$/.test(jeton)) return null;
   const r = await db.from('flyer_lots').select('id, numero, modele, quantite, commune, zone, wilaya_code, distributeur_nom').eq('terrain_token', jeton).maybeSingle();
