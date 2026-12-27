@@ -83,6 +83,8 @@ const reserves = (() => {
 // balises de partage (aperçu WhatsApp/Instagram), tout le reste est l'application.
 const SITE_ROUTES = [
   { type: 'rewrite', source: '/s/*', destination: `${API_URL}/share/s/*` },
+  // Flyers suivis un par un (27 déc. 2026) : le QR imprimé `salondz.com/f/<code>` compte le scan et renvoie au store.
+  { type: 'rewrite', source: '/f/*', destination: `${API_URL}/f/*` },
   { type: 'rewrite', source: '/sitemap.xml', destination: `${API_URL}/sitemap.xml` },
   { type: 'rewrite', source: '/moi', destination: `${API_URL}/moi` },
   // Pages publiques : chacune son en-tête pour Google (`apps/web/scripts/seo-pages.mjs`).

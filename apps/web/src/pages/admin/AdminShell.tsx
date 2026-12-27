@@ -45,6 +45,7 @@ export const GROUPES: Record<string, Onglet[]> = {
   pubs: [
     { to: '/admin/marketing', label: 'Marketing' },
     { to: '/admin/pubs', label: 'Campagnes pub', owner: true },
+    { to: '/admin/flyers', label: 'Flyers', owner: true },
   ],
   notifs: [
     { to: '/admin/notifications', label: 'Campagnes' },

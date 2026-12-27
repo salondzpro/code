@@ -295,6 +295,67 @@ export interface AdminTableau extends AdminOverview {
 }
 
 /** Campagnes pub (16 déc. 2026) : chiffres du réseau + ce que la campagne a amené chez nous. */
+
+/** FLYERS SUIVIS UN PAR UN (27 déc. 2026, migration 0093). */
+export interface FlyerEntonnoir {
+  imprimes: number;
+  distribues: number;
+  scannes: number;
+  scans: number;
+  inscrits: number;
+  enLigne: number;
+  actifs: number;
+}
+export interface FlyerLot {
+  id: string;
+  numero: number;
+  modele: 'hommes' | 'femmes';
+  quantite: number;
+  wilayaCode: number | null;
+  commune: string | null;
+  zone: string | null;
+  distributeurNom: string | null;
+  distributeurTel: string | null;
+  terrainToken: string;
+  note: string | null;
+  createdAt: string;
+  entonnoir: FlyerEntonnoir;
+}
+export interface AdminFlyers {
+  total: FlyerEntonnoir;
+  lots: FlyerLot[];
+  zones: (FlyerEntonnoir & { wilayaCode: number | null; commune: string | null; zone: string | null })[];
+  distributeurs: (FlyerEntonnoir & { nom: string; tel: string | null })[];
+  points: { lat: number; lng: number; etat: 'distribue' | 'scanne' | 'inscrit' | 'actif'; lot: number; numero: number; salon: string | null }[];
+  scansParJour: { jour: string; n: number }[];
+}
+export interface FlyerDuLot {
+  code: string;
+  numero: number;
+  distribueAt: string | null;
+  distribueSalon: string | null;
+  gps: boolean;
+  scans: number;
+  premierScanAt: string | null;
+  pro: { id: string; nom: string; salon: string | null; enLigne: boolean; actif: boolean; par: string | null } | null;
+}
+export interface NouveauLotFlyers {
+  modele: 'hommes' | 'femmes';
+  quantite: number;
+  wilayaCode?: number | null;
+  commune?: string | null;
+  zone?: string | null;
+  distributeurNom?: string | null;
+  distributeurTel?: string | null;
+  note?: string | null;
+}
+export interface TerrainLot {
+  lot: { numero: number; modele: 'hommes' | 'femmes'; quantite: number; commune: string | null; zone: string | null; wilayaCode: number | null; distributeur: string | null };
+  distribues: number;
+  scannes: number;
+  derniers: { numero: number; at: string; salon: string | null; scanne: boolean }[];
+}
+
 export interface AdminCampagnePub {
   id: string;
   reseau: 'instagram' | 'facebook' | 'tiktok' | 'snapchat';
@@ -1110,6 +1171,12 @@ export function createApiClient(opts: ApiClientOptions) {
      * Administration de la place de marché. Toutes ces routes passent par `requireAdmin` côté
      * serveur : l'interface ne protège rien, une adresse devinée ne donne rien.
      */
+    /** Page TERRAIN des distributeurs de flyers : lien personnel du lot, sans compte (27 déc. 2026). */
+    terrain: {
+      lot: (jeton: string) => get<TerrainLot>(`/terrain/${jeton}`, undefined, false),
+      distribuer: (jeton: string, body: { code?: string; numero?: number; salon?: string | null; lat?: number | null; lng?: number | null }) =>
+        post<{ numero: number; deja: boolean }>(`/terrain/${jeton}/distribuer`, body),
+    },
     admin: {
       /** `mfa` faux : le code Google Authenticator n'a pas encore été saisi dans cette session (14 déc. 2026). */
       me: () => get<{ id: string; level: AdminLevel; mfa?: boolean }>('/admin/me'),
@@ -1117,6 +1184,12 @@ export function createApiClient(opts: ApiClientOptions) {
       tableau: () => get<AdminTableau>('/admin/tableau'),
       finances: () => get<AdminFinances>('/admin/finances'),
       pubs: (frais?: boolean) => get<AdminPubs>('/admin/pubs', (frais ? { frais: '1' } : {}) as Query),
+      flyers: () => get<AdminFlyers>('/admin/flyers'),
+      flyerLot: (id: string) => get<{ lot: { id: string; numero: number; modele: 'hommes' | 'femmes'; quantite: number }; flyers: FlyerDuLot[] }>(`/admin/flyers/lots/${id}`),
+      flyerCreerLot: (body: NouveauLotFlyers) => post<{ id: string; numero: number }>('/admin/flyers/lots', body),
+      flyerImpression: (id: string) =>
+        get<{ numero: number; modele: 'hommes' | 'femmes'; codes: { code: string; numero: number }[] }>(`/admin/flyers/lots/${id}/impression`),
+      flyerLier: (code: string, cible: string | null) => put<{ ok: true }>(`/admin/flyers/${code}/pro`, { cible }),
       salons: (q: { q?: string; status?: 'published' | 'draft'; wilaya?: number; activite?: 'actifs' | 'sans'; cursor?: string; limit?: number } = {}) =>
         get<Paginated<AdminSalonRow> & { total: number }>('/admin/salons', q as Query),
       salon: (id: string) => get<AdminSalonSheet>(`/admin/salons/${id}`),

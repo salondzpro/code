@@ -117,6 +117,10 @@ services:
       - type: rewrite
         source: /s/*
         destination: https://api.salondz.com/share/s/*
+      # Flyers suivis un par un (27 déc. 2026) : scan compté puis store.
+      - type: rewrite
+        source: /f/*
+        destination: https://api.salondz.com/f/*
       - type: rewrite
         source: /sitemap.xml
         destination: https://api.salondz.com/sitemap.xml

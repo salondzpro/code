@@ -30,6 +30,15 @@
             "exclude": true
           },
           {
+            "/": "/f/*",
+            "exclude": true,
+            "comment": "QR des flyers suivis (27 déc. 2026) : le scan passe TOUJOURS par le serveur (compté, puis store), jamais par une application installée"
+          },
+          {
+            "/": "/terrain/*",
+            "exclude": true
+          },
+          {
             "/": "/admin",
             "exclude": true
           },

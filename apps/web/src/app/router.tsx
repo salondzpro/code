@@ -153,6 +153,8 @@ const AdminTeam = lazyNamed(() => import('@/pages/admin/AdminTeam'), 'AdminTeam'
 const AdminFraude = lazyNamed(() => import('@/pages/admin/AdminFraude'), 'AdminFraude');
 const AdminFinances = lazyNamed(() => import('@/pages/admin/AdminFinances'), 'AdminFinances');
 const AdminPubs = lazyNamed(() => import('@/pages/admin/AdminPubs'), 'AdminPubs');
+const AdminFlyers = lazyNamed(() => import('@/pages/admin/AdminFlyers'), 'AdminFlyers');
+const Terrain = lazyNamed(() => import('@/pages/Terrain'), 'Terrain');
 const AdminUgc = lazyNamed(() => import('@/pages/admin/AdminUgc'), 'AdminUgc');
 
 /**
@@ -425,6 +427,7 @@ export const router = createBrowserRouter([
           { path: 'abonnements', element: <AdminPlans /> },
           { path: 'finances', element: <AdminFinances /> },
           { path: 'pubs', element: <AdminPubs /> },
+          { path: 'flyers', element: <AdminFlyers /> },
           { path: 'marketing', element: <AdminMarketing /> },
           { path: 'ugc', element: <AdminUgc /> },
           { path: 'statistiques', element: <AdminAudience /> },
@@ -437,6 +440,7 @@ export const router = createBrowserRouter([
       },
       // QR code des cartes Wallet : scanné par le pro → fiche de la cliente (11 déc. 2026).
       { path: '/carte/:serial', element: <CarteScan /> },
+      { path: '/terrain/:jeton', element: <Terrain /> },
       // Lien court des étiquettes : `salondz.com/<slug>` → page du salon (`/s/<slug>`).
       ...(PRO_ONLY ? [] : [{ path: '/app', element: <AppRedirect /> }, { path: '/telecharger', element: <AppRedirect /> }, { path: '/:slug', element: <RootSlug /> }]),
       { path: '*', element: <NotFound /> },

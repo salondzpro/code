@@ -39,8 +39,7 @@ import { ChartNoAxesColumn, BellRing,
   type LucideIcon,
   TrendingUp,
   Wallet,
-  Filter,
-} from 'lucide-react';
+  Filter, ScanLine } from 'lucide-react';
 import { pagesItems, useAdminBookings, useAdminProfiles, useAdminSalons } from '@salondz/api-client';
 import { BOOKING_STATUS_LABELS_FR, formatDateShortDZ, formatTimeDZ, wilayaName } from '@salondz/constants';
 import { useDebounced } from '@/lib/useDebounced';
@@ -64,6 +63,7 @@ export const FONCTIONS: Fonction[] = [
   { titre: 'Accueil', texte: 'À traiter, chiffres des 30 jours, courbe, derniers rendez-vous', to: '/admin', icone: LayoutGrid, mots: 'tableau bord accueil vue ensemble chiffres kpi traiter' },
   { titre: 'Finances', texte: 'Encaissé par la plateforme, paiements Chargily, échéances des abonnements', to: '/admin/finances', icone: Wallet, mots: 'finances argent encaissé chiffre affaires revenu paiement chargily échéance facture caisse' },
   { titre: 'UGC', texte: 'Créer une annonce Instagram, story ou post, en image ou en vidéo animée', to: '/admin/ugc', icone: Clapperboard, mots: 'ugc annonce instagram story post reel créateur vidéo image télécharger recrutement visuel animation outil 4k' },
+  { titre: 'Flyers', texte: 'Lots, fichier imprimeur, distributeurs, scans, pros inscrites par zone', to: '/admin/flyers', icone: ScanLine, mots: 'flyers flyer prospectus impression imprimeur qr scan distributeur commercial terrain zone wilaya commune lot', owner: true },
   { titre: 'Campagnes pub', texte: 'Pubs Instagram, TikTok, Snapchat : dépense, vues, clics, pros inscrits', to: '/admin/pubs', icone: Megaphone, mots: 'campagnes pub publicité ads meta instagram tiktok snapchat dépense budget clics vues coût', owner: true },
   { titre: 'Salons sans rendez-vous', texte: 'Publiés, aucune réservation sur 30 jours', to: '/admin/salons?activite=sans', icone: Store, mots: 'inactif dort sans rendez-vous rdv relancer vide' },
   { titre: 'Statistiques de visite', texte: 'Visiteurs, pages vues, temps passé, où les clients abandonnent, ce qui favorise ou freine la réservation', to: '/admin/statistiques', icone: ChartNoAxesColumn, mots: 'statistiques stats visite visiteur audience trafic analytics page vue abandon sortie rebond parcours tunnel conversion provenance instagram tiktok google appareil mobile flux' },

@@ -45,6 +45,7 @@ import { PRO_MESSAGES } from '@salondz/constants';
 import { issueControlToken } from '../lib/control';
 import { config } from '../config';
 import { forbidden } from '../lib/errors';
+import { adminFlyerRoutes } from './flyers';
 
 /**
  * Compteurs du carnet « Mes contacts » par compte (migration 0073) : nombre importé depuis le
@@ -93,6 +94,9 @@ const adminRoutes: FastifyPluginAsyncZod = async (app) => {
 
   /** Qui suis-je ? L'interface s'en sert pour afficher ou non les actions du niveau `owner`. */
   app.get('/me', async (req) => ({ id: req.admin!.id, level: req.admin!.level, mfa: req.admin!.mfa }));
+
+  /** Flyers suivis un par un (27 déc. 2026, `routes/flyers.ts`). */
+  await app.register(adminFlyerRoutes);
 
   /** Mesure d'audience (8 déc. 2026) : visites, pages, sorties, parcours et constats sur N jours. */
   app.get('/audience', { schema: { querystring: z.object({ days: z.coerce.number().int().min(1).max(180).default(30) }) } }, async (req) =>

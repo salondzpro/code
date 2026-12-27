@@ -17,6 +17,8 @@ export const RESERVED_ROOT_SEGMENTS: readonly string[] = [
   // Réécritures et fichiers servis par le site ou l'API
   'moi', 'sitemap', 'share', 'api', 'assets', 'fonts', 'demo', 'well-known', 'robots', 'index', 'sw',
   'manifest', 'favicon', 'icon', 'hors-ligne', 'static', 'v1', 'internal',
+  // Flyers suivis (27 déc. 2026) : QR imprimés `/f/<code>`, page des distributeurs `/terrain/<jeton>`.
+  'f', 'terrain', 'flyers',
   // Réservés pour des pages à venir
   'salon', 'salons', 'recherche', 'search', 'reserver', 'reservation', 'reservations', 'login', 'signup',
   'contact', 'blog', 'offres', 'tarifs', 'pricing', 'a-propos', 'about', 'legal', 'help', 'support',

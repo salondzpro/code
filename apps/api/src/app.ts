@@ -19,6 +19,7 @@ import { AppError, fromPostgrest } from './lib/errors';
 import { TRUSTED_PROXIES } from './lib/proxy';
 import healthRoutes from './routes/health';
 import shareRoutes from './routes/share';
+import { flyerScanRoutes, terrainRoutes } from './routes/flyers';
 import planRoutes from './routes/plan';
 import authRoutes from './routes/auth';
 import webhookRoutes from './routes/webhooks';
@@ -222,6 +223,8 @@ export async function buildApp(): Promise<App> {
 
   await app.register(healthRoutes);
   await app.register(shareRoutes);
+  await app.register(flyerScanRoutes);
+  await app.register(terrainRoutes, { prefix: '/v1' });
   await app.register(planRoutes);
   await app.register(authRoutes, { prefix: '/v1' });
   await app.register(webhookRoutes, { prefix: '/v1' });

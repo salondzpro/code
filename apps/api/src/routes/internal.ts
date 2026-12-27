@@ -286,6 +286,8 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
     await bilanHebdoPros(req.log).catch((err) => req.log.error({ err }, 'cron: bilan marketing des pros'));
     // Cartes Wallet : décor des fêtes allumé ou éteint sur toutes les cartes au changement de saison (11 déc. 2026).
     await import('../lib/wallet').then((m) => m.walletSaison(req.log)).catch((err) => req.log.error({ err }, 'cron: saison des cartes Wallet'));
+    // Flyers : scans rapprochés des pros inscrites ensuite (27 déc. 2026, `lib/flyers.ts`).
+    await import('../lib/flyers').then((m) => m.attribuerFlyers()).catch((err) => req.log.error({ err }, 'cron: rattachement des flyers'));
 
     // 4) Push en attente (rattrape aussi les notifs créées hors API)
     const pushed = await dispatchPendingPush(req.log).catch((err) => {

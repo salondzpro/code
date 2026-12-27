@@ -31,10 +31,10 @@ function numeroDe(texte: string): string | null {
 }
 const formater = (s: string) => s.replace(/[^2-9A-HJ-NP-Za-hj-np-z]/g, '').toUpperCase().slice(0, 12).replace(/(.{4})(?=.)/g, '$1 ');
 
-type Lecteur = (source: CanvasImageSource, w: number, h: number) => Promise<string | null>;
+export type Lecteur = (source: CanvasImageSource, w: number, h: number) => Promise<string | null>;
 
 /** Le meilleur décodeur disponible : celui du navigateur, sinon jsQR. */
-async function lecteur(canvas: HTMLCanvasElement): Promise<Lecteur> {
+export async function lecteur(canvas: HTMLCanvasElement): Promise<Lecteur> {
   const BD = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => { detect: (s: CanvasImageSource) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
   if (BD) {
     try {
