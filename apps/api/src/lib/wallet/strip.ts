@@ -38,7 +38,8 @@ const HALOS: { cx: number; cy: number; rx: number; ry: number; c: Rgb; a: number
 
 export const STRIP_W = 375;
 export const STRIP_H = 144;
-const MARGE = 20;
+/** Marge des champs de Wallet : le bandeau s'aligne sur eux. */
+const MARGE = 16;
 
 export interface StripInput {
   /** Première ligne, à l'encre (le nom du salon). */
@@ -52,7 +53,7 @@ export interface StripInput {
   gift: boolean;
   /** Décor saisonnier (`saisonWallet` dans index.ts) : flocons, éclats dorés, « Bonnes fêtes ». */
   saison: 'fetes' | null;
-  /** Photo de profil du salon (`logo.ts`) ; absente : titre centré, comme avant. */
+  /** Photo de profil du salon (`logo.ts`) ; absente : même disposition, sans le rond. */
   logo?: StripLogo | null;
 }
 /** Le logo, déjà réduit : RVB carré de 62 points à chaque échelle. */
@@ -346,13 +347,12 @@ function poserLogo(px: Px, img: Uint8Array, cx: number, cy: number, r: number) {
   }
 }
 
-/** Tampons (passages) ou barre (points), centrés sur la ligne `cy`. */
-function progression(px: Px, p: StripInput, cy: number, utile: number) {
+/** Tampons (visites) ou barre (points), depuis la marge de gauche, sur la ligne `cy`. */
+function progression(px: Px, p: StripInput, cy: number) {
   if (p.mode === 'points') {
     const r = 13;
-    const largeurBarre = Math.min(240, utile - 2 * r - 12);
-    const x0 = (STRIP_W - (largeurBarre + 12 + 2 * r)) / 2;
-    const x1 = x0 + largeurBarre;
+    const x0 = MARGE;
+    const x1 = STRIP_W - MARGE - 2 * r - 12;
     const gx = x1 + 12 + r;
     const pct = p.gift ? 1 : Math.max(0, Math.min(1, p.progress / Math.max(1, p.threshold)));
     const boxB: [number, number, number, number] = [x0 - 2, cy - 8, x1 + 2, cy + 8];
@@ -371,9 +371,8 @@ function progression(px: Px, p: StripInput, cy: number, utile: number) {
     const ecartT = 8;
     const diam = Math.min(26, (STRIP_W - MARGE * 2 - (n - 1) * ecartT) / n);
     const r = diam / 2;
-    const total = n * diam + (n - 1) * ecartT;
     for (let i = 0; i < n; i++) {
-      const cx = (STRIP_W - total) / 2 + r + i * (diam + ecartT);
+      const cx = MARGE + r + i * (diam + ecartT);
       const box: [number, number, number, number] = [cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2];
       if (i === n - 1) {
         if (p.gift) {
@@ -396,73 +395,42 @@ function progression(px: Px, p: StripInput, cy: number, utile: number) {
   }
 }
 
-/** Bandeau AVEC le logo du salon : logo à gauche, nom et cadeau à droite, progression dessous. */
-function renderAvecLogo(px: Px, p: StripInput, img: Uint8Array): Buffer {
-  const r = 31;
-  const x0 = 26;
-  const tx = x0 + r * 2 + 14;
-  const large = STRIP_W - MARGE - tx;
-  const sur = p.saison === 'fetes' ? 'Bonnes fêtes' : '';
-  const s1 = taille(p.title, 24, 17, large);
-  const s2 = p.subtitle ? Math.min(s1, taille(p.subtitle, 16, 12, large)) : 0;
-  const l1 = tenir(p.title, s1, large);
-  const l2 = p.subtitle ? tenir(p.subtitle, s2, large) : '';
-  const hTexte = (sur ? 16 : 0) + s1 * 1.1 + (l2 ? s2 * 1.25 : 0);
-  const top = (STRIP_H - (r * 2 + (p.mode ? 12 + 26 : 0))) / 2;
-  const cyLogo = top + r;
-  const cyProg = top + r * 2 + 12 + 13;
-  const t0 = cyLogo - hTexte / 2;
-  if (sur) {
-    const zones: Zone[] = [[x0 - 4, top - 4, tx + Math.max(largeur(l1, s1), largeur(l2, s2 || 1), largeur(sur, 12.5)), top + r * 2 + 4]];
-    if (p.mode) zones.push([MARGE, cyProg - 15, STRIP_W - MARGE, cyProg + 15]);
-    fetes(px, zones);
-  }
-  poserLogo(px, img, x0 + r, cyLogo, r);
-  const gauche = (txt: string, base: number, size: number, c: Rgb) => ecrire(px, txt, tx + largeur(txt, size) / 2, base, size, c);
-  if (sur) gauche(sur, t0 + 11, 12.5, OR);
-  const base1 = t0 + (sur ? 16 : 0) + s1 * 0.86;
-  gauche(l1, base1, s1, C.encre);
-  if (l2) gauche(l2, base1 + s1 * 0.24 + s2 * 0.98, s2, C.texte);
-  progression(px, p, cyProg, STRIP_W - MARGE * 2);
-  return png(px.w, px.h, px.data);
-}
-
+/**
+ * UNE disposition, avec ou sans logo (27 déc. 2026) : le salon, ce qu'il reste à faire, la progression,
+ * tout aligné à gauche sur les champs de Wallet. Le logo, s'il existe, se pose devant le texte.
+ */
 export function renderStrip(p: StripInput, scale: number): Buffer {
   const px: Px = { w: STRIP_W * scale, h: STRIP_H * scale, scale, data: new Uint8Array(STRIP_W * STRIP_H * scale * scale * 3) };
   fond(px);
   const img = p.logo?.px[scale];
-  if (img) return renderAvecLogo(px, p, img);
-
-  // Titre : le nom du salon le plus grand possible (28 → 19 points) ; la ligne grise jamais plus
-  // grande que lui (24 → 16). Au-delà, « … ».
-  const utile = STRIP_W - MARGE * 2 - (p.saison ? 40 : 0);
-  const s1 = taille(p.title, 28, 19, utile);
-  const s2 = p.subtitle ? Math.min(s1, taille(p.subtitle, 24, 16, utile)) : 0;
-  const l1 = tenir(p.title, s1, utile);
-  const l2 = p.subtitle ? tenir(p.subtitle, s2, utile) : '';
+  const r = 31;
+  const cxLogo = MARGE + 3 + r;
+  const tx = img ? cxLogo + r + 14 : MARGE;
+  const large = STRIP_W - MARGE - tx;
   const sur = p.saison === 'fetes' ? 'Bonnes fêtes' : '';
-  const hSur = sur ? 17 : 0;
-  const hTexte = s1 * 1.06 + (l2 ? s2 * 1.12 : 0);
-  const hTampons = p.mode ? 26 : 0;
-  const ecart = p.mode ? 12 : 0;
-  const top = (STRIP_H - (hSur + hTexte + ecart + hTampons)) / 2;
-  if (p.saison === 'fetes') {
-    // Le décor contourne ce qui se lit : lignes de texte et rangée des tampons (ou barre).
-    const centre = (w: number, y0: number, y1: number): Zone => [(STRIP_W - w) / 2, y0, (STRIP_W + w) / 2, y1];
-    const zones: Zone[] = [centre(largeur(l1, s1), top + hSur, top + hSur + s1 * 1.06)];
-    if (l2) zones.push(centre(largeur(l2, s2), top + hSur + s1 * 1.06, top + hSur + hTexte));
-    const nT = p.threshold + 1;
-    const largeurTampons =
-      p.mode === 'points' ? Math.min(240, utile - 38) + 38 : nT * Math.min(26, (STRIP_W - MARGE * 2 - (nT - 1) * 8) / nT) + (nT - 1) * 8;
-    if (p.mode) zones.push(centre(largeurTampons, top + hSur + hTexte + ecart - 2, top + hSur + hTexte + ecart + hTampons + 2));
+  const s1 = img ? taille(p.title, 24, 17, large) : taille(p.title, 28, 19, large);
+  const s2 = p.subtitle ? Math.min(s1, taille(p.subtitle, img ? 16 : 18, 12, large)) : 0;
+  const l1 = tenir(p.title, s1, large);
+  const l2 = p.subtitle ? tenir(p.subtitle, s2, large) : '';
+  const hSur = sur ? 16 : 0;
+  const hTexte = hSur + s1 * 1.1 + (l2 ? s2 * 1.25 : 0);
+  const hBloc = img ? Math.max(r * 2, hTexte) : hTexte;
+  const top = (STRIP_H - (hBloc + (p.mode ? 12 + 26 : 0))) / 2;
+  const cyProg = top + hBloc + 12 + 13;
+  const t0 = top + (hBloc - hTexte) / 2;
+  if (sur) {
+    // Le décor contourne ce qui se lit : logo, texte et progression.
+    const zones: Zone[] = [[MARGE - 4, top - 4, tx + Math.max(largeur(l1, s1), l2 ? largeur(l2, s2) : 0, largeur(sur, 12.5)), top + hBloc + 4]];
+    if (p.mode) zones.push([MARGE, cyProg - 15, STRIP_W - MARGE, cyProg + 15]);
     fetes(px, zones);
-  }  if (sur) ecrire(px, sur, STRIP_W / 2, top + 11, 12.5, OR);
-  const base1 = top + hSur + s1 * 0.86;
-  ecrire(px, l1, STRIP_W / 2, base1, s1, C.encre);
-  if (l2) ecrire(px, l2, STRIP_W / 2, base1 + s1 * 0.2 + s2 * 0.98, s2, C.gris);
-
-  const cy = top + hSur + hTexte + ecart + hTampons / 2;
-  progression(px, p, cy, utile);
+  }
+  if (img) poserLogo(px, img, cxLogo, top + hBloc / 2, r);
+  const gauche = (txt: string, base: number, size: number, c: Rgb) => ecrire(px, txt, tx + largeur(txt, size) / 2, base, size, c);
+  if (sur) gauche(sur, t0 + 11, 12.5, OR);
+  const base1 = t0 + hSur + s1 * 0.86;
+  gauche(l1, base1, s1, C.encre);
+  if (l2) gauche(l2, base1 + s1 * 0.24 + s2 * 0.98, s2, C.texte);
+  if (p.mode) progression(px, p, cyProg);
   return png(px.w, px.h, px.data);
 }
 

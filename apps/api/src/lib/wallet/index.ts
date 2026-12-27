@@ -274,9 +274,9 @@ export function contentHash(c: PassContent): string {
   return createHash('sha256').update(JSON.stringify(visible)).digest('hex').slice(0, 32);
 }
 /** À augmenter quand l'apparence de la carte change : toutes les cartes se redemandent. */
-const PASS_DESIGN = 3;
+const PASS_DESIGN = 4;
 /** À augmenter pour que le cron relise UNE fois toutes les cartes (seules celles qui changent sont poussées). */
-const PASS_TOURNEE = 1;
+const PASS_TOURNEE = 2;
 
 /**
  * DÉCOR DES FÊTES (11 déc. 2026, demande du propriétaire : « un peu de Noël ») : flocons, éclats dorés
@@ -315,16 +315,19 @@ const dateMois = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numer
 function bandeau(c: PassContent): StripInput {
   const p = c.program;
   // La phrase grise dit ce qu'il RESTE à faire (« Plus que 2 visites pour −20 % ») : c'est elle qui
-  // fait revenir. Programme pas encore commencé : la règle du salon. Cadeau gagné : jusqu'à quand.
+  // fait revenir. Programme pas encore commencé : la règle du salon. Cadeau gagné : ce qu'il donne et
+  // la condition du salon ; sa date limite est un champ de la carte.
   let subtitle = 'Carte de fidélité';
   const reste = c.threshold - c.progress;
-  if (p && c.gift) subtitle = c.giftExpiresAt ? `${loyaltyReward(p)} offert jusqu’au ${dateMois(c.giftExpiresAt)}` : `${loyaltyReward(p)} offert`;
+  const cond = p ? loyaltyCondition(p) : null;
+  if (p && c.gift) subtitle = cond ? `${loyaltyReward(p)} sur votre visite ${cond}` : `${loyaltyReward(p)} sur votre prochaine visite`;
   else if (p && p.mode === 'visits') subtitle = c.progress === 0 ? loyaltyHeadline(p) : reste === 1 ? `Plus qu’une visite pour ${loyaltyReward(p)}` : `Plus que ${reste} visites pour ${loyaltyReward(p)}`;
   else if (p && p.mode === 'points') subtitle = c.progress === 0 ? loyaltyHeadline(p) : `Plus que ${reste} points pour ${loyaltyReward(p)}`;
-  else if (p && c.code) subtitle = `${loyaltyReward(p)} avec le code ${c.code}`;
+  else if (p && c.code) subtitle = `${loyaltyReward(p)} avec votre code${cond ? ` ${cond}` : ''}`;
   return {
     title: ecrivable(c.salon.name) ? c.salon.name : 'Carte de fidélité',
-    subtitle,
+    // `formatDA` sépare les milliers par une espace insécable, absente de l'atlas (« −1?000?DA »).
+    subtitle: subtitle.replace(/[\u00a0\u202f]/g, ' '),
     mode: p && p.mode !== 'promo' ? p.mode : null,
     threshold: c.threshold,
     progress: c.progress,
@@ -342,8 +345,8 @@ export function applePassJson(c: PassContent, pass: PassRow) {
     p && p.mode !== 'promo'
       ? {
           key: 'progress',
-          label: p.mode === 'points' ? 'POINTS' : 'PASSAGES',
-          value: c.gift ? 'Cadeau' : `${c.progress}/${c.threshold}`,
+          label: c.gift ? 'CADEAU' : p.mode === 'points' ? 'POINTS' : 'VISITES',
+          value: c.gift ? 'Gagné' : `${c.progress}/${c.threshold}`,
           ...(c.gift ? {} : { changeMessage: p.mode === 'points' ? 'Vos points : %@' : 'Visite enregistrée : %@' }),
           textAlignment: 'PKTextAlignmentRight',
         }
@@ -352,7 +355,10 @@ export function applePassJson(c: PassContent, pass: PassRow) {
         : null;
   // DEUX champs sous le bandeau : Wallet les écrit plus grand quand ils ne se partagent pas la ligne.
   const secondary: object[] = [{ key: 'next', label: 'PROCHAIN RENDEZ-VOUS', value: c.next?.label ?? 'À réserver' }];
-  if (c.holder) secondary.push({ key: 'holder', label: 'TITULAIRE', value: c.holder, textAlignment: 'PKTextAlignmentRight' });
+  // Un cadeau ou un code en cours : sa date limite prend la place du titulaire, qui passe au dos.
+  const limite = c.gift ? c.giftExpiresAt : c.code ? c.codeUntil : null;
+  if (limite) secondary.push({ key: 'until', label: 'VALABLE JUSQU’AU', value: dateMois(limite), textAlignment: 'PKTextAlignmentRight' });
+  else if (c.holder) secondary.push({ key: 'holder', label: 'TITULAIRE', value: c.holder, textAlignment: 'PKTextAlignmentRight' });
   const back: object[] = [
     // Le message du salon : son changement s'affiche sur l'écran verrouillé.
     { key: 'news', label: 'Message du salon', value: c.message?.text ?? '—', changeMessage: '%@' },
@@ -373,6 +379,7 @@ export function applePassJson(c: PassContent, pass: PassRow) {
   }
   back.push({ key: 'book', label: 'Réserver', value: sansProtocole(lien), attributedValue: `<a href="${lien}">${sansProtocole(lien)}</a>` });
   if (c.salon.address || c.salon.city) back.push({ key: 'address', label: 'Adresse', value: [c.salon.address, c.salon.city].filter(Boolean).join(', ') });
+  if (limite && c.holder) back.push({ key: 'holder', label: 'Titulaire', value: c.holder });
   back.push({ key: 'number', label: 'N° de carte', value: formatSerial(c.serial) });
   back.push({ key: 'cards', label: 'Mes cartes', value: 'salondz.com/fidelite', attributedValue: `<a href="${webOrigin()}/fidelite">salondz.com/fidelite</a>` });
 
