@@ -9,7 +9,7 @@ import { unauthorized, unwrap } from '../lib/errors';
 import { dispatchPendingPush, remettreEnFile } from '../lib/push';
 import { runDueCampaigns } from '../lib/campaigns';
 import { runDailyRecaps } from '../lib/dailyRecap';
-import { CLIENT_REMINDER_MINUTES, NOTIFICATION_MAX_AGE_DAYS, NOTIFICATION_READ_TTL_DAYS, PENDING_REMINDER_HOURS, PENDING_REQUEST_TTL_HOURS, PENDING_SHORT_NOTICE_HOURS, PENDING_SHORT_REMINDER_MINUTES, PRO_REMINDER_LEAD_MINUTES } from '@salondz/constants';
+import { CLIENT_REMINDER_MINUTES, NOTIFICATION_MAX_AGE_DAYS, NOTIFICATION_READ_TTL_DAYS, PENDING_REMINDER_HOURS, PENDING_REQUEST_TTL_HOURS, PENDING_SHORT_NOTICE_HOURS, PENDING_SHORT_REMINDER_MINUTES, PRO_REMINDER_LEAD_MINUTES, REVIEW_REMINDER_HOURS, REVIEW_REMINDER_MAX_HOURS } from '@salondz/constants';
 import { notifySlotFreed } from '../lib/waitlist';
 import { purgeAudience } from '../lib/audience';
 import { purgerPhotos } from '../lib/referencePhoto';
@@ -110,6 +110,7 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
     };
     const envoyes: Record<string, number> = {};
     let rappelsPro = 0;
+    let relancesAvis = 0;
     let completed: { id: string }[] = [];
     let expired: { id: string; salon_id: string; staff_id: string | null; service_id: string | null; starts_at: string; ends_at: string }[] = [];
     await etape('rappels client', async () => {
@@ -178,6 +179,33 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
         .lt('ends_at', new Date(now - 3 * 3_600_000).toISOString())
         .select('id');
       completed = unwrap(doneRes) as { id: string }[];
+    });
+
+    // 2 bis) Avis : UNE relance, REVIEW_REMINDER_HOURS après la visite, à qui n'a pas noté (27 déc. 2026).
+    //        Déjà noté : marqué traité, sans notification. Aucun avis n'est jamais écrit à sa place.
+    await etape('relance avis', async () => {
+      const res = await db
+        .from('bookings')
+        .select('id, client_id, service_name, salons(name), reviews(id)')
+        .eq('status', 'completed')
+        .is('review_reminder_sent_at', null)
+        .not('client_id', 'is', null)
+        .gte('ends_at', new Date(now - REVIEW_REMINDER_MAX_HOURS * 3_600_000).toISOString())
+        .lt('ends_at', new Date(now - REVIEW_REMINDER_HOURS * 3_600_000).toISOString())
+        .limit(500);
+      const dus = unwrap(res) as unknown as { id: string; client_id: string; service_name: string; salons: { name: string } | null; reviews: { id: string }[] | { id: string } | null }[];
+      relancesAvis = await reserverPuisNotifier(dus, 'review_reminder_sent_at', (b) =>
+        (Array.isArray(b.reviews) ? b.reviews.length > 0 : !!b.reviews)
+          ? null
+          : {
+              user_id: b.client_id,
+              type: 'booking_completed',
+              title: 'Comment était votre rendez-vous ?',
+              body: `${b.salons?.name ?? 'Votre salon'} · ${b.service_name}`,
+              data: { bookingId: b.id, kind: 'review_reminder', url: `/rendez-vous/${b.id}/noter` },
+              booking_id: b.id,
+            },
+      );
     });
 
     // 3a) Relance du professionnel : une demande attend sa réponse depuis PENDING_REMINDER_HOURS et le
@@ -342,7 +370,7 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
       .upsert({ key: 'cron_last_tick', value: new Date(now).toISOString(), updated_at: new Date().toISOString() }, { onConflict: 'key' });
     if (beat.error) req.log.warn({ err: beat.error }, 'cron heartbeat');
 
-    return { reminders1h: envoyes.reminder_1h_sent_at ?? 0, reminders30m: envoyes.reminder_30m_sent_at ?? 0, proReminders: rappelsPro, autoCompleted: completed.length, expired: expired.length, pushed, purged, purgedKeys: purgedKeys.count ?? 0, plansExpired, campaigns, erreurs };
+    return { reminders1h: envoyes.reminder_1h_sent_at ?? 0, reminders30m: envoyes.reminder_30m_sent_at ?? 0, proReminders: rappelsPro, reviewReminders: relancesAvis, autoCompleted: completed.length, expired: expired.length, pushed, purged, purgedKeys: purgedKeys.count ?? 0, plansExpired, campaigns, erreurs };
   }
 };
 

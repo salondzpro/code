@@ -30,7 +30,9 @@ import {
   isLate,
   localDateTimeToISO,
   toLocalDateKey,
+  REVIEW_PROBLEM_MAX_RATING,
   REVIEW_SUMMARY_MIN_REVIEWS,
+  reviewEditDaysLeft,
   DEFAULT_LABEL_SETTINGS,
   normalizeLabelSocials,
   nettoyerCompte,
@@ -331,6 +333,10 @@ on('GET', '/salons/:id/availability', (c, p) => {
   return ok({ salonId: s.id, serviceId: ids[0]!, serviceIds: ids, date, slotIntervalMinutes: s.slotIntervalMinutes, durationMinutes: duration, slots, nextAvailable });
 });
 
+on('GET', '/salons/:id/trust', (c, p) => {
+  const honored = c.w.bookings.filter((b) => b.salonId === p.id && b.status === 'completed' && b.source === 'online').length;
+  return ok({ honored, noIssue: honored > 0 && !c.w.reviews.some((r) => r.salonId === p.id && r.rating <= REVIEW_PROBLEM_MAX_RATING) });
+});
 on('GET', '/salons/:id/reviews', (c, p) => {
   const limit = num(c.query.get('limit'), 20);
   const offset = num(c.query.get('offset'), 0);
@@ -775,6 +781,21 @@ on('POST', '/bookings/:id/reschedule', (c, p) => {
   return ok(withSalon(c.w, b));
 });
 
+const monAvis = (c: Ctx, bookingId: string | undefined) => {
+  const u = requireUser(c);
+  const r = c.w.reviews.find((x) => x.bookingId === bookingId && x.clientId === u.id);
+  if (!r) throw notFound('Avis');
+  return r;
+};
+on('GET', '/bookings/:id/review', (c, p) => ok(monAvis(c, p.id)));
+on('PATCH', '/bookings/:id/review', (c, p) => {
+  const r = monAvis(c, p.id);
+  if (!reviewEditDaysLeft(r.createdAt)) throw conflict('REVIEW_LOCKED', 'Votre avis est définitif : il ne peut plus être modifié.');
+  Object.assign(r, { rating: c.body.rating, comment: (c.body.comment as string | undefined) ?? null });
+  refreshRating(c.w, r.salonId);
+  saveWorld();
+  return ok(r);
+});
 on('POST', '/bookings/:id/review', (c, p) => {
   const u = requireUser(c);
   const b = c.w.bookings.find((x) => x.id === p.id);

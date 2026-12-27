@@ -156,12 +156,13 @@ function HistoryCard({ b }: { b: BookingWithSalon }) {
           </Link>
           {b.status === 'completed' &&
             (b.reviewRating != null ? (
-              <span
-                className="flex items-center gap-1.5 self-center px-3 text-[1rem] font-semibold"
-                aria-label={`Votre note : ${b.reviewRating} sur 5`}
+              <Link
+                to={`/rendez-vous/${b.id}/noter`}
+                className="flex items-center gap-1.5 self-center px-3 py-2 text-[1rem] font-semibold"
+                aria-label={`${t('Mon avis')} : ${t('{n} sur 5', { n: b.reviewRating })}`}
               >
                 <I icon={Star} size={18} className="fill-current" /> {b.reviewRating}/5
-              </span>
+              </Link>
             ) : (
               <Link to={`/rendez-vous/${b.id}/noter`} className="pl-btn pl-btn-out pl-btn-sm !w-auto">
                 <I icon={Star} size={16} /> {t("Noter")}

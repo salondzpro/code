@@ -231,7 +231,9 @@ export function BookingDetail() {
         );
       })()}
       {b.status === 'completed' && b.reviewRating != null && (
-        <p className="p text-center">{t('Vous avez noté ce rendez-vous {n}/5.', { n: b.reviewRating })}</p>
+        <LinkButton to={`/rendez-vous/${b.id}/noter`} variant="g" sm icon={ICONE.avis}>
+          {t('Mon avis')} · {b.reviewRating}/5
+        </LinkButton>
       )}
 
       {plus && (

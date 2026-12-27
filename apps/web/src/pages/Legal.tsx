@@ -117,6 +117,8 @@ function TermsFr() {
         Seule la personne ayant effectué le rendez-vous peut laisser un avis, une fois le rendez-vous terminé. Les avis reflètent une
         expérience réelle et restent factuels et respectueux ; ils sont publiés sous le prénom et l'initiale du nom. L'Éditeur peut retirer
         un avis manifestement abusif, injurieux, discriminatoire ou sans rapport avec la prestation, et suspendre l'auteur d'avis frauduleux.
+        L'auteur peut modifier son avis pendant 7 jours après sa publication ; il devient ensuite définitif. Aucun avis n'est publié à la
+        place d'un Client qui ne s'est pas exprimé.
       </p>
       <h2>8. Propriété intellectuelle</h2>
       <p>

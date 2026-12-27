@@ -265,6 +265,9 @@ export const reviewsResponse = z.object({
   nextCursor: z.string().nullable(),
 });
 
+/** `GET /v1/salons/:id/trust` */
+export const salonTrustResponse = z.object({ honored: num(), noIssue: z.boolean() });
+
 export const reviewSummaryResponse = z.object({ summary: z.string().nullable() });
 
 // ---------- Garde-fou de compilation ----------

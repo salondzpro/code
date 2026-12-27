@@ -24,6 +24,7 @@ const TITRES: Regle[] = [
   [/^Demande expirée$/, 'انتهت صلاحية الطلب', 'Request expired'],
   [/^Absence signalée$/, 'تم تسجيل غياب', 'No-show reported'],
   [/^Merci pour votre visite$/, 'شكرًا على زيارتك', 'Thanks for your visit'],
+  [/^Comment était votre rendez-vous \?$/, 'كيف كان موعدك؟', 'How was your appointment?'],
   [/^Rendez-vous dans 1 h$/, 'موعد بعد ساعة', 'Appointment in 1 h'],
   [/^Rappel : rendez-vous dans 1 h$/, 'تذكير: موعدك بعد ساعة', 'Reminder: appointment in 1 h'],
   [/^Rappel : rendez-vous dans 30 min$/, 'تذكير: موعدك بعد 30 دقيقة', 'Reminder: appointment in 30 min'],

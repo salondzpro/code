@@ -152,6 +152,15 @@ export const useNotificationsInfinite = (enabled = true) => {
   });
 };
 /** Synthèse IA des avis : demandée seulement quand le salon a assez d'avis (`enabled`). */
+export const useSalonTrust = (salonId: string) => {
+  const { api } = useApi();
+  return useQuery({
+    queryKey: ['salon', 'trust', salonId] as const,
+    queryFn: () => api.public.trust(salonId),
+    staleTime: 60_000,
+    enabled: !!salonId,
+  });
+};
 export const useReviewSummary = (salonId: string, locale: string, enabled: boolean) => {
   const { api } = useApi();
   return useQuery({
@@ -323,6 +332,16 @@ export function useRescheduleBooking() {
   });
 }
 
+export const useMyReview = (bookingId: string, enabled: boolean) => {
+  const { api } = useApi();
+  return useQuery({
+    queryKey: ['my-review', bookingId] as const,
+    queryFn: () => api.bookings.myReview(bookingId),
+    enabled: enabled && !!bookingId,
+  });
+};
+
+/** Donner son avis, ou le modifier (`edit`) tant qu'il n'est pas définitif. */
 export function useCreateReview() {
   const { api } = useApi();
   const qc = useQueryClient();
@@ -331,12 +350,16 @@ export function useCreateReview() {
       bookingId,
       rating,
       comment,
+      edit,
     }: {
       bookingId: string;
       rating: number;
       comment?: string;
-    }) => api.bookings.review(bookingId, { rating, comment }),
+      edit?: boolean;
+    }) => (edit ? api.bookings.updateReview : api.bookings.review)(bookingId, { rating, comment }),
     onSuccess: (r) => {
+      qc.setQueryData(['my-review', r.bookingId], r);
+      qc.invalidateQueries({ queryKey: queryKeys.booking(r.bookingId) });
       qc.invalidateQueries({ queryKey: queryKeys.reviews(r.salonId) });
       qc.invalidateQueries({ queryKey: ['salon'] }); // note moyenne / nombre d'avis
       qc.invalidateQueries({ queryKey: queryKeys.myBookingsAll });

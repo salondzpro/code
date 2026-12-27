@@ -16,6 +16,7 @@ export * from './reasons';
 export * from './reports';
 export * from './visibility';
 export * from './reviewSummary';
+export * from './reviews';
 export * from './labels';
 export * from './deposit';
 export * from './alias';

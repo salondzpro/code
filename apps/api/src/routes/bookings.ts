@@ -27,11 +27,13 @@ import { notifySlotFreed } from '../lib/waitlist';
 import { clientFilter, clientStanding, type ClientRef } from '../lib/standing';
 import { readBookingGuard, recordAttempt, scoreAttempt, suspendForFraud } from '../lib/fraud';
 import { maskSalonPhones } from '../lib/salonContact';
-import { FRAUD_SUSPENSION_REASON, type BookingGuard } from '@salondz/constants';
+import { REVIEW_EDIT_DAYS, FRAUD_SUSPENSION_REASON, type BookingGuard } from '@salondz/constants';
 import { depositDeadline, loadDepositAccount, notifyDepositSubmitted, proofExt } from '../lib/deposit';
 import { effacerPhotos, enregistrerPhoto, photosSignees, urlEnvoiPhoto } from '../lib/referencePhoto';
 import { STORAGE_BUCKETS } from '@salondz/constants';
 import type { BookingDepositInfo } from '@salondz/types';
+
+const REVIEW_COLS = 'id, salon_id, booking_id, client_id, rating, comment, created_at';
 
 const bookingRoutes: FastifyPluginAsyncZod = async (app) => {
   /**
@@ -444,6 +446,35 @@ const bookingRoutes: FastifyPluginAsyncZod = async (app) => {
     if (res.error?.code === '23505') throw conflict('ALREADY_REVIEWED', 'Vous avez déjà noté ce rendez-vous.');
     reply.status(201);
     return camelize<Review>(unwrap(res));
+  });
+
+  /** Son propre avis, pour le relire ou le modifier. */
+  app.get('/bookings/:id/review', { schema: { params: z.object({ id: uuid }) } }, async (req) => {
+    const res = await db.from('reviews').select(REVIEW_COLS).eq('booking_id', req.params.id).eq('client_id', req.user!.id).maybeSingle();
+    if (res.error) throw res.error;
+    if (!res.data) throw notFound('Avis');
+    return camelize<Review>(res.data);
+  });
+
+  /**
+   * Modifier son avis pendant REVIEW_EDIT_DAYS jours, puis plus jamais (27 déc. 2026). Le délai est dans
+   * la requête d'écriture elle-même et part de la PREMIÈRE publication : modifier ne le prolonge pas.
+   */
+  app.patch('/bookings/:id/review', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } }, schema: { params: z.object({ id: uuid }), body: createReviewSchema.omit({ bookingId: true }) } }, async (req) => {
+    const res = await db
+      .from('reviews')
+      .update({ rating: req.body.rating, comment: req.body.comment ?? null })
+      .eq('booking_id', req.params.id)
+      .eq('client_id', req.user!.id)
+      .gt('created_at', new Date(Date.now() - REVIEW_EDIT_DAYS * 86_400_000).toISOString())
+      .select(REVIEW_COLS)
+      .maybeSingle();
+    if (res.error) throw res.error;
+    if (res.data) return camelize<Review>(res.data);
+    const mien = await db.from('reviews').select('id').eq('booking_id', req.params.id).eq('client_id', req.user!.id).maybeSingle();
+    if (mien.error) throw mien.error;
+    if (!mien.data) throw notFound('Avis');
+    throw conflict('REVIEW_LOCKED', 'Votre avis est définitif : il ne peut plus être modifié.');
   });
 };
 

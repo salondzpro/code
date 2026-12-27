@@ -53,6 +53,7 @@ import type {
   ProStatsRange,
   Profile,
   Review,
+  SalonTrust,
   SalonOwnerView,
   SetHoursResult,
   OutsideBooking,
@@ -887,6 +888,8 @@ export function createApiClient(opts: ApiClientOptions) {
       pageView: (salonId: string, source: PageViewSource) => post<void>(`/salons/${salonId}/view`, { source }),
       reviews: (salonId: string, offset = 0, limit = 20, sort: ReviewSort = 'best') =>
         get<Paginated<ReviewItem>>(`/salons/${salonId}/reviews`, { offset, limit, sort }, false),
+      /** Rendez-vous honorés, aucun problème signalé. */
+      trust: (salonId: string) => get<SalonTrust>(`/salons/${salonId}/trust`, undefined, false),
       /** Synthèse IA des avis (`null` sous le seuil ou tant qu'elle n'est pas calculée). */
       reviewSummary: (salonId: string, locale: string) =>
         get<{ summary: string | null }>(`/salons/${salonId}/reviews/summary`, { locale }, false),
@@ -976,6 +979,10 @@ export function createApiClient(opts: ApiClientOptions) {
         post<BookingWithSalon>(`/bookings/${id}/reschedule`, body),
       review: (id: string, body: { rating: number; comment?: string }) =>
         post<Review>(`/bookings/${id}/review`, body),
+      /** Son avis (relire, modifier pendant `REVIEW_EDIT_DAYS` jours). */
+      myReview: (id: string) => get<Review>(`/bookings/${id}/review`),
+      updateReview: (id: string, body: { rating: number; comment?: string }) =>
+        patch<Review>(`/bookings/${id}/review`, body),
       /** Signaler un avis (Apple 1.2 / Google Play) : un motif, un mot facultatif. Un opérateur décide ensuite. */
       reportReview: (id: string, body: { reason: ReportReason; message?: string }) =>
         post<void>(`/reviews/${id}/report`, body),
