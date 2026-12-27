@@ -38,6 +38,13 @@ function position(): Promise<Pos | null> {
   });
 }
 
+/** Le serveur dit précisément ce qui ne va pas (« Ce flyer n’appartient pas à votre lot. ») : on le montre
+ *  tel quel au lieu du « Introuvable. » générique. */
+const msg = (e: unknown) => (e instanceof ApiError && e.status < 500 && e.message && !e.code.startsWith('VALIDATION') ? t(e.message) : errorText(e));
+
+/** Au-delà de 50 m, la position est approximative (localisation précise coupée, intérieur) : à reprendre. */
+const PRECISION_OK = 50;
+
 const heure = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Algiers' });
 
 /** Le paquet laissé au commerce : du premier au dernier flyer (un seul si le dernier n'est pas scanné). */
@@ -199,10 +206,15 @@ export function Terrain() {
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [fait, setFait] = useState<string | null>(null);
+  /** Lecture du flyer scanné en cours (réseau). */
+  const [lecture, setLecture] = useState(false);
+  /** Information sans blocage : flyers déjà enregistrés. */
+  const [avis, setAvis] = useState<string | null>(null);
   const lot = q.data?.lot;
 
   const poser = useCallback((cible: 'debut' | 'fin', n: number) => {
     setErreur(null);
+    setAvis(null);
     if (cible === 'debut') {
       setPaquet({ debut: n, fin: null });
       setSalon('');
@@ -216,13 +228,19 @@ export function Terrain() {
       if (!m) return false;
       const cible = camera ?? 'debut';
       setCamera(null);
+      setLecture(true);
+      setErreur(null);
       api.terrain
         .flyer(jeton, m[1]!.toUpperCase(), pin)
-        .then((r) => poser(cible, r.numero))
-        .catch((e) => setErreur(errorText(e)));
+        .then((r) => {
+          poser(cible, r.numero);
+          if (r.donne) setAvis(t('Le flyer {n} est déjà enregistré.', { n: numeroFlyer(lot?.numero ?? 0, r.numero) }));
+        })
+        .catch((e) => setErreur(msg(e)))
+        .finally(() => setLecture(false));
       return true;
     },
-    [api, jeton, pin, camera, poser],
+    [api, jeton, pin, camera, poser, lot?.numero],
   );
 
   /** « 7-0123 », « 0123 » ou « 123 » : le numéro dans le lot. */
@@ -258,14 +276,22 @@ export function Terrain() {
       } catch {
         /* pas de vibreur */
       }
-      setFait(r.jusqua > r.numero ? t('{n} flyers', { n: r.jusqua - r.numero + 1 }) : `N° ${numeroFlyer(lot.numero, r.numero)}`);
+      if (r.nombre === 0) {
+        setErreur(r.jusqua > r.numero ? t('Ces flyers étaient déjà enregistrés.') : t('Ce flyer était déjà enregistré.'));
+        return;
+      }
+      setFait(r.nombre > 1 ? t('{n} flyers', { n: r.nombre }) : `N° ${numeroFlyer(lot.numero, r.numero)}`);
       window.setTimeout(() => setFait(null), 2400);
+      if (r.deja > 0) {
+        setAvis(t('{n} déjà enregistrés avant : non comptés deux fois.', { n: r.deja }));
+        window.setTimeout(() => setAvis(null), 5000);
+      }
       setPaquet(null);
       setSalon('');
       setIci(null);
       void qc.invalidateQueries({ queryKey: ['terrain', jeton] });
     } catch (e) {
-      setErreur(errorText(e));
+      setErreur(msg(e));
     } finally {
       setEnvoi(false);
     }
@@ -289,7 +315,14 @@ export function Terrain() {
   if (q.isError)
     return (
       <main className="ft">
-        <ErrorMessage error={q.error} retry={() => void q.refetch()} />
+        {q.error instanceof ApiError && q.error.status === 404 ? (
+          <section className="ft-card ft-code">
+            <h1 className="ft-h">{t('Lien terrain inconnu')}</h1>
+            <p className="ft-gps">{t('Demandez à nouveau le lien du lot, sans rien ajouter derrière.')}</p>
+          </section>
+        ) : (
+          <ErrorMessage error={q.error} retry={() => void q.refetch()} />
+        )}
       </main>
     );
   if (q.isPending || !lot)
@@ -301,7 +334,8 @@ export function Terrain() {
   const d = q.data;
   const part = Math.min(100, (d.distribues / Math.max(1, lot.quantite)) * 100);
   const lieu = [lot.zone, lot.commune, lot.wilayaCode ? WILAYA_BY_CODE.get(lot.wilayaCode)?.name : null].filter(Boolean).join(', ');
-  const posOk = ici && typeof ici === 'object';
+  const posPrise = ici && typeof ici === 'object';
+  const posOk = posPrise && ici.precision <= PRECISION_OK;
 
   return (
     <main className="ft">
@@ -332,10 +366,18 @@ export function Terrain() {
         <Button icon={ICONE.scannerCarte} onClick={() => setCamera('debut')}>
           {t('Scanner le premier flyer')}
         </Button>
-        <Button icon={ICONE.saisirNumero} variant="g" onClick={() => setSaisie('debut')}>
+        <Button icon={ICONE.saisirNumero} variant="g" onClick={() => {
+            setErreur(null);
+            setSaisie('debut');
+          }}>
           {t('Saisir le numéro')}
         </Button>
       </div>
+      {lecture && (
+        <p className="ft-gps" role="status">
+          {t('Lecture du flyer…')}
+        </p>
+      )}
       {erreur && !paquet && !saisie && (
         <p className="text-[1rem] text-danger" role="alert">
           {erreur}
@@ -367,6 +409,11 @@ export function Terrain() {
         </section>
       )}
 
+      {avis && !paquet && (
+        <p className="ft-gps" role="status">
+          {avis}
+        </p>
+      )}
       {fait && (
         <div className="toast" role="status">
           <I icon={Check} size={16} /> {t('{n} enregistré', { n: fait })}
@@ -419,7 +466,10 @@ export function Terrain() {
                     <button type="button" className="ft-mini" onClick={() => setCamera('fin')} aria-label={t('Scanner le dernier flyer')}>
                       <I icon={ICONE.scannerCarte} size={18} />
                     </button>
-                    <button type="button" className="ft-mini" onClick={() => setSaisie('fin')} aria-label={t('Saisir le numéro du dernier')}>
+                    <button type="button" className="ft-mini" onClick={() => {
+                        setErreur(null);
+                        setSaisie('fin');
+                      }} aria-label={t('Saisir le numéro du dernier')}>
                       <I icon={ICONE.saisirNumero} size={18} />
                     </button>
                   </span>
@@ -439,12 +489,29 @@ export function Terrain() {
               loading={ici === 'cherche'}
               onClick={() => void localiser()}
             >
-              {posOk ? t('Position exacte · {m} m', { m: ici.precision }) : ici === 'rate' ? t('Réessayer la position') : t('Prendre la position')}
+              {posOk
+                ? t('Position exacte · {m} m', { m: ici.precision })
+                : posPrise
+                  ? t('Position approximative · {m} m · Reprendre', { m: ici.precision })
+                  : ici === 'rate'
+                    ? t('Réessayer la position')
+                    : t('Prendre la position')}
             </Button>
+            {posPrise && !posOk && (
+              <p className="ft-gps">
+                <I icon={MapPinOff} size={14} />
+                {t('Mettez-vous dehors, devant la boutique, et activez la localisation précise.')}
+              </p>
+            )}
             {ici === 'rate' && (
               <p className="ft-gps">
                 <I icon={MapPinOff} size={14} />
                 {t('Position indisponible : activez la localisation.')}
+              </p>
+            )}
+            {avis && (
+              <p className="ft-gps" role="status">
+                {avis}
               </p>
             )}
             {erreur && (
@@ -452,7 +519,7 @@ export function Terrain() {
                 {erreur}
               </p>
             )}
-            <Button icon={ICONE.valider} loading={envoi} disabled={!posOk && ici !== 'rate'} onClick={() => void donner()}>
+            <Button icon={ICONE.valider} loading={envoi} disabled={!posPrise && ici !== 'rate'} onClick={() => void donner()}>
               {nombre > 1 ? t('{n} flyers donnés', { n: nombre }) : t('Donné')}
             </Button>
           </BottomSheet>

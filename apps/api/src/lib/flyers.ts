@@ -524,6 +524,13 @@ export async function terrain(jeton: string) {
     .limit(2000);
   if (r.error) throw r.error;
   const dist = r.data ?? [];
+  // Compteurs EXACTS (la liste ci-dessus est bornée à 2 000 lignes, un lot peut en compter 20 000).
+  const [nd, ns] = await Promise.all([
+    db.from('flyer_codes').select('numero', { count: 'exact', head: true }).eq('lot_id', lot.id).not('distribue_at', 'is', null),
+    db.from('flyer_codes').select('numero', { count: 'exact', head: true }).eq('lot_id', lot.id).not('distribue_at', 'is', null).gt('scans', 0),
+  ]);
+  if (nd.error) throw nd.error;
+  if (ns.error) throw ns.error;
   return {
     lot: {
       numero: lot.numero as number,
@@ -534,8 +541,8 @@ export async function terrain(jeton: string) {
       wilayaCode: lot.wilaya_code as number | null,
       distributeur: lot.distributeur_nom as string | null,
     },
-    distribues: dist.length,
-    scannes: dist.filter((d) => (d.scans as number) > 0).length,
+    distribues: nd.count ?? dist.length,
+    scannes: ns.count ?? dist.filter((d) => (d.scans as number) > 0).length,
     derniers: remises(dist).slice(0, 30),
   };
 }
