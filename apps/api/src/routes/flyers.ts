@@ -3,7 +3,7 @@
  *
  *   GET  /f/:code                         scan du QR imprimé (le site réécrit `salondz.com/f/*` ici) → store
  *   GET  /v1/terrain/:jeton               page du distributeur (sans compte, lien personnel du lot)
- *   POST /v1/terrain/:jeton/distribuer    « Flyer donné » : code lu ou numéro tapé, salon, position
+ *   POST /v1/terrain/:jeton/distribuer    « Donné » : premier flyer (code lu ou numéro tapé), nombre, boutique, position
  *   /v1/admin/flyers…                     tableau de bord, lots, flyers, fichier imprimeur, rattachement
  */
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
@@ -67,6 +67,7 @@ export const terrainRoutes: FastifyPluginAsyncZod = async (app) => {
         body: z.object({
           code: z.string().trim().toUpperCase().max(20).optional(),
           numero: z.number().int().min(1).max(20000).optional(),
+          quantite: z.number().int().min(1).max(1000).optional(),
           salon: z.string().trim().max(80).optional().nullable(),
           lat: z.number().min(-90).max(90).optional().nullable(),
           lng: z.number().min(-180).max(180).optional().nullable(),

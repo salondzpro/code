@@ -2,14 +2,14 @@
  * PAGE TERRAIN DES DISTRIBUTEURS DE FLYERS (27 déc. 2026, demande du propriétaire, « comme Uber Eats »).
  *
  * `salondz.com/terrain/<jeton>` : lien personnel d'un lot, ouvert sur le téléphone du distributeur, SANS
- * compte. Il scanne le QR du flyer qu'il donne (ou tape son numéro « 7-0123 »), note le salon s'il veut,
+ * compte. Il scanne le QR du premier flyer (ou tape son numéro « 7-0123 »), choisit combien il en laisse (1 à un barbier, 200 à une grande boutique), note la boutique,
  * touche « Donné » : heure et position GPS sont enregistrées. L'administration voit alors, zone par zone,
  * qui a scanné, qui s'est inscrite, qui reçoit des rendez-vous.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, X } from 'lucide-react';
+import { Check, LocateFixed, MapPinOff, X } from 'lucide-react';
 import { useApi } from '@salondz/api-client';
 import { WILAYA_BY_CODE } from '@salondz/constants';
 import { BottomSheet, Button, Dim, Field, I, Input, Skeleton } from '@/components/ui';
@@ -23,17 +23,23 @@ import '@/styles/terrain.css';
 
 const CODE = /\/f\/([2-9A-HJ-NP-Za-hj-np-z]{6})\b/;
 
-/** Position du téléphone, 5 s au plus : un flyer donné sans GPS reste enregistré. */
-function position(): Promise<{ lat: number; lng: number } | null> {
+type Pos = { lat: number; lng: number; precision: number };
+
+/** Position EXACTE de la boutique : GPS frais (jamais une position gardée), 12 s au plus ;
+ *  sans GPS, le flyer est quand même enregistré. Demandée dès l'ouverture de la fenêtre. */
+function position(): Promise<Pos | null> {
   return new Promise((ok) => {
     if (!navigator.geolocation) return ok(null);
     navigator.geolocation.getCurrentPosition(
-      (p) => ok({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      (p) => ok({ lat: p.coords.latitude, lng: p.coords.longitude, precision: Math.round(p.coords.accuracy) }),
       () => ok(null),
-      { enableHighAccuracy: true, timeout: 5000, maximumAge: 60_000 },
+      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 0 },
     );
   });
 }
+
+/** Nombre de flyers laissés : 1 à un barbier, un paquet à une boutique de cosmétiques. */
+const PAQUETS = [1, 10, 30, 50, 100, 200];
 
 const heure = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Algiers' });
 
@@ -121,10 +127,24 @@ export function Terrain() {
   const [numero, setNumero] = useState('');
   const [choix, setChoix] = useState<Choix | null>(null);
   const [salon, setSalon] = useState('');
+  const [nombre, setNombre] = useState(1);
+  const [ici, setIci] = useState<Pos | null | 'cherche'>(null);
+  const attente = useRef<Promise<Pos | null> | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [fait, setFait] = useState<string | null>(null);
   const lot = q.data?.lot;
+
+  // La fenêtre s'ouvre : on cherche la position pendant que le distributeur tape le nom de la boutique.
+  useEffect(() => {
+    if (!choix) return;
+    setIci('cherche');
+    const p = position();
+    attente.current = p;
+    void p.then((x) => {
+      if (attente.current === p) setIci(x);
+    });
+  }, [choix]);
 
   const lu = useCallback(
     (texte: string) => {
@@ -154,18 +174,26 @@ export function Terrain() {
     setEnvoi(true);
     setErreur(null);
     try {
-      const pos = await position();
-      const r = await api.terrain.distribuer(jeton, { code: choix.code, numero: choix.numero, salon: salon.trim() || null, lat: pos?.lat ?? null, lng: pos?.lng ?? null });
+      const pos = (await attente.current) ?? null;
+      const r = await api.terrain.distribuer(jeton, {
+        code: choix.code,
+        numero: choix.numero,
+        quantite: nombre,
+        salon: salon.trim() || null,
+        lat: pos?.lat ?? null,
+        lng: pos?.lng ?? null,
+      });
       try {
         navigator.vibrate?.([16, 50, 16]);
       } catch {
         /* pas de vibreur */
       }
-      setFait(`N° ${numeroFlyer(lot!.numero, r.numero)}`);
+      setFait(r.jusqua > r.numero ? t('{n} flyers', { n: r.nombre }) : `N° ${numeroFlyer(lot!.numero, r.numero)}`);
       window.setTimeout(() => setFait(null), 2400);
       setChoix(null);
       setSalon('');
       setNumero('');
+      setNombre(1);
       void qc.invalidateQueries({ queryKey: ['terrain', jeton] });
     } catch (e) {
       setErreur(errorText(e));
@@ -232,12 +260,13 @@ export function Terrain() {
               <li key={x.numero}>
                 <span className="ft-num" dir="ltr">
                   {numeroFlyer(lot.numero, x.numero)}
+                  {x.nombre > 1 && <small> ×{x.nombre}</small>}
                 </span>
-                <span className="ft-salon">{x.salon || t('Salon non noté')}</span>
-                {x.scanne ? (
+                <span className="ft-salon">{x.salon || t('Lieu non noté')}</span>
+                {x.scannes > 0 ? (
                   <span className="ft-ok">
                     <I icon={Check} size={12} />
-                    {t('Scanné')}
+                    {x.nombre > 1 ? t('{n} scannés', { n: x.scannes }) : t('Scanné')}
                   </span>
                 ) : (
                   <span className="ft-heure">{heure(x.at)}</span>
@@ -287,16 +316,37 @@ export function Terrain() {
           <Dim onClose={() => setChoix(null)} />
           <BottomSheet modal>
             <div className="h1 !text-[1.429rem]">{choix.libelle}</div>
-            <Field label={t('Salon')} htmlFor="ft-salon">
-              <Input id="ft-salon" value={salon} onChange={(e) => setSalon(e.target.value.slice(0, 80))} placeholder={t('Nom du salon (facultatif)')} autoComplete="off" />
+            <div className="dp-presets" role="radiogroup" aria-label={t('Nombre de flyers')}>
+              {PAQUETS.map((n) => (
+                <button key={n} type="button" role="radio" aria-checked={nombre === n} className={`dp-tile${nombre === n ? ' on' : ''}`} onClick={() => setNombre(n)}>
+                  <b>{n}</b>
+                  <small>{n > 1 ? t('flyers') : t('flyer')}</small>
+                </button>
+              ))}
+            </div>
+            {nombre > 1 && choix.numero && lot && (
+              <p className="ft-plage" dir="ltr">
+                {numeroFlyer(lot.numero, choix.numero)} → {numeroFlyer(lot.numero, Math.min(lot.quantite, choix.numero + nombre - 1))}
+              </p>
+            )}
+            <Field label={t('Boutique ou salon')} htmlFor="ft-salon">
+              <Input id="ft-salon" value={salon} onChange={(e) => setSalon(e.target.value.slice(0, 80))} placeholder={t('Ex. Cosmétiques El Yasmine')} autoComplete="off" />
             </Field>
+            <p className={`ft-gps${ici && ici !== 'cherche' ? ' ok' : ''}`}>
+              <I icon={ici === 'cherche' ? LocateFixed : ici ? Check : MapPinOff} size={14} />
+              {ici === 'cherche'
+                ? t('Position en cours…')
+                : ici
+                  ? t('Position exacte · {m} m', { m: ici.precision })
+                  : t('Position indisponible')}
+            </p>
             {erreur && (
               <p className="text-[1rem] text-danger" role="alert">
                 {erreur}
               </p>
             )}
             <Button icon={ICONE.valider} loading={envoi} onClick={() => void donner()}>
-              {t('Donné')}
+              {nombre > 1 ? t('{n} flyers donnés', { n: nombre }) : t('Donné')}
             </Button>
           </BottomSheet>
         </>

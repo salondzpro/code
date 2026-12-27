@@ -252,9 +252,9 @@ const vide = (): Entonnoir => ({ imprimes: 0, distribues: 0, scannes: 0, scans: 
 
 /** Suite de chaque pro rattachée : salon en ligne ? premier rendez-vous en ligne d'une vraie cliente ? */
 async function suiteDesPros(ids: string[]) {
-  const etat = new Map<string, { salon: string | null; enLigne: boolean; actif: boolean }>();
+  const etat = new Map<string, { salon: string | null; enLigne: boolean; actif: boolean; lat: number | null; lng: number | null }>();
   if (!ids.length) return etat;
-  const salons = await parLots(ids, (lot) => db.from('salons').select('id, owner_id, name, is_published, is_visible').in('owner_id', lot));
+  const salons = await parLots(ids, (lot) => db.from('salons').select('id, owner_id, name, is_published, is_visible, lat, lng').in('owner_id', lot));
   if (salons.error) throw salons.error;
   const sids = (salons.data ?? []).map((s) => s.id as string);
   const actifs = new Set<string>();
@@ -272,7 +272,13 @@ async function suiteDesPros(ids: string[]) {
   }
   for (const id of ids) {
     const s = (salons.data ?? []).find((x) => x.owner_id === id);
-    etat.set(id, { salon: (s?.name as string) ?? null, enLigne: !!(s?.is_published && s?.is_visible), actif: !!s && actifs.has(s.id as string) });
+    etat.set(id, {
+      salon: (s?.name as string) ?? null,
+      enLigne: !!(s?.is_published && s?.is_visible),
+      actif: !!s && actifs.has(s.id as string),
+      lat: (s?.lat as number | null) ?? null,
+      lng: (s?.lng as number | null) ?? null,
+    });
   }
   return etat;
 }
@@ -310,6 +316,22 @@ async function tousLesCodes(lotIds?: string[]): Promise<Code[]> {
 
 const cleZone = (l: Lot) => [l.wilaya_code ?? '', (l.commune ?? '').trim(), (l.zone ?? '').trim()].join('|');
 
+type Lieu = Entonnoir & {
+  lat: number;
+  lng: number;
+  salon: string | null;
+  lot: number;
+  /** Distance jusqu'au salon le plus éloigné inscrit grâce à ce lieu : le rayon d'impact. */
+  rayonKm: number | null;
+  etat: 'distribue' | 'scanne' | 'inscrit' | 'actif';
+};
+
+function km(a: number, b: number, c: number, d: number) {
+  const r = Math.PI / 180;
+  const h = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
+  return Math.round(12742 * Math.asin(Math.sqrt(h)) * 10) / 10;
+}
+
 /** Tableau de bord : entonnoir global, par lot, par zone, par distributeur, points sur la carte, scans par jour. */
 export async function tableauFlyers() {
   await attribuerFlyers().catch(() => 0);
@@ -322,7 +344,7 @@ export async function tableauFlyers() {
   const parZone = new Map<string, Entonnoir & { wilayaCode: number | null; commune: string | null; zone: string | null }>();
   const parDistri = new Map<string, Entonnoir & { nom: string; tel: string | null }>();
   const lotDe = new Map((lots.data as Lot[]).map((l) => [l.id, l]));
-  const points: { lat: number; lng: number; etat: 'distribue' | 'scanne' | 'inscrit' | 'actif'; lot: number; numero: number; salon: string | null }[] = [];
+  const lieux = new Map<string, Lieu>();
   for (const c of codes) {
     const l = lotDe.get(c.lot_id);
     if (!l) continue;
@@ -339,15 +361,14 @@ export async function tableauFlyers() {
     compter(ed, c, suite);
     parDistri.set(kd, ed);
     if (c.distribue_lat !== null && c.distribue_lng !== null) {
+      // Un lieu = une boutique ou un salon où des flyers ont été laissés (position arrondie à ~1 m).
+      const k = `${c.distribue_lat.toFixed(5)}|${c.distribue_lng.toFixed(5)}|${(c.distribue_salon ?? '').trim().toLowerCase()}`;
+      const x = lieux.get(k) ?? { lat: c.distribue_lat, lng: c.distribue_lng, salon: c.distribue_salon, lot: l.numero, ...vide(), rayonKm: null, etat: 'distribue' as const };
+      compter(x, c, suite);
       const s = c.pro_id ? suite.get(c.pro_id) : undefined;
-      points.push({
-        lat: c.distribue_lat,
-        lng: c.distribue_lng,
-        etat: s?.actif ? 'actif' : c.pro_id ? 'inscrit' : c.scans > 0 ? 'scanne' : 'distribue',
-        lot: l.numero,
-        numero: c.numero,
-        salon: c.distribue_salon,
-      });
+      if (s?.lat != null && s.lng != null) x.rayonKm = Math.max(x.rayonKm ?? 0, km(c.distribue_lat, c.distribue_lng, s.lat, s.lng));
+      x.etat = x.actifs ? 'actif' : x.inscrits ? 'inscrit' : x.scannes ? 'scanne' : 'distribue';
+      lieux.set(k, x);
     }
   }
   const scansJour = await db.from('flyer_scans').select('at').gte('at', new Date(Date.now() - 30 * 86_400_000).toISOString()).limit(20000);
@@ -377,7 +398,7 @@ export async function tableauFlyers() {
     })),
     zones: [...parZone.values()].sort(tri),
     distributeurs: [...parDistri.values()].sort(tri),
-    points,
+    lieux: [...lieux.values()].sort(tri),
     scansParJour: [...jours.entries()].map(([jour, n]) => ({ jour, n })).sort((a, b) => a.jour.localeCompare(b.jour)),
   };
 }
@@ -498,31 +519,58 @@ export async function terrain(jeton: string) {
     },
     distribues: dist.length,
     scannes: dist.filter((d) => (d.scans as number) > 0).length,
-    derniers: dist.slice(0, 30).map((d) => ({ numero: d.numero as number, at: d.distribue_at as string, salon: d.distribue_salon as string | null, scanne: (d.scans as number) > 0 })),
+    derniers: remises(dist).slice(0, 30),
   };
 }
 
-/** Le distributeur donne un flyer : code lu sur le QR ou numéro tapé. */
+/** Une remise = les flyers donnés au même moment au même endroit (un paquet à une boutique). */
+function remises(dist: { numero: unknown; distribue_at: unknown; distribue_salon: unknown; scans: unknown }[]) {
+  const out: { numero: number; jusqua: number; nombre: number; at: string; salon: string | null; scannes: number }[] = [];
+  const par = new Map<string, (typeof out)[number]>();
+  for (const d of dist) {
+    const k = `${d.distribue_at}|${d.distribue_salon ?? ''}`;
+    const n = d.numero as number;
+    const sc = (d.scans as number) > 0 ? 1 : 0;
+    const x = par.get(k);
+    if (x) {
+      x.numero = Math.min(x.numero, n);
+      x.jusqua = Math.max(x.jusqua, n);
+      x.nombre++;
+      x.scannes += sc;
+    } else {
+      const y = { numero: n, jusqua: n, nombre: 1, at: d.distribue_at as string, salon: (d.distribue_salon as string | null) ?? null, scannes: sc };
+      par.set(k, y);
+      out.push(y);
+    }
+  }
+  return out;
+}
+
+/** Le distributeur donne un flyer, ou un PAQUET de flyers qui se suivent à une boutique : code lu sur le QR
+ *  ou numéro tapé = le PREMIER du paquet ; `quantite` flyers à partir de lui, mêmes boutique, heure et position.
+ *  Un flyer déjà donné garde sa première remise. */
 export async function distribuer(
   jeton: string,
-  e: { code?: string; numero?: number; salon?: string | null; lat?: number | null; lng?: number | null },
-): Promise<{ numero: number; deja: boolean } | 'lot' | 'flyer'> {
+  e: { code?: string; numero?: number; quantite?: number; salon?: string | null; lat?: number | null; lng?: number | null },
+): Promise<{ numero: number; jusqua: number; nombre: number; deja: number } | 'lot' | 'flyer'> {
   const lot = await lotDuJeton(jeton);
   if (!lot) return 'lot';
-  let q = db.from('flyer_codes').select('code, numero, distribue_at').eq('lot_id', lot.id);
+  let q = db.from('flyer_codes').select('numero').eq('lot_id', lot.id);
   q = e.code ? q.eq('code', e.code) : q.eq('numero', e.numero ?? -1);
   const f = await q.maybeSingle();
   if (f.error) throw f.error;
   if (!f.data) return 'flyer';
+  const premier = f.data.numero as number;
+  const jusqua = Math.min(lot.quantite as number, premier + Math.max(1, e.quantite ?? 1) - 1);
   const r = await db
     .from('flyer_codes')
-    .update({
-      distribue_at: f.data.distribue_at ?? new Date().toISOString(),
-      distribue_salon: e.salon?.trim() || null,
-      distribue_lat: e.lat ?? null,
-      distribue_lng: e.lng ?? null,
-    })
-    .eq('code', f.data.code);
+    .update({ distribue_at: new Date().toISOString(), distribue_salon: e.salon?.trim() || null, distribue_lat: e.lat ?? null, distribue_lng: e.lng ?? null })
+    .eq('lot_id', lot.id)
+    .gte('numero', premier)
+    .lte('numero', jusqua)
+    .is('distribue_at', null)
+    .select('numero');
   if (r.error) throw r.error;
-  return { numero: f.data.numero as number, deja: !!f.data.distribue_at };
+  const nombre = r.data?.length ?? 0;
+  return { numero: premier, jusqua, nombre, deja: jusqua - premier + 1 - nombre };
 }

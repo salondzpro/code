@@ -66,14 +66,16 @@ let chargeL: Promise<LeafletModule> | null = null;
 const leaflet = () =>
   (chargeL ??= Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]).then(([m]) => ((m as { default?: LeafletModule }).default ?? m) as LeafletModule));
 
-const COULEUR: Record<Donnees['points'][number]['etat'], { v: string; l: string }> = {
+const COULEUR: Record<Donnees['lieux'][number]['etat'], { v: string; l: string }> = {
   distribue: { v: '--color-muted', l: 'Donné' },
   scanne: { v: '--color-ink', l: 'Scanné' },
   inscrit: { v: '--color-pending-fg', l: 'Pro inscrite' },
   actif: { v: '--color-ok-fg', l: 'Reçoit des rendez-vous' },
 };
 
-function Carte({ points }: { points: Donnees['points'] }) {
+/** Un rond par boutique ou salon : taille = flyers laissés, couleur = meilleur résultat ;
+ *  cercle en pointillés = rayon d'impact (salon inscrit le plus éloigné grâce à ce lieu). */
+function Carte({ points }: { points: Donnees['lieux'] }) {
   const el = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     let carte: Leaflet.Map | null = null;
@@ -87,8 +89,19 @@ function Carte({ points }: { points: Donnees['points'] }) {
       const tries = [...points].sort((a, b) => ordre.indexOf(a.etat) - ordre.indexOf(b.etat));
       for (const p of tries) {
         const c = css.getPropertyValue(COULEUR[p.etat].v).trim() || '#2f2c28';
-        L.circleMarker([p.lat, p.lng], { radius: p.etat === 'distribue' ? 5 : 7, color: '#fff', weight: 2, fillColor: c, fillOpacity: 1 })
-          .bindTooltip(`${numeroFlyer(p.lot, p.numero)}${p.salon ? ` · ${p.salon}` : ''} · ${t(COULEUR[p.etat].l)}`)
+        if (p.rayonKm) L.circle([p.lat, p.lng], { radius: p.rayonKm * 1000, color: c, weight: 1.5, dashArray: '4 5', fill: false }).addTo(carte);
+        L.circleMarker([p.lat, p.lng], { radius: Math.min(18, 5 + Math.sqrt(p.distribues) * 1.2), color: '#fff', weight: 2, fillColor: c, fillOpacity: 1 })
+          .bindTooltip(
+            [
+              p.salon || t('Lieu non noté'),
+              t('{n} flyers', { n: p.distribues }),
+              t('{n} scannés', { n: p.scannes }),
+              p.inscrits ? t('{n} pros inscrites', { n: p.inscrits }) : null,
+              p.rayonKm ? t('rayon {k} km', { k: p.rayonKm }) : null,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+          )
           .addTo(carte);
       }
       if (points.length) carte.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number])).pad(0.2), { maxZoom: 15 });
@@ -408,6 +421,16 @@ export function AdminFlyers() {
   const { api } = useApi();
   const q = useQuery({ queryKey: ['admin', 'flyers'], queryFn: () => api.admin.flyers(), staleTime: 60_000 });
   const [nouveau, setNouveau] = useState(false);
+  const lieux = useMemo(
+    () =>
+      (q.data?.lieux ?? []).map((x) => ({
+        cle: `${x.lat}|${x.lng}|${x.salon ?? ''}`,
+        nom: x.salon || t('Lieu non noté'),
+        sous: x.rayonKm ? t('Rayon d’impact {k} km', { k: x.rayonKm }) : null,
+        e: x,
+      })),
+    [q.data],
+  );
   const zones = useMemo(
     () => (q.data?.zones ?? []).map((z) => ({ cle: lieuDe(z), nom: lieuDe(z), e: z })),
     [q.data],
@@ -451,8 +474,9 @@ export function AdminFlyers() {
           <section className="adx-card adx-fl-tot">
             <Entonnoir e={d.total} />
           </section>
-          <Carte points={d.points} />
+          <Carte points={d.lieux} />
           <div className="adx-fl-g2">
+            <Classement titre={t('Boutiques et salons')} lignes={lieux} />
             <Classement titre={t('Zones')} lignes={zones} />
             <Classement titre={t('Distributeurs')} lignes={distri} />
           </div>

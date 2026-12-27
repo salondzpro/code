@@ -115,3 +115,9 @@
   font-size: calc(12px * var(--fz, 1));
   font-weight: 600;
 }
+
+/* Fenêtre « Donné » : plage du paquet et état de la position (27 déc. 2026). */
+.ft-num small { font-weight: 500; color: var(--color-muted); }
+.ft-plage { font-size: 0.929rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.ft-gps { display: flex; align-items: center; gap: 6px; font-size: 0.929rem; color: var(--color-muted); }
+.ft-gps.ok { color: var(--color-ok-fg); }

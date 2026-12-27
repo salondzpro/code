@@ -326,7 +326,8 @@ export interface AdminFlyers {
   lots: FlyerLot[];
   zones: (FlyerEntonnoir & { wilayaCode: number | null; commune: string | null; zone: string | null })[];
   distributeurs: (FlyerEntonnoir & { nom: string; tel: string | null })[];
-  points: { lat: number; lng: number; etat: 'distribue' | 'scanne' | 'inscrit' | 'actif'; lot: number; numero: number; salon: string | null }[];
+  /** Boutiques et salons où des flyers ont été laissés ; `rayonKm` = distance jusqu'au salon inscrit le plus éloigné. */
+  lieux: (FlyerEntonnoir & { lat: number; lng: number; salon: string | null; lot: number; rayonKm: number | null; etat: 'distribue' | 'scanne' | 'inscrit' | 'actif' })[];
   scansParJour: { jour: string; n: number }[];
 }
 export interface FlyerDuLot {
@@ -353,7 +354,8 @@ export interface TerrainLot {
   lot: { numero: number; modele: 'hommes' | 'femmes'; quantite: number; commune: string | null; zone: string | null; wilayaCode: number | null; distributeur: string | null };
   distribues: number;
   scannes: number;
-  derniers: { numero: number; at: string; salon: string | null; scanne: boolean }[];
+  /** Une remise = un flyer ou un paquet donné au même endroit. */
+  derniers: { numero: number; jusqua: number; nombre: number; at: string; salon: string | null; scannes: number }[];
 }
 
 export interface AdminCampagnePub {
@@ -1174,8 +1176,8 @@ export function createApiClient(opts: ApiClientOptions) {
     /** Page TERRAIN des distributeurs de flyers : lien personnel du lot, sans compte (27 déc. 2026). */
     terrain: {
       lot: (jeton: string) => get<TerrainLot>(`/terrain/${jeton}`, undefined, false),
-      distribuer: (jeton: string, body: { code?: string; numero?: number; salon?: string | null; lat?: number | null; lng?: number | null }) =>
-        post<{ numero: number; deja: boolean }>(`/terrain/${jeton}/distribuer`, body),
+      distribuer: (jeton: string, body: { code?: string; numero?: number; quantite?: number; salon?: string | null; lat?: number | null; lng?: number | null }) =>
+        post<{ numero: number; jusqua: number; nombre: number; deja: number }>(`/terrain/${jeton}/distribuer`, body),
     },
     admin: {
       /** `mfa` faux : le code Google Authenticator n'a pas encore été saisi dans cette session (14 déc. 2026). */
