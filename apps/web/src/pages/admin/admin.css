@@ -997,6 +997,11 @@ a.adx-row:hover {
   margin: 0 16px;
   overflow: hidden;
   border-radius: 12px;
+  /* Leaflet pose ses calques à z-index 400 à 1000 : on les enferme ici pour qu’ils ne passent jamais
+     au-dessus d’une fenêtre (création d’un lot, rattachement…). */
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
 }
 .adx-fl-leg {
   display: flex;
