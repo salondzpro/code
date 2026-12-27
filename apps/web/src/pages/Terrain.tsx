@@ -280,7 +280,8 @@ export function Terrain() {
         setErreur(r.jusqua > r.numero ? t('Ces flyers étaient déjà enregistrés.') : t('Ce flyer était déjà enregistré.'));
         return;
       }
-      setFait(r.nombre > 1 ? t('{n} flyers', { n: r.nombre }) : `N° ${numeroFlyer(lot.numero, r.numero)}`);
+      // Un seul flyer demandé : son numéro. Un paquet : le nombre RÉELLEMENT enregistré.
+      setFait(r.jusqua === r.numero ? `N° ${numeroFlyer(lot.numero, r.numero)}` : r.nombre > 1 ? t('{n} flyers', { n: r.nombre }) : t('1 flyer'));
       window.setTimeout(() => setFait(null), 2400);
       if (r.deja > 0) {
         setAvis(t('{n} déjà enregistrés avant : non comptés deux fois.', { n: r.deja }));
