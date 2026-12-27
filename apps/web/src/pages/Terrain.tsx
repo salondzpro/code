@@ -2,7 +2,7 @@
  * PAGE TERRAIN DES DISTRIBUTEURS DE FLYERS (27 déc. 2026, demande du propriétaire, « comme Uber Eats »).
  *
  * `salondz.com/terrain/<jeton>` : lien personnel d'un lot, ouvert sur le téléphone du distributeur, SANS
- * compte. Il scanne le QR du premier flyer (ou tape son numéro « 7-0123 »), choisit combien il en laisse (1 à un barbier, 200 à une grande boutique), note la boutique,
+ * compte. Il scanne le PREMIER puis le DERNIER flyer du paquet laissé au commerce (le nombre se calcule), écrit le nom du commerçant, touche « Prendre la position » (verte quand elle est exacte),
  * touche « Donné » : heure et position GPS sont enregistrées. L'administration voit alors, zone par zone,
  * qui a scanné, qui s'est inscrite, qui reçoit des rendez-vous.
  */
@@ -25,27 +25,25 @@ const CODE = /\/f\/([2-9A-HJ-NP-Za-hj-np-z]{6})\b/;
 
 type Pos = { lat: number; lng: number; precision: number };
 
-/** Position EXACTE de la boutique : GPS frais (jamais une position gardée), 12 s au plus ;
- *  sans GPS, le flyer est quand même enregistré. Demandée dès l'ouverture de la fenêtre. */
+/** Position EXACTE du commerce, prise devant lui au toucher de « Prendre la position » :
+ *  GPS frais (jamais une position gardée), 15 s au plus. */
 function position(): Promise<Pos | null> {
   return new Promise((ok) => {
     if (!navigator.geolocation) return ok(null);
     navigator.geolocation.getCurrentPosition(
       (p) => ok({ lat: p.coords.latitude, lng: p.coords.longitude, precision: Math.round(p.coords.accuracy) }),
       () => ok(null),
-      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 0 },
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 },
     );
   });
 }
 
-/** Nombre de flyers laissés : 1 à un barbier, un paquet à une boutique de cosmétiques. */
-const PAQUETS = [1, 10, 30, 50, 100, 200];
-
 const heure = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Algiers' });
 
-type Choix = { code?: string; numero?: number; libelle: string };
+/** Le paquet laissé au commerce : du premier au dernier flyer (un seul si le dernier n'est pas scanné). */
+type Paquet = { debut: number; fin: number | null };
 
-function Camera({ onLu, onClose }: { onLu: (texte: string) => boolean; onClose: () => void }) {
+function Camera({ titre, onLu, onClose }: { titre: string; onLu: (texte: string) => boolean; onClose: () => void }) {
   const video = useRef<HTMLVideoElement | null>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const [etat, setEtat] = useState<'demarrage' | 'vise' | 'sans-camera'>('demarrage');
@@ -94,7 +92,7 @@ function Camera({ onLu, onClose }: { onLu: (texte: string) => boolean; onClose: 
   }, [onLu]);
 
   return (
-    <div className={`scn${etat === 'sans-camera' ? ' noir' : ''}`} role="dialog" aria-modal="true" aria-label={t('Scanner un flyer')}>
+    <div className={`scn${etat === 'sans-camera' ? ' noir' : ''}`} role="dialog" aria-modal="true" aria-label={titre}>
       <video ref={video} className="scn-v" playsInline muted aria-hidden />
       <canvas ref={canvas} hidden />
       <div className="scn-cadre" aria-hidden>
@@ -107,7 +105,7 @@ function Camera({ onLu, onClose }: { onLu: (texte: string) => boolean; onClose: 
         <button type="button" className="scn-rond" aria-label={t('Fermer')} onClick={onClose}>
           <X size={20} strokeWidth={2} />
         </button>
-        <b>{t('Scanner un flyer')}</b>
+        <b>{titre}</b>
         <span className="scn-rond vide" aria-hidden />
       </div>
       <p className="scn-aide" role="status">
@@ -122,39 +120,40 @@ export function Terrain() {
   const { api } = useApi();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['terrain', jeton], queryFn: () => api.terrain.lot(jeton), staleTime: 30_000 });
-  const [camera, setCamera] = useState(false);
-  const [saisie, setSaisie] = useState(false);
+  /** Ce que la caméra ou la saisie vise : le premier flyer du paquet, ou le dernier. */
+  const [camera, setCamera] = useState<'debut' | 'fin' | null>(null);
+  const [saisie, setSaisie] = useState<'debut' | 'fin' | null>(null);
   const [numero, setNumero] = useState('');
-  const [choix, setChoix] = useState<Choix | null>(null);
+  const [paquet, setPaquet] = useState<Paquet | null>(null);
   const [salon, setSalon] = useState('');
-  const [nombre, setNombre] = useState(1);
-  const [ici, setIci] = useState<Pos | null | 'cherche'>(null);
-  const attente = useRef<Promise<Pos | null> | null>(null);
+  const [ici, setIci] = useState<Pos | null | 'cherche' | 'rate'>(null);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [fait, setFait] = useState<string | null>(null);
   const lot = q.data?.lot;
 
-  // La fenêtre s'ouvre : on cherche la position pendant que le distributeur tape le nom de la boutique.
-  useEffect(() => {
-    if (!choix) return;
-    setIci('cherche');
-    const p = position();
-    attente.current = p;
-    void p.then((x) => {
-      if (attente.current === p) setIci(x);
-    });
-  }, [choix]);
+  const poser = useCallback((cible: 'debut' | 'fin', n: number) => {
+    setErreur(null);
+    if (cible === 'debut') {
+      setPaquet({ debut: n, fin: null });
+      setSalon('');
+      setIci(null);
+    } else setPaquet((p) => (p ? { ...p, fin: n === p.debut ? null : n } : p));
+  }, []);
 
   const lu = useCallback(
     (texte: string) => {
       const m = texte.match(CODE);
       if (!m) return false;
-      setCamera(false);
-      setChoix({ code: m[1]!.toUpperCase(), libelle: t('Flyer scanné') });
+      const cible = camera ?? 'debut';
+      setCamera(null);
+      api.terrain
+        .flyer(jeton, m[1]!.toUpperCase())
+        .then((r) => poser(cible, r.numero))
+        .catch((e) => setErreur(errorText(e)));
       return true;
     },
-    [],
+    [api, jeton, camera, poser],
   );
 
   /** « 7-0123 », « 0123 » ou « 123 » : le numéro dans le lot. */
@@ -164,36 +163,37 @@ export function Terrain() {
     if (!m || !lot || (m[1] && Number(m[1]) !== lot.numero)) return setErreur(t('Numéro inconnu dans ce lot.'));
     const n = Number(m[2]);
     if (n < 1 || n > lot.quantite) return setErreur(t('Numéro inconnu dans ce lot.'));
-    setErreur(null);
-    setSaisie(false);
-    setChoix({ numero: n, libelle: `N° ${numeroFlyer(lot.numero, n)}` });
+    poser(saisie ?? 'debut', n);
+    setSaisie(null);
+    setNumero('');
   };
 
+  const localiser = async () => {
+    setIci('cherche');
+    setIci((await position()) ?? 'rate');
+  };
+
+  const de = paquet ? Math.min(paquet.debut, paquet.fin ?? paquet.debut) : 0;
+  const a = paquet ? Math.max(paquet.debut, paquet.fin ?? paquet.debut) : 0;
+  const nombre = paquet ? a - de + 1 : 0;
+
   const donner = async () => {
-    if (!choix) return;
+    if (!paquet || !lot) return;
     setEnvoi(true);
     setErreur(null);
     try {
-      const pos = (await attente.current) ?? null;
-      const r = await api.terrain.distribuer(jeton, {
-        code: choix.code,
-        numero: choix.numero,
-        quantite: nombre,
-        salon: salon.trim() || null,
-        lat: pos?.lat ?? null,
-        lng: pos?.lng ?? null,
-      });
+      const pos = ici && typeof ici === 'object' ? ici : null;
+      const r = await api.terrain.distribuer(jeton, { numero: de, jusqua: a, salon: salon.trim() || null, lat: pos?.lat ?? null, lng: pos?.lng ?? null });
       try {
         navigator.vibrate?.([16, 50, 16]);
       } catch {
         /* pas de vibreur */
       }
-      setFait(r.jusqua > r.numero ? t('{n} flyers', { n: r.nombre }) : `N° ${numeroFlyer(lot!.numero, r.numero)}`);
+      setFait(r.jusqua > r.numero ? t('{n} flyers', { n: r.jusqua - r.numero + 1 }) : `N° ${numeroFlyer(lot.numero, r.numero)}`);
       window.setTimeout(() => setFait(null), 2400);
-      setChoix(null);
+      setPaquet(null);
       setSalon('');
-      setNumero('');
-      setNombre(1);
+      setIci(null);
       void qc.invalidateQueries({ queryKey: ['terrain', jeton] });
     } catch (e) {
       setErreur(errorText(e));
@@ -217,6 +217,7 @@ export function Terrain() {
   const d = q.data;
   const part = Math.min(100, (d.distribues / Math.max(1, lot.quantite)) * 100);
   const lieu = [lot.zone, lot.commune, lot.wilayaCode ? WILAYA_BY_CODE.get(lot.wilayaCode)?.name : null].filter(Boolean).join(', ');
+  const posOk = ici && typeof ici === 'object';
 
   return (
     <main className="ft">
@@ -244,13 +245,18 @@ export function Terrain() {
       </section>
 
       <div className="ft-actions">
-        <Button icon={ICONE.scannerCarte} onClick={() => setCamera(true)}>
-          {t('Scanner un flyer')}
+        <Button icon={ICONE.scannerCarte} onClick={() => setCamera('debut')}>
+          {t('Scanner le premier flyer')}
         </Button>
-        <Button icon={ICONE.saisirNumero} variant="g" onClick={() => setSaisie(true)}>
+        <Button icon={ICONE.saisirNumero} variant="g" onClick={() => setSaisie('debut')}>
           {t('Saisir le numéro')}
         </Button>
       </div>
+      {erreur && !paquet && !saisie && (
+        <p className="text-[1rem] text-danger" role="alert">
+          {erreur}
+        </p>
+      )}
 
       {d.derniers.length > 0 && (
         <section className="ft-card">
@@ -262,7 +268,7 @@ export function Terrain() {
                   {numeroFlyer(lot.numero, x.numero)}
                   {x.nombre > 1 && <small> ×{x.nombre}</small>}
                 </span>
-                <span className="ft-salon">{x.salon || t('Lieu non noté')}</span>
+                <span className="ft-salon">{x.salon || t('Commerce non noté')}</span>
                 {x.scannes > 0 ? (
                   <span className="ft-ok">
                     <I icon={Check} size={12} />
@@ -283,13 +289,13 @@ export function Terrain() {
         </div>
       )}
 
-      {camera && <Camera onLu={lu} onClose={() => setCamera(false)} />}
+      {camera && <Camera titre={camera === 'fin' ? t('Scanner le dernier flyer') : t('Scanner le premier flyer')} onLu={lu} onClose={() => setCamera(null)} />}
 
       {saisie && (
         <>
-          <Dim onClose={() => setSaisie(false)} />
+          <Dim onClose={() => setSaisie(null)} />
           <BottomSheet modal>
-            <div className="h1 !text-[1.429rem]">{t('Numéro du flyer')}</div>
+            <div className="h1 !text-[1.429rem]">{saisie === 'fin' ? t('Numéro du dernier flyer') : t('Numéro du flyer')}</div>
             <Input
               lg
               inputMode="numeric"
@@ -311,41 +317,58 @@ export function Terrain() {
         </>
       )}
 
-      {choix && (
+      {paquet && !camera && !saisie && (
         <>
-          <Dim onClose={() => setChoix(null)} />
+          <Dim onClose={() => setPaquet(null)} />
           <BottomSheet modal>
-            <div className="h1 !text-[1.429rem]">{choix.libelle}</div>
-            <div className="dp-presets" role="radiogroup" aria-label={t('Nombre de flyers')}>
-              {PAQUETS.map((n) => (
-                <button key={n} type="button" role="radio" aria-checked={nombre === n} className={`dp-tile${nombre === n ? ' on' : ''}`} onClick={() => setNombre(n)}>
-                  <b>{n}</b>
-                  <small>{n > 1 ? t('flyers') : t('flyer')}</small>
-                </button>
-              ))}
+            <div className="ft-paquet">
+              <div>
+                <span>{t('Premier')}</span>
+                <b dir="ltr">{numeroFlyer(lot.numero, de)}</b>
+              </div>
+              <div>
+                <span>{t('Dernier')}</span>
+                {paquet.fin ? (
+                  <b dir="ltr">{numeroFlyer(lot.numero, a)}</b>
+                ) : (
+                  <span className="ft-fin">
+                    <button type="button" className="ft-mini" onClick={() => setCamera('fin')} aria-label={t('Scanner le dernier flyer')}>
+                      <I icon={ICONE.scannerCarte} size={18} />
+                    </button>
+                    <button type="button" className="ft-mini" onClick={() => setSaisie('fin')} aria-label={t('Saisir le numéro du dernier')}>
+                      <I icon={ICONE.saisirNumero} size={18} />
+                    </button>
+                  </span>
+                )}
+              </div>
+              <div className="ft-total">
+                <b>{nombre}</b>
+                <span>{nombre > 1 ? t('flyers') : t('flyer')}</span>
+              </div>
             </div>
-            {nombre > 1 && choix.numero && lot && (
-              <p className="ft-plage" dir="ltr">
-                {numeroFlyer(lot.numero, choix.numero)} → {numeroFlyer(lot.numero, Math.min(lot.quantite, choix.numero + nombre - 1))}
-              </p>
-            )}
-            <Field label={t('Boutique ou salon')} htmlFor="ft-salon">
+            <Field label={t('Nom du commerçant')} htmlFor="ft-salon">
               <Input id="ft-salon" value={salon} onChange={(e) => setSalon(e.target.value.slice(0, 80))} placeholder={t('Ex. Cosmétiques El Yasmine')} autoComplete="off" />
             </Field>
-            <p className={`ft-gps${ici && ici !== 'cherche' ? ' ok' : ''}`}>
-              <I icon={ici === 'cherche' ? LocateFixed : ici ? Check : MapPinOff} size={14} />
-              {ici === 'cherche'
-                ? t('Position en cours…')
-                : ici
-                  ? t('Position exacte · {m} m', { m: ici.precision })
-                  : t('Position indisponible')}
-            </p>
+            <Button
+              variant={posOk ? 'ok' : 'g'}
+              icon={posOk ? Check : LocateFixed}
+              loading={ici === 'cherche'}
+              onClick={() => void localiser()}
+            >
+              {posOk ? t('Position exacte · {m} m', { m: ici.precision }) : ici === 'rate' ? t('Réessayer la position') : t('Prendre la position')}
+            </Button>
+            {ici === 'rate' && (
+              <p className="ft-gps">
+                <I icon={MapPinOff} size={14} />
+                {t('Position indisponible : activez la localisation.')}
+              </p>
+            )}
             {erreur && (
               <p className="text-[1rem] text-danger" role="alert">
                 {erreur}
               </p>
             )}
-            <Button icon={ICONE.valider} loading={envoi} onClick={() => void donner()}>
+            <Button icon={ICONE.valider} loading={envoi} disabled={!posOk && ici !== 'rate'} onClick={() => void donner()}>
               {nombre > 1 ? t('{n} flyers donnés', { n: nombre }) : t('Donné')}
             </Button>
           </BottomSheet>

@@ -1176,7 +1176,8 @@ export function createApiClient(opts: ApiClientOptions) {
     /** Page TERRAIN des distributeurs de flyers : lien personnel du lot, sans compte (27 déc. 2026). */
     terrain: {
       lot: (jeton: string) => get<TerrainLot>(`/terrain/${jeton}`, undefined, false),
-      distribuer: (jeton: string, body: { code?: string; numero?: number; quantite?: number; salon?: string | null; lat?: number | null; lng?: number | null }) =>
+      flyer: (jeton: string, code: string) => get<{ numero: number; donne: boolean }>(`/terrain/${jeton}/flyer/${code}`, undefined, false),
+      distribuer: (jeton: string, body: { code?: string; numero?: number; quantite?: number; jusqua?: number; salon?: string | null; lat?: number | null; lng?: number | null }) =>
         post<{ numero: number; jusqua: number; nombre: number; deja: number }>(`/terrain/${jeton}/distribuer`, body),
     },
     admin: {

@@ -523,6 +523,16 @@ export async function terrain(jeton: string) {
   };
 }
 
+/** Numéro d'un flyer scanné dans le lot du distributeur (pour afficher « 7-0001 → 7-0093 » avant d'enregistrer). */
+export async function numeroDuCode(jeton: string, code: string): Promise<{ numero: number; donne: boolean } | 'lot' | 'flyer'> {
+  const lot = await lotDuJeton(jeton);
+  if (!lot) return 'lot';
+  const r = await db.from('flyer_codes').select('numero, distribue_at').eq('lot_id', lot.id).eq('code', code).maybeSingle();
+  if (r.error) throw r.error;
+  if (!r.data) return 'flyer';
+  return { numero: r.data.numero as number, donne: !!r.data.distribue_at };
+}
+
 /** Une remise = les flyers donnés au même moment au même endroit (un paquet à une boutique). */
 function remises(dist: { numero: unknown; distribue_at: unknown; distribue_salon: unknown; scans: unknown }[]) {
   const out: { numero: number; jusqua: number; nombre: number; at: string; salon: string | null; scannes: number }[] = [];
@@ -551,7 +561,7 @@ function remises(dist: { numero: unknown; distribue_at: unknown; distribue_salon
  *  Un flyer déjà donné garde sa première remise. */
 export async function distribuer(
   jeton: string,
-  e: { code?: string; numero?: number; quantite?: number; salon?: string | null; lat?: number | null; lng?: number | null },
+  e: { code?: string; numero?: number; quantite?: number; jusqua?: number; salon?: string | null; lat?: number | null; lng?: number | null },
 ): Promise<{ numero: number; jusqua: number; nombre: number; deja: number } | 'lot' | 'flyer'> {
   const lot = await lotDuJeton(jeton);
   if (!lot) return 'lot';
@@ -560,8 +570,11 @@ export async function distribuer(
   const f = await q.maybeSingle();
   if (f.error) throw f.error;
   if (!f.data) return 'flyer';
-  const premier = f.data.numero as number;
-  const jusqua = Math.min(lot.quantite as number, premier + Math.max(1, e.quantite ?? 1) - 1);
+  // Le paquet va du premier au dernier flyer scanné (dans un sens ou dans l'autre), sinon `quantite` flyers.
+  const a = f.data.numero as number;
+  const b = e.jusqua ?? a + Math.max(1, e.quantite ?? 1) - 1;
+  const premier = Math.max(1, Math.min(a, b));
+  const jusqua = Math.min(lot.quantite as number, Math.max(a, b));
   const r = await db
     .from('flyer_codes')
     .update({ distribue_at: new Date().toISOString(), distribue_salon: e.salon?.trim() || null, distribue_lat: e.lat ?? null, distribue_lng: e.lng ?? null })

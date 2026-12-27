@@ -118,6 +118,16 @@
 
 /* Fenêtre « Donné » : plage du paquet et état de la position (27 déc. 2026). */
 .ft-num small { font-weight: 500; color: var(--color-muted); }
-.ft-plage { font-size: 0.929rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .ft-gps { display: flex; align-items: center; gap: 6px; font-size: 0.929rem; color: var(--color-muted); }
 .ft-gps.ok { color: var(--color-ok-fg); }
+
+/* Paquet : premier → dernier flyer, total calculé ; position prise devant le commerce (27 déc. 2026). */
+.ft-paquet { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: stretch; }
+.ft-paquet > div { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 12px; background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-line); min-width: 0; }
+.ft-paquet > div > span:first-child { font-size: 0.857rem; color: var(--color-muted); }
+.ft-paquet b { font-family: var(--font-serif); font-size: 1.214rem; font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ft-fin { display: flex; gap: 6px; }
+.ft-mini { width: 36px; height: 36px; border-radius: 9999px; display: grid; place-items: center; background: var(--surface-ink); color: #fff; }
+.ft-paquet .ft-total { align-items: center; justify-content: center; background: var(--surface-ink); box-shadow: none; padding: 10px 14px; }
+.ft-paquet .ft-total b { color: #fff; font-size: 1.714rem; line-height: 1; }
+.ft-paquet .ft-total span { color: rgb(255 255 255 / 0.7); font-size: 0.786rem; }

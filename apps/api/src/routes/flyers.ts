@@ -3,6 +3,7 @@
  *
  *   GET  /f/:code                         scan du QR imprimé (le site réécrit `salondz.com/f/*` ici) → store
  *   GET  /v1/terrain/:jeton               page du distributeur (sans compte, lien personnel du lot)
+ *   GET  /v1/terrain/:jeton/flyer/:code   numéro d'un flyer scanné (premier ou dernier du paquet)
  *   POST /v1/terrain/:jeton/distribuer    « Donné » : premier flyer (code lu ou numéro tapé), nombre, boutique, position
  *   /v1/admin/flyers…                     tableau de bord, lots, flyers, fichier imprimeur, rattachement
  */
@@ -20,6 +21,7 @@ import {
   codesPourImpression,
   creerLot,
   distribuer,
+  numeroDuCode,
   enregistrerScan,
   flyersDuLot,
   ipDe,
@@ -58,6 +60,18 @@ export const terrainRoutes: FastifyPluginAsyncZod = async (app) => {
     if (!t) throw introuvable('Lien de distribution inconnu.');
     return t;
   });
+  app.get(
+    '/terrain/:jeton/flyer/:code',
+    { config: { rateLimit: { max: 120, timeWindow: '1 minute' } }, schema: { params: z.object({ jeton: z.string().min(20).max(40), code: z.string().trim().toUpperCase().max(20) }) } },
+    async (req, reply) => {
+      reply.header('Cache-Control', 'private, no-store');
+      if (!codeValide(req.params.code)) throw badRequest('FLYER', 'Ce QR n’est pas un flyer Salon DZ.');
+      const r = await numeroDuCode(req.params.jeton, req.params.code);
+      if (r === 'lot') throw introuvable('Lien de distribution inconnu.');
+      if (r === 'flyer') throw introuvable('Ce flyer n’appartient pas à votre lot.');
+      return r;
+    },
+  );
   app.post(
     '/terrain/:jeton/distribuer',
     {
@@ -68,6 +82,7 @@ export const terrainRoutes: FastifyPluginAsyncZod = async (app) => {
           code: z.string().trim().toUpperCase().max(20).optional(),
           numero: z.number().int().min(1).max(20000).optional(),
           quantite: z.number().int().min(1).max(1000).optional(),
+          jusqua: z.number().int().min(1).max(20000).optional(),
           salon: z.string().trim().max(80).optional().nullable(),
           lat: z.number().min(-90).max(90).optional().nullable(),
           lng: z.number().min(-180).max(180).optional().nullable(),
