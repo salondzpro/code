@@ -3,19 +3,18 @@
  * comme Uber Eats, et savoir quelles zones intéressent les pros »).
  *
  * Entonnoir imprimés → donnés → scannés → pros inscrites → salons en ligne → 1er rendez-vous, carte des
- * flyers donnés (couleur = où en est la pro), classement des zones et des distributeurs, puis les lots :
+ * flyers donnés (couleur = où en est la pro), classement des boutiques et salons, puis les lots :
  * fichier imprimeur (un QR et un numéro par flyer), lien terrain du distributeur, flyers un par un avec
  * rattachement à la main. Données : `GET /v1/admin/flyers` (`lib/flyers.ts`).
+ * Créer un lot = public (hommes / femmes) + quantité : la zone vient de la position prise à la remise.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, ChevronDown, Download, Link2, MapPin, Plus, ScanLine, Store, UserPlus } from 'lucide-react';
 import type * as Leaflet from 'leaflet';
 import { useApi, type AdminFlyers as Donnees, type FlyerEntonnoir, type FlyerLot } from '@salondz/api-client';
-import { WILAYA_BY_CODE } from '@salondz/constants';
 import { ErrorMessage, errorText } from '@/components/ErrorMessage';
 import { Fenetre } from '@/components/Fenetre';
-import { WilayaPicker } from '@/components/WilayaPicker';
 import { Button, Field, I, Input, Segmented, Skeleton } from '@/components/ui';
 import { fichierImprimeur, numeroFlyer, qrSvg } from '@/lib/flyerPdf';
 import { ICONE } from '@/lib/actionIcons';
@@ -23,8 +22,6 @@ import { t } from '@/i18n';
 
 const entier = (n: number) => new Intl.NumberFormat('fr-FR').format(n);
 const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)} %` : '—');
-const lieuDe = (x: { wilayaCode: number | null; commune: string | null; zone: string | null }) =>
-  [x.zone, x.commune, x.wilayaCode ? WILAYA_BY_CODE.get(x.wilayaCode)?.name : null].filter(Boolean).join(', ') || t('Zone non précisée');
 
 const ETAPES: { k: keyof FlyerEntonnoir; l: string }[] = [
   { k: 'imprimes', l: 'Imprimés' },
@@ -221,10 +218,6 @@ function Lot({ l, code }: { l: FlyerLot; code: string }) {
           <b>
             {l.modele === 'hommes' ? t('Hommes') : t('Femmes')} · {t('{n} flyers', { n: entier(l.quantite) })}
           </b>
-          <small>
-            {lieuDe(l)}
-            {l.distributeurNom ? ` · ${l.distributeurNom}` : ''}
-          </small>
         </span>
       </div>
       <Entonnoir e={l.entonnoir} />
@@ -344,11 +337,6 @@ function NouveauLot({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const [modele, setModele] = useState<'hommes' | 'femmes'>('hommes');
   const [quantite, setQuantite] = useState('500');
-  const [wilaya, setWilaya] = useState<number | null>(16);
-  const [commune, setCommune] = useState('');
-  const [zone, setZone] = useState('');
-  const [nom, setNom] = useState('');
-  const [tel, setTel] = useState('');
   const [envoi, setEnvoi] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const n = Number(quantite);
@@ -356,7 +344,7 @@ function NouveauLot({ onClose }: { onClose: () => void }) {
     setEnvoi(true);
     setErr(null);
     try {
-      await api.admin.flyerCreerLot({ modele, quantite: n, wilayaCode: wilaya, commune: commune.trim() || null, zone: zone.trim() || null, distributeurNom: nom.trim() || null, distributeurTel: tel.trim() || null });
+      await api.admin.flyerCreerLot({ modele, quantite: n });
       await qc.invalidateQueries({ queryKey: ['admin', 'flyers'] });
       fermer();
     } catch (e) {
@@ -371,7 +359,7 @@ function NouveauLot({ onClose }: { onClose: () => void }) {
         <div className="adx-fl-form">
           <h2>{t('Nouveau lot de flyers')}</h2>
           <Segmented
-            label={t('Modèle')}
+            label={t('Public')}
             value={modele}
             onChange={setModele}
             options={[
@@ -389,25 +377,6 @@ function NouveauLot({ onClose }: { onClose: () => void }) {
               <Input id="fl-q" inputMode="numeric" value={quantite} onChange={(e) => setQuantite(e.target.value.replace(/\D/g, '').slice(0, 5))} dir="ltr" />
             </div>
           </Field>
-          <Field label={t('Wilaya')}>
-            <WilayaPicker value={wilaya} onChange={setWilaya} />
-          </Field>
-          <div className="adx-fl-2">
-            <Field label={t('Commune')} htmlFor="fl-c">
-              <Input id="fl-c" value={commune} onChange={(e) => setCommune(e.target.value)} placeholder="Bab Ezzouar" />
-            </Field>
-            <Field label={t('Quartier')} htmlFor="fl-z">
-              <Input id="fl-z" value={zone} onChange={(e) => setZone(e.target.value)} placeholder={t('Facultatif')} />
-            </Field>
-          </div>
-          <div className="adx-fl-2">
-            <Field label={t('Distributeur')} htmlFor="fl-n">
-              <Input id="fl-n" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="off" />
-            </Field>
-            <Field label={t('Téléphone')} htmlFor="fl-t">
-              <Input id="fl-t" inputMode="tel" value={tel} onChange={(e) => setTel(e.target.value)} dir="ltr" autoComplete="off" />
-            </Field>
-          </div>
           {err && <p className="text-danger">{err}</p>}
           <Button icon={ICONE.ajouter} loading={envoi} disabled={!(n >= 1 && n <= 20000)} onClick={() => void creer(fermer)}>
             {t('Créer {n} flyers', { n: entier(n || 0) })}
@@ -433,11 +402,6 @@ export function AdminFlyers() {
       })),
     [q.data],
   );
-  const zones = useMemo(
-    () => (q.data?.zones ?? []).map((z) => ({ cle: lieuDe(z), nom: lieuDe(z), e: z })),
-    [q.data],
-  );
-  const distri = useMemo(() => (q.data?.distributeurs ?? []).map((d) => ({ cle: d.nom, nom: d.nom, sous: d.tel, e: d })), [q.data]);
 
   if (q.isError)
     return (
@@ -479,8 +443,6 @@ export function AdminFlyers() {
           <Carte points={d.lieux} />
           <div className="adx-fl-g2">
             <Classement titre={t('Boutiques et salons')} lignes={lieux} />
-            <Classement titre={t('Zones')} lignes={zones} />
-            <Classement titre={t('Distributeurs')} lignes={distri} />
           </div>
           <h2 className="adx-pub-h">{t('Lots')}</h2>
           {d.lots.map((l) => (
