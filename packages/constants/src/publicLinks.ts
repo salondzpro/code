@@ -19,6 +19,8 @@ export const RESERVED_ROOT_SEGMENTS: readonly string[] = [
   'manifest', 'favicon', 'icon', 'hors-ligne', 'static', 'v1', 'internal',
   // Flyers suivis (27 déc. 2026) : QR imprimés `/f/<code>`, page des distributeurs `/terrain/<jeton>`.
   'f', 'terrain', 'flyers',
+  // Installation de l'appli web Salon DZ Pro sur les Huawei sans Google Play (28 déc. 2026).
+  'installer',
   // Réservés pour des pages à venir
   'salon', 'salons', 'recherche', 'search', 'reserver', 'reservation', 'reservations', 'login', 'signup',
   'contact', 'blog', 'offres', 'tarifs', 'pricing', 'a-propos', 'about', 'legal', 'help', 'support',

@@ -1,0 +1,16 @@
+{
+  "id": "/pro-appli-web",
+  "name": "Salon DZ Pro",
+  "short_name": "Salon DZ Pro",
+  "description": "Vos rendez-vous, vos clients et votre agenda.",
+  "lang": "fr",
+  "start_url": "/pro/commencer?source=appli-web-huawei",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fafafb",
+  "theme_color": "#fafafb",
+  "icons": [
+    { "src": "/icon-pro-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-pro-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

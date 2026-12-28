@@ -46,8 +46,15 @@ export const flyerScanRoutes: FastifyPluginAsyncZod = async (app) => {
         req.log.warn({ err, code }, 'flyer : scan non enregistré');
       }
     }
+    const c = encodeURIComponent(code);
     const cible =
-      os === 'ios' ? STORE_PRO.ios : os === 'android' && !sansGooglePlay(ua) ? STORE_PRO.android(code) : `${config.webUrl}/app?source=flyer&c=flyer-${encodeURIComponent(code)}`;
+      os === 'ios'
+        ? STORE_PRO.ios
+        : os === 'android'
+          ? sansGooglePlay(ua)
+            ? `${config.webUrl}/installer/?c=flyer-${c}`
+            : STORE_PRO.android(code)
+          : `${config.webUrl}/app?source=flyer&c=flyer-${c}`;
     reply.header('Cache-Control', 'no-store');
     reply.header('Referrer-Policy', 'no-referrer');
     return reply.redirect(cible, 302);

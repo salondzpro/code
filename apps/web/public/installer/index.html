@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, noai, noimageai" />
+<meta name="theme-color" content="#fafafb" />
+<title>Salon DZ Pro sur ton Huawei</title>
+<!--
+  salondz.com/installer/ (28 déc. 2026, demande du propriétaire, maquette maquettes/huawei/ validée).
+  Montrée SEULEMENT aux Huawei sans Google Play (navigateur Huawei / services HMS) qui scannent un flyer :
+  le QR /f/:code les envoie ici (apps/api/src/routes/flyers.ts, sansGooglePlay). Tout autre téléphone qui
+  ouvre cette adresse repart vers son store (iPhone → App Store, Android → Google Play), un ordinateur vers /.
+  Installe l'appli web « Salon DZ Pro » (pro.webmanifest, ouvre /pro/commencer). PAGE AUTONOME.
+-->
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  var q = location.search;
+  if (matchMedia('(display-mode: standalone)').matches) { location.replace('/pro/commencer'); return; }
+  if (/HuaweiBrowser|HMSCore/i.test(ua)) return;
+  if (/iPhone|iPad|iPod/i.test(ua)) location.replace('https://apps.apple.com/app/id6821947874');
+  else if (/Android/i.test(ua)) location.replace('https://play.google.com/store/apps/details?id=pro.salondz.app');
+  else location.replace('/' + q);
+})();
+</script>
+<link rel="manifest" href="/pro.webmanifest" />
+<link rel="icon" href="/icon-pro-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="/icon-pro-192.png" />
+<link rel="preload" href="/fonts/poppins-500.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(/fonts/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:400 600;src:url(/fonts/lora-400-600.woff2) format("woff2")}
+:root{--txt:#2f2c28;--mut:#6a675f;--sub:#8f8d86;--line:#ececef;--soft:#f3f3f5;--ink:#1d1d20;--glass:rgba(18,18,21,.9);--gsh:inset 0 0 0 1px rgba(255,255,255,.12),0 8px 22px -10px rgba(20,20,22,.45);--ok:#5f8a4e;--okbg:#e7eedf;--okt:#4b6e3d;--serif:Lora,Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoothing:antialiased;background:#fafafb;overflow-x:hidden}
+
+h2.plan{font:400 14px Poppins;color:var(--mut);text-align:center;margin-bottom:26px}
+.rang{display:flex;gap:30px;justify-content:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.col>b{font:400 13px Poppins;color:var(--mut)}
+.tel{width:300px;height:620px;border-radius:46px;background:#111;padding:9px;box-shadow:0 40px 80px -40px rgba(20,20,40,.45)}
+.ecran{position:relative;width:100%;height:100%;border-radius:38px;background:#fafafb;overflow:hidden;display:flex;flex-direction:column;isolation:isolate}
+.ecran::before,.ecran::after{content:"";position:absolute;z-index:-1;width:200px;height:300px;border-radius:50%;filter:blur(60px);opacity:.38}
+.ecran::before{left:-130px;top:200px;background:#f1d9c6}.ecran::after{right:-130px;top:130px;background:#d8ddf1}
+.barre{height:30px;display:flex;align-items:center;justify-content:space-between;padding:4px 24px 0;font:600 11.5px Poppins;color:#111}
+.url{margin:4px 12px 0;height:30px;border-radius:15px;background:rgba(255,255,255,.72);border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font:400 11px Poppins;color:var(--sub)}
+.corps{flex:1;display:flex;flex-direction:column;padding:0 16px}
+.icone{width:88px;height:88px;border-radius:22px;align-self:center;margin:42px 0 20px;box-shadow:0 18px 30px -16px rgba(20,20,22,.5)}
+h1{font:500 25px/1.22 var(--serif);color:var(--txt);text-align:center}
+.ph{font:400 13px/1.5 Poppins;color:var(--mut);text-align:center;margin-top:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:25px;background:var(--glass);box-shadow:var(--gsh);color:#fff;font:500 14px Poppins;margin-top:auto}
+.btn svg{width:18px;height:18px}
+.lien{font:500 12.5px Poppins;color:var(--mut);text-align:center;padding:14px 0 20px}
+.nav{height:46px;border-top:1px solid var(--line);background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:space-around;color:#9a978f}
+.nav svg{width:20px;height:20px}
+.nav .vise{color:var(--ink);position:relative}
+.nav .vise::after{content:"";position:absolute;inset:-9px;border:2px solid var(--ok);border-radius:50%}
+.voile{position:absolute;inset:0 0 46px;background:rgb(29 29 32 / .3)}
+.feuille{position:absolute;left:8px;right:8px;bottom:58px;z-index:2;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:28px;padding:10px 16px 16px}
+.poig{width:36px;height:4px;border-radius:2px;background:#d9d6cc;margin:0 auto 14px}
+.feuille h3{font:500 20px var(--serif);color:var(--txt);margin:0 2px 12px}
+.carte{background:#fff;border:1px solid var(--line);border-radius:14px;padding:2px 12px}
+.et{display:flex;gap:12px;align-items:center;padding:12px 0}
+.et+.et{border-top:1px solid var(--line)}
+.n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--glass);box-shadow:var(--gsh);color:#fff;font:500 13px Poppins;display:grid;place-items:center}
+.et p{font:400 13px/1.45 Poppins;color:var(--txt)}
+.et .k{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border:1px solid var(--line);border-radius:11px;background:var(--soft);font:500 12px Poppins;color:var(--ink);white-space:nowrap}
+.et .k svg{width:13px;height:13px}
+.feuille .btn{margin-top:14px}
+.accueil{background:#5d6b63}.accueil::before,.accueil::after{display:none}
+.accueil .barre{color:#fff}
+.grille{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px;padding:40px 16px 0}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 10px Poppins;color:#fff;text-align:center}
+.app i{width:52px;height:52px;border-radius:14px;background:rgb(255 255 255 / .22)}
+.app img{width:52px;height:52px;border-radius:14px}
+.app.neuve img{outline:2px solid #fff;outline-offset:3px}
+.bulle{position:absolute;left:14px;right:14px;top:290px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:20px;padding:14px;display:flex;gap:12px;align-items:center}
+.bulle .ok{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ok);display:grid;place-items:center;color:#fff}
+.bulle .ok svg{width:17px;height:17px}
+.bulle b{display:block;font:500 15px var(--serif);color:var(--txt)}
+.bulle p{font:400 12px Poppins;color:var(--mut);margin-top:1px}
+.note{max-width:960px;margin:30px auto 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font:400 13px/1.6 Poppins;color:var(--mut)}
+.note b{color:var(--txt);font-weight:500}
+
+.ecran.page{min-height:100%;height:auto;border-radius:0;max-width:520px;margin:0 auto}
+.page .corps{padding:calc(env(safe-area-inset-top) + 8px) 20px 0}
+.page .icone{margin-top:12vh}
+.page .lien{display:block;padding:16px 0 calc(22px + env(safe-area-inset-bottom))}
+.feuille,.voile,.bulle{display:none}
+.ouvert .feuille,.ouvert .voile{display:block}
+.page .voile{position:fixed;inset:0}
+.page .feuille{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:500px;margin:0 auto}
+.fini .bulle{display:flex;position:static;margin:22px 0 0}
+.fini .btn.inst{display:none}
+button.btn{border:0;cursor:pointer;width:100%}
+</style>
+</head>
+<body>
+<div class="ecran page" id="p">
+  <div class="corps">
+    <img class="icone" src="/icon-pro-192.png" alt="" width="88" height="88" />
+    <h1>Salon DZ Pro<br/>sur ton Huawei</h1>
+    <p class="ph">Installée en 10 secondes, sans boutique.</p>
+    <div class="bulle"><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><div><b>Salon DZ Pro installée</b><p>Elle s'ouvre sur ton espace pro.</p></div></div>
+    <button class="btn inst" id="inst" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Installer sur mon téléphone</button>
+    <a class="lien" id="site" href="/pro/commencer?source=huawei">Continuer sur le site</a>
+  </div>
+  <div class="voile" id="v"></div>
+  <div class="feuille" role="dialog" aria-label="Installer Salon DZ Pro">
+    <div class="poig"></div>
+    <h3>Installer Salon DZ Pro</h3>
+    <div class="carte">
+      <div class="et"><span class="n">1</span><p>Touche le menu <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</span> en bas à droite</p></div>
+      <div class="et"><span class="n">2</span><p>Choisis <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Écran d'accueil</span></p></div>
+    </div>
+    <button class="btn" id="ok" type="button">J'ai compris</button>
+  </div>
+</div>
+<script>
+(function () {
+  var p = document.getElementById('p'), invite = null;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); invite = e; });
+  addEventListener('appinstalled', function () { p.classList.remove('ouvert'); p.classList.add('fini'); });
+  function ouvrir() { p.classList.add('ouvert'); }
+  function fermer() { p.classList.remove('ouvert'); }
+  document.getElementById('inst').onclick = function () {
+    if (!invite) return ouvrir();
+    invite.prompt();
+    invite.userChoice.then(function (r) { if (r && r.outcome === 'accepted') p.classList.add('fini'); else ouvrir(); }, ouvrir);
+    invite = null;
+  };
+  document.getElementById('ok').onclick = fermer;
+  document.getElementById('v').onclick = fermer;
+})();
+</script>
+</body>
+</html>
