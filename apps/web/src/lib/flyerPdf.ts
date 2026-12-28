@@ -4,7 +4,8 @@
  * Un PDF recto-verso : recto, verso n° 1, recto, verso n° 2… au format A6 avec 3 mm de fond perdu
  * (111 × 154 mm, zone de coupe déclarée dans TrimBox). Les deux faces sont les fonds fabriqués à
  * ~480 ppp (`public/flyers/base/`, verso sans QR) ; chaque verso reçoit son QR VECTORIEL
- * (`salondz.com/f/<code>`) et son numéro « N° <lot>-<numéro> » sous le lien. Les images ne sont
+ * (`salondz.com/f/<code>`) et son numéro « <lot>-<numéro> » en tout petit et gris clair, VERTICAL, dans le coin en bas
+ * à droite (28 déc. 2026, demande du propriétaire), lu de bas en haut. Les images ne sont
  * écrites qu'une fois dans le fichier : 1 000 flyers ≈ 10 Mo.
  *
  * Écrit à la main (aucune bibliothèque PDF) : catalogue, pages, deux images JPEG (DCTDecode),
@@ -66,10 +67,6 @@ function bandesQr(texte: string): { n: number; bandes: [number, number, number][
   }
   return { n, bandes };
 }
-
-// Largeurs Helvetica-Bold (1/1000 em) des seuls caractères écrits : « N° 0123456789- ».
-const LARG: Record<string, number> = { N: 722, '°': 400, ' ': 278, '-': 333 };
-const largeur = (s: string, taille: number) => [...s].reduce((t, c) => t + (LARG[c] ?? 556), 0) * (taille / 1000);
 
 async function octets(url: string): Promise<Uint8Array> {
   const r = await fetch(url, { cache: 'force-cache' });
@@ -147,9 +144,11 @@ export async function fichierImprimeur(
   const taille = face.qr.taille * PT;
   const qx = face.qr.x * PT;
   const qyHaut = H - face.qr.y * PT;
-  const corps = 7;
-  const cx = (face.lien.x + face.lien.largeur / 2) * PT;
-  const by = H - (face.lien.y + 3.6) * PT;
+  // Numéro du flyer, le plus discret possible : 4 pt gris clair, sans « N° », vertical (de bas en haut), le long du bord droit, à 2 mm de la coupe (au milieu de la marge, loin du téléphone)
+  // (côté) et 5 mm du bas de la coupe : hors de la zone coupée, dans la marge blanche à droite du téléphone.
+  const corps = 4;
+  const nx = W - fp - 2 * PT;
+  const ny = fp + 5 * PT;
 
   for (let i = 0; i < N; i++) {
     const f = lot.codes[i]!;
@@ -160,9 +159,8 @@ export async function fichierImprimeur(
     let c = `q ${f2(W)} 0 0 ${f2(H)} 0 0 cm /Im2 Do Q\n0.043 0.043 0.047 rg\n`;
     for (const [r, col, l] of bandes) c += `${f2(qx + col * m)} ${f2(qyHaut - (r + 1) * m)} ${f2(l * m + 0.02)} ${f2(m + 0.02)} re\n`;
     c += 'f\n';
-    const txt = `N° ${numeroFlyer(lot.numero, f.numero)}`;
-    const x = cx - largeur(txt, corps) / 2;
-    c += `BT /F1 ${corps} Tf 0.42 0.42 0.45 rg ${f2(x)} ${f2(by)} Td (${txt.replace('°', '\\260')}) Tj ET`;
+    const txt = numeroFlyer(lot.numero, f.numero);
+    c += `BT /F1 ${corps} Tf 0.66 0.66 0.68 rg 0 1 -1 0 ${f2(nx)} ${f2(ny)} Tm (${txt.replace('°', '\\260')}) Tj ET`;
     objet(p.v, `<< /Type /Page /Parent 2 0 R ${boites} ${ressources} /Contents ${p.c} 0 R >>`);
     flux(p.c, '', c);
     if (avance && i % 50 === 0) {
