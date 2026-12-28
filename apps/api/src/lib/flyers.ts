@@ -38,6 +38,12 @@ export function osDe(ua: string): 'ios' | 'android' | 'autre' {
   return 'autre';
 }
 
+/**
+ * Téléphone Huawei sans Google Play : son navigateur maison (« HuaweiBrowser ») ou les services
+ * Huawei (« HMSCore ») dans l'en-tête. Un Huawei qui scanne avec Chrome a Google Play : il garde le store.
+ */
+export const sansGooglePlay = (ua: string) => /HuaweiBrowser|HMSCore/i.test(ua);
+
 /** Adresse IP du téléphone qui scanne : la première du relais (le site réécrit `/f/*` vers l'API). */
 export function ipDe(headers: Record<string, unknown>, ip: string | undefined): string | null {
   const xff = String(headers['x-forwarded-for'] ?? '').split(',')[0]?.trim();

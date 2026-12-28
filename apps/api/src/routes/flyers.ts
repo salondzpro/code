@@ -28,6 +28,7 @@ import {
   ipDe,
   lierFlyer,
   osDe,
+  sansGooglePlay,
   tableauFlyers,
   terrain,
 } from '../lib/flyers';
@@ -46,7 +47,7 @@ export const flyerScanRoutes: FastifyPluginAsyncZod = async (app) => {
       }
     }
     const cible =
-      os === 'ios' ? STORE_PRO.ios : os === 'android' ? STORE_PRO.android(code) : `${config.webUrl}/app?source=flyer&c=flyer-${encodeURIComponent(code)}`;
+      os === 'ios' ? STORE_PRO.ios : os === 'android' && !sansGooglePlay(ua) ? STORE_PRO.android(code) : `${config.webUrl}/app?source=flyer&c=flyer-${encodeURIComponent(code)}`;
     reply.header('Cache-Control', 'no-store');
     reply.header('Referrer-Policy', 'no-referrer');
     return reply.redirect(cible, 302);
