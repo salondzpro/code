@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, noai, noimageai" />
+<title>Maquette — Salon DZ Pro sur Huawei</title>
+<!--
+  Maquette (28 déc. 2026) : page montrée SEULEMENT aux Huawei sans Google Play qui scannent un flyer
+  (navigateur Huawei / services HMS, même détection que /f/:code). Trois écrans :
+  1. Installer Salon DZ Pro  2. Le geste en 2 étapes  3. L'icône sur l'écran d'accueil.
+-->
+<style>
+@font-face{font-family:Poppins;font-weight:400;src:url(/fonts/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Lora;font-weight:400 600;src:url(/fonts/lora-400-600.woff2) format("woff2")}
+:root{--fond:#faf9f5;--ink:#1d1d20;--text:#2f2c28;--muted:#6a675f;--line:#e8e6dc;--ok:#5f8a4e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,sans-serif;background:#efede6;color:var(--text);-webkit-font-smoothing:antialiased;padding:28px 16px 40px}
+h2.plan{font:500 13px Poppins;color:var(--muted);text-align:center;margin-bottom:22px}
+.rang{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.col>b{font:600 13px Poppins;color:var(--ink)}
+.tel{width:300px;height:620px;border-radius:40px;background:#111;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.ecran{position:relative;width:100%;height:100%;border-radius:31px;background:var(--fond);overflow:hidden;display:flex;flex-direction:column}
+.barre{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font:600 11px Poppins;color:var(--ink)}
+.url{margin:2px 12px 0;height:30px;border-radius:15px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font:400 11px Poppins;color:var(--muted)}
+.corps{flex:1;display:flex;flex-direction:column;padding:20px 20px 0}
+.logo{height:16px;align-self:flex-start;margin-bottom:34px}
+.icone{width:92px;height:92px;border-radius:22px;align-self:center;margin:34px 0 22px}
+h1{font:600 25px/1.2 Lora,serif;color:var(--ink);text-align:center}
+.ph{font:400 13px/1.5 Poppins;color:var(--muted);text-align:center;margin-top:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:12px;background:rgb(18 18 21 / .92);color:#fff;font:600 14px Poppins;margin-top:auto}
+.btn svg{width:18px;height:18px}
+.lien{font:500 12px Poppins;color:var(--muted);text-align:center;padding:16px 0 22px}
+.nav{height:46px;border-top:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:space-around;color:#9a978f}
+.nav svg{width:20px;height:20px}
+.nav .vise{color:var(--ink);position:relative}
+.nav .vise::after{content:"";position:absolute;inset:-9px;border:2px solid var(--ok);border-radius:50%}
+/* fenêtre des étapes */
+.voile{position:absolute;inset:0;background:rgb(29 29 32 / .35)}
+.feuille{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:10px 20px 22px}
+.poig{width:36px;height:4px;border-radius:2px;background:#d9d6cc;margin:0 auto 16px}
+.feuille h3{font:600 19px Lora,serif;color:var(--ink);margin-bottom:16px}
+.et{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.et:first-of-type{border-top:0}
+.n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font:600 12px Poppins;display:grid;place-items:center}
+.et p{font:500 13px/1.4 Poppins;color:var(--text)}
+.et .k{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--line);border-radius:7px;font:600 12px Poppins;color:var(--ink);white-space:nowrap}
+.et .k svg{width:13px;height:13px}
+.feuille .btn{margin-top:14px}
+/* écran d'accueil */
+.accueil{background:#5d6b63;}
+.accueil .barre{color:#fff}
+.grille{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px;padding:40px 16px 0}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 10px Poppins;color:#fff;text-align:center}
+.app i{width:52px;height:52px;border-radius:14px;background:rgb(255 255 255 / .22)}
+.app img{width:52px;height:52px;border-radius:14px}
+.app.neuve img{outline:2px solid #fff;outline-offset:3px}
+.bulle{position:absolute;left:50%;transform:translateX(-50%);top:300px;width:236px;background:#fff;border-radius:16px;padding:14px;text-align:center}
+.bulle b{display:flex;align-items:center;justify-content:center;gap:6px;font:600 14px Lora,serif;color:var(--ink)}
+.bulle b svg{width:16px;height:16px;color:var(--ok)}
+.bulle p{font:400 12px Poppins;color:var(--muted);margin-top:4px}
+.note{max-width:960px;margin:28px auto 0;font:400 12px/1.6 Poppins;color:var(--muted)}
+.note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<h2 class="plan">Visible uniquement sur un Huawei sans Google Play qui scanne un flyer</h2>
+<div class="rang">
+
+  <div class="col"><b>1. La page</b>
+    <div class="tel"><div class="ecran">
+      <div class="barre"><span>14:32</span><span>4G</span></div>
+      <div class="url">salondz.com/app</div>
+      <div class="corps">
+        
+        <img class="icone" src="/logo/app-pro.png" alt="" />
+        <h1>Salon DZ Pro<br/>sur ton Huawei</h1>
+        <p class="ph">Installée en 10 secondes, sans boutique.</p>
+        <a class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Installer sur mon téléphone</a>
+        <p class="lien">Continuer sur le site</p>
+      </div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9H3z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+    </div></div>
+  </div>
+
+  <div class="col"><b>2. Le geste, en 2 étapes</b>
+    <div class="tel"><div class="ecran">
+      <div class="barre"><span>14:32</span><span>4G</span></div>
+      <div class="url">salondz.com/app</div>
+      <div class="corps"><img class="icone" src="/logo/app-pro.png" alt="" /><h1>Salon DZ Pro<br/>sur ton Huawei</h1></div>
+      <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9H3z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span class="vise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></div>
+      <div class="voile"></div>
+      <div class="feuille">
+        <div class="poig"></div>
+        <h3>Installer Salon DZ Pro</h3>
+        <div class="et"><span class="n">1</span><p>Touche le menu <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</span> en bas à droite</p></div>
+        <div class="et"><span class="n">2</span><p>Choisis <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Écran d'accueil</span></p></div>
+        <a class="btn">J'ai compris</a>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="col"><b>3. L'appli sur le téléphone</b>
+    <div class="tel"><div class="ecran accueil">
+      <div class="barre"><span>14:33</span><span>4G</span></div>
+      <div class="grille">
+        <span class="app"><i></i>Galerie</span><span class="app"><i></i>Appareil</span><span class="app"><i></i>Messages</span><span class="app"><i></i>AppGallery</span>
+        <span class="app"><i></i>Horloge</span><span class="app"><i></i>Météo</span><span class="app"><i></i>Notes</span><span class="app neuve"><img src="/logo/app-pro.png" alt="" />Salon DZ Pro</span>
+      </div>
+      <div class="bulle"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Salon DZ Pro installée</b><p>Elle s'ouvre sur ton espace pro.</p></div>
+    </div></div>
+  </div>
+
+</div>
+<p class="note"><b>Comment ça marche :</b> seuls les téléphones Huawei qui scannent avec le navigateur Huawei (sans Google Play) voient cette page ; tous les autres téléphones continuent d'aller directement à l'App Store ou à Google Play. Le bouton noir propose l'installation du navigateur quand il la permet, sinon il ouvre les 2 étapes. L'icône installée ouvre directement l'espace pro (création de compte ou connexion). <b>Limite :</b> les notifications ne sont pas garanties sur un Huawei sans services Google. Les noms exacts du menu du navigateur Huawei sont à vérifier sur un vrai téléphone avant la mise en ligne.</p>
+</body>
+</html>
