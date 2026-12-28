@@ -3330,7 +3330,4 @@ export const en: Record<string, string> = {
   'Modifiable encore {n} jours': 'Editable for {n} more days',
   'Modifier mon avis': 'Edit my review',
   'Publié sous le nom {nom}': 'Published as {nom}',
-  'rendez-vous honoré': 'completed appointment',
-  'rendez-vous honorés': 'completed appointments',
-  'Aucun problème signalé': 'No issues reported',
 };

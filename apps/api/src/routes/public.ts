@@ -1,7 +1,7 @@
 import { planRank, readAllPlans, readPlanSettings, effectivePlans, promoActiveNow } from '../lib/plans';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { REVIEW_PROBLEM_MAX_RATING, WILAYAS } from '@salondz/constants';
+import { WILAYAS } from '@salondz/constants';
 import {
   availabilityQuerySchema,
   citiesQuerySchema,
@@ -31,7 +31,6 @@ import {
   categoriesResponse,
   citiesResponse,
   reviewsResponse,
-  salonTrustResponse,
   reviewSummaryResponse,
   salonPublicResponse,
   searchSalonsResponse,
@@ -455,26 +454,6 @@ const publicRoutes: FastifyPluginAsyncZod = async (app) => {
       }));
       reply.header('Cache-Control', CACHE_PUBLIC_REVALIDATE);
       return { items, nextCursor: items.length === limit ? String(offset + limit) : null };
-    },
-  );
-
-  /**
-   * Rendez-vous honorés et absence de problème (27 déc. 2026). Seuls les rendez-vous pris EN LIGNE
-   * comptent : un salon ne gonfle pas son chiffre en saisissant des visites à la main.
-   */
-  app.get(
-    '/salons/:id/trust',
-    { schema: { params: z.object({ id: uuid }), response: { 200: salonTrustResponse } } },
-    async (req, reply) => {
-      const [done, low] = await Promise.all([
-        db.from('bookings').select('id', { count: 'exact', head: true }).eq('salon_id', req.params.id).eq('status', 'completed').eq('source', 'online'),
-        db.from('reviews').select('id', { count: 'exact', head: true }).eq('salon_id', req.params.id).lte('rating', REVIEW_PROBLEM_MAX_RATING).is('hidden_at', null),
-      ]);
-      if (done.error) throw done.error;
-      if (low.error) throw low.error;
-      const honored = done.count ?? 0;
-      reply.header('Cache-Control', CACHE_PUBLIC_REVALIDATE);
-      return { honored, noIssue: honored > 0 && (low.count ?? 0) === 0 };
     },
   );
 

@@ -3319,7 +3319,4 @@ export const ar: Record<string, string> = {
   'Modifiable encore {n} jours': 'يمكن تعديله خلال {n} أيام',
   'Modifier mon avis': 'تعديل تقييمي',
   'Publié sous le nom {nom}': 'يُنشر باسم {nom}',
-  'rendez-vous honoré': 'موعد منجز',
-  'rendez-vous honorés': 'مواعيد منجزة',
-  'Aucun problème signalé': 'لم يُبلَّغ عن أي مشكلة',
 };

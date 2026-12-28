@@ -152,15 +152,6 @@ export const useNotificationsInfinite = (enabled = true) => {
   });
 };
 /** Synthèse IA des avis : demandée seulement quand le salon a assez d'avis (`enabled`). */
-export const useSalonTrust = (salonId: string) => {
-  const { api } = useApi();
-  return useQuery({
-    queryKey: ['salon', 'trust', salonId] as const,
-    queryFn: () => api.public.trust(salonId),
-    staleTime: 60_000,
-    enabled: !!salonId,
-  });
-};
 export const useReviewSummary = (salonId: string, locale: string, enabled: boolean) => {
   const { api } = useApi();
   return useQuery({

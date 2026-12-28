@@ -7,8 +7,6 @@
  *   2. une visite déjà notée n'est pas relancée ;
  *   3. l'avis se modifie, par son auteur seulement, et la note du salon suit ;
  *   4. après 7 jours, le serveur refuse (REVIEW_LOCKED) ;
- *   5. « rendez-vous honorés » ne compte que les réservations en ligne, et une note de 1 ou 2 retire
- *      « Aucun problème signalé ».
  *
  * Comptes et salon jetables (@salondz.test), supprimés dans un `finally`.
  */
@@ -88,16 +86,10 @@ try {
   const tick = async () => (await fetch(`${API}/internal/cron/tick`, { method: 'POST', headers: { authorization: `Bearer ${INTERNAL_CRON_TOKEN}` } })).json();
   const relances = async (id) => ((await db.from('notifications').select('title, data').eq('booking_id', id)).data ?? []).filter((n) => n.data?.kind === 'review_reminder');
   const salonNote = async () => (await db.from('salons').select('rating_avg, rating_count').eq('id', salon.json.id).single()).data;
-  const trust = async () => (await call('GET', `/v1/salons/${salon.json.id}/trust`, lina.token)).json;
 
   const muette = await visite('10:00', -25 * 60, lina.id, 'online');
   const notee = await visite('12:00', -26 * 60, lina.id, 'online');
-  await visite('14:00', -27 * 60, lina.id, 'walk_in');
   const recente = await visite('16:00', -5 * 60, lina.id, 'online');
-
-  const t0 = await trust();
-  ok(t0?.honored === 3, `rendez-vous honorés : en ligne seulement (${t0?.honored})`);
-  ok(t0?.noIssue === true, 'aucun problème signalé');
 
   const avis = await call('POST', `/v1/bookings/${notee}/review`, lina.token, { rating: 5, comment: 'Parfait' });
   ok(avis.status === 201, `avis donné (${avis.status})`);
@@ -114,7 +106,6 @@ try {
   const modif = await call('PATCH', `/v1/bookings/${notee}/review`, lina.token, { rating: 2, comment: 'Finalement non' });
   ok(modif.status === 200 && modif.json?.rating === 2, `modification acceptée (${modif.status})`);
   ok(Number((await salonNote()).rating_avg) === 2, 'la note du salon suit');
-  ok((await trust())?.noIssue === false, 'une note de 2 retire « Aucun problème signalé »');
 
   await db.from('reviews').update({ created_at: inMin(-8 * 24 * 60) }).eq('booking_id', notee);
   const tard = await call('PATCH', `/v1/bookings/${notee}/review`, lina.token, { rating: 5 });

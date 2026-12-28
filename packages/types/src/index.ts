@@ -482,14 +482,6 @@ export interface BookingWithSalon extends Booking {
   reviewRating: number | null;
 }
 
-/** Ce qui dit la confiance d'un salon à côté de sa note, sans jamais entrer dedans (27 déc. 2026). */
-export interface SalonTrust {
-  /** Rendez-vous pris en ligne et terminés, notés ou non. */
-  honored: number;
-  /** Au moins un rendez-vous honoré, et aucune note de 1 ou 2 étoiles. */
-  noIssue: boolean;
-}
-
 /** Réservation enrichie côté pro. */
 export interface BookingWithStaff extends Booking {
   staff: Pick<Staff, 'id' | 'displayName'> | null;

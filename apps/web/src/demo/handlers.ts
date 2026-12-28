@@ -30,7 +30,6 @@ import {
   isLate,
   localDateTimeToISO,
   toLocalDateKey,
-  REVIEW_PROBLEM_MAX_RATING,
   REVIEW_SUMMARY_MIN_REVIEWS,
   reviewEditDaysLeft,
   DEFAULT_LABEL_SETTINGS,
@@ -333,10 +332,6 @@ on('GET', '/salons/:id/availability', (c, p) => {
   return ok({ salonId: s.id, serviceId: ids[0]!, serviceIds: ids, date, slotIntervalMinutes: s.slotIntervalMinutes, durationMinutes: duration, slots, nextAvailable });
 });
 
-on('GET', '/salons/:id/trust', (c, p) => {
-  const honored = c.w.bookings.filter((b) => b.salonId === p.id && b.status === 'completed' && b.source === 'online').length;
-  return ok({ honored, noIssue: honored > 0 && !c.w.reviews.some((r) => r.salonId === p.id && r.rating <= REVIEW_PROBLEM_MAX_RATING) });
-});
 on('GET', '/salons/:id/reviews', (c, p) => {
   const limit = num(c.query.get('limit'), 20);
   const offset = num(c.query.get('offset'), 0);

@@ -53,7 +53,6 @@ import type {
   ProStatsRange,
   Profile,
   Review,
-  SalonTrust,
   SalonOwnerView,
   SetHoursResult,
   OutsideBooking,
@@ -888,8 +887,6 @@ export function createApiClient(opts: ApiClientOptions) {
       pageView: (salonId: string, source: PageViewSource) => post<void>(`/salons/${salonId}/view`, { source }),
       reviews: (salonId: string, offset = 0, limit = 20, sort: ReviewSort = 'best') =>
         get<Paginated<ReviewItem>>(`/salons/${salonId}/reviews`, { offset, limit, sort }, false),
-      /** Rendez-vous honorés, aucun problème signalé. */
-      trust: (salonId: string) => get<SalonTrust>(`/salons/${salonId}/trust`, undefined, false),
       /** Synthèse IA des avis (`null` sous le seuil ou tant qu'elle n'est pas calculée). */
       reviewSummary: (salonId: string, locale: string) =>
         get<{ summary: string | null }>(`/salons/${salonId}/reviews/summary`, { locale }, false),

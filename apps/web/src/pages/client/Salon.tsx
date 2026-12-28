@@ -10,6 +10,7 @@ import {
   ChevronDown,
   Heart,
   Share,
+  Star,
   MapPin,
   Map as MapIcon,
   Phone,
@@ -34,7 +35,6 @@ import {
   useSalonReseau,
 } from '@salondz/api-client';
 import { BoutonReseau } from '@/components/Reseaux';
-import { SalonConfiance } from '@/components/SalonConfiance';
 import {
   DAY_LABELS_FR,
   WEEK_DAYS,
@@ -260,12 +260,17 @@ export function Salon() {
               <I icon={MapPin} size={18} strokeWidth={1.6} className="flex-none" />
               <span className="min-w-0" dir="auto">{s.address ? `${s.address}, ${place}` : place}</span>
             </a>
-            {/* La note est dans la carte juste dessous (zéro doublon) ; ici, l'ouverture seule. */}
-            <div className="pl-id-note">
+            <button type="button" className="pl-id-note" onClick={() => setTab('reviews')}>
+              <I icon={Star} size={16} strokeWidth={1.6} className="flex-none" />
+              {s.ratingCount > 0 ? (
+                <span dir="ltr">{formatRating(s.ratingAvg)} ({t('{n} avis', { n: s.ratingCount })})</span>
+              ) : (
+                <span>{t("Pas encore d'avis")}</span>
+              )}
+              <span className="pl-dot" aria-hidden>•</span>
               <OpeningStatus status={status} />
-            </div>
+            </button>
           </div>
-          <SalonConfiance salon={s} onAvis={() => setTab('reviews')} />
 
           {/* Réseau social du pro (11 déc. 2026) : un seul, choisi par lui ; masquable dans ses Paramètres. */}
           {reseau && <BoutonReseau reseau={reseau} />}
