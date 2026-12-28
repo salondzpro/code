@@ -15,55 +15,58 @@
 @font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2) format("woff2")}
 @font-face{font-family:Lora;font-weight:400 600;src:url(/fonts/lora-400-600.woff2) format("woff2")}
-:root{--fond:#faf9f5;--ink:#1d1d20;--text:#2f2c28;--muted:#6a675f;--line:#e8e6dc;--ok:#5f8a4e}
+:root{--txt:#2f2c28;--mut:#6a675f;--sub:#8f8d86;--line:#ececef;--soft:#f3f3f5;--ink:#1d1d20;--glass:rgba(18,18,21,.9);--gsh:inset 0 0 0 1px rgba(255,255,255,.12),0 8px 22px -10px rgba(20,20,22,.45);--ok:#5f8a4e;--okbg:#e7eedf;--okt:#4b6e3d;--serif:Lora,Georgia,serif}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Poppins,system-ui,sans-serif;background:#efede6;color:var(--text);-webkit-font-smoothing:antialiased;padding:28px 16px 40px}
-h2.plan{font:500 13px Poppins;color:var(--muted);text-align:center;margin-bottom:22px}
-.rang{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+body{font-family:Poppins,system-ui,sans-serif;color:var(--txt);-webkit-font-smoothing:antialiased;background:#fafafb;overflow-x:hidden;padding:44px 16px 60px}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:520px;height:620px;border-radius:50%;filter:blur(90px);opacity:.45}
+body::before{left:-300px;top:25%;background:#f1d9c6}body::after{right:-300px;top:15%;background:#d8ddf1}
+h2.plan{font:400 14px Poppins;color:var(--mut);text-align:center;margin-bottom:26px}
+.rang{display:flex;gap:30px;justify-content:center;flex-wrap:wrap}
 .col{display:flex;flex-direction:column;align-items:center;gap:12px}
-.col>b{font:600 13px Poppins;color:var(--ink)}
-.tel{width:300px;height:620px;border-radius:40px;background:#111;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.18)}
-.ecran{position:relative;width:100%;height:100%;border-radius:31px;background:var(--fond);overflow:hidden;display:flex;flex-direction:column}
-.barre{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font:600 11px Poppins;color:var(--ink)}
-.url{margin:2px 12px 0;height:30px;border-radius:15px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font:400 11px Poppins;color:var(--muted)}
-.corps{flex:1;display:flex;flex-direction:column;padding:20px 20px 0}
-.logo{height:16px;align-self:flex-start;margin-bottom:34px}
-.icone{width:92px;height:92px;border-radius:22px;align-self:center;margin:34px 0 22px}
-h1{font:600 25px/1.2 Lora,serif;color:var(--ink);text-align:center}
-.ph{font:400 13px/1.5 Poppins;color:var(--muted);text-align:center;margin-top:8px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:12px;background:rgb(18 18 21 / .92);color:#fff;font:600 14px Poppins;margin-top:auto}
+.col>b{font:400 13px Poppins;color:var(--mut)}
+.tel{width:300px;height:620px;border-radius:46px;background:#111;padding:9px;box-shadow:0 40px 80px -40px rgba(20,20,40,.45)}
+.ecran{position:relative;width:100%;height:100%;border-radius:38px;background:#fafafb;overflow:hidden;display:flex;flex-direction:column;isolation:isolate}
+.ecran::before,.ecran::after{content:"";position:absolute;z-index:-1;width:200px;height:300px;border-radius:50%;filter:blur(60px);opacity:.38}
+.ecran::before{left:-130px;top:200px;background:#f1d9c6}.ecran::after{right:-130px;top:130px;background:#d8ddf1}
+.barre{height:30px;display:flex;align-items:center;justify-content:space-between;padding:4px 24px 0;font:600 11.5px Poppins;color:#111}
+.url{margin:4px 12px 0;height:30px;border-radius:15px;background:rgba(255,255,255,.72);border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font:400 11px Poppins;color:var(--sub)}
+.corps{flex:1;display:flex;flex-direction:column;padding:0 16px}
+.icone{width:88px;height:88px;border-radius:22px;align-self:center;margin:42px 0 20px;box-shadow:0 18px 30px -16px rgba(20,20,22,.5)}
+h1{font:500 25px/1.22 var(--serif);color:var(--txt);text-align:center}
+.ph{font:400 13px/1.5 Poppins;color:var(--mut);text-align:center;margin-top:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:25px;background:var(--glass);box-shadow:var(--gsh);color:#fff;font:500 14px Poppins;margin-top:auto}
 .btn svg{width:18px;height:18px}
-.lien{font:500 12px Poppins;color:var(--muted);text-align:center;padding:16px 0 22px}
-.nav{height:46px;border-top:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:space-around;color:#9a978f}
+.lien{font:500 12.5px Poppins;color:var(--mut);text-align:center;padding:14px 0 20px}
+.nav{height:46px;border-top:1px solid var(--line);background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:space-around;color:#9a978f}
 .nav svg{width:20px;height:20px}
 .nav .vise{color:var(--ink);position:relative}
 .nav .vise::after{content:"";position:absolute;inset:-9px;border:2px solid var(--ok);border-radius:50%}
-/* fenêtre des étapes */
-.voile{position:absolute;inset:0;background:rgb(29 29 32 / .35)}
-.feuille{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:10px 20px 22px}
-.poig{width:36px;height:4px;border-radius:2px;background:#d9d6cc;margin:0 auto 16px}
-.feuille h3{font:600 19px Lora,serif;color:var(--ink);margin-bottom:16px}
-.et{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.et:first-of-type{border-top:0}
-.n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font:600 12px Poppins;display:grid;place-items:center}
-.et p{font:500 13px/1.4 Poppins;color:var(--text)}
-.et .k{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--line);border-radius:7px;font:600 12px Poppins;color:var(--ink);white-space:nowrap}
+.voile{position:absolute;inset:0 0 46px;background:rgb(29 29 32 / .3)}
+.feuille{position:absolute;left:8px;right:8px;bottom:58px;z-index:2;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:28px;padding:10px 16px 16px}
+.poig{width:36px;height:4px;border-radius:2px;background:#d9d6cc;margin:0 auto 14px}
+.feuille h3{font:500 20px var(--serif);color:var(--txt);margin:0 2px 12px}
+.carte{background:#fff;border:1px solid var(--line);border-radius:14px;padding:2px 12px}
+.et{display:flex;gap:12px;align-items:center;padding:12px 0}
+.et+.et{border-top:1px solid var(--line)}
+.n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--glass);box-shadow:var(--gsh);color:#fff;font:500 13px Poppins;display:grid;place-items:center}
+.et p{font:400 13px/1.45 Poppins;color:var(--txt)}
+.et .k{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border:1px solid var(--line);border-radius:11px;background:var(--soft);font:500 12px Poppins;color:var(--ink);white-space:nowrap}
 .et .k svg{width:13px;height:13px}
 .feuille .btn{margin-top:14px}
-/* écran d'accueil */
-.accueil{background:#5d6b63;}
+.accueil{background:#5d6b63}.accueil::before,.accueil::after{display:none}
 .accueil .barre{color:#fff}
 .grille{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px;padding:40px 16px 0}
 .app{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 10px Poppins;color:#fff;text-align:center}
 .app i{width:52px;height:52px;border-radius:14px;background:rgb(255 255 255 / .22)}
 .app img{width:52px;height:52px;border-radius:14px}
 .app.neuve img{outline:2px solid #fff;outline-offset:3px}
-.bulle{position:absolute;left:50%;transform:translateX(-50%);top:300px;width:236px;background:#fff;border-radius:16px;padding:14px;text-align:center}
-.bulle b{display:flex;align-items:center;justify-content:center;gap:6px;font:600 14px Lora,serif;color:var(--ink)}
-.bulle b svg{width:16px;height:16px;color:var(--ok)}
-.bulle p{font:400 12px Poppins;color:var(--muted);margin-top:4px}
-.note{max-width:960px;margin:28px auto 0;font:400 12px/1.6 Poppins;color:var(--muted)}
-.note b{color:var(--ink)}
+.bulle{position:absolute;left:14px;right:14px;top:290px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:20px;padding:14px;display:flex;gap:12px;align-items:center}
+.bulle .ok{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ok);display:grid;place-items:center;color:#fff}
+.bulle .ok svg{width:17px;height:17px}
+.bulle b{display:block;font:500 15px var(--serif);color:var(--txt)}
+.bulle p{font:400 12px Poppins;color:var(--mut);margin-top:1px}
+.note{max-width:960px;margin:30px auto 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font:400 13px/1.6 Poppins;color:var(--mut)}
+.note b{color:var(--txt);font-weight:500}
 </style>
 </head>
 <body>
@@ -96,8 +99,10 @@ h1{font:600 25px/1.2 Lora,serif;color:var(--ink);text-align:center}
       <div class="feuille">
         <div class="poig"></div>
         <h3>Installer Salon DZ Pro</h3>
+        <div class="carte">
         <div class="et"><span class="n">1</span><p>Touche le menu <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</span> en bas à droite</p></div>
         <div class="et"><span class="n">2</span><p>Choisis <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Écran d'accueil</span></p></div>
+        </div>
         <a class="btn">J'ai compris</a>
       </div>
     </div></div>
@@ -110,7 +115,7 @@ h1{font:600 25px/1.2 Lora,serif;color:var(--ink);text-align:center}
         <span class="app"><i></i>Galerie</span><span class="app"><i></i>Appareil</span><span class="app"><i></i>Messages</span><span class="app"><i></i>AppGallery</span>
         <span class="app"><i></i>Horloge</span><span class="app"><i></i>Météo</span><span class="app"><i></i>Notes</span><span class="app neuve"><img src="/logo/app-pro.png" alt="" />Salon DZ Pro</span>
       </div>
-      <div class="bulle"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Salon DZ Pro installée</b><p>Elle s'ouvre sur ton espace pro.</p></div>
+      <div class="bulle"><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><div><b>Salon DZ Pro installée</b><p>Elle s'ouvre sur ton espace pro.</p></div></div>
     </div></div>
   </div>
 
