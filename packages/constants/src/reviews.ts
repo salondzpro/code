@@ -8,6 +8,12 @@ export const REVIEW_EDIT_DAYS = 7;
 export const REVIEW_REMINDER_HOURS = 24;
 /** Au-delà, la relance n'a plus de sens : on ne rattrape pas l'historique. */
 export const REVIEW_REMINDER_MAX_HOURS = 36;
+/** La relance ne part que le jour, à l'heure d'Alger : la fenêtre de 36 h laisse passer la nuit. */
+export function reviewReminderHour(now = Date.now()): boolean {
+  const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Algiers', hour: '2-digit', hourCycle: 'h23' }).format(new Date(now)));
+  return h >= 9 && h < 21;
+}
+
 const DAY_MS = 86_400_000;
 
 /** Instant (ms) où l'avis devient définitif. */

@@ -96,7 +96,9 @@ try {
   const t = await tick();
   ok(!t.erreurs?.includes('relance avis'), 'l’étape du cron passe sans erreur');
   await tick();
-  ok((await relances(muette)).length === 1, 'visite non notée : une seule relance après deux passages');
+  const heure = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Algiers', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+  const jour = heure >= 9 && heure < 21;
+  ok((await relances(muette)).length === (jour ? 1 : 0), jour ? 'visite non notée : une seule relance après deux passages' : 'la nuit : aucune relance (à relancer entre 9 h et 21 h)');
   ok((await relances(notee)).length === 0, 'visite notée : aucune relance');
   ok((await relances(recente)).length === 0, 'visite de moins de 24 h : aucune relance');
   ok(((await db.from('reviews').select('id').eq('salon_id', salon.json.id)).data ?? []).length === 1, 'aucun avis créé à la place du client');

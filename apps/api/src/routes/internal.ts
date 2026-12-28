@@ -9,7 +9,7 @@ import { unauthorized, unwrap } from '../lib/errors';
 import { dispatchPendingPush, remettreEnFile } from '../lib/push';
 import { runDueCampaigns } from '../lib/campaigns';
 import { runDailyRecaps } from '../lib/dailyRecap';
-import { CLIENT_REMINDER_MINUTES, NOTIFICATION_MAX_AGE_DAYS, NOTIFICATION_READ_TTL_DAYS, PENDING_REMINDER_HOURS, PENDING_REQUEST_TTL_HOURS, PENDING_SHORT_NOTICE_HOURS, PENDING_SHORT_REMINDER_MINUTES, PRO_REMINDER_LEAD_MINUTES, REVIEW_REMINDER_HOURS, REVIEW_REMINDER_MAX_HOURS } from '@salondz/constants';
+import { CLIENT_REMINDER_MINUTES, NOTIFICATION_MAX_AGE_DAYS, NOTIFICATION_READ_TTL_DAYS, PENDING_REMINDER_HOURS, PENDING_REQUEST_TTL_HOURS, PENDING_SHORT_NOTICE_HOURS, PENDING_SHORT_REMINDER_MINUTES, PRO_REMINDER_LEAD_MINUTES, REVIEW_REMINDER_HOURS, REVIEW_REMINDER_MAX_HOURS, reviewReminderHour } from '@salondz/constants';
 import { notifySlotFreed } from '../lib/waitlist';
 import { purgeAudience } from '../lib/audience';
 import { purgerPhotos } from '../lib/referencePhoto';
@@ -184,6 +184,7 @@ const internalRoutes: FastifyPluginAsyncZod = async (app) => {
     // 2 bis) Avis : UNE relance, REVIEW_REMINDER_HOURS après la visite, à qui n'a pas noté (27 déc. 2026).
     //        Déjà noté : marqué traité, sans notification. Aucun avis n'est jamais écrit à sa place.
     await etape('relance avis', async () => {
+      if (!reviewReminderHour(now)) return;
       const res = await db
         .from('bookings')
         .select('id, client_id, service_name, salons(name), reviews(id)')
